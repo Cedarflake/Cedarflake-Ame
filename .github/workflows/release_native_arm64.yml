@@ -73,6 +73,7 @@ jobs:
           GIT_CONFIG_VALUE_0: "true"
         with:
           repository: flutter/flutter
+          fetch-depth: 0
           ref: 06f1c24345a29b26fc388ca8072f2b03a36a4d82
           path: build/flutter-sdk
           persist-credentials: false
