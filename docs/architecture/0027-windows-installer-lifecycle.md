@@ -26,7 +26,7 @@ of the desktop application. Native actions validate protected destinations and e
 then own bounded service startup, its paired rollback stop and restoration of the preceding
 service's restricted configuration. MSI retains the installation transaction.
 
-The x64 upgrade identity is `C284E6B0-1484-4926-A94B-C3EC3840DBBD`. The ARM64 preview uses
+The x64 upgrade identity is `C284E6B0-1484-4926-A94B-C3EC3840DBBD`. The ARM64 installer uses
 `293D2430-983F-5117-BB52-64978D653436`. Each family owns its product codes. Both packages
 use the same fixed broker service name and check the other family's Windows Installer registration
 before mutation. A fresh install requires the native machine architecture. Switching from an

@@ -332,7 +332,7 @@ change. Do not retain an undocumented alias that creates two canonical entrypoin
   validation requires separate explicit authorization.
 - `./tool/release_validate_version.ps1` requires a `v`-prefixed semantic version and verifies that
   the tag, Flutter application version, and Rust package version agree before a release gate runs.
-- `./tool/release_package_portable_windows.ps1` packages the complete Windows x64 Release directory
+- `./tool/release_package_portable_windows.ps1` packages the complete Windows x64 or ARM64 Release directory
   as a versioned portable ZIP after release verification.
 - `./tool/release_verify_portable_archive.ps1` verifies the portable ZIP filename, single-root
   layout, safe entry paths, and required Flutter and Rust runtime payload without extracting it.
@@ -341,7 +341,7 @@ change. Do not retain an undocumented alias that creates two canonical entrypoin
   conflicts fail before mutation, and failed uploads leave new releases as drafts. It also rejects
   incomplete or changed published downloads, without network access or publication permission.
 - `./tool/release_verify_windows_candidate.ps1` checks the immutable candidate manifest, tag/source
-  commit, exact bounded payload, file hashes, x64 binaries and broker protocol. It defaults to
+  commit, exact bounded payload, file hashes, architecture-matched binaries and broker protocol. It defaults to
   unsigned; `-SigningMode signed -ExpectedBrokerPublisher <subject>` requires matching signatures.
 - `./tool/release_verify_portable_unsigned.ps1` validates an extracted unsigned portable ZIP,
   including x64 application and broker protocol, then confirms scratch cleanup.
@@ -365,7 +365,10 @@ Hosted workflow ownership is:
 - `.github/workflows/release_candidate_windows.yml` for manual version-tag releases with both ZIP
   and MSI. `reuse_run=auto` searches recent eligible runs; a run ID selects one explicitly and
   `none` forces fresh gates. `validate_only=true` permits read-only branch validation and skips
-  building, packaging and publication. The default publishing path requires `main`;
+  building, packaging and publication. `architectures=all` builds x64 and ARM64; selecting one
+  architecture permits adding its missing assets. `build_only=true` runs the selected candidate and
+  package checks without publication; branch qualification supports `architectures=arm64`, while
+  x64 candidate gates require `main`. The default publishing path requires `main`;
 - `.github/workflows/release_verify_published.yml` for post-publication attachment verification.
 
 The gate sections above own environment requirements, complete procedures, and acceptance boundaries.

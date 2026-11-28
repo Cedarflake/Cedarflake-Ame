@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Tag,
     [Parameter(Mandatory = $true, ParameterSetName = 'Quality')][string]$BundlePath,
     [Parameter(Mandatory = $true, ParameterSetName = 'Quality')][string]$UnsignedEvidencePath,
-    [Parameter(ParameterSetName = 'Quality')][ValidateSet('x64', 'arm64')][string]$Architecture = 'x64',
+    [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64',
     [Parameter(Mandatory = $true, ParameterSetName = 'Candidate')][string]$CandidateRoot,
     [Parameter(Mandatory = $true, ParameterSetName = 'Candidate')][string]$SourceCommit,
     [Parameter(ParameterSetName = 'Candidate')][ValidateSet('unsigned', 'signed')][string]$SigningMode = 'unsigned',
@@ -54,7 +54,7 @@ $applicationVersion = [regex]::Match(
 $version = Get-AmeInstallerVersion -Tag $Tag -ApplicationVersion $applicationVersion
 $sourceArguments = if ($PSCmdlet.ParameterSetName -ceq 'Candidate') {
     @{
-        CandidateRoot = $CandidateRoot; Tag = $Tag; SourceCommit = $SourceCommit
+        CandidateRoot = $CandidateRoot; Tag = $Tag; SourceCommit = $SourceCommit; Architecture = $Architecture
         SigningMode = $SigningMode; ExpectedBrokerPublisher = $ExpectedBrokerPublisher
     }
 } else {

@@ -11,3 +11,4 @@ foreach ($check in @(
 )) {
     & (Join-Path $PSScriptRoot "$check.ps1")
 }
+& (Join-Path $PSScriptRoot 'release_test_windows_publication.ps1') -Architecture arm64

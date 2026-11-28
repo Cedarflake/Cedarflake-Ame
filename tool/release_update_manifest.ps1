@@ -1,5 +1,14 @@
 $ErrorActionPreference = 'Stop'
 
+function Get-AmePortableUpdatePackageName {
+    param(
+        [Parameter(Mandatory)][string]$Version,
+        [Parameter(Mandatory)][ValidateSet('x64', 'arm64')][string]$Architecture
+    )
+    if ($Architecture -ceq 'arm64') { return "CedarflakeAme-$Version-arm64-full.nupkg" }
+    return "CedarflakeAme-$Version-full.nupkg"
+}
+
 function Get-AmeUpdateAsset {
     param([Parameter(Mandatory)][string]$Path)
     $file = Get-Item -LiteralPath $Path -Force
@@ -40,7 +49,7 @@ function Write-AmeUpdateManifest {
     $installed = Get-AmeUpdateAsset $InstallerPath
     $portable = Get-AmeUpdateAsset $PortablePackagePath
     if ($installed.file_name -cne "Cedarflake-Ame-$Tag-windows-$Architecture.msi" -or
-        $portable.file_name -cne "CedarflakeAme-$version-full.nupkg") {
+        $portable.file_name -cne (Get-AmePortableUpdatePackageName -Version $version -Architecture $Architecture)) {
         throw 'Application update packages do not match their release identity'
     }
     $root = [IO.Path]::GetFullPath($OutputDirectory)
@@ -79,7 +88,7 @@ function Assert-AmeUpdateManifest {
     if ($manifest.schema -ne 1 -or $manifest.version -cne $version -or
         $manifest.architecture -cne $Architecture -or $manifest.build -lt 1 -or $manifest.build -gt 65535 -or
         $manifest.installed.file_name -cne "Cedarflake-Ame-$Tag-windows-$Architecture.msi" -or
-        $manifest.portable.file_name -cne "CedarflakeAme-$version-full.nupkg") {
+        $manifest.portable.file_name -cne (Get-AmePortableUpdatePackageName -Version $version -Architecture $Architecture)) {
         throw 'Application update manifest has a different release identity'
     }
     foreach ($asset in @($manifest.installed, $manifest.portable)) {

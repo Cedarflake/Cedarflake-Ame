@@ -6,6 +6,7 @@ function Assert-AmePublishedPackages {
         [Parameter(Mandatory)][object]$Release,
         [Parameter(Mandatory)][string]$Tag,
         [Parameter(Mandatory)][string]$Directory,
+        [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64',
         [string]$ExpectedArchiveSha256 = '',
         [string]$ExpectedInstallerSha256 = '',
         [string]$ExpectedUpdateManifestSha256 = ''
@@ -14,11 +15,14 @@ function Assert-AmePublishedPackages {
     if ($Release.tag_name -cne $Tag -or $Release.draft -ne $false) {
         throw 'Published release tag or visibility differs'
     }
+    $packageSuffix = if ($Architecture -ceq 'arm64') { '-arm64' } else { '' }
+    $portablePackage = "CedarflakeAme-$($Tag.Substring(1))$packageSuffix-full.nupkg"
+    $metadataName = "ame-update-windows-$Architecture.json"
     $expected = [ordered]@{
-        "Cedarflake-Ame-$Tag-windows-x64-portable.zip" = $ExpectedArchiveSha256
-        "Cedarflake-Ame-$Tag-windows-x64.msi" = $ExpectedInstallerSha256
-        "CedarflakeAme-$($Tag.Substring(1))-full.nupkg" = ''
-        'ame-update-windows-x64.json' = $ExpectedUpdateManifestSha256
+        "Cedarflake-Ame-$Tag-windows-$Architecture-portable.zip" = $ExpectedArchiveSha256
+        "Cedarflake-Ame-$Tag-windows-$Architecture.msi" = $ExpectedInstallerSha256
+        $portablePackage = ''
+        $metadataName = $ExpectedUpdateManifestSha256
     }
     if ([string]::IsNullOrEmpty($ExpectedArchiveSha256) -ne [string]::IsNullOrEmpty($ExpectedInstallerSha256)) {
         throw 'Expected publication hashes must cover both packages'
@@ -46,13 +50,13 @@ function Assert-AmePublishedPackages {
             throw 'Published package differs from its verified SHA-256 identity'
         }
     }
-    $metadataPath = Join-Path $Directory 'ame-update-windows-x64.json'
+    $metadataPath = Join-Path $Directory $metadataName
     if ((Get-Item -LiteralPath $metadataPath).Length -gt 16384) { throw 'Published update metadata is too large' }
     $metadata = Get-Content -LiteralPath $metadataPath -Raw -Encoding utf8 | ConvertFrom-Json
     if ($metadata.schema -ne 1 -or $metadata.version -cne $Tag.Substring(1) -or
-        $metadata.architecture -cne 'x64' -or $metadata.build -lt 1 -or $metadata.build -gt 65535 -or
-        $metadata.installed.file_name -cne "Cedarflake-Ame-$Tag-windows-x64.msi" -or
-        $metadata.portable.file_name -cne "CedarflakeAme-$($Tag.Substring(1))-full.nupkg") {
+        $metadata.architecture -cne $Architecture -or $metadata.build -lt 1 -or $metadata.build -gt 65535 -or
+        $metadata.installed.file_name -cne "Cedarflake-Ame-$Tag-windows-$Architecture.msi" -or
+        $metadata.portable.file_name -cne $portablePackage) {
         throw 'Published update metadata has a different release identity'
     }
     foreach ($asset in @($metadata.installed, $metadata.portable)) {

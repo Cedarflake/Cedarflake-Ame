@@ -1,0 +1,117 @@
+name: Release / Native ARM64 Candidate
+
+on:
+  workflow_call:
+    inputs:
+      release_tag:
+        required: true
+        type: string
+      source_commit:
+        required: true
+        type: string
+      trusted_workflow_commit:
+        required: true
+        type: string
+    outputs:
+      verified_bundle_artifact:
+        value: ${{ jobs.native.outputs.verified_bundle_artifact }}
+      cmake_generator:
+        value: ${{ jobs.native.outputs.cmake_generator }}
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native ARM64 build and runtime
+    runs-on: windows-11-arm
+    timeout-minutes: 90
+    env:
+      CI: "true"
+      FLUTTER_HOST_ARCH: arm64
+      AME_RELEASE_TAG: ${{ inputs.release_tag }}
+      AME_SOURCE_COMMIT: ${{ inputs.source_commit }}
+      AME_TOOLING_COMMIT: ${{ inputs.trusted_workflow_commit }}
+    outputs:
+      verified_bundle_artifact: ${{ steps.candidate.outputs.artifact }}
+      cmake_generator: ${{ steps.candidate.outputs.generator }}
+    steps:
+      - name: Check out trusted tooling
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.trusted_workflow_commit }}
+          persist-credentials: false
+
+      - name: Check out tagged source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ inputs.source_commit }}
+          path: build/release-source
+          persist-credentials: false
+
+      - name: Bind native build to release source
+        shell: pwsh
+        run: |
+          if ($env:AME_SOURCE_COMMIT -cnotmatch '^[0-9a-f]{40}$' -or
+              $env:AME_TOOLING_COMMIT -cne $env:GITHUB_SHA -or
+              (git rev-parse HEAD).Trim() -cne $env:AME_TOOLING_COMMIT -or
+              (git rev-parse --verify "refs/tags/$env:AME_RELEASE_TAG^{commit}").Trim() -cne $env:AME_SOURCE_COMMIT -or
+              (git -C build/release-source rev-parse HEAD).Trim() -cne $env:AME_SOURCE_COMMIT) {
+            throw 'Native build source and release workflow identity differ'
+          }
+          git merge-base --is-ancestor $env:AME_SOURCE_COMMIT $env:AME_TOOLING_COMMIT
+          if ($LASTEXITCODE -ne 0) { throw 'Release source must be an ancestor of its trusted tooling' }
+          ./tool/release_validate_version.ps1 -Tag $env:AME_RELEASE_TAG `
+            -PubspecPath build/release-source/pubspec.yaml -CargoManifestPath build/release-source/rust/Cargo.toml
+
+      - name: Check out pinned native Flutter SDK
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: core.longpaths
+          GIT_CONFIG_VALUE_0: "true"
+        with:
+          repository: flutter/flutter
+          ref: 06f1c24345a29b26fc388ca8072f2b03a36a4d82
+          path: build/flutter-sdk
+          persist-credentials: false
+
+      - name: Select native tools
+        shell: pwsh
+        run: |
+          if ((git -C build/flutter-sdk rev-parse HEAD).Trim() -cne '06f1c24345a29b26fc388ca8072f2b03a36a4d82') {
+            throw 'Unexpected Flutter SDK revision'
+          }
+          (Resolve-Path build/flutter-sdk/bin).Path >> $env:GITHUB_PATH
+          rustup set default-host aarch64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw 'Native Rust host selection failed' }
+
+      - name: Build, open and read the packaged catalog
+        shell: pwsh
+        run: |
+          ./tool/quality_windows_preview.ps1 -Architecture arm64 `
+            -RepositoryRoot build/release-source -SourceCommit $env:AME_SOURCE_COMMIT
+
+      - name: Stage immutable native candidate
+        id: candidate
+        shell: pwsh
+        run: |
+          ./tool/release_stage_native_candidate.ps1 -Architecture arm64 -Tag $env:AME_RELEASE_TAG `
+            -SourceCommit $env:AME_SOURCE_COMMIT -CandidateRoot build/arm64-candidate `
+            -BundlePath build/release-source/build/windows/arm64/runner/Release `
+            -EvidencePath build/release-source/build/windows/arm64/preview-evidence.json
+          $cache = Get-Content build/release-source/build/windows/arm64/CMakeCache.txt -Encoding utf8
+          $generator = ($cache | Select-String '^CMAKE_GENERATOR:INTERNAL=(.+)$').Matches.Groups[1].Value
+          if ($generator -cnotin @('Visual Studio 17 2022', 'Visual Studio 18 2026')) { throw 'Unexpected native generator' }
+          "generator=$generator" >> $env:GITHUB_OUTPUT
+          "artifact=Cedarflake-Ame-$env:AME_RELEASE_TAG-arm64-unsigned-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT" >> $env:GITHUB_OUTPUT
+
+      - name: Upload immutable native candidate
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ${{ steps.candidate.outputs.artifact }}
+          path: build/arm64-candidate
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

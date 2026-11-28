@@ -85,11 +85,22 @@ Require-Text $publishJob @(
     'Release requires both verified ZIP and MSI assets', '--draft=false'
 ) @('actions/checkout@', './tool/', '.\\tool\\', 'git ', 'flutter ', 'dart ', 'cargo ',
     'Set-AuthenticodeSignature', 'AME_SIGNING_PFX', '--clobber')
-foreach ($workflow in @($entry, $publisher)) {
-    if ([regex]::Matches($workflow, '(?m)^\s+contents: write\s*$').Count -ne 1) {
-        throw 'Only the publication job and its caller may receive content-write permission'
-    }
+if ([regex]::Matches($entry, '(?m)^\s+contents: write\s*$').Count -ne 2 -or
+    [regex]::Matches($publisher, '(?m)^\s+contents: write\s*$').Count -ne 1) {
+    throw 'Only the shared publisher and its two architecture callers may receive content-write permission'
 }
+$armPublisher = Get-AmeWorkflowJobBlock $entry 'publish_arm64'
+Require-Text $armPublisher @(
+    'contents: write', '!inputs.build_only', '!inputs.validate_only', "github.ref == 'refs/heads/main'",
+    "needs.package_arm64.result == 'success'", "needs.publish_windows.result == 'success'",
+    'uses: ./.github/workflows/release_publish_windows.yml', 'architecture: arm64'
+) @('steps:', 'secrets:')
+Require-Text $publishCall @('!inputs.build_only', "needs.package_arm64.result == 'success'") @()
+Require-Text (Read-Workflow 'release_native_arm64.yml') @(
+    'runs-on: windows-11-arm', 'contents: read', 'persist-credentials: false',
+    'quality_windows_preview.ps1', 'release_stage_native_candidate.ps1',
+    'git merge-base --is-ancestor $env:AME_SOURCE_COMMIT $env:AME_TOOLING_COMMIT'
+) @('contents: write', 'secrets:', 'gh release ')
 Require-Text $verifyCall @(
     '- publish_windows', '- package_windows', 'contents: read',
     'uses: ./.github/workflows/release_verify_published.yml',

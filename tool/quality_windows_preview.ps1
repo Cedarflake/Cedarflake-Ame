@@ -1,5 +1,9 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('x64', 'arm64')][string]$Architecture)
+param(
+    [Parameter(Mandatory)][ValidateSet('x64', 'arm64')][string]$Architecture,
+    [string]$RepositoryRoot,
+    [string]$SourceCommit = $env:GITHUB_SHA
+)
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
@@ -13,7 +17,7 @@ if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -ine
 if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
     throw 'The Release startup check requires a disposable hosted user profile'
 }
-$root = Get-AmeRepositoryRoot
+$root = if ($RepositoryRoot) { (Resolve-Path -LiteralPath $RepositoryRoot).Path } else { Get-AmeRepositoryRoot }
 $toolchain = Get-AmeToolchain
 $target = if ($Architecture -eq 'arm64') { 'aarch64-pc-windows-msvc' } else { 'x86_64-pc-windows-msvc' }
 $bundle = Join-Path $root "build/windows/$Architecture/runner/Release"
@@ -23,7 +27,9 @@ $lock = Enter-AmeRepositoryToolLock
 Push-Location $root
 try {
     $commit = (& $toolchain.Git rev-parse --verify HEAD).Trim()
-    if ($LASTEXITCODE -ne 0 -or $commit -cne $env:GITHUB_SHA) { throw 'Preview requires the workflow commit' }
+    if ($LASTEXITCODE -ne 0 -or $SourceCommit -cnotmatch '^[0-9a-f]{40}$' -or $commit -cne $SourceCommit) {
+        throw 'Native verification requires the exact source commit'
+    }
     $changes = @(& $toolchain.Git status --porcelain)
     if ($LASTEXITCODE -ne 0 -or $changes.Count -ne 0) { throw 'Preview requires a clean checkout' }
     Invoke-AmeChecked $toolchain.Flutter @('--version')

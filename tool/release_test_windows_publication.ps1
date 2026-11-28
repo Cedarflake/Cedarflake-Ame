@@ -1,3 +1,6 @@
+[CmdletBinding()]
+param([ValidateSet('x64', 'arm64')][string]$Architecture = 'x64')
+
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
@@ -124,18 +127,19 @@ function Read-FixtureNotes([object[]]$Arguments) {
 }
 
 $savedEnvironment = @{}
-foreach ($name in @('AME_ARCHIVE_NAME', 'AME_ARCHIVE_SHA256', 'AME_INSTALLER_NAME', 'AME_INSTALLER_SHA256',
+foreach ($name in @('AME_ARCHITECTURE', 'AME_ARCHIVE_NAME', 'AME_ARCHIVE_SHA256', 'AME_INSTALLER_NAME', 'AME_INSTALLER_SHA256',
         'AME_UPDATE_MANIFEST_SHA256', 'AME_RELEASE_TAG', 'AME_SOURCE_COMMIT', 'AME_NOTES_COMMIT', 'GITHUB_REPOSITORY', 'GH_TOKEN')) {
     $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name)
 }
 try {
+    $env:AME_ARCHITECTURE = $Architecture
     Invoke-AmeAcceptanceScratch -Name 'windows-publication' -Action {
         param($scratch)
         $directory = Join-Path $scratch 'build/publish'
         [void][IO.Directory]::CreateDirectory($directory)
         $script:fixtureArtifacts = @(foreach ($suffix in @('portable.zip', 'msi')) {
-            $name = "Cedarflake-Ame-$fixtureTag-windows-x64-$suffix"
-            if ($suffix -ceq 'msi') { $name = "Cedarflake-Ame-$fixtureTag-windows-x64.msi" }
+            $name = "Cedarflake-Ame-$fixtureTag-windows-$Architecture-$suffix"
+            if ($suffix -ceq 'msi') { $name = "Cedarflake-Ame-$fixtureTag-windows-$Architecture.msi" }
             $path = Join-Path $directory $name
             [IO.File]::WriteAllText($path, $suffix, [Text.UTF8Encoding]::new($false))
             [pscustomobject]@{ Name = $name; Size = (Get-Item -LiteralPath $path).Length; Sha256 = (Get-FileHash -LiteralPath $path).Hash.ToLowerInvariant() }
@@ -144,16 +148,17 @@ try {
         $env:AME_ARCHIVE_SHA256 = $script:fixtureArtifacts[0].Sha256
         $env:AME_INSTALLER_NAME = $script:fixtureArtifacts[1].Name
         $env:AME_INSTALLER_SHA256 = $script:fixtureArtifacts[1].Sha256
-        $fullName = "CedarflakeAme-$($fixtureTag.Substring(1))-full.nupkg"
+        $packageSuffix = if ($Architecture -ceq 'arm64') { '-arm64' } else { '' }
+        $fullName = "CedarflakeAme-$($fixtureTag.Substring(1))$packageSuffix-full.nupkg"
         $fullPath = Join-Path $directory $fullName
         [IO.File]::WriteAllText($fullPath, 'full package fixture', [Text.UTF8Encoding]::new($false))
         $fullAsset = [pscustomobject]@{ Name = $fullName; Size = (Get-Item -LiteralPath $fullPath).Length; Sha256 = (Get-FileHash -LiteralPath $fullPath).Hash.ToLowerInvariant() }
         $metadata = [ordered]@{
-            schema = 1; version = $fixtureTag.Substring(1); build = 1; architecture = 'x64'
+            schema = 1; version = $fixtureTag.Substring(1); build = 1; architecture = $Architecture
             installed = @{ file_name = $env:AME_INSTALLER_NAME; sha256 = $env:AME_INSTALLER_SHA256; size = $script:fixtureArtifacts[1].Size }
             portable = @{ file_name = $fullName; sha256 = $fullAsset.Sha256; size = $fullAsset.Size }
         }
-        $metadataName = 'ame-update-windows-x64.json'
+        $metadataName = "ame-update-windows-$Architecture.json"
         $metadataPath = Join-Path $directory $metadataName
         [IO.File]::WriteAllText($metadataPath, ($metadata | ConvertTo-Json -Depth 4), [Text.UTF8Encoding]::new($false))
         $metadataAsset = [pscustomobject]@{ Name = $metadataName; Size = (Get-Item -LiteralPath $metadataPath).Length; Sha256 = (Get-FileHash -LiteralPath $metadataPath).Hash.ToLowerInvariant() }
@@ -220,7 +225,7 @@ try {
                         if ($scenario -ceq 'paginated' -and $state.Pages -notcontains 2) { throw 'Publication ignored later asset pages' }
                         if ($scenario -ceq 'paginated-releases' -and $state.ReleasePages -notcontains 2) { throw 'Publication ignored a draft on a later release page' }
                         $release = [pscustomobject]@{ tag_name = $fixtureTag; draft = $false; assets = $state.Assets }
-                        Assert-AmePublishedPackages -Release $release -Tag $fixtureTag -Directory $directory `
+                        Assert-AmePublishedPackages -Release $release -Tag $fixtureTag -Directory $directory -Architecture $Architecture `
                             -ExpectedArchiveSha256 $env:AME_ARCHIVE_SHA256 -ExpectedInstallerSha256 $env:AME_INSTALLER_SHA256
                     }
                 }
@@ -236,7 +241,7 @@ try {
                     [IO.File]::WriteAllText((Join-Path $directory $env:AME_INSTALLER_NAME), 'corrupt', [Text.UTF8Encoding]::new($false))
                 }
                 $rejected = $false
-                try { Assert-AmePublishedPackages -Release $publishedPair -Tag $fixtureTag -Directory $directory }
+                try { Assert-AmePublishedPackages -Release $publishedPair -Tag $fixtureTag -Directory $directory -Architecture $Architecture }
                 catch { $rejected = $true }
                 if (-not $rejected) { throw "Published download admitted $case" }
             }

@@ -3,6 +3,12 @@ name: Release / Package Windows
 on:
   workflow_call:
     inputs:
+      architecture:
+        default: x64
+        type: string
+      cmake_generator:
+        default: Visual Studio 17 2022
+        type: string
       release_tag:
         required: true
         type: string
@@ -51,13 +57,15 @@ permissions:
 jobs:
   package_windows:
     name: Windows ZIP and MSI Packages
-    runs-on: windows-2022
-    timeout-minutes: 45
+    runs-on: ${{ inputs.architecture == 'arm64' && 'windows-11-arm' || 'windows-2022' }}
+    timeout-minutes: 60
     permissions:
       contents: read
       actions: read
     env:
       CI: "true"
+      AME_ARCHITECTURE: ${{ inputs.architecture }}
+      CMAKE_GENERATOR: ${{ inputs.cmake_generator }}
       AME_EXPECTED_PUBLISHER: ${{ inputs.expected_broker_publisher }}
       AME_RELEASE_SIGNING_MODE: ${{ inputs.release_signing_mode }}
       AME_RELEASE_TAG: ${{ inputs.release_tag }}
@@ -89,6 +97,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          if ($env:AME_ARCHITECTURE -cnotin @('x64', 'arm64')) { throw 'Unsupported package architecture' }
           if (
             $env:AME_SOURCE_COMMIT -cnotmatch '^[0-9a-f]{40}$' -or
             $env:AME_TRUSTED_WORKFLOW_COMMIT -cnotmatch '^[0-9a-f]{40}$'
@@ -170,6 +179,7 @@ jobs:
           ./tool/release_verify_windows_candidate.ps1 `
             -CandidateRoot ([IO.Path]::GetFullPath('build/release-candidate')) `
             -Tag $env:AME_RELEASE_TAG -SourceCommit $env:AME_SOURCE_COMMIT `
+            -Architecture $env:AME_ARCHITECTURE `
             -SigningMode $env:AME_RELEASE_SIGNING_MODE `
             -ExpectedBrokerPublisher $env:AME_EXPECTED_PUBLISHER
 
@@ -183,10 +193,15 @@ jobs:
           $updateTools = ./tool/release_prepare_update_toolchain.ps1 `
             -OutputDirectory (Join-Path $PWD 'build/update-toolchain')
           $updateEngine = ./tool/release_prepare_update_engine.ps1 `
-            -OutputDirectory (Join-Path $PWD 'build/dependency/velopack-1.2.161/engine-x64') -Architecture x64
+            -OutputDirectory (Join-Path $PWD "build/dependency/velopack-1.2.161/engine-$env:AME_ARCHITECTURE") `
+            -Architecture $env:AME_ARCHITECTURE
+          if ($env:AME_ARCHITECTURE -ceq 'arm64') {
+            ./tool/release_test_portable_engine.ps1 @updateTools @updateEngine -Architecture arm64
+          }
           $archivePath = (
             ./tool/release_package_portable_windows.ps1 @updateTools @updateEngine `
               -Tag $env:AME_RELEASE_TAG `
+              -Architecture $env:AME_ARCHITECTURE `
               -PubspecPath build/release-source/pubspec.yaml `
               -CargoManifestPath build/release-source/rust/Cargo.toml `
               -CandidateRoot ([System.IO.Path]::GetFullPath("build\release-candidate")) `
@@ -196,7 +211,7 @@ jobs:
           )
           $archive = Get-Item -LiteralPath $archivePath -Force
           $expectedName = (
-            "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-x64-portable.zip"
+            "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-$env:AME_ARCHITECTURE-portable.zip"
           )
           if (
             $archive.PSIsContainer -or
@@ -208,8 +223,9 @@ jobs:
           $archiveHash = (
             Get-FileHash -LiteralPath $archive.FullName -Algorithm SHA256
           ).Hash.ToLowerInvariant()
+          $artifactArchitecture = if ($env:AME_ARCHITECTURE -ceq 'arm64') { 'arm64-' } else { '' }
           $artifactName = (
-            "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-" +
+            "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-$artifactArchitecture" +
             "$env:AME_SOURCE_COMMIT-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
           )
           "archive_name=$expectedName" >> $env:GITHUB_OUTPUT
@@ -221,7 +237,6 @@ jobs:
         id: installer_identity
         shell: pwsh
         env:
-          CMAKE_GENERATOR: Visual Studio 17 2022
           AME_PORTABLE_ARCHIVE: ${{ steps.portable_identity.outputs.archive_path }}
         run: |
           $ErrorActionPreference = 'Stop'
@@ -230,6 +245,7 @@ jobs:
           $output = Join-Path $PWD 'build/release-installer'
           ./tool/release_package_installer_windows.ps1 @toolchain `
             -Tag $env:AME_RELEASE_TAG -SourceCommit $env:AME_SOURCE_COMMIT `
+            -Architecture $env:AME_ARCHITECTURE `
             -PubspecPath build/release-source/pubspec.yaml `
             -CargoManifestPath build/release-source/rust/Cargo.toml `
             -ModelMetadataDirectory build/release-source/rust/src/adapters/classification_runtime `
@@ -237,10 +253,10 @@ jobs:
             -SigningMode $env:AME_RELEASE_SIGNING_MODE `
             -ExpectedBrokerPublisher $env:AME_EXPECTED_PUBLISHER `
             -CMakePath (Get-Command cmake -CommandType Application | Select-Object -First 1).Source `
-            -OutputDirectory $output -AcceptWixBinaryEula
+            -OutputDirectory $output -AcceptWixBinaryEula -MsiOnly:($env:AME_ARCHITECTURE -ceq 'arm64')
           $receipt = Get-Content -LiteralPath (Join-Path $output 'package.json') `
             -Raw -Encoding utf8 | ConvertFrom-Json
-          $name = "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-x64.msi"
+          $name = "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-$env:AME_ARCHITECTURE.msi"
           $package = Join-Path $output $name
           $hash = (Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($receipt.databasePolicy -cne 'passed' -or $receipt.sourceCommit -cne $env:AME_SOURCE_COMMIT -or
@@ -249,10 +265,11 @@ jobs:
           [void][IO.Directory]::CreateDirectory($staging)
           Copy-Item -LiteralPath $env:AME_PORTABLE_ARCHIVE -Destination $staging
           Copy-Item -LiteralPath $package -Destination $staging
-          $fullPackage = Join-Path (Split-Path $env:AME_PORTABLE_ARCHIVE) "CedarflakeAme-$($env:AME_RELEASE_TAG.Substring(1))-full.nupkg"
+          $packageSuffix = if ($env:AME_ARCHITECTURE -ceq 'arm64') { '-arm64' } else { '' }
+          $fullPackage = Join-Path (Split-Path $env:AME_PORTABLE_ARCHIVE) "CedarflakeAme-$($env:AME_RELEASE_TAG.Substring(1))$packageSuffix-full.nupkg"
           Copy-Item -LiteralPath $fullPackage -Destination $staging
           . ./tool/release_update_manifest.ps1
-          $metadata = Write-AmeUpdateManifest -Tag $env:AME_RELEASE_TAG -Architecture x64 `
+          $metadata = Write-AmeUpdateManifest -Tag $env:AME_RELEASE_TAG -Architecture $env:AME_ARCHITECTURE `
             -PubspecPath build/release-source/pubspec.yaml -CargoManifestPath build/release-source/rust/Cargo.toml `
             -InstallerPath (Join-Path $staging $name) `
             -PortablePackagePath (Join-Path $staging (Split-Path $fullPackage -Leaf)) -OutputDirectory $staging
@@ -260,6 +277,13 @@ jobs:
           "update_manifest_sha256=$metadataHash" >> $env:GITHUB_OUTPUT
           "installer_name=$name" >> $env:GITHUB_OUTPUT
           "installer_sha256=$hash" >> $env:GITHUB_OUTPUT
+
+      - name: Verify native ARM64 installation and update handoff
+        if: inputs.architecture == 'arm64'
+        shell: pwsh
+        run: |
+          ./tool/acceptance_windows_msi_preview.ps1 -PackageDirectory build/release-installer -SourceCommit $env:AME_SOURCE_COMMIT
+          ./tool/quality_test_update_handoff.ps1 -Architecture arm64
 
       - name: Upload immutable ZIP and MSI
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

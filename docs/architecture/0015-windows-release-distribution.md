@@ -1,8 +1,8 @@
-# ADR 0015: Versioned Windows x64 portable distribution
+# ADR 0015: Versioned Windows distribution
 
 - Status: Accepted
 - Date: 2026-08-11
-- Last amended: 2026-11-25
+- Last amended: 2026-11-29
 
 ## Context
 
@@ -56,7 +56,7 @@ Use these stable identities:
 - portable entrypoint: `Cedarflake Ame.exe`;
 - Flutter application executable: `current/cedarflake_ame.exe` in the portable archive;
 - release tag: `v<semantic-version>`;
-- portable artifact: `Cedarflake-Ame-<tag>-windows-x64-portable.zip`;
+- portable artifact: `Cedarflake-Ame-<tag>-windows-<architecture>-portable.zip`;
 - archive root: `Cedarflake-Ame/`.
 
 The semantic version in the release tag, Flutter application manifest without its build suffix,
@@ -71,11 +71,13 @@ the executable's `FLUTTER_VERSION` resource. Startup diagnostics attach that ide
 Rust runtime or catalog cannot open. Reading it needs no platform request, catalog or startup wait.
 Package receipts use the matching manifest version, and release-note admission uses its tag.
 
-Tagged releases target Windows 11 x64. The [native preview workflow](../../.github/workflows/quality_windows_arm64.yml)
-provides experimental x64 and ARM64 MSIs and the ARM64 portable application. Each native runner checks
-the Release window and reads the catalog through its packaged Rust bridge. Both installers include
-architecture-matched CPU and DirectML engines, the broker and offline models. The ARM64 MSI also
-passes through fresh installation, repair and removal on a disposable Windows 11 client before upload.
+Tagged unsigned releases target Windows 11 x64 and ARM64. Both use the same immutable source tag
+and pinned complete Flutter SDK. The native ARM64 candidate runs on `windows-11-arm`, opens and
+closes the Release window, and reads the catalog through its packaged Rust bridge. The shared
+packager checks every PE against the selected architecture and includes matching CPU/DirectML
+engines, the broker and offline MSI models. ARM64 installation, repair, removal, update handoff
+and portable-engine checks run on that native Windows client before publication. The existing
+protected signing channel remains qualified for x64 only; signed ARM64 requests fail explicitly.
 
 A hosted `windows-2025` Windows Server runner supplies reproducible x64 build and release checks, but it does not
 replace the separately authorized Windows 11 client acceptance evidence.
@@ -96,10 +98,16 @@ candidate payload. The pinned engine carries the verified directory-rollback pat
 patch and executable hashes are recorded alongside package provenance. Packaging tools and their
 .NET host are build dependencies only.
 
-Each release also contains `CedarflakeAme-<semantic-version>-full.nupkg` and
-`ame-update-windows-x64.json`. Metadata binds both the full portable package and MSI to the same
-release identity, exact length and SHA-256. These four assets are validated and published together.
-The existing ARM64 preview remains a native quality bundle, without published update metadata.
+Each architecture publishes its MSI, ZIP, full portable update package and
+`ame-update-windows-<architecture>.json`. The x64 update package retains
+`CedarflakeAme-<semantic-version>-full.nupkg`; ARM64 uses
+`CedarflakeAme-<semantic-version>-arm64-full.nupkg` to avoid an attachment collision. Metadata binds
+the selected architecture, release identity, exact length and SHA-256. The default release request
+builds both architectures and requires both package gates before publication. Publication runs
+sequentially against one release and preserves all existing matching assets. An architecture-specific
+request may add missing packages to an already published tag without replacing its existing assets.
+`build_only` permits credential-free ARM64 branch qualification without publishing or signing authority;
+the existing x64 candidate gates remain restricted to `main`.
 
 Archive
 verification rejects an unexpected filename, entries outside the single archive root, traversal or
@@ -114,7 +122,7 @@ The same four libraries accompany each x64 CPU/GPU model runtime in its own dire
 the worker's restricted DLL search. Portable admission checks these copies against the application
 root's lengths and hashes while retaining the pinned engine manifest and exact directory contents.
 The native ARM64 engines import `msvcp140.dll`, `msvcp140_1.dll` and `vcruntime140.dll`.
-The ARM64 preview excludes the x64 `vcruntime140_1.dll` supplied for emulation.
+ARM64 packages exclude the x64 `vcruntime140_1.dll` supplied for emulation.
 This follows Flutter's [Windows deployment guidance](https://docs.flutter.dev/platform-integration/windows/building)
 and Microsoft's [redistributable-file terms](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files).
 The Visual Studio build operator must hold the applicable distribution rights; the binaries retain

@@ -23,6 +23,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'release_installer_payload.ps1')
 . (Join-Path $PSScriptRoot 'release_journal_broker_common.ps1')
 . (Join-Path $PSScriptRoot 'release_update_toolchain.ps1')
+. (Join-Path $PSScriptRoot 'release_update_manifest.ps1')
 . (Join-Path $PSScriptRoot 'release_portable_engine.ps1')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
@@ -39,13 +40,12 @@ if (-not $CandidateRoot -and -not $UnsignedEvidencePath -and $ReleaseRoot) {
         (Test-Path -LiteralPath (Join-Path $possible 'manifest.json') -PathType Leaf)) { $CandidateRoot = $possible }
 }
 if ($CandidateRoot) {
-    if ($Architecture -cne 'x64') { throw 'ARM64 packaging requires the native preview payload evidence' }
     if (-not $SourceCommit) {
         $SourceCommit = (Get-Content -LiteralPath (Join-Path $CandidateRoot 'manifest.json') -Raw -Encoding utf8 | ConvertFrom-Json).sourceCommit
     }
     $signingMode = if ($ExpectedBrokerPublisher) { 'signed' } else { 'unsigned' }
     $source = Get-AmeInstallerSource -CandidateRoot $CandidateRoot -Tag $Tag -SourceCommit $SourceCommit `
-        -SigningMode $signingMode -ExpectedBrokerPublisher $ExpectedBrokerPublisher
+        -SigningMode $signingMode -ExpectedBrokerPublisher $ExpectedBrokerPublisher -Architecture $Architecture
 } elseif ($ReleaseRoot -and $UnsignedEvidencePath) {
     if ($ExpectedBrokerPublisher) { throw 'Quality payload evidence only admits unsigned packages' }
     $source = Get-AmeInstallerSource -BundlePath $ReleaseRoot -UnsignedEvidencePath $UnsignedEvidencePath -Architecture $Architecture
@@ -66,7 +66,7 @@ if (-not $output.StartsWith((Join-Path $repository 'build') + '\', [StringCompar
 }
 Assert-AmeUnsignedBuildPath $output
 $archiveName = "Cedarflake-Ame-$Tag-windows-$Architecture-portable.zip"
-$fullName = if ($Architecture -ceq 'x64') { "CedarflakeAme-$version-full.nupkg" } else { "CedarflakeAme-$version-arm64-full.nupkg" }
+$fullName = Get-AmePortableUpdatePackageName -Version $version -Architecture $Architecture
 $archivePath = Join-Path $output $archiveName
 $fullPath = Join-Path $output $fullName
 $receiptPath = Join-Path $output 'portable-package.json'

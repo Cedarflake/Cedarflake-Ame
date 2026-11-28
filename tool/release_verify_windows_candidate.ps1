@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string]$CandidateRoot,
     [Parameter(Mandatory = $true)][string]$Tag,
     [Parameter(Mandatory = $true)][string]$SourceCommit,
+    [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64',
     [ValidateSet('unsigned', 'signed')][string]$SigningMode = 'unsigned',
     [string]$ExpectedBrokerPublisher = ''
 )
@@ -11,11 +12,13 @@ $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "release_journal_broker_common.ps1")
 . (Join-Path $PSScriptRoot "release_classification_runtime.ps1")
 . (Join-Path $PSScriptRoot "release_msvc_runtime.ps1")
+. (Join-Path $PSScriptRoot "quality_windows_pe_image.ps1")
 
 if (($SigningMode -ceq 'signed' -and [string]::IsNullOrWhiteSpace($ExpectedBrokerPublisher)) -or
     ($SigningMode -ceq 'unsigned' -and -not [string]::IsNullOrWhiteSpace($ExpectedBrokerPublisher))) {
     throw 'Candidate signing mode and publisher must agree'
 }
+Assert-AmeBrokerPublisherPolicy -ExpectedPublisher $ExpectedBrokerPublisher
 
 $root = [System.IO.Path]::GetFullPath($CandidateRoot)
 $payloadRoot = Join-Path $root "payload"
@@ -120,7 +123,7 @@ foreach ($file in $files) {
         throw "Unsigned candidate payload contains an unlisted file"
     }
     if ($file.Extension -in @(".exe", ".dll")) {
-        Assert-AmeBrokerMachineFacts -Machine (Get-AmeBrokerPeMachine -Path $file.FullName)
+        Assert-AmeWindowsPeImage -Path $file.FullName -Architecture $Architecture
     }
 }
 $requiredFiles = @(
@@ -132,7 +135,8 @@ $requiredFiles = @(
     "flutter_windows.dll",
     "data/app.so",
     "data/icudtl.dat"
-) + @(Get-AmeClassificationRuntimePayloadNames) + @(Get-AmeMsvcRuntimePayloadPaths)
+) + @(Get-AmeClassificationRuntimePayloadNames -Architecture $Architecture) +
+    @(Get-AmeMsvcRuntimePayloadPaths -Architecture $Architecture)
 foreach ($requiredFile in $requiredFiles) {
     if (-not $manifestPaths.Contains($requiredFile)) {
         throw "Unsigned candidate misses required runtime file: $requiredFile"
@@ -146,14 +150,16 @@ if (@($files | Where-Object {
 }
 foreach ($target in $fixedTargets) {
     $path = Join-Path $payloadRoot $target
-    Assert-AmeBrokerPayload -Path $path -ExpectedPublisher $ExpectedBrokerPublisher | Out-Null
+    $signature = Get-AuthenticodeSignature -LiteralPath $path
     if ($SigningMode -ceq 'unsigned') {
-        $signature = Get-AuthenticodeSignature -LiteralPath $path
         if ($signature.Status -ne [System.Management.Automation.SignatureStatus]::NotSigned) {
             throw "Unsigned candidate executable unexpectedly carries a signature: $target"
         }
+    } else {
+        $publisher = if ($null -eq $signature.SignerCertificate) { $null } else { $signature.SignerCertificate.Subject }
+        Assert-AmeBrokerSignatureFacts -Status ([string]$signature.Status) -SignerSubject $publisher `
+            -ExpectedPublisher $ExpectedBrokerPublisher
     }
 }
-Assert-AmeBrokerBinary -Path (Join-Path $payloadRoot $fixedTargets[1]) `
-    -ExpectedPublisher $ExpectedBrokerPublisher | Out-Null
+Get-AmeBrokerProtocolFacts -Path (Join-Path $payloadRoot $fixedTargets[1]) | Out-Null
 Write-Output "${SigningMode}_candidate_verified"

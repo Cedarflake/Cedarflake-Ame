@@ -3,6 +3,9 @@ name: Release / Publish Windows
 on:
   workflow_call:
     inputs:
+      architecture:
+        default: x64
+        type: string
       release_tag:
         required: true
         type: string
@@ -51,6 +54,7 @@ jobs:
       contents: write
       actions: read
     env:
+      AME_ARCHITECTURE: ${{ inputs.architecture }}
       AME_ARCHIVE_NAME: ${{ inputs.archive_name }}
       AME_ARCHIVE_SHA256: ${{ inputs.archive_sha256 }}
       AME_INSTALLER_NAME: ${{ inputs.installer_name }}
@@ -73,16 +77,19 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if ($env:AME_SOURCE_COMMIT -cnotmatch '^[0-9a-f]{40}$' -or
+          if ($env:AME_ARCHITECTURE -cnotin @('x64', 'arm64') -or
+              $env:AME_SOURCE_COMMIT -cnotmatch '^[0-9a-f]{40}$' -or
               $env:AME_ARCHIVE_SHA256 -cnotmatch '^[0-9a-f]{64}$' -or
               $env:AME_INSTALLER_SHA256 -cnotmatch '^[0-9a-f]{64}$' -or
-              $env:AME_ARCHIVE_NAME -cne "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-x64-portable.zip" -or
-              $env:AME_INSTALLER_NAME -cne "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-x64.msi") {
+              $env:AME_ARCHIVE_NAME -cne "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-$env:AME_ARCHITECTURE-portable.zip" -or
+              $env:AME_INSTALLER_NAME -cne "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-$env:AME_ARCHITECTURE.msi") {
             throw 'Publication package identities are invalid'
           }
           $items = @(Get-ChildItem -LiteralPath 'build/publish' -Force)
-          $packageName = "CedarflakeAme-$($env:AME_RELEASE_TAG.Substring(1))-full.nupkg"
-          $expected = @($env:AME_ARCHIVE_NAME, $env:AME_INSTALLER_NAME, $packageName, 'ame-update-windows-x64.json')
+          $packageSuffix = if ($env:AME_ARCHITECTURE -ceq 'arm64') { '-arm64' } else { '' }
+          $packageName = "CedarflakeAme-$($env:AME_RELEASE_TAG.Substring(1))$packageSuffix-full.nupkg"
+          $metadataName = "ame-update-windows-$env:AME_ARCHITECTURE.json"
+          $expected = @($env:AME_ARCHIVE_NAME, $env:AME_INSTALLER_NAME, $packageName, $metadataName)
           if ($items.Count -ne 4) { throw 'Publication requires ZIP, MSI, update package and metadata' }
           foreach ($item in $items) {
             if ($item.PSIsContainer -or $expected -cnotcontains $item.Name -or
@@ -90,14 +97,14 @@ jobs:
               throw 'Publication artifact contains an unexpected entry'
             }
           }
-          $metadataPath = Join-Path $PWD 'build/publish/ame-update-windows-x64.json'
+          $metadataPath = Join-Path $PWD "build/publish/$metadataName"
           if ((Get-Item -LiteralPath $metadataPath).Length -gt 16384 -or
               $env:AME_UPDATE_MANIFEST_SHA256 -cnotmatch '^[0-9a-f]{64}$' -or
               (Get-FileHash -LiteralPath $metadataPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:AME_UPDATE_MANIFEST_SHA256) {
             throw 'Update metadata differs from the verified package provenance'
           }
           $metadata = Get-Content -LiteralPath $metadataPath -Raw -Encoding utf8 | ConvertFrom-Json
-          if ($metadata.schema -ne 1 -or $metadata.architecture -cne 'x64' -or
+          if ($metadata.schema -ne 1 -or $metadata.architecture -cne $env:AME_ARCHITECTURE -or
               $metadata.version -cne $env:AME_RELEASE_TAG.Substring(1) -or
               $metadata.build -lt 1 -or $metadata.build -gt 65535 -or
               $metadata.installed.file_name -cne $env:AME_INSTALLER_NAME -or
@@ -250,11 +257,12 @@ jobs:
             return [pscustomobject]@{ Create = $false; Draft = $release.draft; Missing = $missing }
           }
 
-          $metadata = Get-Content -LiteralPath 'build/publish/ame-update-windows-x64.json' -Raw -Encoding utf8 | ConvertFrom-Json
+          $metadataName = "ame-update-windows-$env:AME_ARCHITECTURE.json"
+          $metadata = Get-Content -LiteralPath "build/publish/$metadataName" -Raw -Encoding utf8 | ConvertFrom-Json
           $artifacts = @(
             [pscustomobject]@{ Name = $env:AME_ARCHIVE_NAME; Sha256 = $env:AME_ARCHIVE_SHA256 }
             [pscustomobject]@{ Name = $env:AME_INSTALLER_NAME; Sha256 = $env:AME_INSTALLER_SHA256 }
-            [pscustomobject]@{ Name = 'ame-update-windows-x64.json'; Sha256 = $env:AME_UPDATE_MANIFEST_SHA256 }
+            [pscustomobject]@{ Name = $metadataName; Sha256 = $env:AME_UPDATE_MANIFEST_SHA256 }
             [pscustomobject]@{ Name = $metadata.portable.file_name; Sha256 = $metadata.portable.sha256 }
           )
           foreach ($artifact in $artifacts) {

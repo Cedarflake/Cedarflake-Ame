@@ -1,5 +1,8 @@
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$PackageDirectory)
+param(
+    [Parameter(Mandatory)][string]$PackageDirectory,
+    [string]$SourceCommit = $env:GITHUB_SHA
+)
 
 $ErrorActionPreference = 'Stop'
 if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
@@ -11,7 +14,8 @@ $receipt = Get-Content -LiteralPath (Join-Path $output 'package.json') -Raw -Enc
 $arch = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
 $msi = Join-Path $output "Cedarflake-Ame-$($receipt.releaseTag)-windows-$arch.msi"
 if ($receipt.payload.machine -cne "windows-$arch" -or $receipt.databasePolicy -cne 'passed' -or
-    $receipt.sourceCommit -cne $env:GITHUB_SHA -or $receipt.dirtyWorktree -ne $false -or
+    $SourceCommit -cnotmatch '^[0-9a-f]{40}$' -or
+    $receipt.sourceCommit -cne $SourceCommit -or $receipt.dirtyWorktree -ne $false -or
     (Get-FileHash -LiteralPath $msi).Hash -cne $receipt.packageSha256) {
     throw 'MSI differs from the verified native preview'
 }

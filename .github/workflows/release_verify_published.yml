@@ -6,6 +6,9 @@ on:
       - published
   workflow_call:
     inputs:
+      architecture:
+        default: x64
+        type: string
       release_tag:
         description: Published v-prefixed tag to verify
         required: true
@@ -31,6 +34,11 @@ on:
         type: string
   workflow_dispatch:
     inputs:
+      architecture:
+        description: Package architecture
+        default: x64
+        type: choice
+        options: [x64, arm64]
       release_tag:
         description: Published v-prefixed tag to verify
         required: true
@@ -53,17 +61,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-published-${{ inputs.release_tag || github.event.release.tag_name }}
+  group: release-published-${{ inputs.release_tag || github.event.release.tag_name }}-${{ inputs.architecture || 'x64' }}
   cancel-in-progress: false
 
 jobs:
   release_windows:
     name: Windows Published ZIP and MSI
-    runs-on: windows-2025
+    runs-on: ${{ inputs.architecture == 'arm64' && 'windows-11-arm' || 'windows-2025' }}
     timeout-minutes: 15
     permissions:
       contents: read
     env:
+      AME_ARCHITECTURE: ${{ inputs.architecture || 'x64' }}
       AME_EXPECTED_PUBLISHER: ${{ inputs.expected_broker_publisher || vars.AME_WINDOWS_EXPECTED_PUBLISHER }}
       AME_RELEASE_SIGNING_MODE: ${{ inputs.release_signing_mode || vars.AME_WINDOWS_RELEASE_SIGNING_MODE || 'unsigned' }}
       AME_RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
@@ -75,6 +84,7 @@ jobs:
       - name: Validate published-verification request
         shell: pwsh
         run: |
+          if ($env:AME_ARCHITECTURE -cnotin @('x64', 'arm64')) { throw 'Unsupported published architecture' }
           $preReleaseIdentifier = (
             '(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)'
           )
@@ -133,16 +143,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $artifactName = "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-x64-portable.zip"
-          $installerName = "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-x64.msi"
+          $artifactName = "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-$env:AME_ARCHITECTURE-portable.zip"
+          $installerName = "Cedarflake-Ame-$env:AME_RELEASE_TAG-windows-$env:AME_ARCHITECTURE.msi"
+          $packageSuffix = if ($env:AME_ARCHITECTURE -ceq 'arm64') { '-arm64' } else { '' }
           $artifactDirectory = Join-Path $PWD "build\published-release"
           New-Item -ItemType Directory -Path $artifactDirectory -Force | Out-Null
           gh release download $env:AME_RELEASE_TAG `
             --repo $env:GITHUB_REPOSITORY `
             --pattern $artifactName `
             --pattern $installerName `
-            --pattern "CedarflakeAme-$($env:AME_RELEASE_TAG.Substring(1))-full.nupkg" `
-            --pattern 'ame-update-windows-x64.json' `
+            --pattern "CedarflakeAme-$($env:AME_RELEASE_TAG.Substring(1))$packageSuffix-full.nupkg" `
+            --pattern "ame-update-windows-$env:AME_ARCHITECTURE.json" `
             --dir $artifactDirectory
           if ($LASTEXITCODE -ne 0) {
             throw "Published ZIP and MSI download failed"
@@ -155,6 +166,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Trusted package verifier is unavailable' }
           . ([scriptblock]::Create(($verifier -join "`n")))
           Assert-AmePublishedPackages -Release $release -Tag $env:AME_RELEASE_TAG `
+            -Architecture $env:AME_ARCHITECTURE `
             -Directory $artifactDirectory -ExpectedArchiveSha256 $env:AME_ARCHIVE_SHA256 `
             -ExpectedInstallerSha256 $env:AME_INSTALLER_SHA256 `
             -ExpectedUpdateManifestSha256 $env:AME_UPDATE_MANIFEST_SHA256
@@ -167,10 +179,12 @@ jobs:
           if ($env:AME_RELEASE_SIGNING_MODE -ceq "unsigned") {
             ./tool/release_verify_portable_unsigned.ps1 `
               -ArchivePath $env:AME_PORTABLE_ARCHIVE `
-              -Tag $env:AME_RELEASE_TAG
+              -Tag $env:AME_RELEASE_TAG `
+              -Architecture $env:AME_ARCHITECTURE
           } else {
             ./tool/release_verify_portable_signatures.ps1 `
               -ArchivePath $env:AME_PORTABLE_ARCHIVE `
               -Tag $env:AME_RELEASE_TAG `
-              -ExpectedBrokerPublisher $env:AME_EXPECTED_PUBLISHER
+              -ExpectedBrokerPublisher $env:AME_EXPECTED_PUBLISHER `
+              -Architecture $env:AME_ARCHITECTURE
           }

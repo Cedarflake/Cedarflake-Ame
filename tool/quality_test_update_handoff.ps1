@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$CMakePath)
+param([string]$CMakePath, [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64')
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
@@ -14,8 +14,8 @@ if (-not $CMakePath) {
 $tools = Get-AmeWindowsRunnerTools -RepositoryRoot $repository -CMakePath $CMakePath
 $lock = Enter-AmeRepositoryToolLock
 try {
-    $output = Join-Path $repository 'build/test/derived/update-handoff'
-    Invoke-AmeChecked $tools.CMake @('-S', (Join-Path $repository 'windows/updater'), '-B', $output, '-A', 'x64')
+    $output = Join-Path $repository "build/test/derived/update-handoff-$Architecture"
+    Invoke-AmeChecked $tools.CMake @('-S', (Join-Path $repository 'windows/updater'), '-B', $output, '-A', $Architecture)
     Invoke-AmeChecked $tools.CMake @('--build', $output, '--config', 'Release', '--target', 'cedarflake_ame_update', 'ame_update_handoff_test')
     Invoke-AmeAcceptanceScratch -Name 'update-handoff' -Action {
         param($scratch)

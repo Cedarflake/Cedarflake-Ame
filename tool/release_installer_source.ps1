@@ -7,7 +7,7 @@ function Get-AmeInstallerSource {
     param(
         [Parameter(Mandatory = $true, ParameterSetName = 'Quality')][string]$BundlePath,
         [Parameter(Mandatory = $true, ParameterSetName = 'Quality')][string]$UnsignedEvidencePath,
-        [Parameter(ParameterSetName = 'Quality')][ValidateSet('x64', 'arm64')][string]$Architecture = 'x64',
+        [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64',
         [Parameter(Mandatory = $true, ParameterSetName = 'Candidate')][string]$CandidateRoot,
         [Parameter(Mandatory = $true, ParameterSetName = 'Candidate')][string]$Tag,
         [Parameter(Mandatory = $true, ParameterSetName = 'Candidate')][string]$SourceCommit,
@@ -18,7 +18,7 @@ function Get-AmeInstallerSource {
     if ($PSCmdlet.ParameterSetName -ceq 'Candidate') {
         Assert-AmeUnsignedBuildPath $CandidateRoot
         & (Join-Path $PSScriptRoot 'release_verify_windows_candidate.ps1') `
-            -CandidateRoot $CandidateRoot -Tag $Tag -SourceCommit $SourceCommit `
+            -CandidateRoot $CandidateRoot -Tag $Tag -SourceCommit $SourceCommit -Architecture $Architecture `
             -SigningMode $SigningMode -ExpectedBrokerPublisher $ExpectedBrokerPublisher | Out-Host
         $manifest = Get-Content -LiteralPath (Join-Path $CandidateRoot 'manifest.json') `
             -Raw -Encoding utf8 | ConvertFrom-Json

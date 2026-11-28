@@ -44,6 +44,13 @@ candidate gates and downloaded packages passed their owning checks. The
 
 ## Current execution queue
 
+### ARM64 release distribution
+
+Connect the native ARM64 build to versioned MSI, portable ZIP and update-package publication.
+Use the same tagged application source and pinned SDK as x64, retain native installation and
+runtime checks, and verify architecture-specific update metadata before publication. Native
+package qualification is in progress; the published Beta 1 currently contains x64 assets.
+
 ### Microsoft Store distribution
 
 MSIX packaging and Store-managed updates are implemented; see the

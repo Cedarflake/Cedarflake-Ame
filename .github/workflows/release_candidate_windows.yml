@@ -3,6 +3,16 @@ name: Release / Candidate Windows
 on:
   workflow_dispatch:
     inputs:
+      architectures:
+        description: Architectures to build and publish
+        required: true
+        default: all
+        type: choice
+        options: [all, x64, arm64]
+      build_only:
+        description: Build and verify packages without publishing
+        default: false
+        type: boolean
       release_tag:
         description: Existing v-prefixed tag to verify and publish
         required: true
@@ -34,7 +44,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-candidate-${{ inputs.release_tag }}-${{ inputs.validate_only && github.ref || 'publish' }}
+  group: release-candidate-${{ inputs.release_tag }}-${{ (inputs.validate_only || inputs.build_only) && github.ref || 'publish' }}
   cancel-in-progress: false
 
 jobs:
@@ -59,6 +69,8 @@ jobs:
           AME_RELEASE_TAG: ${{ inputs.release_tag }}
           AME_WORKFLOW_COMMIT: ${{ github.workflow_sha }}
           AME_VALIDATE_ONLY: ${{ inputs.validate_only }}
+          AME_BUILD_ONLY: ${{ inputs.build_only }}
+          AME_ARCHITECTURES: ${{ inputs.architectures }}
         run: |
           $ErrorActionPreference = "Stop"
           $preReleaseIdentifier = (
@@ -72,7 +84,7 @@ jobs:
           )
           if (
             $env:AME_EVENT_NAME -cne "workflow_dispatch" -or
-            ($env:AME_REF -cne "refs/heads/main" -and $env:AME_VALIDATE_ONLY -cne 'true')
+            ($env:AME_REF -cne "refs/heads/main" -and $env:AME_VALIDATE_ONLY -cne 'true' -and $env:AME_BUILD_ONLY -cne 'true')
           ) {
             throw "Release publication must be dispatched from main"
           }
@@ -88,6 +100,14 @@ jobs:
           }
           if ($env:AME_RELEASE_SIGNING_MODE -cnotin @("unsigned", "signed")) {
             throw "Unsupported Windows release signing mode"
+          }
+          if ($env:AME_ARCHITECTURES -cnotin @('all', 'x64', 'arm64')) { throw 'Unsupported release architectures' }
+          if ($env:AME_REF -cne 'refs/heads/main' -and $env:AME_BUILD_ONLY -ceq 'true' -and
+              $env:AME_ARCHITECTURES -cne 'arm64') {
+            throw 'Branch build-only qualification supports ARM64; x64 candidate gates require main'
+          }
+          if ($env:AME_RELEASE_SIGNING_MODE -ceq 'signed' -and $env:AME_ARCHITECTURES -cne 'x64') {
+            throw 'Protected signing is currently qualified only for x64; ARM64 uses unsigned distribution'
           }
           if (
             $env:AME_RELEASE_SIGNING_MODE -ceq "signed" -and
@@ -160,7 +180,7 @@ jobs:
   release_windows:
     name: Windows Candidate Gate
     needs: [release_request, release_prepare]
-    if: ${{ !inputs.validate_only && needs.release_prepare.outputs.mode == 'fresh' }}
+    if: ${{ !inputs.validate_only && inputs.architectures != 'arm64' && needs.release_prepare.outputs.mode == 'fresh' }}
     permissions:
       contents: read
     uses: ./.github/workflows/quality_gate_windows.yml
@@ -178,7 +198,7 @@ jobs:
       - release_prepare
       - release_windows
     if: >-
-      ${{ !cancelled() && !inputs.validate_only && needs.release_prepare.result == 'success' &&
+      ${{ !cancelled() && !inputs.validate_only && inputs.architectures != 'arm64' && needs.release_prepare.result == 'success' &&
           (needs.release_prepare.outputs.mode == 'candidate' ||
            (needs.release_prepare.outputs.mode == 'fresh' && needs.release_windows.result == 'success')) }}
     permissions:
@@ -203,9 +223,11 @@ jobs:
       - release_prepare
       - release_windows
       - package_windows
+      - package_arm64
     if: >-
-      ${{ !cancelled() && !inputs.validate_only && github.ref == 'refs/heads/main' &&
+      ${{ !cancelled() && !inputs.validate_only && !inputs.build_only && inputs.architectures != 'arm64' && github.ref == 'refs/heads/main' &&
           needs.release_prepare.result == 'success' &&
+          (inputs.architectures == 'x64' || needs.package_arm64.result == 'success') &&
           (needs.release_prepare.outputs.mode == 'packages' || needs.package_windows.result == 'success') }}
     permissions:
       contents: write
@@ -221,8 +243,74 @@ jobs:
       archive_name: ${{ needs.package_windows.outputs.archive_name || needs.release_prepare.outputs.archive_name }}
       archive_sha256: ${{ needs.package_windows.outputs.archive_sha256 || needs.release_prepare.outputs.archive_sha256 }}
       installer_name: ${{ needs.package_windows.outputs.installer_name || needs.release_prepare.outputs.installer_name }}
-      update_manifest_sha256: ${{ needs.package_windows.outputs.update_manifest_sha256 || needs.release_prepare.outputs.update_manifest_sha256 }}
       installer_sha256: ${{ needs.package_windows.outputs.installer_sha256 || needs.release_prepare.outputs.installer_sha256 }}
+      update_manifest_sha256: ${{ needs.package_windows.outputs.update_manifest_sha256 || needs.release_prepare.outputs.update_manifest_sha256 }}
+
+  native_arm64:
+    name: ARM64 Candidate Gate
+    needs: [release_request, release_prepare]
+    if: ${{ !inputs.validate_only && inputs.architectures != 'x64' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release_native_arm64.yml
+    with:
+      release_tag: ${{ inputs.release_tag }}
+      source_commit: ${{ needs.release_prepare.outputs.source_commit }}
+      trusted_workflow_commit: ${{ needs.release_request.outputs.trusted_workflow_commit }}
+
+  package_arm64:
+    name: ARM64 Packages
+    needs: [release_request, release_prepare, native_arm64]
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/release_package_windows.yml
+    with:
+      architecture: arm64
+      cmake_generator: ${{ needs.native_arm64.outputs.cmake_generator }}
+      release_tag: ${{ inputs.release_tag }}
+      source_commit: ${{ needs.release_prepare.outputs.source_commit }}
+      trusted_workflow_commit: ${{ needs.release_request.outputs.trusted_workflow_commit }}
+      verified_bundle_artifact: ${{ needs.native_arm64.outputs.verified_bundle_artifact }}
+      release_signing_mode: unsigned
+
+  publish_arm64:
+    name: Publish ARM64 Packages
+    needs: [release_request, release_prepare, package_arm64, publish_windows]
+    if: >-
+      ${{ !cancelled() && !inputs.validate_only && !inputs.build_only && github.ref == 'refs/heads/main' &&
+          needs.package_arm64.result == 'success' &&
+          (inputs.architectures == 'arm64' || needs.publish_windows.result == 'success') }}
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/release_publish_windows.yml
+    with:
+      architecture: arm64
+      release_tag: ${{ inputs.release_tag }}
+      source_commit: ${{ needs.release_prepare.outputs.source_commit }}
+      trusted_workflow_commit: ${{ needs.release_request.outputs.trusted_workflow_commit }}
+      package_artifact: ${{ needs.package_arm64.outputs.package_artifact }}
+      archive_name: ${{ needs.package_arm64.outputs.archive_name }}
+      archive_sha256: ${{ needs.package_arm64.outputs.archive_sha256 }}
+      installer_name: ${{ needs.package_arm64.outputs.installer_name }}
+      installer_sha256: ${{ needs.package_arm64.outputs.installer_sha256 }}
+      update_manifest_sha256: ${{ needs.package_arm64.outputs.update_manifest_sha256 }}
+
+  verify_published_arm64:
+    name: Published ARM64 Verification
+    needs: [package_arm64, publish_arm64]
+    if: ${{ !cancelled() && needs.publish_arm64.result == 'success' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release_verify_published.yml
+    with:
+      architecture: arm64
+      release_tag: ${{ inputs.release_tag }}
+      release_signing_mode: unsigned
+      archive_sha256: ${{ needs.package_arm64.outputs.archive_sha256 }}
+      installer_sha256: ${{ needs.package_arm64.outputs.installer_sha256 }}
+      update_manifest_sha256: ${{ needs.package_arm64.outputs.update_manifest_sha256 }}
 
   verify_published:
     name: Published Release Verification
