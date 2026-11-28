@@ -44,6 +44,7 @@ function Assert-AmeHostedExtendedContract {
     }
     $releaseSynthetic = Get-AmeHostedJobSource $Gate "release_synthetic_windows"
     if (-not $releaseSynthetic.Contains('checkout_ref: ${{ needs.release_unsigned_windows.outputs.source_commit }}') -or
+        -not $releaseSynthetic.Contains('tooling_ref: ${{ inputs.trusted_workflow_commit }}') -or
         -not $releaseSynthetic.Contains('uses: ./.github/workflows/quality_gate_synthetic_windows.yml')) {
         throw "Release workloads must cover the candidate's immutable source"
     }
@@ -83,9 +84,32 @@ function Assert-AmeHostedExtendedContract {
     if (($cases -join ",") -cne "jpeg,media,publication,scan,usn") {
         throw "Hosted synthetic coverage must contain exactly jpeg, media, publication, scan, and usn"
     }
+    $build = Get-AmeHostedJobSource $Synthetic "build"
     foreach ($required in @(
-        "      fail-fast: false", "    timeout-minutes: 45", "  contents: read",
-        '        run: ./tool/performance_run_synthetic.ps1 -Case $env:AME_SYNTHETIC_CASE',
+        "    timeout-minutes: 45", "./tool/performance_build_synthetic.ps1", "-BuildJobs 2",
+        'ref: ${{ inputs.tooling_ref || github.sha }}',
+        'ref: ${{ inputs.checkout_ref || github.sha }}',
+        'manifest_sha256: ${{ steps.build.outputs.manifest_sha256 }}'
+    )) {
+        if (-not $build.Contains($required)) { throw "Synthetic compilation admission is incomplete" }
+    }
+    $workload = Get-AmeHostedJobSource $Synthetic "synthetic"
+    foreach ($required in @(
+        "    needs: build", "    timeout-minutes: 20",
+        'name: ${{ needs.build.outputs.artifact_name }}',
+        'ref: ${{ needs.build.outputs.source_commit }}',
+        'ref: ${{ needs.build.outputs.tooling_commit }}',
+        'AME_MANIFEST_SHA256: ${{ needs.build.outputs.manifest_sha256 }}',
+        '-ManifestSha256 $env:AME_MANIFEST_SHA256', '-ArtifactDirectory'
+    )) {
+        if (-not $workload.Contains($required)) { throw "Synthetic workloads must consume the bound build artifact" }
+    }
+    if ($workload.Contains("performance_build_synthetic.ps1")) {
+        throw "Synthetic workload workers cannot compile the shared executable again"
+    }
+    foreach ($required in @(
+        "      fail-fast: false", "  contents: read",
+        './tool/performance_run_synthetic.ps1 -Case $env:AME_SYNTHETIC_CASE',
         "        if: always()", "          if-no-files-found: error"
     )) {
         if (-not $Synthetic.Contains($required)) {
@@ -136,6 +160,11 @@ foreach ($mutation in @(
     @{ Gate = $gate; Synthetic = $synthetic.Replace("          - case: publication", "          - case: skipped") },
     @{ Gate = $gate; Synthetic = $synthetic.Replace("          - case: publication", "          - case: jpeg") },
     @{ Gate = $gate; Synthetic = $synthetic.Replace("      fail-fast: false", "      fail-fast: true") },
+    @{ Gate = $gate; Synthetic = $synthetic.Replace("    needs: build", "") },
+    @{ Gate = $gate; Synthetic = $synthetic.Replace('-ManifestSha256 $env:AME_MANIFEST_SHA256', '') },
+    @{ Gate = $gate; Synthetic = $synthetic.Replace('ref: ${{ needs.build.outputs.source_commit }}', 'ref: main') },
+    @{ Gate = $gate; Synthetic = $synthetic.Replace('name: ${{ needs.build.outputs.artifact_name }}', 'name: unrelated') },
+    @{ Gate = $gate.Replace('tooling_ref: ${{ inputs.trusted_workflow_commit }}', 'tooling_ref: main'); Synthetic = $synthetic },
     @{ Gate = $gate; Synthetic = $synthetic + "`ncontinue-on-error: true`n" }
 )) {
     $rejected = $false

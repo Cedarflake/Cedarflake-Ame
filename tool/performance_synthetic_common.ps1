@@ -5,7 +5,8 @@ Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot "performance_synthetic_publication.ps1")
 
 function Get-AmeSyntheticBuildArguments {
-    @("test", "--locked", "--manifest-path", "rust/Cargo.toml", "--release", "--lib", "--all-features", "--jobs", "1", "--no-run", "--message-format=json")
+    param([ValidateRange(1, 2)] [int]$Jobs = 1)
+    @("test", "--locked", "--manifest-path", "rust/Cargo.toml", "--release", "--lib", "--all-features", "--jobs", [string]$Jobs, "--no-run", "--message-format=json")
 }
 
 function Test-AmeSyntheticPlatform {

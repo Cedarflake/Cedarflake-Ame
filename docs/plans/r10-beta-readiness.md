@@ -146,6 +146,11 @@ integration, synthetic workloads and the existing release-candidate build once f
 Investigate failures at their owner; do not reduce checks to obtain a release or restart all work
 after an unrelated notes/publisher repair.
 
+The selected `v0.1.0-beta.1` tag remains immutable while the synthetic CI owner is repaired on
+`codex/ci-synthetic-build`: compile its five workloads once, bind the artifact to source and tooling,
+then execute cases independently with their existing assertions and resource limits. Qualify the
+new workflow before resuming release construction; retain completed application acceptance.
+
 Prepare `docs/releases/v0.1.0-beta.1.md` with changes since Alpha 3, including R9 and viewer copying,
 upgrade instructions and remaining accepted limits. Publish an unsigned GitHub prerelease with both
 MSI and portable ZIP from one verified candidate. Retain the current model payload differences,

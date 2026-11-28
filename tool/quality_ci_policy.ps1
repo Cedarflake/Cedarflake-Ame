@@ -14,6 +14,14 @@ function Get-AmeCiPolicy {
         }
     }
 
+    foreach ($path in $ChangedPaths) {
+        $normalized = $path.Replace('\', '/')
+        if ($normalized -ceq '.github/workflows/quality_gate_synthetic_windows.yml' -or
+            $normalized -cmatch '^tool/performance_(build_synthetic|run_synthetic|synthetic_[^/]+)\.ps1$') {
+            return [pscustomobject]@{ Mode = "daily"; Extended = $true }
+        }
+    }
+
     # Known release tooling and presentation/documentation edits have scoped
     # checks. Unknown owners retain full regression, including deletions/renames.
     $documentationOnly = $true

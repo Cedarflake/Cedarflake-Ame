@@ -2,7 +2,7 @@
 
 Status: canonical active delivery plan
 
-Last planning update: 2026-11-28
+Last planning update: 2026-11-29
 
 Ame is a local-first Windows photo library for everyday browsing, intelligent search,
 automatic classification, and duplicate cleanup.
@@ -37,11 +37,11 @@ Use the [R10 execution plan](plans/r10-beta-readiness.md) for the remaining cand
 | R10-02 / R10b | Bounded resources and interruption recovery | Complete; [evidence](acceptance/r10-resource-recovery.md) |
 | R10-03 / R10c | Installation, upgrade and version identity | Complete; [evidence](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/r10-upgrade-compatibility.md) |
 | <a id="diagnostics-and-recovery-guidance"></a>R10-04 | Local diagnostics and failure recovery | Complete; [evidence](acceptance/r10-diagnostics.md) |
-| R10-05 | Qualify and publish `v0.1.0-beta.1` | SDK adoption and branch checks complete; release-candidate gates, packages and publication pending |
+| R10-05 | Qualify and publish `v0.1.0-beta.1` | SDK integrated and candidate tagged; synthetic compilation timeout blocks publication |
 
 <a id="beta-candidate-and-publication"></a>
 
-Candidate preparation continues on `codex/r10-beta-candidate` with
+The candidate is fixed at `v0.1.0-beta.1` with
 [draft release notes](releases/v0.1.0-beta.1.md). Local Windows GIF playback and viewer checks passed
 with the complete Flutter SDK at `06f1c243`, now selected for the Beta toolchain. The
 [execution plan](plans/r10-beta-readiness.md#r10-05--beta-candidate-and-publication) owns the remaining
@@ -52,7 +52,8 @@ records the adopted SDK's local Release and hosted branch results.
 
 Next steps:
 
-1. Select the Beta candidate and resolve any blocking defect affecting normal use.
+1. On `codex/ci-synthetic-build`, replace repeated synthetic compilation with one bounded build and
+   verified artifact handoff, then qualify the unchanged candidate through the repaired workflow.
 2. Complete the applicable candidate gates and prepare the MSI, portable ZIP and release notes
    from the same verified revision.
 3. Prepare the Store MSIX upload package with the Beta, then publish through the separately

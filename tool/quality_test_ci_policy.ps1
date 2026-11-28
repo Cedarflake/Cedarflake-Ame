@@ -41,6 +41,16 @@ foreach ($path in @(
 if ((Get-AmeCiPolicy -ChangedPaths @()).Mode -ne "daily") {
     throw "An unavailable change range cannot select quick checks"
 }
+foreach ($path in @(
+    '.github/workflows/quality_gate_synthetic_windows.yml',
+    'tool/performance_build_synthetic.ps1', 'tool/performance_run_synthetic.ps1',
+    'tool/performance_synthetic_build.ps1', 'tool/performance_synthetic_worker.ps1'
+)) {
+    $policy = Get-AmeCiPolicy -ChangedPaths @('README.md', $path)
+    if ($policy.Mode -cne 'daily' -or -not $policy.Extended) {
+        throw 'Synthetic execution changes must exercise the hosted artifact handoff and workloads'
+    }
+}
 foreach ($request in @("full", "extended")) {
     $policy = Get-AmeCiPolicy -ChangedPaths @("README.md") -Requested $request
     if ($policy.Mode -ne "daily" -or $policy.Extended -ne ($request -eq "extended")) {

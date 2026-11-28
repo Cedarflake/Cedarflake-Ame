@@ -8,13 +8,80 @@ on:
         required: false
         default: ""
         type: string
+      tooling_ref:
+        description: Immutable commit owning the workflow and synthetic harness
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
 
 jobs:
+  build:
+    name: Synthetic / Compile Workloads
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      CI: "true"
+    outputs:
+      artifact_name: ${{ steps.build.outputs.artifact_name }}
+      manifest_sha256: ${{ steps.build.outputs.manifest_sha256 }}
+      source_commit: ${{ steps.build.outputs.source_commit }}
+      tooling_commit: ${{ steps.build.outputs.tooling_commit }}
+    steps:
+      - name: Check out trusted workflow tooling
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ inputs.tooling_ref || github.sha }}
+
+      - name: Check out application source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.checkout_ref || github.sha }}
+          path: source
+
+      - name: Compile exact workload executable once
+        id: build
+        shell: pwsh
+        env:
+          AME_TOOLING_COMMIT: ${{ inputs.tooling_ref || github.sha }}
+        run: |
+          $source = git -C source rev-parse --verify HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Could not resolve synthetic source" }
+          ./tool/performance_build_synthetic.ps1 -SourceRoot "$PWD/source" `
+            -SourceCommit $source -ToolingCommit $env:AME_TOOLING_COMMIT `
+            -ArtifactDirectory "$PWD/.dart_tool/synthetic-binary" -BuildJobs 2
+          "artifact_name=synthetic-executable-${{ github.run_id }}-${{ github.run_attempt }}" >> $env:GITHUB_OUTPUT
+
+      - name: Preserve immutable workload executable
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ${{ steps.build.outputs.artifact_name }}
+          path: .dart_tool/synthetic-binary/*
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Preserve compilation evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: synthetic-build-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .dart_tool/performance_synthetic/*/*.json
+            .dart_tool/performance_synthetic/*/*.stdout.log
+            .dart_tool/performance_synthetic/*/*.stderr.log
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
   synthetic:
     name: Synthetic / ${{ matrix.label }}
+    needs: build
     strategy:
       fail-fast: false
       matrix:
@@ -30,21 +97,42 @@ jobs:
           - case: publication
             label: Fifty Thousand Identity Publication
     runs-on: windows-2025
-    timeout-minutes: 45
+    timeout-minutes: 20
     env:
       CI: "true"
     steps:
-      - name: Check out repository
+      - name: Check out verified workflow tooling
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-          ref: ${{ inputs.checkout_ref || github.sha }}
+          fetch-depth: 0
+          ref: ${{ needs.build.outputs.tooling_commit }}
+
+      - name: Check out verified application source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          ref: ${{ needs.build.outputs.source_commit }}
+          path: source
+
+      - name: Download this build's workload executable
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: ${{ needs.build.outputs.artifact_name }}
+          path: .dart_tool/synthetic-binary
 
       - name: Run exact synthetic workload
         shell: pwsh
         env:
           AME_SYNTHETIC_CASE: ${{ matrix.case }}
-        run: ./tool/performance_run_synthetic.ps1 -Case $env:AME_SYNTHETIC_CASE
+          AME_SOURCE_COMMIT: ${{ needs.build.outputs.source_commit }}
+          AME_TOOLING_COMMIT: ${{ needs.build.outputs.tooling_commit }}
+          AME_MANIFEST_SHA256: ${{ needs.build.outputs.manifest_sha256 }}
+        run: |
+          ./tool/performance_run_synthetic.ps1 -Case $env:AME_SYNTHETIC_CASE `
+            -SourceRoot "$PWD/source" -SourceCommit $env:AME_SOURCE_COMMIT `
+            -ToolingCommit $env:AME_TOOLING_COMMIT -ManifestSha256 $env:AME_MANIFEST_SHA256 `
+            -ArtifactDirectory "$PWD/.dart_tool/synthetic-binary"
 
       - name: Preserve synthetic evidence
         if: always()
