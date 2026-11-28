@@ -8,6 +8,7 @@ param(
     [string]$PubspecPath,
     [string]$CargoManifestPath,
     [string]$ModelSourceDirectory,
+    [string]$ModelMetadataDirectory,
     [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64',
     [string]$OutputDirectory
 )
@@ -27,9 +28,9 @@ if (-not $PubspecPath) { $PubspecPath = Join-Path $repository 'pubspec.yaml' }
 $applicationVersion = [regex]::Match([IO.File]::ReadAllText($PubspecPath, [Text.Encoding]::UTF8), '(?m)^version:\s*(\S+)\s*$').Groups[1].Value
 $version = Get-AmeMsixVersion -Tag $Tag -ApplicationVersion $applicationVersion
 if ($CandidateRoot) {
-    if ($ReleaseRoot -or $UnsignedEvidencePath -or $Architecture -cne 'x64') { throw 'Choose one admitted x64 candidate or architecture-specific Release payload' }
+    if ($ReleaseRoot -or $UnsignedEvidencePath) { throw 'Choose one admitted candidate or architecture-specific Release payload' }
     if (-not $SourceCommit) { $SourceCommit = (Get-Content -LiteralPath (Join-Path $CandidateRoot 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json).sourceCommit }
-    $source = Get-AmeInstallerSource -CandidateRoot $CandidateRoot -Tag $Tag -SourceCommit $SourceCommit
+    $source = Get-AmeInstallerSource -CandidateRoot $CandidateRoot -Tag $Tag -SourceCommit $SourceCommit -Architecture $Architecture
 } elseif ($ReleaseRoot -and $UnsignedEvidencePath) {
     $source = Get-AmeInstallerSource -BundlePath $ReleaseRoot -UnsignedEvidencePath $UnsignedEvidencePath -Architecture $Architecture
 } else { throw 'MSIX requires a verified candidate or Release payload with quality evidence' }
@@ -47,14 +48,14 @@ $makeAppx = Get-AmeMsixSdkTool 'makeappx.exe'
 $lock = Enter-AmeRepositoryToolLock
 $leases = [Collections.Generic.List[IDisposable]]::new()
 try {
-    $modelManifest = Get-AmeClassificationModelsManifest
+    $modelManifest = Get-AmeClassificationModelsManifest -MetadataDirectory $ModelMetadataDirectory
     $modelNames = @(Get-AmeClassificationModelsPayloadNames $modelManifest)
     $bundledModels = @($source.Files | Where-Object { $_.relativePath -cin $modelNames })
     $additionalModels = @()
     if ($bundledModels.Count -eq 0) {
         $modelDirectory = Join-Path $repository "build/classification-models/$($modelManifest.package)"
         & (Join-Path $PSScriptRoot 'release_prepare_classification_models.ps1') `
-            -OutputDirectory $modelDirectory -SourceDirectory $ModelSourceDirectory
+            -OutputDirectory $modelDirectory -SourceDirectory $ModelSourceDirectory -MetadataDirectory $ModelMetadataDirectory
         $additionalModels = @(Get-AmeClassificationModelsPayload $modelDirectory -Manifest $modelManifest)
     } else {
         Assert-AmeClassificationModelsDirectory (Join-Path $source.Root $modelManifest.bundleDirectory) $modelManifest

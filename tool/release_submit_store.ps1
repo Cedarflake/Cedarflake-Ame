@@ -2,6 +2,7 @@
 param(
     [Parameter(Mandatory)][string]$PackageDirectory,
     [Parameter(Mandatory)][string]$OutputDirectory,
+    [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64',
     [ValidateSet('Submit', 'Status')][string]$Operation = 'Status',
     [string]$SubmissionId
 )
@@ -10,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'release_store_identity.ps1')
 . (Join-Path $PSScriptRoot 'release_store_api.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-$receipt = Read-AmeStorePackageReceipt (Join-Path $PackageDirectory 'msix-package.json')
+$receipt = Read-AmeStorePackageReceipt (Join-Path $PackageDirectory 'msix-package.json') -Architecture $Architecture
 $package = Join-Path $PackageDirectory $receipt.fileName
 $lease = [IO.FileStream]::new($package, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
 try {

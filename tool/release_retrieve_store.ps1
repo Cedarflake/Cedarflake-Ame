@@ -4,6 +4,7 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[1-9][0-9]*$')][string]$PackageArtifact,
     [Parameter(Mandatory)][ValidatePattern('^[1-9][0-9]*$')][string]$SubmissionId,
     [Parameter(Mandatory)][string]$OutputDirectory,
+    [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64',
     [ValidateRange(0, 45)][int]$WaitMinutes = 0,
     [switch]$Publish
 )
@@ -30,10 +31,10 @@ Invoke-AmeAcceptanceScratch -Name 'store-retrieval' -Action {
         throw 'Store retrieval output cannot be inside its disposable scratch directory'
     }
     $packageDirectory = Receive-AmeStoreArtifact -Repository $repository -RunId $PackageRun `
-        -ArtifactId $PackageArtifact -Kind Msix -Directory (Join-Path $scratch 'candidate')
+        -ArtifactId $PackageArtifact -Kind Msix -Directory (Join-Path $scratch 'candidate') -Architecture $Architecture
     $lock = Enter-AmeRepositoryToolLock
     try {
-        $receipt = Read-AmeStorePackageReceipt (Join-Path $packageDirectory 'msix-package.json')
+        $receipt = Read-AmeStorePackageReceipt (Join-Path $packageDirectory 'msix-package.json') -Architecture $Architecture
         Assert-AmeAcceptanceScratchPath $output | Out-Null
         New-Item -ItemType Directory -Path $output -ErrorAction Stop | Out-Null
     } finally { Exit-AmeRepositoryToolLock $lock }
@@ -71,7 +72,7 @@ Invoke-AmeAcceptanceScratch -Name 'store-retrieval' -Action {
     $downloadDirectory = Join-Path $scratch 'download'
     [void][IO.Directory]::CreateDirectory($downloadDirectory)
     & $winget.Source download --id $receipt.identity.storeId --exact --source msstore `
-        --architecture x64 --platform Windows.Desktop --download-directory $downloadDirectory `
+        --architecture $receipt.architecture --platform Windows.Desktop --download-directory $downloadDirectory `
         --skip-license --skip-dependencies --accept-source-agreements --accept-package-agreements `
         --authentication-mode silent --disable-interactivity | Out-Host
     if ($LASTEXITCODE -ne 0) {
@@ -89,7 +90,7 @@ Invoke-AmeAcceptanceScratch -Name 'store-retrieval' -Action {
     if ($packages.Count -ne 1) { throw 'WinGet did not return one unique Store application package' }
     $download = Assert-AmeAcceptanceScratchPath $packages[0].FullName
     $extension = $packages[0].Extension.ToLowerInvariant()
-    $fileName = "Cedarflake-Ame-$($receipt.releaseTag)-windows-x64-store$extension"
+    $fileName = "Cedarflake-Ame-$($receipt.releaseTag)-windows-$($receipt.architecture)-store$extension"
     $destination = Join-Path $output $fileName
     $validation = Join-Path $scratch 'validation'
     [void][IO.Directory]::CreateDirectory($validation)

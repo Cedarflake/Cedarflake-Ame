@@ -68,6 +68,8 @@ function Assert-AmeStoreSubmissionIdentity {
     }
     if ($packages[0].PSObject.Properties['version'] -and $packages[0].version -and
         $packages[0].version -cne $Receipt.packageVersion) { throw 'Store submission package version differs' }
+    if ($packages[0].PSObject.Properties['architecture'] -and $packages[0].architecture -and
+        $packages[0].architecture -ine $Receipt.architecture) { throw 'Store submission package architecture differs' }
 }
 
 function Set-AmeStoreSubmissionPackage {
@@ -113,6 +115,7 @@ function Save-AmeStoreSubmissionReceipt {
         storeId = $Package.identity.storeId; submissionId = $SubmissionId; status = $Status
         releaseTag = $Package.releaseTag; sourceCommit = $Package.sourceCommit
         applicationVersion = $Package.applicationVersion; packageVersion = $Package.packageVersion
+        architecture = $Package.architecture
         packageSha256 = $Package.sha256
     }
     [IO.File]::WriteAllText($Path, ($data | ConvertTo-Json), [Text.UTF8Encoding]::new($false))

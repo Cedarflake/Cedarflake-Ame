@@ -4,19 +4,20 @@ Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'release_msix_payload.ps1')
 
 function Read-AmeStorePackageReceipt {
-    param([Parameter(Mandatory)][string]$Path)
+    param([Parameter(Mandatory)][string]$Path,
+        [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64')
     if ((Get-Item -LiteralPath $Path).Length -gt 1MB) { throw 'Store package receipt is too large' }
     $receipt = Get-Content -LiteralPath $Path -Raw -Encoding utf8 | ConvertFrom-Json
     $identity = Get-AmeMsixIdentity
     if ($receipt.format -cne 'cedarflake-ame-msix-v1' -or $receipt.dirtyWorktree -ne $false -or
         $receipt.sourceEvidenceFormat -cne 'cedarflake-ame-unsigned-v1' -or
         $receipt.sourceCommit -cnotmatch '^[0-9a-f]{40}$' -or $receipt.sha256 -cnotmatch '^[0-9a-f]{64}$' -or
-        $receipt.architecture -cne 'x64' -or $receipt.identity.name -cne $identity.name -or
+        $receipt.architecture -cne $Architecture -or $receipt.identity.name -cne $identity.name -or
         $receipt.identity.publisher -cne $identity.publisher -or $receipt.identity.storeId -cne $identity.storeId) {
-        throw 'Store publication requires an admitted, clean x64 release candidate'
+        throw 'Store publication requires an admitted, clean release candidate of the requested architecture'
     }
     if ($receipt.releaseTag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$' -or
-        $receipt.fileName -cne "Cedarflake-Ame-$($receipt.releaseTag)-windows-x64.msix" -or
+        $receipt.fileName -cne "Cedarflake-Ame-$($receipt.releaseTag)-windows-$Architecture.msix" -or
         (Get-AmeMsixVersion $receipt.releaseTag $receipt.applicationVersion) -cne $receipt.packageVersion) {
         throw 'Store package version and release identity differ'
     }

@@ -102,12 +102,21 @@ the Store-required zero fourth component. Map application `major.minor.patch+bui
 line. The offset supports pre-1.0 Ame releases while satisfying the Store's nonzero first component.
 Version and architecture admission belong to packaging.
 
+Build independent x64 and ARM64 MSIX packages from the same release tag and application build. Both
+architectures retain the reserved Store product, package name, publisher and mapped Store version;
+only their processor architecture and artifact name differ. A bundle is not required. Package
+preparation runs on the corresponding native Windows host and validates every executable's PE
+architecture before sealing the archive.
+
 ### Submission and signed-package retrieval
 
 Keep Store distribution independent of MSI/portable publication. The Store workflow consumes an
 immutable unsigned candidate from a successful main release run and preserves its source, tag,
 application build and Store version in the package receipt. Tagged application metadata, rather
-than the current tooling checkout's version, determines the package version.
+than the current tooling checkout's version, determines the package version and pinned models.
+Candidate, package artifact and receipt admission must agree on the explicitly selected architecture.
+The native ARM64 package job may supply its separately retained MSIX and receipt directly after a
+successful main release run. Branch-only validation artifacts cannot enter Store submission.
 
 Use Microsoft's documented submission REST API with Entra client credentials in the existing
 protected release environment. This avoids the CLI's replacement of an existing pending draft.
@@ -130,6 +139,9 @@ the actual MSIX/AppX or bundle format and signed bytes. An explicit publish oper
 asset to the already published matching GitHub Release; identical remote digests are retained and
 conflicting attachments are never replaced. First-package deployment and offline-license behavior
 remain an isolated validation step before enabling routine attachment publication.
+Download and attachment naming follow the admitted architecture. Keep each architecture's package
+and submission receipt for its independent Store round trip; preparing or submitting one package
+does not remove the other architecture's published package.
 
 ## Consequences and validation
 
@@ -165,4 +177,5 @@ preserves existing unified user data.
 - [Store identity](https://learn.microsoft.com/en-us/windows/apps/publish/view-app-identity-details)
 - [Store readiness](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist)
 - [Submission API](https://learn.microsoft.com/en-us/windows/uwp/monetize/manage-app-submissions)
+- [Upload MSIX packages](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/upload-app-packages)
 - [WinGet download](https://learn.microsoft.com/en-us/windows/package-manager/winget/download)

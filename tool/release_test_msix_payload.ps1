@@ -45,15 +45,19 @@ function New-MsixArchiveFixture {
 Invoke-AmeAcceptanceScratch -Name 'msix-payload-contract' -Action {
     param($scratch)
     $manifestPath = Join-Path $scratch 'AppxManifest.xml'
-    New-AmeMsixManifest -Path $manifestPath -Version '1.1.4.0'
-    $manifest = [xml](Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8)
-    if ($manifest.Package.Identity.Name -cne 'Cedarflake.Cedarflake-Ame' -or
-        $manifest.Package.Identity.Publisher -cne 'CN=4756B427-4333-4200-A66E-9407CC4BB239') {
-        throw 'MSIX identity differs from the reserved Store family'
-    }
-    if (@($manifest.Package.Capabilities.Capability).Count -ne 1 -or
-        $manifest.Package.Capabilities.Capability.Name -cne 'runFullTrust') {
-        throw 'MSIX declared capabilities outside its deployment contract'
+    foreach ($architecture in @('x64', 'arm64')) {
+        New-AmeMsixManifest -Path $manifestPath -Version '1.1.4.0' -Architecture $architecture
+        $manifest = [xml](Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8)
+        if ($manifest.Package.Identity.Name -cne 'Cedarflake.Cedarflake-Ame' -or
+            $manifest.Package.Identity.Publisher -cne 'CN=4756B427-4333-4200-A66E-9407CC4BB239' -or
+            $manifest.Package.Identity.Version -cne '1.1.4.0' -or
+            $manifest.Package.Identity.ProcessorArchitecture -cne $architecture) {
+            throw 'MSIX identity differs from the reserved Store family, version or architecture'
+        }
+        if (@($manifest.Package.Capabilities.Capability).Count -ne 1 -or
+            $manifest.Package.Capabilities.Capability.Name -cne 'runFullTrust') {
+            throw 'MSIX declared capabilities outside its deployment contract'
+        }
     }
     foreach ($version in @('0.1.4.0', '1.1.4.1', '1.1.65536.0')) {
         Assert-MsixRejected { New-AmeMsixManifest -Path $manifestPath -Version $version }

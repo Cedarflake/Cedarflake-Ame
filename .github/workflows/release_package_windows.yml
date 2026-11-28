@@ -285,6 +285,26 @@ jobs:
           ./tool/acceptance_windows_msi_preview.ps1 -PackageDirectory build/release-installer -SourceCommit $env:AME_SOURCE_COMMIT
           ./tool/quality_test_update_handoff.ps1 -Architecture arm64
 
+      - name: Package and verify native ARM64 MSIX
+        if: inputs.architecture == 'arm64'
+        shell: pwsh
+        run: |
+          ./tool/release_package_msix_windows.ps1 -Tag $env:AME_RELEASE_TAG `
+            -CandidateRoot build/release-candidate -SourceCommit $env:AME_SOURCE_COMMIT -Architecture arm64 `
+            -PubspecPath build/release-source/pubspec.yaml -CargoManifestPath build/release-source/rust/Cargo.toml `
+            -ModelMetadataDirectory build/release-source/rust/src/adapters/classification_runtime `
+            -OutputDirectory build/store-package
+          ./tool/acceptance_windows_msix_preview.ps1 -PackageDirectory build/store-package -SourceCommit $env:AME_SOURCE_COMMIT
+
+      - name: Retain unsigned ARM64 Store package
+        if: inputs.architecture == 'arm64'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: store-msix-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/store-package/*
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Upload immutable ZIP and MSI
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:

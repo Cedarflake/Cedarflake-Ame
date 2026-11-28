@@ -55,8 +55,10 @@ function New-AmeMsixManifest {
 
 function Get-AmeMsixSdkTool {
     param([Parameter(Mandatory)][ValidateSet('makeappx.exe', 'makepri.exe', 'signtool.exe')][string]$Name)
+    $hostArchitecture = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
+    if ($hostArchitecture -cnotin @('x64', 'arm64')) { throw 'MSIX tooling requires an x64 or ARM64 Windows host' }
     $kit = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows Kits\Installed Roots' -Name KitsRoot10
-    $path = Join-Path $kit.KitsRoot10 "bin/10.0.26100.0/x64/$Name"
+    $path = Join-Path $kit.KitsRoot10 "bin/10.0.26100.0/$hostArchitecture/$Name"
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Windows SDK 10.0.26100.0 tool is required: $Name" }
     return $path
 }

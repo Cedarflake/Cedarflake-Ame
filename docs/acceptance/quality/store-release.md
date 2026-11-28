@@ -8,14 +8,23 @@ verification. MSI and portable release publication continue through the existing
 
 After an unsigned main `Release / Candidate Windows` run succeeds, dispatch
 `release_store_windows.yml` from `main` with `operation: prepare`, the exact release tag, that run ID
-and its immutable `Cedarflake-Ame-<tag>-unsigned-<run>-<attempt>` artifact ID. The workflow verifies
+and its immutable `Cedarflake-Ame-<tag>-unsigned-<run>-<attempt>` artifact ID for x64, or
+`Cedarflake-Ame-<tag>-arm64-unsigned-<run>-<attempt>` for ARM64. Select the matching `architecture`
+input; it defaults to x64. The workflow verifies
 producer provenance and payload before generating the unsigned MSIX. Keep its `store-msix` artifact
 and `msix-package.json`; submission and retrieval use those same immutable bytes and receipt.
+ARM64 preparation uses a native Windows ARM64 host and names its output artifact
+`store-msix-arm64-<run>-<attempt>`; x64 retains `store-msix-<run>-<attempt>`. Prepare both from the
+same tag to retain the same application and Store version. Each package uses the same reserved Store
+product; separate MSIX files are sufficient.
+The successful main candidate workflow also retains `store-msix-arm64-<run>-<attempt>` after native
+ARM64 package validation. That immutable artifact can be submitted directly without a second
+preparation run. Artifacts from branch validation runs are not admitted for Store submission.
 
-Complete the first publication in Partner Center, including listings and age ratings. Upload this
-MSIX and add `Ame package SHA-256: <sha256 from msix-package.json>` as a separate line in the
-certification notes. Retain the submission ID from Partner Center. This binds manual first
-publication to the same retrieval checks as subsequent automated submissions. Product-page
+Complete the first publication in Partner Center, including listings and age ratings. Upload the
+selected MSIX packages and add `Ame package SHA-256: <sha256 from msix-package.json>` as a separate
+line for each package in the certification notes. Retain the submission ID from Partner Center.
+This binds manual first publication to the same retrieval checks as subsequent automated submissions. Product-page
 experiments are optional listing A/B tests, not the initial submission.
 
 ## Subsequent submissions
@@ -30,9 +39,10 @@ role. Configure these secrets in the existing protected `windows-production-sign
 The Store identity's MSA application ID is not a substitute for this Entra application. Credentials
 are supplied through the environment; never place them in workflow inputs, receipts or source files.
 
-Dispatch `Release / Microsoft Store` with `operation: submit` and the successful preparation run
+Dispatch `Release / Microsoft Store` with `operation: submit` and the admitted package run
 and `store-msix` artifact IDs. The operation creates a draft, uploads the package and commits it for
-publication after certification. It preserves the existing listing and pricing. An existing
+publication after certification. Select the package's `architecture` again. It preserves the existing
+listing, pricing and published package of the other architecture. An existing
 unrelated draft stops the operation. Do not edit an API-created draft through Partner Center while
 the API is managing it; Microsoft's API requires subsequent updates through the API.
 
@@ -52,14 +62,18 @@ an empty hosted Windows runner cannot use the submission secret as a WinGet logi
 does not register a self-hosted runner or silently open an interactive login.
 
 Configure the same three Store API credentials in the process environment and authenticate `gh`
-for repository artifact access. Run with the preparation run, its artifact and exact submission ID:
+for repository artifact access. Run with the admitted package run, its artifact and exact submission ID:
 
 ```powershell
 ./tool/release_retrieve_store.ps1 `
-  -PackageRun '<preparation run ID>' -PackageArtifact '<store-msix artifact ID>' `
+  -PackageRun '<package run ID>' -PackageArtifact '<store-msix artifact ID>' `
+  -Architecture arm64 `
   -SubmissionId '<Store submission ID>' -OutputDirectory build/store-signed/first `
   -WaitMinutes 30
 ```
+
+Use `-Architecture x64` for the x64 package (the default). Retrieval selects that architecture in
+WinGet and the attached asset name. Retain each architecture's exact package-run and submission IDs.
 
 The command waits at most the requested interval (0–45 minutes). Pending publication saves status
 without downloading or uploading. Use a new output directory on retry. A published submission is
