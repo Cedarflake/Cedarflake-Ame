@@ -16,13 +16,14 @@ if ([Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()
     throw 'MSIX lifecycle verification requires a native process'
 }
 $directory = (Resolve-Path -LiteralPath $PackageDirectory).Path
-$receipt = Read-AmeStorePackageReceipt (Join-Path $directory 'msix-package.json') -Architecture $architecture
-if ($SourceCommit -cnotmatch '^[0-9a-f]{40}$' -or $receipt.sourceCommit -cne $SourceCommit) {
+$storePackageReceipt = Read-AmeStorePackageReceipt (Join-Path $directory 'msix-package.json') -Architecture $architecture
+if ($SourceCommit -cnotmatch '^[0-9a-f]{40}$' -or $storePackageReceipt.sourceCommit -cne $SourceCommit) {
     throw 'MSIX does not belong to the selected release source'
 }
 $identity = Get-AmeMsixIdentity
-$package = Join-Path $directory $receipt.fileName
-Import-Module Appx -UseWindowsPowerShell
+$package = Join-Path $directory $storePackageReceipt.fileName
+# Appx requires this explicit compatibility session; its deserialization notice is expected.
+Import-Module Appx -UseWindowsPowerShell -WarningAction SilentlyContinue
 if ((Get-AppxPackage -Name $identity.name) -or (Get-Process -Name cedarflake_ame -ErrorAction SilentlyContinue)) {
     throw 'MSIX lifecycle verification requires an unused application identity'
 }
@@ -43,9 +44,9 @@ Invoke-AmeAcceptanceScratch -Name "msix-lifecycle-$architecture" -Action {
     $app = $null
     $lease = [IO.FileStream]::new($package, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
     try {
-        if ((Get-FileHash -LiteralPath $package).Hash -ine $receipt.sha256) { throw 'MSIX hash differs from its receipt' }
-        Assert-AmeMsixArchive -Path $package -Files (@($receipt.payload) + @($receipt.generatedPayload))
-        $signedPackage = Join-Path $scratch $receipt.fileName
+        if ((Get-FileHash -LiteralPath $package).Hash -ine $storePackageReceipt.sha256) { throw 'MSIX hash differs from its receipt' }
+        Assert-AmeMsixArchive -Path $package -Files (@($storePackageReceipt.payload) + @($storePackageReceipt.generatedPayload))
+        $signedPackage = Join-Path $scratch $storePackageReceipt.fileName
         Copy-Item -LiteralPath $package -Destination $signedPackage
         $certificate = New-SelfSignedCertificate -Type Custom -Subject $identity.publisher `
             -KeyUsage DigitalSignature -KeyAlgorithm RSA -KeyLength 2048 -HashAlgorithm SHA256 `
@@ -60,11 +61,11 @@ Invoke-AmeAcceptanceScratch -Name "msix-lifecycle-$architecture" -Action {
         $installed = Get-AppxPackage -Name $identity.name
         if ($installed.PackageFamilyName -cne $identity.familyName -or
             $installed.Architecture.ToString().ToLowerInvariant() -cne $architecture -or
-            $installed.Version.ToString() -cne $receipt.packageVersion) {
+            $installed.Version.ToString() -cne $storePackageReceipt.packageVersion) {
             throw 'Installed MSIX identity, architecture or version differs from its receipt'
         }
         $executable = Join-Path $installed.InstallLocation 'cedarflake_ame.exe'
-        $expectedImage = $receipt.payload | Where-Object relativePath -CEQ 'cedarflake_ame.exe'
+        $expectedImage = $storePackageReceipt.payload | Where-Object relativePath -CEQ 'cedarflake_ame.exe'
         if ((Get-FileHash -LiteralPath $executable).Hash -ine $expectedImage.sha256) {
             throw 'Installed MSIX application differs from the admitted candidate'
         }
@@ -91,7 +92,7 @@ Invoke-AmeAcceptanceScratch -Name "msix-lifecycle-$architecture" -Action {
         }
         Remove-AppxPackage -Package $installed.PackageFullName
         if (Get-AppxPackage -Name $identity.name) { throw 'MSIX removal left its package registered' }
-        if ((Get-FileHash -LiteralPath $package).Hash -ine $receipt.sha256) {
+        if ((Get-FileHash -LiteralPath $package).Hash -ine $storePackageReceipt.sha256) {
             throw 'Lifecycle verification modified the unsigned Store upload package'
         }
         Write-Host "$architecture MSIX installed, opened its native window, closed and uninstalled; unsigned package unchanged."

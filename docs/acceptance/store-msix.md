@@ -161,6 +161,33 @@ applicable; this check did not submit to Partner Center or publish an unsigned M
 Store certification, Microsoft signing and signed-package retrieval remain pending the listing
 and account prerequisites in the [Store plan](../plans/store-msix.md).
 
+## ARM64 Store distribution — 2026-11-29
+
+Tooling `fe6b498b` extends package preparation, submission and signed-package retrieval to ARM64.
+Both architectures use the reserved product identity and version mapping. Package receipts and
+artifact admission bind the requested architecture, source and tag; replacing one architecture
+in a Store submission retains the other architecture. Tagged model metadata is exported with the
+application version metadata rather than taken from the tooling checkout.
+
+The MSIX payload and Store transport fixtures passed for x64 and ARM64, including wrong-architecture
+and tampered-input rejection, submission resumption and retention of other packages. Exported Beta 1
+metadata matched the selected source and mapped to Store version `1.1.4.0`.
+
+The native ARM64 package job creates a separate unsigned Store artifact. Its isolated lifecycle
+probe signs a temporary copy, installs it, checks the running application's package family and
+native window, closes it and uninstalls it. The probe removes its temporary certificate and
+checks that the original unsigned upload package remains unchanged.
+[Native run 46199646247](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46199646247)
+created the ARM64 MSIX successfully but stopped before certificate creation: the scratch helper's
+receipt shadowed the package receipt in PowerShell's dynamic scope. A distinct package-receipt
+binding now passes through the actual scratch callback and complete archive validation in a local
+read-only probe. Native MSIX installation remains pending; no ARM64 Partner Center submission or
+Microsoft-signed package retrieval has run.
+
+The Store workflow, artifact owner, submission API and preparation entrypoint contain 116, 94,
+122 and 30 production lines. The isolated lifecycle probe contains 124 verification lines;
+dedicated Store and MSIX payload suites contain 254 and 93 lines. None has inline tests.
+
 ## Review boundaries
 
 ### Store publication tooling — 2026-11-27

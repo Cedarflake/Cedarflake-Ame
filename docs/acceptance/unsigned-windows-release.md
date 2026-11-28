@@ -374,6 +374,59 @@ artifact fixtures accepted two handoffs and rejected 32 invalid cases. Execution
 (artifact), with no inline tests. Dedicated protocol, source and artifact tests have 89, 108 and
 156 lines respectively.
 
+## ARM64 release qualification — 2026-11-29
+
+The ARM64 distribution change retains immutable Beta 1 source
+`54c213944be7a4ba0fc57142494791e2ca9203aa` and the complete Flutter SDK recorded above.
+Native candidate construction, package assembly and package lifecycle checks run on
+`windows-11-arm`. Feature-branch qualification is build-only and cannot publish assets.
+
+Focused checks passed for architecture-specific update manifests, candidate admission,
+publication contracts and the publication transaction's x64 and ARM64 cases. Existing runtime,
+model, vocabulary, portable-archive and broker guardrail fixtures passed. Changed PowerShell
+scripts parsed successfully and pinned actionlint accepted the workflows. These checks cover
+the packaging contracts; native package qualification is recorded separately below.
+
+Initial native attempts exposed three build-host issues before runtime checks: shallow Flutter
+history reported an unknown framework version; a nested source checkout exceeded the Windows
+linker's path limit; and a compiler-only Rust override mixed toolchains. The native job now checks
+out full SDK history, builds the unchanged application at the workspace root and binds Cargokit's
+`stable` alias to the complete pinned Rust 1.97.1 toolchain in job-private storage. A local rustup
+probe verified Cargo, rustc and target discovery through that alias.
+
+[Native qualification run 46197243796](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46197243796)
+uses tooling `fe6b498b38d28beb1930a40565095c12597b6010`. Native candidate construction passed:
+63 Release files were admitted as `windows-arm64`, the first Release window appeared in 1,288 ms
+and closed normally, and both runner-accent and packaged-release-bridge catalog tests passed.
+Candidate artifact `15284976872` contains 49,419,503 bytes with archive SHA-256
+`3cedfa56924d9ccbd012a511a967dd68a384f627eb4bb716fae472f749dedc3c`.
+Packaging stopped before its runtime tests because the updater build passed MSVC's `/utf-8`
+option to ring's ARM64 clang assembler through `CFLAGS`. Tooling `e5c6e94d` confines that option
+to the MSVC `CL` environment instead and restores the previous value afterward. A local MSVC
+probe passed with a UTF-8 compile-time string assertion; the pinned updater's native transaction
+and portability checks remain the integration proof.
+
+[Follow-up run 46199646247](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46199646247)
+passed native candidate verification, all three updater transaction cases and the portable-engine
+fixtures. The ARM64 MSI passed 107 native installer cases, the valid package plus 47 rejecting
+database cases in each language projection, and 16 checkbox transitions. Actual installation,
+repair of a removed file, service removal and update-handoff checks passed on the native client.
+MSIX assembly also succeeded; its lifecycle probe stopped at receipt validation before installation
+because the scratch helper's local receipt shadowed the package receipt. The probe now uses a
+distinct package-receipt binding, verified locally through the real scratch callback and existing
+MSIX archive without creating a certificate or installing a package. Native MSIX deployment
+remains pending. No ARM64 assets have been added to the published Beta 1 release.
+
+Production workflow sizes are 332 lines (candidate), 135 (native build), 345 (package),
+301 (publication) and 190 (published verification). Candidate staging, candidate verification,
+update metadata and downloaded-package admission contain 50, 165, 101 and 69 production lines;
+updater construction contains 122 lines.
+The dedicated update metadata, publication transaction and publication contract suites contain
+82, 253 and 121 lines. These owners have no inline tests.
+
+ARM64 MSIX provenance and Store-specific verification belong to
+[Store acceptance](store-msix.md#arm64-store-distribution--2026-11-29).
+
 ## MSI localization — 2026-11-28
 
 Implementation `b290318a67d6b3831052ceada0067c727d4af6cd` follows the single language-neutral package decision in
