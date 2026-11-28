@@ -38,6 +38,10 @@ jobs:
 
       # The Windows SDK archive ships x64 Dart. The framework checkout bootstraps native Dart.
       - name: Check out the pinned Flutter SDK
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: core.longpaths
+          GIT_CONFIG_VALUE_0: "true"
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: flutter/flutter
