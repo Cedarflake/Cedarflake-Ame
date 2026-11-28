@@ -2,7 +2,7 @@
 
 Date: 2026-11-26
 
-Scope: R10-04 in the [Beta readiness plan](../plans/r10-beta-readiness.md#r10-04--diagnostics-and-recovery).
+Scope: R10-04 diagnostics and recovery.
 The [roadmap](../roadmap.md#diagnostics-and-recovery-guidance) owns stage disposition;
 [ADR 0044](../architecture/0044-local-diagnostic-export.md) owns the diagnostic-data and lifecycle boundary.
 

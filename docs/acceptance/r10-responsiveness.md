@@ -1,7 +1,7 @@
 # R10a responsiveness evidence
 
 The [roadmap](../roadmap.md#r10--beta-readiness) owns delivery status. This record supports
-[R10-01](../plans/r10-beta-readiness.md#r10-01--responsiveness-and-release-baseline).
+R10-01 under the [current performance procedures](quality/performance-and-real-library.md).
 
 ## Retained-library baseline — 2026-11-14
 

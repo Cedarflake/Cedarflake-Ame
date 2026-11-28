@@ -7,8 +7,8 @@ selection, storage and update behavior.
 ## Outcome and scope
 
 Produce an MSIX package for the reserved Cedarflake-Ame Store product and exercise its desktop
-workflows in an isolated Windows environment. Preserve MSI and portable delivery and the separate
-R10 Beta candidate work. Store submission, release publication and merging require separate authority.
+workflows in an isolated Windows environment. Preserve MSI and portable delivery and bind each
+package to its release candidate. Store submission, release publication and merging require separate authority.
 
 The Store build uses Windows-managed updates and ordinary-user journal synchronization. It does
 not install the retained MSI service. MSI, portable and MSIX share per-user catalog, settings and

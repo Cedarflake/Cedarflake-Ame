@@ -11,8 +11,7 @@ It is free and open source under [Apache-2.0](LICENSE).
 
 ## Download
 
-Ame is currently in **Alpha**. Its main features are implemented, with performance and stability
-being refined for Beta. Each [release](https://github.com/Cedarflake/Cedarflake-Ame/releases) provides
+Ame is currently in **Beta**. Each [release](https://github.com/Cedarflake/Cedarflake-Ame/releases) provides
 two packages for **Windows 11 x64**:
 
 - **MSI installer**: includes the image-analysis models, runtime, and background library-update

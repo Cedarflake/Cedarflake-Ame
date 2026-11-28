@@ -6,7 +6,7 @@ Last planning update: 2026-11-29
 
 Ame is a local-first Windows photo library for everyday browsing, intelligent search,
 automatic classification, and duplicate cleanup.
-The next milestone is `v0.1.0-beta.1`. Product boundaries belong to the
+The current release is `v0.1.0-beta.1`. Product boundaries belong to the
 [workbench contract](product/workbench.md) and [organization workflows](product/organization-workflows.md).
 
 ## Delivery sequence
@@ -23,13 +23,9 @@ The next milestone is `v0.1.0-beta.1`. Product boundaries belong to the
 | <a id="r7-implementation-sequence"></a>R7 | Structured and semantic search | Complete; [evidence](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/r7-semantic-discovery.md#integrated-verification--2026-11-08) |
 | <a id="r8-implementation-sequence"></a>R8 | File operations and recovery | Complete; [evidence](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/r8-file-operations.md#r8-integration--2026-11-11) |
 | <a id="r9--album-files-by-year"></a>R9 | Move album files into year-based folders | Complete; [evidence](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/r8-file-operations.md#r9-integration--2026-11-12) |
-| R10 | Large-library maturity and first Beta | In progress; R10-01–04 complete, R10-05 preparation active |
+| R10 | Large-library maturity and first Beta | Complete; [release qualification](acceptance/unsigned-windows-release.md#beta-1-release-qualification--2026-11-29) |
 
-## Current execution queue
-
-### R10 — Beta readiness
-
-Use the [R10 execution plan](plans/r10-beta-readiness.md) for the remaining candidate work.
+## R10 — Beta readiness
 
 | Slice | Outcome | Status |
 | --- | --- | --- |
@@ -37,39 +33,23 @@ Use the [R10 execution plan](plans/r10-beta-readiness.md) for the remaining cand
 | R10-02 / R10b | Bounded resources and interruption recovery | Complete; [evidence](acceptance/r10-resource-recovery.md) |
 | R10-03 / R10c | Installation, upgrade and version identity | Complete; [evidence](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/r10-upgrade-compatibility.md) |
 | <a id="diagnostics-and-recovery-guidance"></a>R10-04 | Local diagnostics and failure recovery | Complete; [evidence](acceptance/r10-diagnostics.md) |
-| R10-05 | Qualify and publish `v0.1.0-beta.1` | SDK and CI improvements integrated; candidate qualification and publication running |
+| R10-05 | Qualify and publish `v0.1.0-beta.1` | Complete; [release qualification](acceptance/unsigned-windows-release.md#beta-1-release-qualification--2026-11-29) |
 
 <a id="beta-candidate-and-publication"></a>
 
-The candidate is fixed at `v0.1.0-beta.1` with
-[draft release notes](releases/v0.1.0-beta.1.md). Local Windows GIF playback and viewer checks passed
-with the complete Flutter SDK at `06f1c243`, now selected for the Beta toolchain. The
-[execution plan](plans/r10-beta-readiness.md#r10-05--beta-candidate-and-publication) owns the remaining
-checks, and [graphics validation](acceptance/unsigned-windows-release.md#windows-graphics-patch-validation--2026-11-28)
-records the old/new comparison and its coverage. The
-[Release verification](acceptance/unsigned-windows-release.md#beta-sdk-adoption-and-release-verification--2026-11-28)
-records the adopted SDK's local Release and hosted branch results.
+[Beta 1](https://github.com/Cedarflake/Cedarflake-Ame/releases/tag/v0.1.0-beta.1) is published
+with MSI, portable ZIP and application-update packages. The selected complete Flutter SDK,
+candidate gates and downloaded packages passed their owning checks. The
+[release notes](releases/v0.1.0-beta.1.md) describe the delivered functionality and accepted limits.
 
-Next steps:
-
-1. Complete qualification of the unchanged candidate through the repaired release workflow.
-2. Complete the applicable candidate gates and prepare the MSI, portable ZIP and release notes
-   from the same verified revision.
-3. Prepare the Store MSIX upload package with the Beta, then publish through the separately
-   authorized release/submission workflows.
-
-Beta exit requires the agreed responsiveness, resource, recovery and upgrade results, usable
-diagnostics, no known blocking correctness or data-loss defect, and passing candidate gates.
-Startup and cached reads retain their [five-second / one-second targets](acceptance/quality/performance-and-real-library.md#startup-and-cached-read-targets).
-Code signing, additional locales, official Expressive migration and constrained-device optimization
-are not prerequisites. Million-item architecture changes remain measurement-triggered.
-Reuse unchanged acceptance evidence; candidate qualification does not reopen completed stages.
+## Current execution queue
 
 ### Microsoft Store distribution
 
 MSIX packaging and Store-managed updates are implemented; see the
 [distribution plan](plans/store-msix.md) and [acceptance](acceptance/store-msix.md).
-The Store upload package is due with the Beta release.
+The unsigned Beta 1 Store upload package is prepared and verified. Store submission awaits the
+listing materials and separate publication authorization.
 
 The remaining [Store-signed Release asset workflow](plans/store-msix.md#store-signed-github-release-asset)
 needs first Store publication, Entra submission credentials and an eligible Windows user session

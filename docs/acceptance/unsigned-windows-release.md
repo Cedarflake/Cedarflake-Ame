@@ -199,7 +199,7 @@ The GitHub API digests and verified published package sizes are:
 Preparation started from `3e8400f823480b9cf7d15b138ff028785f10ba93` on
 `codex/r10-beta-candidate`. Flutter application version `0.1.0-beta.1+4` and Rust version
 `0.1.0-beta.1` agree with the proposed tag; MSI version `0.1.4` follows published Alpha 3's `0.1.3`.
-The [draft notes](../releases/v0.1.0-beta.1.md) describe changes since Alpha 3, the installed and
+The [release notes](../releases/v0.1.0-beta.1.md) describe changes since Alpha 3, the installed and
 portable packages, application updates and the supported current-data boundary.
 
 The preflight retained an unresolved Windows image-playback crash. The
@@ -207,9 +207,9 @@ The preflight retained an unresolved Windows image-playback crash. The
 contains the standalone reproduction and graphics diagnosis. The
 [2026-11-28 comparison](#windows-graphics-patch-validation--2026-11-28) passed local playback and
 viewer checks with the complete Flutter master SDK at `06f1c243`, subsequently adopted for Beta.
-The [release qualification](#beta-1-release-qualification--2026-11-29) records candidate status. The
-[R10-05 plan](../plans/r10-beta-readiness.md#r10-05--beta-candidate-and-publication) owns the playback,
-navigation, shutdown and affected regression checks.
+The [release qualification](#beta-1-release-qualification--2026-11-29) records the final candidate,
+packaging and publication results; the graphics comparison below records playback, navigation,
+shutdown and affected regression coverage.
 
 Retain unchanged [R10a](r10-responsiveness.md#r10a-closeout),
 [R10b](r10-resource-recovery.md#r10b-closeout--2026-11-15),
@@ -220,11 +220,9 @@ retain the former Alpha migration qualification. Final-package data retention in
 [current supported baseline](prerelease-compatibility.md) and [Store lifecycle](store-msix.md),
 including custom storage and no automatic import from earlier default directories.
 
-The Beta tag is now fixed; Release publication, final candidate gates, downloaded asset
-verification and release-body comparison remain pending under the
-[roadmap](../roadmap.md#r10--beta-readiness). The main-only release workflow publishes automatically
-after its full gates; `validate_only` does not qualify a release. The Store upload package is due
-with Beta, while Store submission and signed-package attachment retain separate authorization.
+The fixed Beta tag passed candidate qualification, publication, downloaded-asset verification and
+release-body comparison. The [Store upload package](store-msix.md#beta-1-upload-package--2026-11-29)
+is prepared; Store submission and signed-package attachment retain separate authorization.
 
 ## Windows graphics patch validation — 2026-11-28
 
@@ -307,61 +305,74 @@ checks. The workflow now enables `core.longpaths` only for the SDK checkout step
 [Quality / CI run 46159895414](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46159895414)
 passed for `ca56c57720e64d63ba043403a88cf40d64ae3c61`: Static, Flutter, all four Rust partitions,
 Windows scan, accessibility, production build/payload verification and the aggregate gate succeeded.
-Subsequent changes before candidate selection update documentation only. Candidate publication,
-synthetic release workloads and Store packaging remain governed by the R10 plan and their release
-workflows; this branch CI run is not a published-package receipt.
+Subsequent changes before candidate selection update documentation only. The
+[final qualification](#beta-1-release-qualification--2026-11-29) records the separate release,
+synthetic-workload and publication results.
 
 ## Beta 1 release qualification — 2026-11-29
 
-The failed media job's single retry also stopped during compilation after 1,800,035 ms, before
-executing any test. Its observed Cargo-primary peak was 580,665,344 bytes; neither attempt measured
-the complete compiler tree. Publication remains pending. The follow-up CI change compiles once
-with bounded parallelism and hands the executable to five independent workers; it retains the
-candidate tag and all workload assertions. The release candidate must pass the updated workflow.
+[Beta 1](https://github.com/Cedarflake/Cedarflake-Ame/releases/tag/v0.1.0-beta.1) was published
+as a prerelease on 2026-11-28 at 21:14:49 UTC. Application version `0.1.0-beta.1+4`, MSI version
+`0.1.4` and Store package version `1.1.4.0` identify the same application source.
 
-Focused CI-tool checks passed for exact workload/result admission, hosted dependency and failure
+[PR 79](https://github.com/Cedarflake/Cedarflake-Ame/pull/79) merged as
+`54c213944be7a4ba0fc57142494791e2ca9203aa`, with a tree identical to candidate
+`36649d8c21768effd5b2f93c542908f5f4a40040`. The immutable `v0.1.0-beta.1` tag selects that source.
+Its [main CI](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46174073426) passed,
+and the candidate branch was deleted after tree comparison.
+
+[Release run 46186439414](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46186439414)
+passed the candidate build, runtime verification, all eight Daily components, five synthetic
+workloads, packaging, publication and downloaded-package verification. It used trusted workflow
+commit `c637ce7a2407519be72d95fc51bfb3a0b5105079` with the fixed tag source. The build log reports
+Flutter `3.51.0-1.0.pre-357`, framework `06f1c24345a29b26fc388ca8072f2b03a36a4d82`, engine hash
+`8704787395874d2ec76656b8703cc5ddb1ec3527` and Dart `3.15.0-177.0.dev`.
+Unsigned candidate artifact `15280865362` has archive SHA-256
+`13f73065f8ad68487d29bdece8cccef9e6d847193cae1c2103009d75e1f15088`.
+
+The published verifier downloaded the final packages and checked their payload, version, protocol
+and expected digests. Release `461864829` is public and marked prerelease. Its body matches
+`docs/releases/v0.1.0-beta.1.md` at the immutable workflow commit after line-ending normalization.
+
+| Release asset | Asset ID | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| `Cedarflake-Ame-v0.1.0-beta.1-windows-x64-portable.zip` | `806023957` | 53,902,214 | `b4375e6a503fc3921c37e0619131af4eef2f77c75aaab56749d79a5f5c91b178` |
+| `Cedarflake-Ame-v0.1.0-beta.1-windows-x64.msi` | `806023958` | 385,576,960 | `b35905eb1d51c6583a9df1c7a614cf0494d9664ba07272d4c816bc661c1b16f8` |
+| `CedarflakeAme-0.1.0-beta.1-full.nupkg` | `806023962` | 52,759,809 | `2d720440748b65ecb051a7556954ccdf71581525af5faa5da7822aebf341f979` |
+| `ame-update-windows-x64.json` | `806023961` | 474 | `c154ad484c444b1528dbe060e90745fe30dbf492a5a3612bf23555cc2ab61e96` |
+
+Store upload-package provenance and its separate publication boundary are recorded in
+[Store acceptance](store-msix.md#beta-1-upload-package--2026-11-29).
+
+### Shared synthetic compilation
+
+The earlier [release run 46174188906](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46174188906)
+failed its media job during compilation before tests, after 1,800,033 ms; one focused retry failed
+after 1,800,035 ms. The other four workers compiled the same source successfully. Their passing
+workloads and the candidate identity were retained while the compilation owner was corrected.
+
+[PR 80](https://github.com/Cedarflake/Cedarflake-Ame/pull/80) compiles the executable once with
+bounded parallelism and hands it to five isolated workers, retaining all workload assertions and
+limits. Its [extended CI](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46183305043)
+passed at tested merge `114d6ef522bff703f44050274d1c418bbd789db1`; the build took 811,492 ms.
+The change merged as `c637ce7a2407519be72d95fc51bfb3a0b5105079`, whose
+[main CI](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46186389378) also passed.
+Its branch was deleted after tree comparison.
+
+The final candidate's shared build took 797,241 ms with two Cargo jobs and a 589,078,528-byte
+Cargo-primary peak; this does not measure the complete compiler tree. All five workers passed
+using executable artifact `15280822765` and manifest SHA-256
+`925da1dfbf11dd00f87b4d092b3bc6fc9772042b26195afe8fc68720fa6b29d5`.
+These hosted fixtures retain their own workload boundaries; desktop latency and real-library
+measurements remain in the existing R10 responsiveness and resource records.
+
+Focused CI-tool checks passed for workload/result admission, hosted dependency and failure
 propagation, actionlint, and owned-process timeout, output, memory and cleanup behavior. Real Git
 fixtures accepted three valid source/tooling combinations and rejected eight invalid combinations;
-artifact fixtures accepted two handoffs and rejected 32 invalid cases. These checks do not establish
-the new hosted compilation duration. The affected execution owners have 177 lines (common), 73
-(runner), 52 (build/source admission), 54 (build entrypoint), and 163 (artifact); none contain inline
-tests. Dedicated protocol, source and artifact tests have 89, 108 and 156 lines respectively.
-
-[PR 80](https://github.com/Cedarflake/Cedarflake-Ame/pull/80) passed
-[extended CI 46183305043](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46183305043)
-at tested merge `114d6ef522bff703f44050274d1c418bbd789db1`, including all Daily components,
-production-bundle verification and five synthetic workloads. The single two-job Cargo build took
-811,492 ms with a 580,575,232-byte Cargo-primary peak. All workers used artifact `15279051670`
-and manifest SHA-256 `d6b1bbaeb122fd9cdd7cf4b4d391b90be55919172239537ed74124bc72070737`.
-The seven-format test completed in 0.75 seconds with seven unchanged sources and seven warm-cache
-reuses. This is hosted synthetic coverage, not a Windows 11 client latency measurement.
-The change merged as `c637ce7a2407519be72d95fc51bfb3a0b5105079`; its branch was deleted after
-tree comparison. [Candidate run 46186439414](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46186439414)
-uses that immutable tooling revision with the unchanged Beta tag; publication remains pending.
-
-[PR 79](https://github.com/Cedarflake/Cedarflake-Ame/pull/79) was squash-merged as
-`54c213944be7a4ba0fc57142494791e2ca9203aa`, with a tree identical to candidate
-`36649d8c21768effd5b2f93c542908f5f4a40040`. The immutable `v0.1.0-beta.1` tag selects that merge.
-[Main CI](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46174073426) passed all selected
-checks, including production-bundle verification. The candidate branch was removed locally and
-remotely after confirming its content matched the tag.
-
-[Release candidate run 46174188906](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46174188906)
-retained unsigned artifact `15275273366`, with archive SHA-256
-`9c79f05955b363b25298584c2370fff80988e16eb7f7dfc289896c2b3a836ec9`.
-Its initial attempt passed the build, runtime verification, all eight Daily components and four
-synthetic workloads. The media-format job stopped during compilation after 1,800,033 ms, before
-running its test. Its final compiler output was the Ame Rust library, with no compiler diagnostic;
-the Cargo process peaked at 606,334,976 bytes against its 8 GiB bound. The other four synthetic jobs
-compiled the same source with the same arguments successfully. Only the failed media job and its
-dependent steps were retried, retaining the original time and workload limits.
-
-The passing synthetic results include 10,000 files scanned cold in 7,478 ms, pause in 16 ms and
-cancellation in 62 ms; 50,000 identities published atomically in 468 ms with no partial observations;
-and 1,000,000 journal records handled in 1,287 ms with at most 4,095 retained records. High-resolution
-JPEG scaled decoding took 55.215 ms versus 97.202 ms for full decoding and resizing. These hosted
-fixtures retain their own workload boundaries; real-library and desktop timings remain in the
-existing R10 responsiveness and resource records.
+artifact fixtures accepted two handoffs and rejected 32 invalid cases. Execution owners have
+177 lines (common), 73 (runner), 52 (build/source admission), 54 (build entrypoint), and 163
+(artifact), with no inline tests. Dedicated protocol, source and artifact tests have 89, 108 and
+156 lines respectively.
 
 ## MSI localization — 2026-11-28
 

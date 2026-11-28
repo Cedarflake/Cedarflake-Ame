@@ -4,7 +4,7 @@ Start with the roadmap for current work, then read the contract or procedure tha
 
 | Question | Document owner |
 | --- | --- |
-| What remains to deliver? | [Roadmap](roadmap.md), [Beta plan](plans/r10-beta-readiness.md) and [Store distribution plan](plans/store-msix.md) |
+| What remains to deliver? | [Roadmap](roadmap.md) and [Store distribution plan](plans/store-msix.md) |
 | What does Ame do? | [Workbench](product/workbench.md) and [organization workflows](product/organization-workflows.md) |
 | How should the interface behave? | [Gallery UI](product/gallery-ui.md) and its scoped surface contracts |
 | How do albums, favorites and organization work? | [Organization requirements](product/r4-organization.md) |

@@ -8,7 +8,7 @@ Ame 是一款面向日常使用的 Windows 本地图库，支持图片浏览、�
 
 ## 下载
 
-Ame 目前处于 **Alpha 阶段**，主要功能已经实现，正在完善性能和稳定性，为 Beta 版本做准备。在[发布页面](https://github.com/Cedarflake/Cedarflake-Ame/releases)可以下载适用于 **Windows 11 x64** 的安装版或便携版。
+Ame 目前处于 **Beta 阶段**。在[发布页面](https://github.com/Cedarflake/Cedarflake-Ame/releases)可以下载适用于 **Windows 11 x64** 的安装版或便携版。
 
 - **MSI 安装程序**需要管理员权限。安装包自带图片分析模型和运行时，并会安装用于在后台更新图库的 Windows 服务。
 - **便携版 ZIP** 无需安装，不安装 Windows 服务，图片分析模型在首次使用时下载。

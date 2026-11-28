@@ -8,7 +8,7 @@ Ame は、写真や画像の日常的な閲覧・整理に使える Windows 向�
 
 ## ダウンロード
 
-Ame は現在 **Alpha 版**です。主要機能は実装済みで、Beta 版に向けて性能と安定性の改善を進めています。[リリースページ](https://github.com/Cedarflake/Cedarflake-Ame/releases)から **Windows 11 x64** 向けのパッケージをダウンロードできます。
+Ame は現在 **Beta 版**です。[リリースページ](https://github.com/Cedarflake/Cedarflake-Ame/releases)から **Windows 11 x64** 向けのパッケージをダウンロードできます。
 
 - **MSI インストーラー**には画像解析モデルとランタイムが含まれています。ライブラリをバックグラウンドで更新する Windows サービスもインストールします。インストールには管理者権限が必要です。
 - **ポータブル版 ZIP** はインストール不要で利用できます。画像解析モデルは初めて使うときにダウンロードされ、Windows サービスはインストールされません。

@@ -1,9 +1,7 @@
 # R10 resource and recovery qualification
 
 This record owns measurements and provenance for R10-02. The
-[roadmap](../roadmap.md#r10--beta-readiness) owns its disposition; the
-[execution plan](../plans/r10-beta-readiness.md#r10-02--resources-interruption-and-sustained-use)
-owns the workload and exit criteria.
+[roadmap](../roadmap.md#r10--beta-readiness) owns its disposition.
 
 ## Scope and measurement setup — 2026-11-15
 

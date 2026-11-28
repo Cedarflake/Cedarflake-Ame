@@ -139,6 +139,28 @@ Gate. [PR 76](https://github.com/Cedarflake/Cedarflake-Ame/pull/76) was squash-m
 `76f9a154d59e7a9264ee3a7775f3b76f8095fe1f`. The merge tree matches the tested PR head exactly.
 Store submission and published-package qualification retain the separate boundary below.
 
+## Beta 1 upload package — 2026-11-29
+
+[Store preparation run 46190696829](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46190696829)
+completed successfully at tooling commit `fe71bb3b98580423efa5a7bcd11bc8b0e949aec3`. It admitted
+unsigned candidate artifact `15280865362` from successful
+[release run 46186439414](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46186439414),
+bound to source `54c213944be7a4ba0fc57142494791e2ca9203aa` and tag `v0.1.0-beta.1`.
+
+Artifact `15281785848` contains the unsigned MSIX and package receipt. Its archive SHA-256 is
+`7623bbc09d015f67f99c82ecd8d1bec76712cdbccd6ed52974c95a46b5f82019`.
+`Cedarflake-Ame-v0.1.0-beta.1-windows-x64.msix` is 405,523,896 bytes, with SHA-256
+`82cde82bae98de6afe929879ca64af5fc8a466d9b7d804358b737d55cd0e507f`.
+Application version `0.1.0-beta.1+4` maps to Store version `1.1.4.0`.
+
+The downloaded artifact passed producer identity and transport-digest admission, receipt and
+release-tag validation, manifest identity checks and complete payload verification for 70 application
+and model files and 62 generated package files. The package retains the admitted offline models and
+excludes the direct-update and service executables. Existing isolated installer/lifecycle evidence above remains
+applicable; this check did not submit to Partner Center or publish an unsigned MSIX on GitHub.
+Store certification, Microsoft signing and signed-package retrieval remain pending the listing
+and account prerequisites in the [Store plan](../plans/store-msix.md).
+
 ## Review boundaries
 
 ### Store publication tooling — 2026-11-27
