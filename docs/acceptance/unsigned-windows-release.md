@@ -204,9 +204,10 @@ portable packages, application updates and the supported current-data boundary.
 
 The preflight retained an unresolved Windows image-playback crash. The
 [historical GIF evidence at `140f1ed9`](https://github.com/Cedarflake/Cedarflake-Ame/blob/140f1ed95eef4a8f914ff9258fe1e61798e87ac7/docs/acceptance/material-ui-migration.md#windows-gif-playback-regression-2026-11-22)
-contains the standalone reproduction and graphics diagnosis. On 2026-11-28, validation was authorized
-with the complete Flutter master SDK at `06f1c243`. Graphics recovery, SDK adoption and the full
-candidate run remain unqualified. The
+contains the standalone reproduction and graphics diagnosis. The
+[2026-11-28 comparison](#windows-graphics-patch-validation--2026-11-28) passed local playback and
+viewer checks with the complete Flutter master SDK at `06f1c243`. Release SDK selection and the full
+candidate run remain pending. The
 [R10-05 plan](../plans/r10-beta-readiness.md#r10-05--beta-candidate-and-publication) owns the playback,
 navigation, shutdown and affected regression checks.
 
@@ -224,6 +225,54 @@ verification and release-body comparison remain pending under the
 [roadmap](../roadmap.md#r10--beta-readiness). The main-only release workflow publishes automatically
 after its full gates; `validate_only` does not qualify a release. The Store upload package is due
 with Beta, while Store submission and signed-package attachment retain separate authorization.
+
+## Windows graphics patch validation — 2026-11-28
+
+The complete Flutter SDK used by Kazumi 2.4.7 passed the local Windows x64 reproduction and Ame
+viewer checks on source `7744d9a5`, which incorporates current `main` at `9fc2d6e3`.
+No application rendering workaround was added.
+
+The comparison used official framework commit `06f1c24345a29b26fc388ca8072f2b03a36a4d82`, reporting
+Flutter `3.51.0-1.0.pre-357` and Dart `3.15.0-177.0.dev`, with engine content hash
+`8704787395874d2ec76656b8703cc5ddb1ec3527`. Its Windows EGL manager enables D3D11 multithread
+protection during initialization. The complete SDK supplied Dart, engine, headers,
+libraries and assets; engine binaries were not mixed across SDK revisions.
+
+| Check | Observed result |
+| --- | --- |
+| Installed Flutter 3.50.0, framework `ab2912035e160d9cad6306df307576da6128ebdb`, engine `371f77202a73e8dff57a8b3bff75bca55c090aee` | The unchanged standalone GIF reproducer exited with `0xC0000005` after 15.309 s and 19.407 s in two runs |
+| Complete patched SDK, same reproducer and GIF | More than three minutes of playback, frame counter reached 4,700, and maximization/restoration retained playback; no native exception or EGL context-loss output |
+| Ame with patched SDK and five copied media fixtures | 449.080 s session, normal application exit code 0, no forced termination or native/EGL error |
+| Existing image stream, navigation lifecycle and filmstrip checks | All 30 cases passed |
+| Existing Windows runner lifecycle checks | All three cases passed |
+| Existing real-engine retirement checks | Both explicit-destroy and scope-exit cases passed; actual image I/O thread retained normal priority |
+
+The Ame session covered the previously reported PNG, three existing GIFs and the synthetic
+33-frame reproducer. Checks included thumbnail-strip expansion/collapse, consecutive GIF/static
+selections, viewer close/reopen, maximization, minimization/restoration and a window-width change.
+Frames continued to change after restoration. The specific PNG did not reproduce the earlier
+filmstrip crash; this observation does not identify that deferred report's original cause.
+
+The real UI used the production entrypoint with in-memory preferences and the existing test-storage
+override. SHA-256 checks confirmed all five original files and their fixture copies were unchanged.
+The Rust library hash remained identical between old/new SDK builds. Production Skia, separate UI
+thread and image-I/O priority policies were retained. The new SDK still emits its warning about
+future removal of unmerged platform/UI threads.
+
+Local Flutter-driven linking/resource installation encountered output-access failures. Direct
+MSBuild linking and the existing CMake install step completed the same compiled bundle. This is
+runtime verification of that bundle, not a clean release-build qualification. The standalone
+monitor's final receipt failed on a variable-name collision after the requested close; its frame
+log and visible playback are retained, without claiming a recorded exit code for that run. The
+corrected monitor recorded the full Ame session's exit code above.
+
+Temporary `test_api` 0.7.15 and regenerated localization changes were restored to the repository's
+stable baseline after verification. Raw build, playback, hash and test evidence remains ignored
+under `build/test/derived/r10-flutter-patch`. The Debug engine SHA-256 is
+`6B8CDF94D3E060E47FB36A49C9BBF6BE0E590E61559203C2ED51B82D059F2984`.
+This validates the complete patched SDK on this Windows x64 graphics environment; ARM64,
+Release/Profile performance, hosted candidate gates and release SDK adoption remain outside this
+check. No Beta package or release was published.
 
 ## MSI localization — 2026-11-28
 

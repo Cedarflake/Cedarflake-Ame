@@ -37,17 +37,17 @@ Use the [R10 execution plan](plans/r10-beta-readiness.md) for the remaining cand
 | R10-02 / R10b | Bounded resources and interruption recovery | Complete; [evidence](acceptance/r10-resource-recovery.md) |
 | R10-03 / R10c | Installation, upgrade and version identity | Complete; [evidence](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/r10-upgrade-compatibility.md) |
 | <a id="diagnostics-and-recovery-guidance"></a>R10-04 | Local diagnostics and failure recovery | Complete; [evidence](acceptance/r10-diagnostics.md) |
-| R10-05 | Qualify and publish `v0.1.0-beta.1` | Preparation active; Windows GIF repair validation pending |
+| R10-05 | Qualify and publish `v0.1.0-beta.1` | Preparation active; patched SDK passed local graphics checks; release toolchain selection pending |
 
 <a id="beta-candidate-and-publication"></a>
 
 Candidate preparation continues on `codex/r10-beta-candidate` with
-[draft release notes](releases/v0.1.0-beta.1.md). The reproduced Windows GIF playback crash blocks
-candidate selection. The current authorized check uses the complete Flutter SDK at `06f1c243`;
-it has not established graphics recovery or Beta qualification. The
-[execution plan](plans/r10-beta-readiness.md#r10-05--beta-candidate-and-publication) owns the affected
-checks, and [release acceptance](acceptance/unsigned-windows-release.md#beta-1-preparation--2026-11-26)
-retains preparation evidence and the fixed historical reproduction link.
+[draft release notes](releases/v0.1.0-beta.1.md). Local Windows GIF playback and viewer checks passed
+with the complete Flutter SDK at `06f1c243`; the repository retains its stable SDK pins.
+Select the release toolchain before qualifying the Beta candidate. The
+[execution plan](plans/r10-beta-readiness.md#r10-05--beta-candidate-and-publication) owns the remaining
+checks, and [graphics validation](acceptance/unsigned-windows-release.md#windows-graphics-patch-validation--2026-11-28)
+records the old/new comparison and its coverage.
 
 Next steps:
 
@@ -96,7 +96,7 @@ details, verification and limitations.
 
 | Item | Resume condition |
 | --- | --- |
-| Viewer crash when expanding the thumbnail strip | Deferred at the user's request; investigate before treating it as fixed or deciding whether it blocks the selected Beta candidate |
+| Viewer crash when expanding the thumbnail strip | Original diagnosis deferred; the reported PNG passed the [patched-SDK viewer check](acceptance/unsigned-windows-release.md#windows-graphics-patch-validation--2026-11-28); assess recurrence on the selected release SDK |
 | Nativeapi window and screen plugin migration | Resume only when requested, using the retained [window-lifecycle findings](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/material-ui-migration.md#flutter-350-compatibility-2026-11-17) |
 | R6 cloud-primary and constrained-client qualification | Retains its separate [R6 closeout scope](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/r6-similar-images.md#r6-closeout) |
 | Historical pause timeout | Reopen diagnosis only if it recurs; [retained observation](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/project-organization-continuity.md#pause-timing-diagnosis--2026-11-04) |
