@@ -249,10 +249,14 @@ jobs:
         run: ./tool/quality_lint_workflows.ps1 -ActionlintPath $env:AME_ACTIONLINT_PATH
 
       - name: Set up Flutter
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: core.longpaths
+          GIT_CONFIG_VALUE_0: "true"
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          channel: stable
-          flutter-version: 3.50.0
+          channel: master
+          flutter-version: 06f1c24345a29b26fc388ca8072f2b03a36a4d82
           cache: true
           pub-cache: true
 
@@ -1007,10 +1011,14 @@ jobs:
         run: ./tool/quality_lint_workflows.ps1 -ActionlintPath $env:AME_ACTIONLINT_PATH
 
       - name: Set up Flutter
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: core.longpaths
+          GIT_CONFIG_VALUE_0: "true"
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          channel: stable
-          flutter-version: 3.50.0
+          channel: master
+          flutter-version: 06f1c24345a29b26fc388ca8072f2b03a36a4d82
           cache: true
           pub-cache: true
 
@@ -1134,10 +1142,14 @@ jobs:
           ) -Tag $env:AME_RELEASE_TAG -SourceCommit $env:AME_SOURCE_COMMIT
 
       - name: Set up Flutter
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: core.longpaths
+          GIT_CONFIG_VALUE_0: "true"
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          channel: stable
-          flutter-version: 3.50.0
+          channel: master
+          flutter-version: 06f1c24345a29b26fc388ca8072f2b03a36a4d82
           cache: true
           pub-cache: true
 

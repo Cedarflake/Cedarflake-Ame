@@ -96,6 +96,10 @@ installation with current-format data intact. Verify rejection of unsupported da
 under ADR 0002. Retired Alpha migration paths and their backup receipts are outside the supported
 baseline; future schema changes retain the repository's migration and data-preservation rules.
 
+Use the shared default directories under the
+[Store storage contract](../architecture/0045-microsoft-store-distribution.md), retaining custom
+storage selection. Earlier default directories remain untouched and are not automatically imported.
+
 Make About, licenses, diagnostics, executable metadata, package receipts and release notes obtain
 their version from the same build identity. The Flutter build number must increase across Alpha to
 Beta so the existing MSI version mapping remains monotonic.
@@ -126,6 +130,17 @@ content, and a working destination/retry path.
 
 ### R10-05 — Beta candidate and publication
 
+Verify the Windows GIF repair with one complete matching Flutter SDK before selecting the candidate.
+The [historical reproduction](https://github.com/Cedarflake/Cedarflake-Ame/blob/140f1ed95eef4a8f914ff9258fe1e61798e87ac7/docs/acceptance/material-ui-migration.md#windows-gif-playback-regression-2026-11-22)
+defines the affected path: sustained playback of the reproducing GIF, consecutive filmstrip
+selections among GIFs and static images, viewer close/reopen and normal shutdown. Retain the
+production renderer/thread policy and enabled overlay, inspect native exceptions and EGL
+context-loss output, preserve source hashes, and run the affected lifecycle/image-I/O checks.
+Report local x64 playback and ARM64 build coverage separately. Use the complete SDK throughout;
+do not combine engine, Dart or runtime artifacts from different revisions. Use the complete SDK at
+`06f1c24345a29b26fc388ca8072f2b03a36a4d82`, selected after the local graphics comparison.
+The candidate's remaining hosted and packaging gates qualify this toolchain for release.
+
 Select one candidate after the preceding slices close. Run applicable full regression, native Windows
 integration, synthetic workloads and the existing release-candidate build once for that revision.
 Investigate failures at their owner; do not reduce checks to obtain a release or restart all work
@@ -136,6 +151,17 @@ upgrade instructions and remaining accepted limits. Publish an unsigned GitHub p
 MSI and portable ZIP from one verified candidate. Retain the current model payload differences,
 checksums, immutable tag/package checks and [artifact reuse](../architecture/0015-windows-release-distribution.md) workflow.
 Verify downloaded packages and the release body before recording publication.
+
+Bind the selected source and version to one immutable tag, with notes and trusted release tooling
+on `main` before dispatch. The fresh unsigned `release_candidate_windows.yml` path owns candidate
+gates, packaging and automatic publication; `validate_only` does not build or qualify a candidate.
+Verify the downloaded MSI, ZIP, full portable update package and update metadata with the existing
+published verifier, then record final asset identities and the release-body comparison in
+[release acceptance](../acceptance/unsigned-windows-release.md).
+
+Generate the Store MSIX upload package with the Beta release from the admitted release payload under
+the [Store distribution plan](store-msix.md). Store submission and later attachment of the matching
+Store-signed package retain their separate publication authority.
 
 ## Working order and exit decision
 

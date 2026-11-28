@@ -26,6 +26,14 @@ function Resolve-AmeExecutable {
 
 function Get-AmeToolchain {
     $flutterRoot = Join-Path $env:USERPROFILE "develop\flutter"
+    if (-not [string]::IsNullOrWhiteSpace($env:FLUTTER_ROOT)) {
+        $flutterRoot = $env:FLUTTER_ROOT
+        foreach ($relativePath in @("bin\flutter.bat", "bin\cache\dart-sdk\bin\dart.exe")) {
+            if (-not (Test-Path -LiteralPath (Join-Path $flutterRoot $relativePath) -PathType Leaf)) {
+                throw "FLUTTER_ROOT does not contain a prepared Flutter SDK: $relativePath"
+            }
+        }
+    }
     return [pscustomobject]@{
         Cargo = Resolve-AmeExecutable `
             -Name "cargo" `

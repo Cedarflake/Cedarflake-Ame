@@ -58,8 +58,9 @@ The scratch lifecycle and a dependency-free Cargo probe run in the hosted Static
 
 ### Local Flutter toolchain
 
-- Use the installed SDK matching the repository's pinned Flutter version. Repository commands
-  resolve executable locations through `Get-AmeToolchain` in `tool/quality_common.ps1`.
+- Use a prepared SDK matching the [admitted framework revision](../../architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer).
+  Repository commands resolve executable locations through `Get-AmeToolchain` in
+  `tool/quality_common.ps1`; `FLUTTER_ROOT` selects an explicit SDK for both Flutter and Dart.
   Verify the resolved version before use; do not install a second SDK to work around path discovery.
   Machine-specific installation paths and `PATH` settings belong in local configuration.
 - Select local Flutter work under [verification ownership](verification-workflow.md#verification-ownership); these toolchain
