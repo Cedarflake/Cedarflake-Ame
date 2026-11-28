@@ -99,7 +99,7 @@ Require-Text $publishCall @('!inputs.build_only', "needs.package_arm64.result ==
 Require-Text (Read-Workflow 'release_native_arm64.yml') @(
     'runs-on: windows-11-arm', 'contents: read', 'persist-credentials: false',
     'quality_windows_preview.ps1', 'release_stage_native_candidate.ps1',
-    'git merge-base --is-ancestor $env:AME_SOURCE_COMMIT $env:AME_TOOLING_COMMIT'
+    'git -C build/release-tooling merge-base --is-ancestor $env:AME_SOURCE_COMMIT $env:AME_TOOLING_COMMIT'
 ) @('contents: write', 'secrets:', 'gh release ')
 Require-Text $verifyCall @(
     '- publish_windows', '- package_windows', 'contents: read',
