@@ -56,14 +56,15 @@ $lock = Enter-AmeRepositoryToolLock
 $previousFlags = $env:RUSTFLAGS
 $previousTarget = $env:CARGO_TARGET_DIR
 $previousIncremental = $env:CARGO_INCREMENTAL
-$previousCFlags = $env:CFLAGS
+$previousClFlags = $env:CL
 $previousTemp = $env:TEMP
 $previousTmp = $env:TMP
 try {
     $env:RUSTFLAGS = '-C target-feature=+crt-static'
     $env:CARGO_TARGET_DIR = $targetDirectory
     $env:CARGO_INCREMENTAL = '0'
-    $env:CFLAGS = '/utf-8'
+    # ring uses clang for ARM64 assembly; keep MSVC switches on the MSVC driver.
+    $env:CL = '/utf-8'
     Invoke-AmeAcceptanceScratch -Name "update-engine-$Architecture" -Action {
         param($scratch)
         $temporary = Join-Path $scratch 'temporary'
@@ -112,7 +113,7 @@ try {
     $env:RUSTFLAGS = $previousFlags
     $env:CARGO_TARGET_DIR = $previousTarget
     $env:CARGO_INCREMENTAL = $previousIncremental
-    $env:CFLAGS = $previousCFlags
+    $env:CL = $previousClFlags
     $env:TEMP = $previousTemp
     $env:TMP = $previousTmp
     Exit-AmeRepositoryToolLock $lock
