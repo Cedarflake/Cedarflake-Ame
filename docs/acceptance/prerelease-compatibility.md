@@ -1,7 +1,6 @@
 # Prerelease compatibility cleanup
 
-The [roadmap](../roadmap.md#prerelease-compatibility-cleanup) owns delivery status. The
-[plan](../plans/prerelease-compatibility.md) scopes retirement;
+The [roadmap](../roadmap.md#prerelease-compatibility-cleanup) owns delivery status.
 [ADR 0002](../architecture/0002-rust-owned-catalog-and-media-boundaries.md#supported-prerelease-baseline)
 owns the supported baseline.
 
@@ -20,8 +19,7 @@ owns the supported baseline.
 | Catalog relocation and source-state checks | Retained as controls for current user operations. |
 
 Startup wording in English, Simplified Chinese and Japanese describes an unsupported data format
-and the available diagnostic-export action. The three user guides describe the common location,
-retired Alpha conversion and retained normal-update behavior. Installer removal text is covered by
+and the available diagnostic-export action. Installer removal text is covered by
 the [Store lifecycle record](store-msix.md).
 
 ## Independent baseline reference

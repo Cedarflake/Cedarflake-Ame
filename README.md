@@ -2,69 +2,102 @@
 
 <p align="center">English | <a href="./README.zh-Hans.md">简体中文</a> | <a href="./README.ja.md">日本語</a></p>
 
-Ame is a local-first Windows app for browsing, searching, and organizing large image collections.
-Add the folders you already use, find duplicates and similar images, and organize your collection
-with favorites, albums, or file operations.
+Ame is a local-first Windows photo library for everyday use, with image browsing, intelligent
+search, automatic classification, and duplicate cleanup. It works with existing image folders and
+supports timeline browsing, favorites, albums, and file management.
+It is free and open source under [Apache-2.0](LICENSE).
 
 ![Ame gallery, image viewer, search, albums, duplicate groups, and file organization](docs/images/ame-showcase.webp)
 
 ## Download
 
-Ame is currently in **Alpha**. Each [release](https://github.com/Cedarflake/Cedarflake-Ame/releases)
-provides two packages for **Windows 11 x64**:
+Ame is currently in **Alpha**. Its main features are implemented, with performance and stability
+being refined for Beta. Each [release](https://github.com/Cedarflake/Cedarflake-Ame/releases) provides
+two packages for **Windows 11 x64**:
 
 - **MSI installer**: includes the image-analysis models, runtime, and background library-update
   service. Installation requires administrator permissions.
-- **Portable ZIP**: extract the complete archive and run `Cedarflake-Ame/Cedarflake Ame.exe`
-  (`cedarflake_ame.exe` in older packages).
-  Models download separately when first needed; no Windows service is installed.
+- **Portable ZIP**: runs without installation. Image-analysis models download when first needed;
+  no Windows service is installed.
 
 The [Windows 11 previews](https://github.com/Cedarflake/Cedarflake-Ame/actions/workflows/quality_windows_arm64.yml)
-include MSI packages for x64 and ARM64 and a portable ZIP for ARM64. If you installed the x64 MSI
-on an Arm PC, uninstall it before switching to the ARM64 MSI.
+include MSI packages for x64 and ARM64 and a portable ZIP for ARM64. Switching from an installed
+x64 MSI to ARM64 requires uninstalling the x64 version first.
 
-Use **Settings → About** to check for and download updates, then restart to apply them. Update
-preferences control automatic checking and downloading. Builds without this entry require a manual
-upgrade after closing Ame; extract their portable replacements into separate directories.
+Ame supports in-app updates, with automatic checking and downloading options.
 Release and preview packages are unsigned. See the [release notes](docs/releases/README.md)
 for changes and known limits.
 
-The [user guide](docs/user-guide.md) covers importing images, model preparation, updates,
-organization backups and sharing diagnostics.
+## Features
 
-## Browse your collection
+### Browsing and automatic synchronization
 
-Scroll through a photo wall or a square grid and jump to a date with the timeline.
-Open an image for a closer look, compare two images, or rotate the viewing direction.
-An expandable thumbnail strip lets you browse nearby images over the main preview.
-Return from the viewer to the same place in the gallery.
-Folders from different drives appear in one library, and you can narrow the view to a single source.
+Photo wall and square-grid layouts bring folders from different drives into one library, with
+folder-scoped browsing. Images can be sorted by capture, creation, modification date, or filename,
+with a timeline for browsing by date.
 
-Ame watches for file changes and updates the library in the background. You can keep browsing
-while it catches up after being closed.
+Background monitoring tracks added, changed, moved, and deleted files. Changes made while Ame is
+closed are synchronized after the next launch.
 
-## Find and compare images
+### Search and filters
 
-Search by filename or path, describe an image in natural language, or find images related to the
-one you are viewing. Combine filters for file format, date, dimensions, file size, and camera details.
-Smart albums classify images locally with SigLIP 2. GPU acceleration is enabled by default on
-supported devices and can be switched off in settings.
+Search by filename, path, natural-language description, or a related image. Searches can be scoped
+to folders or albums and combined with filters for format, capture/creation/modification dates,
+dimensions, file size, and camera information.
 
-Exact duplicate detection finds files with identical contents. Fold their copies into one gallery
-item, inspect the individual locations, or open the duplicate view to compare them. You can choose
-which copy represents a group and ignore groups you want to keep. Similar-image groups use a
-separate visual comparison with an adjustable similarity level.
+Duplicate-only and similar-group filters keep the gallery's photo wall and timeline for browsing
+and comparison within the current collection.
 
-## Organize your collection
+### Smart albums
 
-Choose album icons, collect favorites, add images to albums, and resume reviewing images from
-your saved place.
+SigLIP 2 classifies images locally, with GPU acceleration on supported devices. Results appear as
+smart albums and update as the library changes.
 
-When you want to change files, Ame supports copying, moving, renaming, and deletion through Windows.
-Deletion defaults to the Recycle Bin; permanent deletion requires an explicit choice. Duplicate and
-similar-group cleanup retain your keep choices, or the automatic representative when none was chosen,
-and confirm the number of files before deletion. Operation records show results and support
-recovery of interrupted work where applicable.
+Built-in category names and feature descriptions are editable, and custom terms can be added.
+Defaults can be restored for one term or all built-in terms; a full reset preserves custom terms
+and enabled states.
+
+### Favorites, albums, and organization mode
+
+Favorites and virtual albums provide independent ways to organize images. Albums offer a choice
+of icons and support moving images between collections.
+
+Organization mode tracks pending, deferred, organized, and ignored images. It saves progress and
+browsing position for later continuation, with undo and redo for organization actions.
+
+### Duplicate and similar-image cleanup
+
+Byte-identical and visually similar images form separate groups, with adjustable similarity
+strictness. Exact duplicates can be folded or expanded in the gallery. Group review includes
+members, file locations, comparison, preferred-image selection, and ignored groups.
+
+Cleanup is available within a group, across selected groups, or for the current group list.
+Exact cleanup retains the preferred image; similar-image cleanup retains the selected images.
+When no choice is specified, the automatic representative is retained.
+
+### File management and year-based organization
+
+File operations include copying, moving, renaming, recycling, and permanent deletion, with batch
+actions, progress feedback, operation history, and continuation of supported interrupted work.
+
+Album files can be moved into year folders using the default structure
+`destination/album name/year`, with years taken from library dates. Operation results record
+conflicts, skipped items, and failures.
+
+### Image viewing and comparison
+
+The viewer supports zoom, fit-to-window, actual size, viewing rotation, full screen, and
+side-by-side comparison. A thumbnail strip provides nearby-image navigation, while returning
+from the viewer preserves the gallery position.
+
+Image information includes format, dimensions, file size, path, camera details, and dates.
+The displayed image can also be copied to the system clipboard for use in other applications.
+
+### Interface and desktop features
+
+The Material 3 interface supports light, dark, and system themes, with an accent color that follows
+Windows. Simplified Chinese, English, and Japanese interfaces are available, alongside keyboard
+shortcuts and local diagnostic exports.
 
 ## Run from source
 

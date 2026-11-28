@@ -196,39 +196,90 @@ The GitHub API digests and verified published package sizes are:
 
 ## Beta 1 preparation — 2026-11-26
 
-Preparation starts from `3e8400f823480b9cf7d15b138ff028785f10ba93` on
-`codex/r10-beta-candidate`. Flutter `0.1.0-beta.1+4` and Rust `0.1.0-beta.1` agree with the proposed
-tag; MSI version `0.1.4` follows published Alpha 3's `0.1.3`. The
-[prepared notes](../releases/v0.1.0-beta.1.md) initially described changes since Alpha 3, manual Alpha
-upgrades, the portable launcher's new location and the four-asset update distribution.
+Preparation started from `3e8400f823480b9cf7d15b138ff028785f10ba93` on
+`codex/r10-beta-candidate`. Flutter application version `0.1.0-beta.1+4` and Rust version
+`0.1.0-beta.1` agree with the proposed tag; MSI version `0.1.4` follows published Alpha 3's `0.1.3`.
+The [draft notes](../releases/v0.1.0-beta.1.md) describe changes since Alpha 3, the installed and
+portable packages, application updates and the supported current-data boundary.
 
-The release preflight recovered an unresolved Windows graphics failure from the separate
-upstream-tracking branch. Its [owning evidence](material-ui-migration.md#windows-gif-playback-regression-2026-11-22)
-records the original reproducer and the current stable-release lookup. The repository still pins
-Flutter 3.50.0; the repair was merged for a future stable hotfix but is not available in the current
-official stable revision. Candidate selection and the full candidate run are deferred until the
-matching released SDK passes that desktop workflow. This preparation changes documentation only.
+The preflight retained an unresolved Windows image-playback crash. The
+[historical GIF evidence at `140f1ed9`](https://github.com/Cedarflake/Cedarflake-Ame/blob/140f1ed95eef4a8f914ff9258fe1e61798e87ac7/docs/acceptance/material-ui-migration.md#windows-gif-playback-regression-2026-11-22)
+contains the standalone reproduction and graphics diagnosis. On 2026-11-28, validation was authorized
+with the complete Flutter master SDK at `06f1c243`. Graphics recovery, SDK adoption and the full
+candidate run remain unqualified. The
+[R10-05 plan](../plans/r10-beta-readiness.md#r10-05--beta-candidate-and-publication) owns the playback,
+navigation, shutdown and affected regression checks.
 
-Retained evidence has the following scope:
+Retain unchanged [R10a](r10-responsiveness.md#r10a-closeout),
+[R10b](r10-resource-recovery.md#r10b-closeout--2026-11-15),
+[application-update](application-updates.md#integration--2026-11-26) and
+[diagnostics](r10-diagnostics.md#integration--2026-11-26) results at their recorded revisions.
+[Historical R10c results](https://github.com/Cedarflake/Cedarflake-Ame/blob/140f1ed95eef4a8f914ff9258fe1e61798e87ac7/docs/acceptance/r10-upgrade-compatibility.md#upgrade-and-recovery-matrix)
+retain the former Alpha migration qualification. Final-package data retention instead follows the
+[current supported baseline](prerelease-compatibility.md) and [Store lifecycle](store-msix.md),
+including custom storage and no automatic import from earlier default directories.
 
-| Owner | Retained result | Final-candidate work |
-| --- | --- | --- |
-| [R10a](r10-responsiveness.md#r10a-closeout) and [R10b](r10-resource-recovery.md#r10b-closeout--2026-11-15) | Responsiveness, sustained resources and recovery qualification | Recheck affected graphics paths after the SDK change; retain unchanged workload evidence |
-| [R10c](r10-upgrade-compatibility.md#upgrade-and-recovery-matrix) | Alpha 3 data migration, MSI rollback, repair and portable replacement | Retain the historical migration result at its recorded revision; verify final packages, current-format data retention and existing installer recovery |
-| [Application updates](application-updates.md#integration--2026-11-26) | Installed/portable handoff and recovery, integrated full CI | Verify the release's full package and metadata match its MSI/ZIP |
-| [Diagnostics](r10-diagnostics.md#integration--2026-11-26) | Diagnostic export, startup recovery guidance and full CI | Preserve these checks in the candidate's full gate |
+This preparation has not published a Beta tag or release. Final candidate gates, downloaded asset
+verification and release-body comparison remain pending under the
+[roadmap](../roadmap.md#r10--beta-readiness). The main-only release workflow publishes automatically
+after its full gates; `validate_only` does not qualify a release. The Store upload package is due
+with Beta, while Store submission and signed-package attachment retain separate authorization.
 
-Final-candidate storage and data qualification follow the
-[Store lifecycle](store-msix.md) and [current-format cleanup](prerelease-compatibility.md) owners:
-use the shared directory directly, retain supported current-format records across normal updates,
-and leave earlier default directories untouched without automatic import or historical Alpha migration.
-Generate the MSIX upload package with the Beta release; Store submission and later attachment of the
-matching Store-signed package remain separate release actions under the
-[Store distribution plan](../plans/store-msix.md).
+## MSI localization — 2026-11-28
 
-No release tag, package or GitHub Release was created in this preflight. The existing main-only
-workflow automatically publishes after its candidate and packaging gates; `validate_only` skips
-those builds and does not qualify a release. After the blocker clears, freeze one source and use
-that workflow for its full regression, native integration, synthetic and unsigned-candidate checks.
-Record the run, final downloaded asset hashes and release-body comparison here. The
-[roadmap](../roadmap.md#beta-candidate-and-publication) owns current stage status.
+Implementation `b290318a67d6b3831052ceada0067c727d4af6cd` follows the single language-neutral package decision in
+[ADR 0027](../architecture/0027-windows-installer-lifecycle.md#installer-language). Native installer
+code compiled with MSVC `/W4 /WX`; all 107 native policy cases passed, including preferred-language
+ordering and English fallback.
+
+Production `package.wxs`, `ui.wxs`, `options.wxs` and the existing generated application authoring
+compiled with pinned WiX 7 for English, Simplified Chinese and Japanese. The merged diagnostic MSI
+passed the database policy and all 47 rejecting policy cases for each of its 1033, 2052 and 1041
+language projections. Inputs used the current payload files' actual lengths and hashes. The retained
+receipt at `build/msi-localization/product-diagnostic-local-temp/diagnostic.json` is explicitly
+`diagnosticOnly=true`; this package has no release-payload qualification.
+
+The current `tool/release_test_installer_ui.ps1` passed against that actual merged product MSI.
+Each language initializer ran twice in its session and produced the expected complete control
+catalog and native error entries, with data deletion still unselected. All 16 shortcut-choice
+transitions passed. These checks opened native installer sessions without executing installation.
+English, Simplified Chinese and Japanese installation and removal dialogs were also visually
+checked through native read-only preview; labels, long removal explanations and buttons fit.
+
+A separate language-only fixture exercised real Windows Installer operations in a disposable
+Sandbox. Three cycles rotated the selected language between installation, cached repair and cached
+uninstall, covering all nine operation/language combinations. All returned 0 and initialized the
+requested session language. The retained result is
+`build/msi-localization/sandbox-results-network/result.json`. The fixture contains disposable
+registry components and the production UI/localization action, without installing Ame or its broker
+on the host.
+
+An earlier four-minute harness deadline stopped after its first successful cycle while Windows
+Software Restriction Policy was verifying the next installation. The completed run allowed eight
+minutes and retained default Sandbox networking; each new installation still spent about two
+minutes in Windows package verification. No Windows security setting or product policy was changed.
+These local results do not qualify a published release. Hosted integration is recorded below.
+
+Physical source sizes at that implementation revision are:
+
+| Owner | Production lines | Dedicated test lines |
+| --- | ---: | ---: |
+| `windows/installer/localization.cpp` / `localization.h` | 207 / 18 | 0 |
+| `windows/installer/admission.cpp` / `user_data_cleanup_actions.cpp` | 147 / 93 | 0 |
+| `windows/installer/package.wxs` / `ui.wxs` / `options.wxs` | 145 / 47 / 80 | 0 |
+| `windows/installer/localization/en-US.wxl` / `zh-CN.wxl` / `ja-JP.wxl` | 35 / 35 / 35 | 0 |
+| `tool/release_installer_localization.ps1` | 203 | 0 |
+| `tool/release_installer_database.ps1` / `release_installer_policy.ps1` | 107 / 143 | 0 |
+| `tool/release_package_installer_windows.ps1` / `release_verify_installer_windows.ps1` | 204 / 32 | 0 |
+| `windows/installer/tests/localization_test.cpp` / `policy_test.cpp` | 0 | 27 / 95 |
+| `tool/release_test_installer_policy.ps1` / `release_test_installer_ui.ps1` | 0 | 141 / 101 |
+
+These owners contain no inline tests. Counts include blank lines and describe the full affected
+files, not only the localization additions.
+
+[PR 78](https://github.com/Cedarflake/Cedarflake-Ame/pull/78) was merged as
+`d33e453e66a3f89531ca4b02df5909cade193126` after
+[Quality / CI run 46128014083](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46128014083)
+passed for the implementation revision above. All selected static, Flutter, Rust, Windows scan,
+accessibility and production-build jobs passed. The merged tree matches the checked head.
+Local `main` was synchronized, and `codex/msi-localization` was deleted locally and remotely.

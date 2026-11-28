@@ -9,41 +9,27 @@ owned by the accepted [ADRs](../architecture/README.md), and engineering rules b
 
 ## 1. Product definition
 
-Cedarflake Ame is an independently implemented, local-first Windows organizing workbench for more
-than 70,000 personal images. It is not another general-purpose photo album. Its central workflow is
-to establish a trustworthy catalog, collapse exact repetition, let machines process the bulk of
-image understanding, preserve organization decisions and progress, build virtual organization,
-and only then propose changes to real files.
+Cedarflake Ame is a local-first Windows photo library for everyday use. It supports image browsing,
+intelligent search, automatic classification, duplicate and similar-image cleanup, albums, and
+file management across existing image folders.
 
-The unified gallery remains the primary working canvas, not the product endpoint. Source, time,
-search, duplicate state, classification, albums, and review sessions scope the same canvas rather
-than becoming separate competing applications.
+Large-library performance supports everyday use as collections grow. The interface follows
+Material 3, with Flutter for presentation, Rust for library and file workflows, and SQLite
+for persistence.
 
-The real target library is approximately 259 GB across two machine-local roots:
-
-- `local-primary`: the primary locally stored image library;
-- `cloud-primary`: the primary cloud-backed image library.
-
-Their exact filesystem paths and machine-specific identity are stored only in the ignored
-`.agents/local-context.toml` mapping. Repository documents, tests, logs, and commits use only these
-logical IDs. The mapping is discovery data and does not itself authorize source mutation or a new
-real-library acceptance run.
-
-Ame must not require a second complete copy of these sources. Cataloging, browsing, analysis,
-review, and virtual organization do not modify original media. R8 introduces separately authorized
-file organization and recovery, with internal preflight and current-state revalidation. It has no
-organization-preview feature; preparing an internal operation plan never authorizes file changes.
+The unified gallery is the primary working canvas. Folders, time, search, duplicate state,
+classification, albums, and review sessions scope that canvas. Browsing, virtual organization,
+and file management are directly available workflows.
 
 Product success is measured by reduced human work and trustworthy decisions, not only by indexed
 file count or gallery feature breadth. Each applicable stage records:
 
-- exact duplicate groups and physical locations understood without source mutation;
+- exact duplicate groups and physical locations that users can inspect and compare;
 - model coverage, observed errors by confidence band, and automatic refinement outcomes;
 - review throughput, resumable progress, undo behavior, and durable user decisions;
 - virtual organization coverage and unresolved organization conflicts;
 - authorized file-operation outcomes: completed, unchanged, blocked, failed, and recovered items;
-- source-state, cloud-placeholder, and operation-safety evidence proving that Ame never presented
-  guesses as user decisions or changed files before authorization.
+- reliable synchronization, cloud-placeholder handling, and file-operation recovery.
 
 ## 2. Confirmed product decisions
 
@@ -87,10 +73,10 @@ file count or gallery feature breadth. Each applicable stage records:
   [R4 requirements](r4-organization.md) own conflicts, progress, regrouping, and recovery.
 - Person recognition, face clustering, identity naming, pixel editing, RAW development, cloud sync,
   and a Lightroom-style editor are outside the product scope.
-- File-changing controls remain unavailable until the merged R8 workflow connects fresh action
-  authorization, current-state revalidation, an operation journal, and explicit partial-failure
-  and recovery behavior. Its [scope](organization-workflows.md#r8---file-organization-and-recovery)
-  retains the separate exclusion of permanent deletion.
+- File-changing controls use the R8 workflow for action authorization, current-state revalidation,
+  operation history, partial-failure reporting, and recovery. Its
+  [scope](organization-workflows.md#r8---file-organization-and-recovery) covers copying, moving,
+  renaming, recycling, and explicitly selected permanent deletion.
 
 ### 2.1 Stable workbench concepts
 
@@ -132,13 +118,6 @@ must preserve their authority boundaries:
 
 ## 3. Reference application policy: Lap
 
-Local reference repository: an optional machine-local checkout outside Ame's repository and Git
-history. Its exact filesystem path is not repository data.
-
-Verified reference revision:
-
-`ff8b144f628cb02d9b4ac0a7bd20d93a224810ab`
-
 Allowed reference uses:
 
 - compare public information architecture, gallery behavior, timeline, search, and task feedback;
@@ -154,7 +133,7 @@ Prohibited uses:
 - importing Lap commits or files into Ame's history;
 - presenting visual imitation as product design evidence without validating Ame's own user workflow.
 
-Historical reference failures are retained in the [foundation evidence](../acceptance/gallery-foundation.md#historical-reference-observations).
+Historical reference failures are retained in the [foundation evidence](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/gallery-foundation.md#historical-reference-observations).
 
 ## Engine admission
 
@@ -187,7 +166,8 @@ may serve as benchmarks or fallbacks but are not automatically preferred over ma
 - Smart-album/category predicates compose with ordinary metadata filters. Their
   authority remains a derived `EffectiveCategory` projection over trustworthy catalog state,
   compatible model evidence, and durable user decisions, not editable album membership.
-- Do not let users create, delete, rename, add to, or remove from a smart album result group.
+- Smart-album membership remains derived. The term editor may change definitions or remove custom
+  terms; it does not add or remove individual images from a result group.
 - Preserve existing category `UserOverride` records and their effective projection during reanalysis
   and restoration; the current desktop has no manual category-confirmation or correction entrypoint.
 - Do not record a high-confidence model prediction as user-confirmed or completed review.
