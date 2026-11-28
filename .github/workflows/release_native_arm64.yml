@@ -85,14 +85,25 @@ jobs:
             throw 'Unexpected Flutter SDK revision'
           }
           (Resolve-Path build/flutter-sdk/bin).Path >> $env:GITHUB_PATH
+          $env:RUSTUP_HOME = Join-Path $env:RUNNER_TEMP 'ame-native-rustup'
+          "RUSTUP_HOME=$env:RUSTUP_HOME" >> $env:GITHUB_ENV
           rustup set default-host aarch64-pc-windows-msvc
           if ($LASTEXITCODE -ne 0) { throw 'Native Rust host selection failed' }
           rustup toolchain install 1.97.1 --profile minimal
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned Rust compiler is unavailable' }
-          $compiler = (rustup which --toolchain 1.97.1 rustc).Trim()
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $compiler)) { throw 'Pinned Rust compiler was not found' }
-          "RUSTC=$compiler" >> $env:GITHUB_ENV
-          & $compiler --version
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned Rust toolchain is unavailable' }
+          $pinnedRoot = (rustup run 1.97.1 rustc --print sysroot).Trim()
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned Rust toolchain was not found' }
+          # Tagged Cargokit requests stable; bind it to the complete pinned toolchain.
+          $stable = Join-Path $env:RUSTUP_HOME 'toolchains/stable-aarch64-pc-windows-msvc'
+          if (Test-Path -LiteralPath $stable) { throw 'Native stable toolchain must be unclaimed' }
+          New-Item -ItemType Junction -Path $stable -Target $pinnedRoot | Out-Null
+          foreach ($tool in @('rustc', 'cargo')) {
+            $expected = (rustup run 1.97.1 $tool --version).Trim()
+            if ($LASTEXITCODE -ne 0) { throw "Pinned $tool is unavailable" }
+            $actual = (rustup run stable $tool --version).Trim()
+            if ($LASTEXITCODE -ne 0 -or $actual -cne $expected) { throw "Cargokit $tool differs from the pinned toolchain" }
+            Write-Host $actual
+          }
 
       - name: Build, open and read the packaged catalog
         shell: pwsh
