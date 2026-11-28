@@ -274,6 +274,43 @@ This validates the complete patched SDK on this Windows x64 graphics environment
 Release/Profile performance, hosted candidate gates and release SDK adoption remain outside this
 check. No Beta package or release was published.
 
+## Beta SDK adoption and Release verification — 2026-11-28
+
+The Beta branch selects the complete Flutter revision above in its Windows quality and release
+workflows. The matching lockfile uses `test_api` 0.7.15; localization delegates were regenerated
+with that SDK. `Get-AmeToolchain` resolves both Flutter and Dart from an explicitly selected,
+prepared `FLUTTER_ROOT` and rejects incomplete roots. Its focused check covered successful
+selection and rejection without silently falling back to another installation.
+
+The standard `flutter build windows --release --no-pub --verbose` command completed successfully
+in 62.745 s after cleaning stale generated native outputs from the preceding SDK build. The fresh
+build reported zero MSBuild warnings and errors. Its Release engine matches the selected SDK's
+SHA-256 `06687DFABF0B50CA45A5A2D3F58BA30F35060C17E760FDFE2ACA09A2ADFEB374`.
+The application executable hash is
+`5F98AE6F32F7F847CC21E20B3967B95830DBE78B0E8C2B058B96A58422C957BD`.
+
+That actual AOT bundle ran for 413.207 s in a fresh Windows Sandbox with vGPU enabled and networking
+disabled. The session imported the five copied fixtures through the folder picker, played all four
+GIFs, switched between GIFs and the reported PNG through the thumbnail strip, expanded/collapsed
+the strip on that PNG, and closed/reopened the viewer. Settings displayed `0.1.0-beta.1+4`.
+Closing the application returned exit code 0 without forced termination. No native exception or
+EGL context-loss output appeared; the existing unmerged-thread warning remained visible, and image
+I/O reported normal priority. All guest and read-only host sample hashes remained unchanged.
+The owned Sandbox was retired after the result was collected.
+
+The Sandbox launch token was elevated, so this session establishes Release rendering and normal
+shutdown, not standard-user installer acceptance. Retain the separate installer lifecycle evidence.
+Raw local receipts remain ignored under `build/test/derived/r10-flutter-patch`.
+
+The first hosted attempt stopped during Flutter checkout on Windows path lengths before product
+checks. The workflow now enables `core.longpaths` only for the SDK checkout step.
+[Quality / CI run 46159895414](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46159895414)
+passed for `ca56c57720e64d63ba043403a88cf40d64ae3c61`: Static, Flutter, all four Rust partitions,
+Windows scan, accessibility, production build/payload verification and the aggregate gate succeeded.
+Subsequent changes before candidate selection update documentation only. Candidate publication,
+synthetic release workloads and Store packaging remain governed by the R10 plan and their release
+workflows; this branch CI run is not a published-package receipt.
+
 ## MSI localization — 2026-11-28
 
 Implementation `b290318a67d6b3831052ceada0067c727d4af6cd` follows the single language-neutral package decision in

@@ -111,9 +111,9 @@ and the dependency lock consistent. Flutter retains its BSD-3-Clause license; th
 introduces no additional renderer dependency or source-media authority.
 
 Flutter 3.47 makes Windows Impeller available by default. Ame explicitly selects Skia using
-`DartProject::set_impeller_switch(ImpellerSwitch::Disabled)`. The matched stable SDK displays the
-gallery and viewer correctly on local-primary and cloud-primary, but Impeller increases measured
-transition cost and memory use on cloud-primary's Microsoft Basic Render adapter. Skia preserves
+`DartProject::set_impeller_switch(ImpellerSwitch::Disabled)`. The earlier stable-SDK comparison
+displayed the gallery and viewer correctly on local-primary and cloud-primary, but Impeller increased
+measured transition cost and memory use on cloud-primary's Microsoft Basic Render adapter. Skia preserves
 the usable software-rendered path. There is no device-name heuristic, engine patch, new setting or
 automatic renderer retry.
 

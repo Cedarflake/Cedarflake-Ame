@@ -37,7 +37,7 @@ Use the [R10 execution plan](plans/r10-beta-readiness.md) for the remaining cand
 | R10-02 / R10b | Bounded resources and interruption recovery | Complete; [evidence](acceptance/r10-resource-recovery.md) |
 | R10-03 / R10c | Installation, upgrade and version identity | Complete; [evidence](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/r10-upgrade-compatibility.md) |
 | <a id="diagnostics-and-recovery-guidance"></a>R10-04 | Local diagnostics and failure recovery | Complete; [evidence](acceptance/r10-diagnostics.md) |
-| R10-05 | Qualify and publish `v0.1.0-beta.1` | Qualification active using the validated Flutter revision; candidate gates and packages pending |
+| R10-05 | Qualify and publish `v0.1.0-beta.1` | SDK adoption and branch checks complete; release-candidate gates, packages and publication pending |
 
 <a id="beta-candidate-and-publication"></a>
 
@@ -46,7 +46,9 @@ Candidate preparation continues on `codex/r10-beta-candidate` with
 with the complete Flutter SDK at `06f1c243`, now selected for the Beta toolchain. The
 [execution plan](plans/r10-beta-readiness.md#r10-05--beta-candidate-and-publication) owns the remaining
 checks, and [graphics validation](acceptance/unsigned-windows-release.md#windows-graphics-patch-validation--2026-11-28)
-records the old/new comparison and its coverage.
+records the old/new comparison and its coverage. The
+[Release verification](acceptance/unsigned-windows-release.md#beta-sdk-adoption-and-release-verification--2026-11-28)
+records the adopted SDK's local Release and hosted branch results.
 
 Next steps:
 
