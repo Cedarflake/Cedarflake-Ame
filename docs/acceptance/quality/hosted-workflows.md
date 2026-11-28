@@ -142,8 +142,25 @@ their separate authorization requirements.
 
 ### Hosted coverage boundary
 
+Changes to the synthetic workflow or its build/runner/worker owners select extended CI automatically.
+Other changes retain the existing scoped policy; this does not add benchmarks to ordinary UI edits.
+
 `performance_run_synthetic.ps1 -Case jpeg|scan|usn|media|publication|all` accepts only the fixed workload catalog.
-It builds the locked optimized Rust test artifact, discovers and executes one exact test per case,
+Local use builds the locked optimized Rust test artifact serially. Hosted CI first runs
+`performance_build_synthetic.ps1` with two Cargo jobs, then gives its manifest-bound executable to
+five isolated workers. Build evidence has its own 45-minute job; workers have 20-minute jobs, while
+the existing 1,800-second compilation and individual workload process deadlines remain unchanged.
+The build output names its producing attempt, so retrying a failed worker downloads that successful
+build rather than searching for an artifact from the retry's attempt number.
+
+The immutable workflow checkout supplies the harness; a separate application checkout supplies the
+candidate source. `performance_synthetic_build.ps1` verifies commit identity, clean tracked files
+and source ancestry. `performance_synthetic_artifact.ps1` binds both commits, build parallelism,
+executable length and SHA-256, and rejects unexpected files, changed bytes and reparse paths.
+The manifest hash comes directly from the producing job. This is a same-run artifact handoff;
+cross-run release admission retains its independent gate requirements.
+
+The runner discovers and executes one exact test per case,
 and rejects missing tests, ignored results, nonzero exits, malformed evidence, and exceeded deadlines
 or workload working-set ceilings. JPEG output does not impose a speedup threshold. Scan timing/storage
 and parser boundedness assertions remain unchanged. Fresh logs and JSON under

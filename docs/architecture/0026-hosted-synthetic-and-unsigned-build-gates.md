@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-09-06
-- Last amended: 2026-11-07
+- Last amended: 2026-11-29
 
 ## Context
 
@@ -34,6 +34,8 @@ and unknown paths run every Daily component plus the credential-free Windows Rel
 Missing change-range evidence selects the full run. The nightly run adds all five synthetic
 workloads; manual dispatch offers full or extended checks. Release candidates require full
 regression and all five workloads at the candidate's immutable source commit.
+Changes to the synthetic workflow or its execution harness also select extended checks, so artifact
+handoff and real workload execution are verified together without a duplicate manual full run.
 
 The stable Windows Gate fails when a selected requirement fails, is cancelled or is skipped.
 Scope-selection failure also fails that gate. Workloads run on separate runners; cases within a
@@ -50,6 +52,19 @@ exactly one test with workload evidence and zero failed or ignored results. No b
 `--include-ignored`, arbitrary filter, real-library path, or authorization token is accepted. The
 million-record case may use this additional synthetic entrypoint without claiming the complete
 ADR 0024 Windows 11 ordinary-user reliability gate. Its acceptance-matrix membership is unchanged.
+
+Hosted synthetic jobs compile the locked optimized test executable once, with two Cargo jobs and
+the existing 1,800-second compilation deadline. Five isolated workers consume that same run's
+immutable artifact; rerunning a failed worker does not repeat successful compilation. The producer
+binds the executable's name, length and SHA-256 to the application and tooling commits. Consumers
+verify the producer's manifest hash and exact file set before execution. This handoff is not a
+restored compiler cache or cross-run release-reuse admission.
+
+The workflow's immutable tooling commit owns the harness, while a separate checkout supplies the
+application source, Cargo manifest and lockfile. Both checkouts must match their recorded commits
+without tracked changes, and the source must be an ancestor of the tooling. This permits workflow
+repairs after an immutable release tag without changing candidate source. Local execution continues
+to compile and run serially by default. Compiler and workload deadlines remain separate.
 
 Execution has bounded parent deadlines, an owned kill-on-close process tree, bounded captured output,
 and explicit workload peak-working-set checks. Compilation and direct workload memory observations

@@ -20,6 +20,12 @@ if (-not (Test-AmeSyntheticPlatform -Platform Win32NT -Architecture X64 -Is64Bit
 if (((Get-AmeSyntheticBuildArguments) -join ' ') -cne 'test --locked --manifest-path rust/Cargo.toml --release --lib --all-features --jobs 1 --no-run --message-format=json') {
     throw "Synthetic builds must use the exact locked serial release library-test command"
 }
+if (((Get-AmeSyntheticBuildArguments -Jobs 2) -join ' ') -cne 'test --locked --manifest-path rust/Cargo.toml --release --lib --all-features --jobs 2 --no-run --message-format=json') {
+    throw "Hosted compilation must preserve locked release inputs with bounded parallelism"
+}
+foreach ($jobs in @(0, 3)) {
+    Assert-Refused { Get-AmeSyntheticBuildArguments -Jobs $jobs } "validation|ValidateRange|argument"
+}
 if (($cases.Name -join ',') -cne "jpeg,scan,usn,media,publication" -or @($cases.Test | Select-Object -Unique).Count -ne 5) {
     throw "The synthetic allowlist must contain the exact five independent workloads"
 }

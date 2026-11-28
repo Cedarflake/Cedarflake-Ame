@@ -126,6 +126,7 @@ jobs:
     uses: ./.github/workflows/quality_gate_synthetic_windows.yml
     with:
       checkout_ref: ${{ needs.release_unsigned_windows.outputs.source_commit }}
+      tooling_ref: ${{ inputs.trusted_workflow_commit }}
 
   release_unsigned_windows:
     name: Release / Build Release Candidate

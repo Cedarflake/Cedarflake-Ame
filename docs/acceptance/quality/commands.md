@@ -254,6 +254,11 @@ change. Do not retain an undocumented alias that creates two canonical entrypoin
   parser, seven-format cold/warm preview, and 50,000-identity concurrent publication catalog with
   exact execution and bounded resource evidence. Hosted CI runs its cases on isolated workers;
   workstation use remains explicit and serial. Its focused guardrail runs in lint.
+  Hosted `performance_build_synthetic.ps1 -SourceRoot <checkout> -SourceCommit <sha>
+  -ToolingCommit <sha> -ArtifactDirectory <new-directory> -BuildJobs 2` compiles once.
+  Each worker passes the same source/tooling commits, artifact directory and producer's
+  `-ManifestSha256` to `performance_run_synthetic.ps1`. Artifact and source-admission tests run in
+  lint without compiling the application.
   `./tool/performance_test_synthetic_media.ps1` verifies the exact per-format resource, source, and
   cache evidence without decoding media; the synthetic protocol guardrail invokes it in lint.
   `./tool/performance_test_synthetic_publication.ps1` rejects incomplete scale, overlap, atomic

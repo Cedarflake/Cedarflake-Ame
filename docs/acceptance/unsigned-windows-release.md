@@ -206,8 +206,8 @@ The preflight retained an unresolved Windows image-playback crash. The
 [historical GIF evidence at `140f1ed9`](https://github.com/Cedarflake/Cedarflake-Ame/blob/140f1ed95eef4a8f914ff9258fe1e61798e87ac7/docs/acceptance/material-ui-migration.md#windows-gif-playback-regression-2026-11-22)
 contains the standalone reproduction and graphics diagnosis. The
 [2026-11-28 comparison](#windows-graphics-patch-validation--2026-11-28) passed local playback and
-viewer checks with the complete Flutter master SDK at `06f1c243`. Release SDK selection and the full
-candidate run remain pending. The
+viewer checks with the complete Flutter master SDK at `06f1c243`, subsequently adopted for Beta.
+The [release qualification](#beta-1-release-qualification--2026-11-29) records candidate status. The
 [R10-05 plan](../plans/r10-beta-readiness.md#r10-05--beta-candidate-and-publication) owns the playback,
 navigation, shutdown and affected regression checks.
 
@@ -220,7 +220,7 @@ retain the former Alpha migration qualification. Final-package data retention in
 [current supported baseline](prerelease-compatibility.md) and [Store lifecycle](store-msix.md),
 including custom storage and no automatic import from earlier default directories.
 
-This preparation has not published a Beta tag or release. Final candidate gates, downloaded asset
+The Beta tag is now fixed; Release publication, final candidate gates, downloaded asset
 verification and release-body comparison remain pending under the
 [roadmap](../roadmap.md#r10--beta-readiness). The main-only release workflow publishes automatically
 after its full gates; `validate_only` does not qualify a release. The Store upload package is due
@@ -310,6 +310,46 @@ Windows scan, accessibility, production build/payload verification and the aggre
 Subsequent changes before candidate selection update documentation only. Candidate publication,
 synthetic release workloads and Store packaging remain governed by the R10 plan and their release
 workflows; this branch CI run is not a published-package receipt.
+
+## Beta 1 release qualification — 2026-11-29
+
+The failed media job's single retry also stopped during compilation after 1,800,035 ms, before
+executing any test. Its observed Cargo-primary peak was 580,665,344 bytes; neither attempt measured
+the complete compiler tree. Publication remains pending. The follow-up CI change compiles once
+with bounded parallelism and hands the executable to five independent workers; it retains the
+candidate tag and all workload assertions. Fresh workflow qualification is required before release.
+
+Focused CI-tool checks passed for exact workload/result admission, hosted dependency and failure
+propagation, actionlint, and owned-process timeout, output, memory and cleanup behavior. Real Git
+fixtures accepted three valid source/tooling combinations and rejected eight invalid combinations;
+artifact fixtures accepted two handoffs and rejected 32 invalid cases. These checks do not establish
+the new hosted compilation duration. The affected execution owners have 177 lines (common), 73
+(runner), 52 (build/source admission), 54 (build entrypoint), and 163 (artifact); none contain inline
+tests. Dedicated protocol, source and artifact tests have 89, 108 and 156 lines respectively.
+
+[PR 79](https://github.com/Cedarflake/Cedarflake-Ame/pull/79) was squash-merged as
+`54c213944be7a4ba0fc57142494791e2ca9203aa`, with a tree identical to candidate
+`36649d8c21768effd5b2f93c542908f5f4a40040`. The immutable `v0.1.0-beta.1` tag selects that merge.
+[Main CI](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46174073426) passed all selected
+checks, including production-bundle verification. The candidate branch was removed locally and
+remotely after confirming its content matched the tag.
+
+[Release candidate run 46174188906](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46174188906)
+retained unsigned artifact `15275273366`, with archive SHA-256
+`9c79f05955b363b25298584c2370fff80988e16eb7f7dfc289896c2b3a836ec9`.
+Its initial attempt passed the build, runtime verification, all eight Daily components and four
+synthetic workloads. The media-format job stopped during compilation after 1,800,033 ms, before
+running its test. Its final compiler output was the Ame Rust library, with no compiler diagnostic;
+the Cargo process peaked at 606,334,976 bytes against its 8 GiB bound. The other four synthetic jobs
+compiled the same source with the same arguments successfully. Only the failed media job and its
+dependent steps were retried, retaining the original time and workload limits.
+
+The passing synthetic results include 10,000 files scanned cold in 7,478 ms, pause in 16 ms and
+cancellation in 62 ms; 50,000 identities published atomically in 468 ms with no partial observations;
+and 1,000,000 journal records handled in 1,287 ms with at most 4,095 retained records. High-resolution
+JPEG scaled decoding took 55.215 ms versus 97.202 ms for full decoding and resizing. These hosted
+fixtures retain their own workload boundaries; real-library and desktop timings remain in the
+existing R10 responsiveness and resource records.
 
 ## MSI localization — 2026-11-28
 

@@ -101,7 +101,9 @@ shortcuts and local diagnostic exports.
 
 ## Run from source
 
-Ame is still in development. To build it, use Windows 11 x64, Flutter **3.50.0**, the Rust toolchain
+Ame is still in development. To build it, use Windows 11 x64, the
+[pinned Flutter SDK](docs/architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)
+(`06f1c243`, Flutter `3.51.0-1.0.pre-357`), the Rust toolchain
 in [rust-toolchain.toml](rust-toolchain.toml), and Visual Studio 2022 with the **Desktop development
 with C++** workload, Windows SDK, and CMake tools.
 For Windows on Arm, see the [ARM64 build instructions](docs/acceptance/quality/commands.md#build-on-windows-arm64).
