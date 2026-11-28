@@ -37,19 +37,19 @@ jobs:
           persist-credentials: false
 
       # The Windows SDK archive ships x64 Dart. The framework checkout bootstraps native Dart.
-      - name: Check out Flutter 3.50.0
+      - name: Check out the pinned Flutter SDK
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: flutter/flutter
-          ref: 3.50.0
+          ref: 06f1c24345a29b26fc388ca8072f2b03a36a4d82
           path: build/flutter-sdk
           persist-credentials: false
 
       - name: Select the native toolchain
         shell: pwsh
         run: |
-          if ((git -C build/flutter-sdk rev-parse HEAD) -cne 'ab2912035e160d9cad6306df307576da6128ebdb') {
-            throw 'Unexpected Flutter 3.50.0 revision'
+          if ((git -C build/flutter-sdk rev-parse HEAD) -cne '06f1c24345a29b26fc388ca8072f2b03a36a4d82') {
+            throw 'Unexpected Flutter framework revision'
           }
           (Resolve-Path build/flutter-sdk/bin).Path >> $env:GITHUB_PATH
           rustup set default-host ${{ matrix.rust }}

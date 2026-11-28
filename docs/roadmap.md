@@ -37,14 +37,13 @@ Use the [R10 execution plan](plans/r10-beta-readiness.md) for the remaining cand
 | R10-02 / R10b | Bounded resources and interruption recovery | Complete; [evidence](acceptance/r10-resource-recovery.md) |
 | R10-03 / R10c | Installation, upgrade and version identity | Complete; [evidence](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/r10-upgrade-compatibility.md) |
 | <a id="diagnostics-and-recovery-guidance"></a>R10-04 | Local diagnostics and failure recovery | Complete; [evidence](acceptance/r10-diagnostics.md) |
-| R10-05 | Qualify and publish `v0.1.0-beta.1` | Preparation active; patched SDK passed local graphics checks; release toolchain selection pending |
+| R10-05 | Qualify and publish `v0.1.0-beta.1` | Qualification active using the validated Flutter revision; candidate gates and packages pending |
 
 <a id="beta-candidate-and-publication"></a>
 
 Candidate preparation continues on `codex/r10-beta-candidate` with
 [draft release notes](releases/v0.1.0-beta.1.md). Local Windows GIF playback and viewer checks passed
-with the complete Flutter SDK at `06f1c243`; the repository retains its stable SDK pins.
-Select the release toolchain before qualifying the Beta candidate. The
+with the complete Flutter SDK at `06f1c243`, now selected for the Beta toolchain. The
 [execution plan](plans/r10-beta-readiness.md#r10-05--beta-candidate-and-publication) owns the remaining
 checks, and [graphics validation](acceptance/unsigned-windows-release.md#windows-graphics-patch-validation--2026-11-28)
 records the old/new comparison and its coverage.

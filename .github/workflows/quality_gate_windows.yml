@@ -251,8 +251,8 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          channel: stable
-          flutter-version: 3.50.0
+          channel: master
+          flutter-version: 06f1c24345a29b26fc388ca8072f2b03a36a4d82
           cache: true
           pub-cache: true
 
@@ -1009,8 +1009,8 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          channel: stable
-          flutter-version: 3.50.0
+          channel: master
+          flutter-version: 06f1c24345a29b26fc388ca8072f2b03a36a4d82
           cache: true
           pub-cache: true
 
@@ -1136,8 +1136,8 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
-          channel: stable
-          flutter-version: 3.50.0
+          channel: master
+          flutter-version: 06f1c24345a29b26fc388ca8072f2b03a36a4d82
           cache: true
           pub-cache: true
 

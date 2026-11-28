@@ -137,8 +137,9 @@ selections among GIFs and static images, viewer close/reopen and normal shutdown
 production renderer/thread policy and enabled overlay, inspect native exceptions and EGL
 context-loss output, preserve source hashes, and run the affected lifecycle/image-I/O checks.
 Report local x64 playback and ARM64 build coverage separately. Use the complete SDK throughout;
-do not combine engine, Dart or runtime artifacts from different revisions. The currently authorized
-master-SDK check is validation work; it does not establish a qualified release toolchain or Beta.
+do not combine engine, Dart or runtime artifacts from different revisions. Use the complete SDK at
+`06f1c24345a29b26fc388ca8072f2b03a36a4d82`, selected after the local graphics comparison.
+The candidate's remaining hosted and packaging gates qualify this toolchain for release.
 
 Select one candidate after the preceding slices close. Run applicable full regression, native Windows
 integration, synthetic workloads and the existing release-candidate build once for that revision.

@@ -371,7 +371,8 @@ may be run directly for fast feedback, but it does not replace the applicable re
 ## Build on Windows ARM64
 
 On a Windows 11 Arm PC, use ARM64 Rust and Visual Studio's ARM64 C++ tools. Add the `bin` directory
-of a fresh Flutter 3.50.0 source checkout to `PATH`. From the Ame repository, set the host
+of a source checkout at the [pinned Flutter revision](../../architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)
+to `PATH`. From the Ame repository, set the host
 architecture before Flutter's first run so it downloads the ARM64 Dart SDK.
 
 ```powershell
