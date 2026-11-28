@@ -37,7 +37,7 @@ Use the [R10 execution plan](plans/r10-beta-readiness.md) for the remaining cand
 | R10-02 / R10b | Bounded resources and interruption recovery | Complete; [evidence](acceptance/r10-resource-recovery.md) |
 | R10-03 / R10c | Installation, upgrade and version identity | Complete; [evidence](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/r10-upgrade-compatibility.md) |
 | <a id="diagnostics-and-recovery-guidance"></a>R10-04 | Local diagnostics and failure recovery | Complete; [evidence](acceptance/r10-diagnostics.md) |
-| R10-05 | Qualify and publish `v0.1.0-beta.1` | SDK integrated and candidate tagged; synthetic compilation timeout blocks publication |
+| R10-05 | Qualify and publish `v0.1.0-beta.1` | SDK and CI improvements integrated; candidate qualification and publication running |
 
 <a id="beta-candidate-and-publication"></a>
 
@@ -52,8 +52,7 @@ records the adopted SDK's local Release and hosted branch results.
 
 Next steps:
 
-1. On `codex/ci-synthetic-build`, replace repeated synthetic compilation with one bounded build and
-   verified artifact handoff, then qualify the unchanged candidate through the repaired workflow.
+1. Complete qualification of the unchanged candidate through the repaired release workflow.
 2. Complete the applicable candidate gates and prepare the MSI, portable ZIP and release notes
    from the same verified revision.
 3. Prepare the Store MSIX upload package with the Beta, then publish through the separately

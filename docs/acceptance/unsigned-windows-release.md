@@ -317,7 +317,7 @@ The failed media job's single retry also stopped during compilation after 1,800,
 executing any test. Its observed Cargo-primary peak was 580,665,344 bytes; neither attempt measured
 the complete compiler tree. Publication remains pending. The follow-up CI change compiles once
 with bounded parallelism and hands the executable to five independent workers; it retains the
-candidate tag and all workload assertions. Fresh workflow qualification is required before release.
+candidate tag and all workload assertions. The release candidate must pass the updated workflow.
 
 Focused CI-tool checks passed for exact workload/result admission, hosted dependency and failure
 propagation, actionlint, and owned-process timeout, output, memory and cleanup behavior. Real Git
@@ -326,6 +326,18 @@ artifact fixtures accepted two handoffs and rejected 32 invalid cases. These che
 the new hosted compilation duration. The affected execution owners have 177 lines (common), 73
 (runner), 52 (build/source admission), 54 (build entrypoint), and 163 (artifact); none contain inline
 tests. Dedicated protocol, source and artifact tests have 89, 108 and 156 lines respectively.
+
+[PR 80](https://github.com/Cedarflake/Cedarflake-Ame/pull/80) passed
+[extended CI 46183305043](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46183305043)
+at tested merge `114d6ef522bff703f44050274d1c418bbd789db1`, including all Daily components,
+production-bundle verification and five synthetic workloads. The single two-job Cargo build took
+811,492 ms with a 580,575,232-byte Cargo-primary peak. All workers used artifact `15279051670`
+and manifest SHA-256 `d6b1bbaeb122fd9cdd7cf4b4d391b90be55919172239537ed74124bc72070737`.
+The seven-format test completed in 0.75 seconds with seven unchanged sources and seven warm-cache
+reuses. This is hosted synthetic coverage, not a Windows 11 client latency measurement.
+The change merged as `c637ce7a2407519be72d95fc51bfb3a0b5105079`; its branch was deleted after
+tree comparison. [Candidate run 46186439414](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46186439414)
+uses that immutable tooling revision with the unchanged Beta tag; publication remains pending.
 
 [PR 79](https://github.com/Cedarflake/Cedarflake-Ame/pull/79) was squash-merged as
 `54c213944be7a4ba0fc57142494791e2ca9203aa`, with a tree identical to candidate
