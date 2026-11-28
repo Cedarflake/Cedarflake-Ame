@@ -119,6 +119,12 @@ must take at most one second, within that total startup window. Backup preparati
 recovery are outside these timing windows. R10 separately measures desktop process-to-usable-gallery
 latency.
 
+For desktop responsiveness qualification, use Release for process-to-usable-gallery and warm
+navigation latency, and Profile for frame timing. Measure at least five fresh launches and 20 warm
+switches per affected path. The desktop targets are five seconds for usable startup and one second
+for warm navigation P95. Report model cold initialization, first import and unavailable sources
+separately; their controls and progress feedback must remain usable.
+
 Run the cold 45-second-per-root inventory measurement before any complete source walk. First-touch
 safety comes from the no-recall adapter; a separate repeated-inventory pass must compare complete
 directory-entry metadata and placeholder attributes before and after. Verify that inventory invokes

@@ -85,6 +85,10 @@ It validates ZIP paths and bounded expansion, then rechecks unsigned
 executable identity or, in the signed channel, both signatures and the exact publisher. It also
 checks the broker protocol and removes extraction scratch storage.
 
+Compare the published Release body with `docs/releases/<tag>.md` at the immutable workflow commit,
+allowing line-ending normalization. Record the comparison and final asset identities in
+[release acceptance](../unsigned-windows-release.md) before closing publication.
+
 External `release: published` verification defaults to unsigned and can be configured for signed
 artifacts through `AME_WINDOWS_RELEASE_SIGNING_MODE=signed` and
 `AME_WINDOWS_EXPECTED_PUBLISHER`. The optional signing Environment and publisher variable do
