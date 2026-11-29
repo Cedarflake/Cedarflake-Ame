@@ -6,8 +6,8 @@ Last planning update: 2026-11-29
 
 Ame is a local-first Windows photo library for everyday browsing, intelligent search,
 automatic classification, and duplicate cleanup.
-The current release, `v0.1.0-beta.1`, has a known folder-relocation defect; Beta 2 repair and
-qualification take priority over Store submission. Product boundaries belong to the
+The current release, `v0.1.0-beta.2`, includes the folder-relocation recovery repair and
+x64/ARM64 distribution. Product boundaries belong to the
 [workbench contract](product/workbench.md) and [organization workflows](product/organization-workflows.md).
 
 ## Delivery sequence
@@ -45,33 +45,14 @@ candidate gates and downloaded packages passed their owning checks. The
 
 ## Current execution queue
 
-### Beta 2 recovery repair
-
-Repair retirement of in-progress synchronization work when a source folder is relocated, including
-safe recovery of affected Beta 1 catalogs. Preserve catalog validation and user data. Explain known
-folder failures in the existing notification surface, with consistent English, Chinese and Japanese
-guidance. Verify interrupted relocation, repeated relocation, reopening affected catalogs and
-successful synchronization before packaging and uploading Beta 2 for x64 and ARM64.
-
-Beta 1 is marked as a known-defect release. Promotional screenshot production is paused; the Store
-draft must use the verified Beta 2 packages before submission.
-
-### ARM64 release distribution
-
-Connect the native ARM64 build to versioned MSI, portable ZIP, update-package publication and
-MSIX Store preparation.
-Use the same tagged application source and pinned SDK as x64, retain native installation and
-runtime checks, and verify architecture-specific update metadata before publication. Native
-package qualification is complete; see the
-[ARM64 evidence](acceptance/unsigned-windows-release.md#arm64-release-qualification--2026-11-29).
-Beta 1 assets are published for both architectures; Beta 2 retains this distribution scope.
-
 ### Microsoft Store distribution
 
 MSIX packaging and Store-managed updates are implemented; see the
 [distribution plan](plans/store-msix.md) and [acceptance](acceptance/store-msix.md).
-Unsigned x64 and ARM64 Beta 1 packages have passed their installation checks. Partner Center access
-and submission credentials are configured. The listing draft awaits Beta 2 packages and final review.
+Unsigned x64 and ARM64 Beta 2 packages are prepared from the qualified release. Partner Center access
+and submission credentials are configured. The listing draft awaits replacement of its Beta 1
+package, localized Chinese/Japanese screenshots and final review. Promotional screenshot production
+remains paused; retain the draft until the localized assets are ready.
 
 The remaining [Store-signed Release asset workflow](plans/store-msix.md#store-signed-github-release-asset)
 needs first Store publication and an eligible Windows user session
@@ -85,6 +66,8 @@ details, verification and limitations.
 
 | Capability | Record |
 | --- | --- |
+| Beta 2 folder-relocation recovery and specific blocked-folder notices | [Recovery](acceptance/r10-resource-recovery.md#interrupted-folder-relocation-2026-11-29), [release qualification](acceptance/unsigned-windows-release.md#beta-2-release-qualification--2026-11-29) |
+| <a id="arm64-release-distribution"></a>x64 and ARM64 MSI, portable ZIP and update packages | [Beta 2 distribution](acceptance/unsigned-windows-release.md#beta-2-release-qualification--2026-11-29) |
 | <a id="msi-localization"></a>MSI installation and maintenance in English, Simplified Chinese and Japanese | [Installer acceptance](acceptance/unsigned-windows-release.md#msi-localization--2026-11-28) |
 | Smart-album term editing | [Term editing](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/smart-album-terms.md) |
 | <a id="application-updates"></a>Application updates | [Update lifecycle](acceptance/application-updates.md) |

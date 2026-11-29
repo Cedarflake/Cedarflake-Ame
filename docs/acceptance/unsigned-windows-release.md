@@ -374,6 +374,34 @@ artifact fixtures accepted two handoffs and rejected 32 invalid cases. Execution
 (artifact), with no inline tests. Dedicated protocol, source and artifact tests have 89, 108 and
 156 lines respectively.
 
+## Beta 2 release qualification — 2026-11-29
+
+[Beta 2](https://github.com/Cedarflake/Cedarflake-Ame/releases/tag/v0.1.0-beta.2) is published as
+a prerelease from tag source and workflow commit `3ad8601ea1e48ceee2b3167125807505ea162413`, with
+application version `0.1.0-beta.2+5`. It retains the complete Flutter SDK qualified above.
+The [folder-recovery record](r10-resource-recovery.md#interrupted-folder-relocation-2026-11-29)
+owns the defect reproduction, preserved-data checks and affected client verification.
+
+[Release run 46229091154](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46229091154)
+passed both native candidate builds, runtime verification, all eight Daily components, five
+synthetic workloads, packaging, publication and both downloaded-package verification jobs.
+The ARM64 window appeared in 1,302 ms; its two packaged bridge checks, installer/update handoff
+and MSIX installation, activation and uninstall checks passed on the native runner.
+
+All eight public assets report `uploaded`. The release body matches the tagged Beta 2 notes,
+including the upgrade Alert. The Beta 1 defect notice links to Beta 2 while retaining its edited
+title, Alert formatting and remaining release content. Verified installer and portable digests are:
+
+| Asset | Bytes | SHA-256 |
+| --- | ---: | --- |
+| x64 portable ZIP | 53,897,157 | `391c654cce033bad55e02d54a9e593fe0df79842b72b0850c22a6d7cc04c13af` |
+| x64 MSI | 385,572,864 | `d6dec31c503213689cf39d97007dc9a66d10b65e03ecbe210afee2f07337140f` |
+| ARM64 portable ZIP | 51,940,064 | `37f16087c0bb00e503772bbf4fca02f9c6393d8c0cd015e1f76d5e21ec7b3500` |
+| ARM64 MSI | 384,507,904 | `5c9d94e681d0ff520d11554ec8aef79e4205c1a48f1fb92641508459c9ac0496` |
+
+The architecture-specific update manifests and packages passed the same published-download
+admission. Store package provenance and submission remain in [Store acceptance](store-msix.md).
+
 ## ARM64 release qualification — 2026-11-29
 
 The ARM64 distribution change retains immutable Beta 1 source

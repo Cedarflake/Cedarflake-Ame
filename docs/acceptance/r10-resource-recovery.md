@@ -452,7 +452,7 @@ Source collections were mounted read-only in Windows Sandbox. The production val
 All seven focused `first_import_fallback` tests passed, covering root removal, terminal cleanup and
 rejection of unretired authority or incomplete retained inventory. Local compilation with the default
 test debug symbols exhausted memory; the focused run disables debug symbols for the Ame crate only,
-retaining all features and assertions. Hosted verification of this change is pending.
+retaining all features and assertions. Hosted integration is included in the Beta 2 qualification below.
 
 ## Interrupted folder relocation, 2026-11-29
 
@@ -503,5 +503,9 @@ Dedicated relocation, legacy, checkpoint, retained-source and fallback test owne
 Known blocked-folder causes use the existing notification surface in English, Simplified Chinese
 and Japanese. The 23 focused behavior cases and the complete
 [CI run for `bac4260f`](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46220391530) passed.
-That run precedes the native recovery changes; their exact-commit hosted qualification remains
-pending before Beta 2 publication.
+The native recovery changes passed the complete
+[CI run for `6c3c93f1`](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46227005024),
+including all four Rust groups, Flutter tests, Windows scan, accessibility, static checks and the
+production Windows build. Beta 2's tagged source `3ad8601e` adds only documentation formatting to
+that application revision; package qualification is recorded in the
+[Windows release record](unsigned-windows-release.md).

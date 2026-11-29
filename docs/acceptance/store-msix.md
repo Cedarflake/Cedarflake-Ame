@@ -161,6 +161,27 @@ applicable; this check did not submit to Partner Center or publish an unsigned M
 Store certification, Microsoft signing and signed-package retrieval remain pending the listing
 and account prerequisites in the [Store plan](../plans/store-msix.md).
 
+## Beta 2 upload packages — 2026-11-29
+
+Both unsigned packages bind tag `v0.1.0-beta.2` to source
+`3ad8601ea1e48ceee2b3167125807505ea162413`, application version `0.1.0-beta.2+5` and Store version
+`1.1.5.0`. The x64 package was prepared from candidate artifact `15297199707` by successful
+[Store run 46232694356](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46232694356).
+The ARM64 package was produced and exercised by successful
+[release run 46229091154](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46229091154).
+
+| Architecture | Store artifact ID | MSIX bytes | MSIX SHA-256 |
+| --- | --- | ---: | --- |
+| x64 | `15298044912` | 405,515,796 | `4e760bd71086990c7d3ac57d8bac840e4cfbf01116fd5967af8b45fa6a74c11d` |
+| ARM64 | `15298044036` | 403,905,926 | `b18bacc38b07092da0ff6692fee6aa99c3d869266816f4beb0dcdf79f5835bc0` |
+
+Local downloads passed producer and transport-digest admission, receipt/tag binding, manifest
+identity and complete payload verification: 70 application/model files for x64, 66 for ARM64 and
+62 generated files in each package. The native ARM64 installation, activation and uninstall check
+passed in the release run. These unchanged unsigned archives are ready for the existing Store draft;
+they have not yet replaced its Beta 1 package. Store certification and signed-package retrieval
+remain outside this completed package qualification.
+
 ## ARM64 Store distribution — 2026-11-29
 
 Tooling `fe6b498b` extends package preparation, submission and signed-package retrieval to ARM64.
