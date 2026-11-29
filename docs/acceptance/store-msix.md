@@ -158,8 +158,8 @@ release-tag validation, manifest identity checks and complete payload verificati
 and model files and 62 generated package files. The package retains the admitted offline models and
 excludes the direct-update and service executables. Existing isolated installer/lifecycle evidence above remains
 applicable; this check did not submit to Partner Center or publish an unsigned MSIX on GitHub.
-Store certification, Microsoft signing and signed-package retrieval remain pending the listing
-and account prerequisites in the [Store plan](../plans/store-msix.md).
+This Beta 1 preparation is superseded by the Beta 2 submission below. Microsoft signing and
+signed-package retrieval remain subject to Store certification and publication.
 
 ## Beta 2 upload packages — 2026-11-29
 
@@ -178,9 +178,8 @@ The ARM64 package was produced and exercised by successful
 Local downloads passed producer and transport-digest admission, receipt/tag binding, manifest
 identity and complete payload verification: 70 application/model files for x64, 66 for ARM64 and
 62 generated files in each package. The native ARM64 installation, activation and uninstall check
-passed in the release run. These unchanged unsigned archives are ready for the existing Store draft;
-they have not yet replaced its Beta 1 package. Store certification and signed-package retrieval
-remain outside this completed package qualification.
+passed in the release run. Both unchanged unsigned archives replaced the draft's Beta 1 package,
+passed Partner Center validation and were saved before the submission recorded below.
 
 ## Localized listing materials — 2026-11-29
 
@@ -194,9 +193,25 @@ The import folder contains 18 images, the 300 × 300 logo and a listing CSV. Its
 map English variants to the English images, Japanese variants to the Japanese images and Simplified
 Chinese to its own images. All 30 screenshot references resolve to the intended PNGs, each below
 50 MB. Descriptions reflect the bundled models and omit release-specific versions and hardware
-requirements. English privacy text matches the current privacy policy; Beta 2 certification notes
-identify both prepared packages. These materials are prepared locally, without changing or
-submitting the Partner Center draft.
+requirements. English privacy text matches the current privacy policy; saved Beta 2 certification
+notes identify both packages and describe bundled models and folder-relocation recovery.
+
+All five listing entries were saved with six screenshots and localized captions in the same order:
+library, search, albums, duplicate groups, viewer and year-based file organization. Existing-image
+CSV reordering and page dragging did not change the stored order; replacing images in their intended
+positions and updating captions did. The final exported listing confirmed all 30 captions in order
+and no unintended text changes; the 12 replaced image references had new asset identifiers.
+
+## Beta 2 Store submission — 2026-11-29
+
+Partner Center accepted submission `1152921505702522913` for product `9NRXBZ70WGVX`, containing
+the validated x64 and ARM64 Beta 2 packages at Store version `1.1.5.0`. Pricing and availability,
+properties, age ratings, packages, all five localized listings and submission options showed complete.
+The saved certification notes were reopened and verified before submission.
+
+The overview showed the submission step complete, preprocessing active and the product status
+`In certification`. Publication is configured to begin immediately after certification passes.
+Microsoft approval, Store publication and retrieval of the matching signed packages remain pending.
 
 ## ARM64 Store distribution — 2026-11-29
 
@@ -227,7 +242,8 @@ family, exited normally and uninstalled. The original unsigned package was uncha
 temporary certificate and private key were removed. Artifact `15288410232`
 (`store-msix-arm64-46204738278-1`) contains the upload package and its receipt: 403,696,785 bytes,
 archive SHA-256 `94e790ed5f6fbd0da749106700bcf01ac01e5c10b1435d3ada25daab5b6a604b`.
-No ARM64 Partner Center submission or Microsoft-signed package retrieval has run.
+That tooling check did not submit the ARM64 package to Partner Center. The subsequent Beta 2
+submission is recorded above; Microsoft-signed package retrieval remains pending.
 
 The Store workflow, artifact owner, submission API and preparation entrypoint contain 116, 94,
 122 and 30 production lines. The isolated lifecycle probe contains 124 verification lines;
@@ -251,9 +267,10 @@ candidate preparation (27) and authenticated retrieval (132). The workflow is 10
 dedicated contract suite is 200 lines. No product runtime or existing MSI/portable publisher is
 changed by this follow-up.
 
-No Partner Center submission, WAM-authenticated download, Microsoft-signed Ame package installation
-or Release attachment upload ran. These require the first published version and account setup;
-the [Store procedure](quality/store-release.md) defines that remaining validation. Local fixtures
+The 2026-11-27 tooling verification did not submit to Partner Center. The subsequent Beta 2
+submission is recorded above. WAM-authenticated download, Microsoft-signed Ame package installation
+and Release attachment upload still require the first published version; the
+[Store procedure](quality/store-release.md) defines that remaining validation. Local fixtures
 do not establish Store certification or offline-license compatibility.
 
 The changed update controller contains 327 production lines, with no inline tests; the new Store

@@ -49,11 +49,10 @@ candidate gates and downloaded packages passed their owning checks. The
 
 MSIX packaging and Store-managed updates are implemented; see the
 [distribution plan](plans/store-msix.md) and [acceptance](acceptance/store-msix.md).
-Unsigned x64 and ARM64 Beta 2 packages are prepared from the qualified release. Partner Center access
-and submission credentials are configured. English, Simplified Chinese and Japanese listing assets
-are prepared; see [material verification](acceptance/store-msix.md#localized-listing-materials--2026-11-29).
-The next step is to replace the draft's Beta 1 package and listing assets, then complete final review
-before submission.
+Beta 2 x64 and ARM64 packages and localized listings have been submitted to Microsoft Store.
+Certification is in progress, with publication set to begin immediately after approval; see
+[submission evidence](acceptance/store-msix.md#beta-2-store-submission--2026-11-29).
+The next step is to resolve any certification feedback and verify the published Store packages.
 
 The remaining [Store-signed Release asset workflow](plans/store-msix.md#store-signed-github-release-asset)
 needs first Store publication and an eligible Windows user session
