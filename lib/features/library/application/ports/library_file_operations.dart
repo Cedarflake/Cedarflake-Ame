@@ -6,6 +6,10 @@ abstract interface class LibraryFileOperationPlatform {
   Future<void> openRecycleBin();
 }
 
+abstract interface class LibraryFileStartAdmission {
+  void ensureCanStart();
+}
+
 abstract interface class LibraryFileOperations {
   Future<LibraryFileSelectionDraft> open(LibraryFileSelection selection);
   Future<List<LibraryFileRecord>> history({BigInt? before, int limit = 40});
@@ -14,6 +18,7 @@ abstract interface class LibraryFileOperations {
   Future<LibraryFileTask> recover(
     List<BigInt> ids, {
     required bool continueMove,
+    required LibraryFileStartAdmission admission,
   });
   Future<void> openRecycleBin();
 }

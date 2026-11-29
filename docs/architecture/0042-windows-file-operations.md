@@ -60,6 +60,11 @@ unavailable or escaping paths before submission and revalidate at the pre-operat
 Hold admitted directory namespaces through execution. Shell paths alone are not identity evidence.
 No callback may retarget an operation to a replacement duplicate representative.
 
+`LibraryFileStartControl` owns cancellation before a recovery task has a native handle.
+The native adapter checks its read-only admission after asynchronous platform preparation and
+immediately before submission. Once submitted, the existing task owner cancels and joins native
+work; cancellation cannot hide failures while closing that handle.
+
 For recycling, hold the revalidated source handle from admission through native completion with
 `FILE_SHARE_READ | FILE_SHARE_DELETE`, without write sharing. This rejects an existing writer and
 blocks new content-writing handles while allowing Windows to move the file to the Recycle Bin.
