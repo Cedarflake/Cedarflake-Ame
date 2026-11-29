@@ -69,6 +69,7 @@ mod recovery_execution_contract;
 #[cfg(test)]
 mod recovery_test_catalog;
 mod replaced_namespace_authority;
+mod replaced_namespace_inventory;
 mod retained_gallery_membership;
 mod retained_source_state;
 mod retired_live_gap_repair;

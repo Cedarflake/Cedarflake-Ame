@@ -213,8 +213,11 @@ shared principles; the roadmap owns current delivery order and acceptance status
   admits only retired-root/generation residue. `current_recovery_state.rs` keeps their combined
   repair and validation in one transaction. `replaced_namespace_authority.rs` retires unstarted
   recovery authority only when matching superseded work, an absent old namespace and a newer active
-  root generation prove replacement. `historical_recovery_state.rs` combines eligible namespace
-  retirement and completed journal-handoff repair in one transaction before upgrading an older
+  root generation prove replacement. `replaced_namespace_inventory.rs` admits the matching Beta 1
+  unfinished-baseline residue only with superseded work and inventory, a retired journal generation,
+  and a newer published namespace. It reuses bounded inventory retirement inside the combined
+  repair transaction; full validation still gates commit. `historical_recovery_state.rs` combines
+  eligible namespace retirement and completed journal-handoff repair before upgrading an older
   schema, validating all rows before commit so neither repair rejects the other's known residue.
   `change_queue/namespace_retirement.rs` owns the shared unstarted-authority proof and normal
   transactional retirement alongside namespace changes. `interrupted_foreground_repair.rs` owns lease/claim

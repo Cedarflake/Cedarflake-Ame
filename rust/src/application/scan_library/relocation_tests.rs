@@ -13,6 +13,7 @@ mod combined_publication;
 mod discovered_roots;
 mod identity_admission;
 mod identity_audit;
+mod journal_baseline;
 
 struct Fixture {
     _source: TempDir,

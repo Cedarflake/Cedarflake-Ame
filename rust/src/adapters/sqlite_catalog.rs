@@ -78,6 +78,7 @@ mod read_retry;
 mod reclamation;
 mod retained_scan;
 mod reusable_connection;
+mod root_inventory_retirement;
 #[cfg(windows)]
 mod root_location_recovery;
 mod root_unregistration;

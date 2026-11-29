@@ -11,20 +11,19 @@ It is free and open source under [Apache-2.0](LICENSE).
 
 ## Download
 
-Ame is currently in **Beta**. Each [release](https://github.com/Cedarflake/Cedarflake-Ame/releases) provides
-two packages for **Windows 11 x64**:
+Ame is currently in **Beta**. The [current release](https://github.com/Cedarflake/Cedarflake-Ame/releases)
+provides two package formats for **Windows 11 x64 and ARM64**:
 
 - **MSI installer**: includes the image-analysis models, runtime, and background library-update
   service. Installation requires administrator permissions.
 - **Portable ZIP**: runs without installation. Image-analysis models download when first needed;
   no Windows service is installed.
 
-The [Windows 11 previews](https://github.com/Cedarflake/Cedarflake-Ame/actions/workflows/quality_windows_arm64.yml)
-include MSI packages for x64 and ARM64 and a portable ZIP for ARM64. Switching from an installed
-x64 MSI to ARM64 requires uninstalling the x64 version first.
+Choose `x64` for Intel or AMD PCs and `arm64` for Windows on Arm PCs.
+Switching from an installed x64 MSI to ARM64 requires uninstalling the x64 version first.
 
 Ame supports in-app updates, with automatic checking and downloading options.
-Release and preview packages are unsigned. See the [release notes](docs/releases/README.md)
+Release packages are unsigned. See the [release notes](docs/releases/README.md)
 for changes and known limits.
 
 ## Features

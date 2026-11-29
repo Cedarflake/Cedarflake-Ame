@@ -1,11 +1,8 @@
-use std::sync::atomic::AtomicBool;
-
 use rusqlite::{Transaction, params};
 
 use crate::domain::ScanError;
 
-use super::super::super::database_error;
-use super::super::{check_cancelled, write_attempt::LocationWriteAttempt};
+use super::super::database_error;
 
 const PAYLOAD_PAGE_LIMIT: i64 = 1_024;
 
@@ -13,8 +10,7 @@ pub(super) fn remove_pages(
     transaction: &Transaction<'_>,
     root_id: &str,
     generation: i64,
-    cancelled: &AtomicBool,
-    attempt: &LocationWriteAttempt,
+    ensure_running: impl Fn() -> Result<(), ScanError>,
 ) -> Result<(), ScanError> {
     // The retirement owner bounds this control roster before any payload work. Pages stay in
     // the same transaction as binding and authority retirement, so interruption restores them all.
@@ -47,16 +43,15 @@ pub(super) fn remove_pages(
         ] {
             let mut remove = transaction.prepare(deletion).map_err(database_error)?;
             loop {
-                check_cancelled(cancelled)?;
-                attempt.ensure_running()?;
+                ensure_running()?;
                 let removed = remove
                     .execute(params![run_id, PAYLOAD_PAGE_LIMIT])
                     .map_err(database_error)?;
                 if removed == 0 {
                     break;
                 }
-                #[cfg(test)]
-                super::super::tests::cost::after_recovery_write_page(root_id);
+                #[cfg(all(test, windows))]
+                super::super::root_location_recovery::after_inventory_retirement_page(root_id);
             }
         }
     }

@@ -49,6 +49,7 @@ use super::{
     run_metadata_inventory, set_before_metadata_inventory_finalization_hook,
 };
 
+mod baseline_fallback;
 mod bounded_cleanup;
 #[cfg(windows)]
 mod directory_snapshot;

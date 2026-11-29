@@ -12,7 +12,8 @@ matching file from that dispatch's immutable workflow commit and uses its conten
 body. Missing, empty or invalid notes stop publication. Rerunning publication synchronizes the
 body while retaining already verified package attachments. There is no generated-notes fallback.
 
-- [v0.1.0-beta.1](v0.1.0-beta.1.md)
+- [v0.1.0-beta.2](v0.1.0-beta.2.md)
+- [v0.1.0-beta.1 — known relocation defect](v0.1.0-beta.1.md)
 - [v0.1.0-alpha.3](v0.1.0-alpha.3.md)
 - [v0.1.0-alpha.2](v0.1.0-alpha.2.md)
 - [v0.1.0-alpha.1](v0.1.0-alpha.1.md)

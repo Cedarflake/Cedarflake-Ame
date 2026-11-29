@@ -28,7 +28,11 @@ shared principles; the roadmap owns current delivery order and acceptance status
   through a recovered or replaced binding's admission. `sqlite_catalog/scan_admission/root_binding.rs`
   owns current binding/identity uniqueness, destination conflict and old-namespace retirement
   within the transaction. `sqlite_catalog/scan_admission.rs` owns atomic source registration, old
-  generation retirement, scan admission, namespace binding and queue enrollment. Its typed
+  generation retirement, scan admission, namespace binding and queue enrollment. The shared
+  `root_inventory_retirement.rs` collaborator retires the previous namespace's unfinished inventory,
+  baseline and recovery ownership before queue retirement. Foreground relocation, same-path identity
+  replacement and background location recovery share this owner; background callers retain their
+  cancellation and preemption checks between bounded cleanup pages. The typed
   relocation input retains the expected root path/generation; registration is never a standalone
   SQL rewrite followed by an independently admitted scan. `library_scan_target.dart` preserves
   the selected root through pre-admission failure and dispatches through a separate relocation

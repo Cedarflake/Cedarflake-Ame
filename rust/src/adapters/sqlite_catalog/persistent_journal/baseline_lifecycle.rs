@@ -404,33 +404,7 @@ pub(super) fn capture_closing_boundary(
             )
             .map_err(database_error)?
     } else {
-        transaction
-            .execute(
-                "INSERT INTO library_persistent_journal_checkpoints(
-               root_id, root_generation, volume_guid, volume_serial,
-               root_reference_version, root_file_reference, journal_id,
-               next_unread_usn, captured_exclusive_end, covered_catalog_revision,
-               protocol_version, contract_version, continuity_state,
-               last_failure_code, last_failure_message, updated_unix_ms
-             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12,
-                       'catching_up', NULL, NULL, ?13)",
-                params![
-                    baseline.root_id,
-                    sqlite_integer(baseline.root_generation.value(), "root generation")?,
-                    baseline.volume.volume_guid,
-                    baseline.volume.canonical_serial(),
-                    i64::from(baseline.root_file_reference.record_version()),
-                    baseline.root_file_reference.as_bytes(),
-                    baseline.journal_id.to_canonical_text(),
-                    baseline.opening_next_usn.to_canonical_text(),
-                    boundary.closing_next_usn.to_canonical_text(),
-                    sqlite_integer(catalog_revision, "catalog revision")?,
-                    i64::from(baseline.protocol_version),
-                    i64::from(baseline.contract_version),
-                    boundary.captured_unix_ms,
-                ],
-            )
-            .map_err(database_error)?
+        super::baseline_checkpoint::establish(&transaction, &baseline, boundary, catalog_revision)?
     };
     if checkpoint_updated != 1 {
         return Err(ScanError::new(

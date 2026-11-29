@@ -29,6 +29,13 @@ impl RootScanBinding<'_> {
         };
         if expected.root_path != root_path {
             // Workers bound to the old namespace cannot enter the replacement generation.
+            super::super::root_inventory_retirement::retire_inventory(
+                transaction,
+                root_id,
+                sqlite_integer(expected.root_generation.value(), "root generation")?,
+                now,
+                || Ok(()),
+            )?;
             retire_root_change_queue(transaction, root_id, now)?;
         }
         Ok(())

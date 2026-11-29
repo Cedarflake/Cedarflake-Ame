@@ -9,6 +9,7 @@ enum RecoveryRepair {
     RetiredLiveGap,
     RemovedRootAuthority,
     ReplacedNamespaceAuthority,
+    ReplacedNamespaceInventory,
     RetainedSourceState,
     ForegroundScanCapture,
     TerminalJournalHandoff,
@@ -26,6 +27,9 @@ impl RecoveryRepair {
             Self::RemovedRootAuthority => super::retired_root_authority::repair_needed(connection),
             Self::ReplacedNamespaceAuthority => {
                 super::replaced_namespace_authority::needed(connection, SCHEMA_VERSION)
+            }
+            Self::ReplacedNamespaceInventory => {
+                super::replaced_namespace_inventory::needed(connection)
             }
             Self::RetainedSourceState => super::retained_source_state::repair_needed(connection),
             Self::ForegroundScanCapture => {
@@ -51,6 +55,9 @@ impl RecoveryRepair {
             Self::ReplacedNamespaceAuthority => {
                 super::replaced_namespace_authority::apply(transaction, SCHEMA_VERSION)
             }
+            Self::ReplacedNamespaceInventory => {
+                super::replaced_namespace_inventory::apply(transaction)
+            }
             Self::RetainedSourceState => {
                 super::retained_source_state::repair_in_transaction(transaction)
             }
@@ -70,6 +77,7 @@ pub(super) fn repair_and_validate(connection: &mut Connection) -> Result<(), Sca
         RecoveryRepair::RetiredLiveGap,
         RecoveryRepair::RemovedRootAuthority,
         RecoveryRepair::ReplacedNamespaceAuthority,
+        RecoveryRepair::ReplacedNamespaceInventory,
         RecoveryRepair::RetainedSourceState,
         RecoveryRepair::ForegroundScanCapture,
         RecoveryRepair::TerminalJournalHandoff,

@@ -8,6 +8,7 @@ use super::super::{SqliteCatalog, database_error, sqlite_integer};
 
 use crate::domain::persistent_journal::METADATA_FALLBACK_CODE;
 
+mod baseline_control;
 mod first_import_handoff;
 
 pub(super) fn admit(
@@ -17,6 +18,7 @@ pub(super) fn admit(
     generation: LibraryRootGeneration,
     now: i64,
 ) -> Result<(), ScanError> {
+    baseline_control::promote(transaction, change_id, root_id, generation)?;
     transaction
         .execute(
             "INSERT INTO library_metadata_fallbacks(change_id, admitted_unix_ms)

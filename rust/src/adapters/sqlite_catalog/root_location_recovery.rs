@@ -15,7 +15,6 @@ use super::change_queue::{activate_root_change_queue, enqueue_intents_in_transac
 use super::scan_admission::root_binding::RootScanBinding;
 use super::{SqliteCatalog, database_error, sqlite_integer, unix_time_ms};
 
-mod retirement;
 mod write_attempt;
 
 use write_attempt::LocationWriteAttempt;
@@ -119,7 +118,16 @@ impl SqliteCatalog {
             })?;
         let binding = RootScanBinding::IdentityRecovered { expected, identity };
         binding.validate(&transaction, &expected.root_id, located.path())?;
-        retirement::retire_inventory(&transaction, expected, now, cancelled, attempt)?;
+        super::root_inventory_retirement::retire_inventory(
+            &transaction,
+            &expected.root_id,
+            sqlite_integer(expected.root_generation.value(), "root generation")?,
+            now,
+            || {
+                check_cancelled(cancelled)?;
+                attempt.ensure_running()
+            },
+        )?;
         RootScanBinding::IdentityRecovered { expected, identity }.validate_and_retire(
             &transaction,
             &expected.root_id,
@@ -286,3 +294,8 @@ fn conflict(message: &str) -> ScanError {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+pub(super) fn after_inventory_retirement_page(root_id: &str) {
+    tests::cost::after_recovery_write_page(root_id);
+}

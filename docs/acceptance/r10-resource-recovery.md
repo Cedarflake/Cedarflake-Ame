@@ -453,3 +453,55 @@ All seven focused `first_import_fallback` tests passed, covering root removal, t
 rejection of unretired authority or incomplete retained inventory. Local compilation with the default
 test debug symbols exhausted memory; the focused run disables debug symbols for the Ame crate only,
 retaining all features and assertions. Hosted verification of this change is pending.
+
+## Interrupted folder relocation, 2026-11-29
+
+Beta 1 could retain an unfinished journal baseline after replacing its source namespace. Reopening
+that catalog failed the baseline contract. The repair shares transactional inventory retirement
+between explicit reassociation and background relocation, and admits only the matching retired-
+generation residue during startup. Current validation still gates commit; albums, decisions,
+published locations and operation history are retained. Retired authority remains readable after
+its execution baseline is released and cannot authorize new work.
+
+Six focused relocation cases passed for repeated relocation, same-path reassociation, reopen,
+atomic rollback and rejection of unrelated damaged state. A production retained-source case also
+passed: an active authority without its baseline is rejected, while retired authority releases its
+source exactly once. The affected Sandbox catalog reopened with 104 locations, 90 distinct images
+and both manual albums; the Quiet Places album retained 25 images.
+
+Closing capture now replaces the single checkpoint slot only after proving the previous generation
+has retired; historical journal evidence remains intact. Three focused cases passed for repeated
+generations, reopen, rejection of unretired owners and rollback after a late closing failure.
+
+The same catalog exposed a failed journal-to-inventory handoff: an existing baseline retained its
+consistency-audit control origin, and the live-gap transfer rejected it even with no pending claims.
+Fallback admission now promotes that exact control atomically while retaining its inventory and
+lease. Empty gap transfers return without claiming authority; actual pending gaps still require
+independent recovery authority. Four new cases passed for leased completion across reopen,
+rollback, unrelated origin rejection and refusal to consume a pending gap as baseline evidence.
+The existing journal-trim transfer and interrupted-inventory fresh-pass cases also passed, including
+discovery of an image added while the application was closed. These checks total 16 focused cases.
+
+The production Release client reopened the original affected Sandbox profile, completed both roots,
+and displayed both as synchronized. Normal exit and a second launch retained that state with no
+notification error. The catalog still contains 104 locations, 90 distinct images and both albums;
+the Quiet Places album remains browsable with 25 images. All rows in the 42 organization tables
+match the pre-repair copy, including 33 organization records and four history entries. SQLite's
+quick check returned `ok`; there are no active recovery authorities or pending/retry queue entries.
+One root uses completed metadata fallback with its failed journal evidence retained; the other has
+current journal continuity. Original source mounts remained read-only, and no catalog rows were
+manually repaired or reset. The verified native library SHA-256 is
+`2403073949c1406c02cdaabf9e0c992203b7ffc0ecf917b4ff2251f74b4fcc02`.
+
+Affected production owners contain 2,576 lines in `metadata_inventory`, 1,315 in `change_queue`,
+462 in `baseline_lifecycle`, 301 in `root_location_recovery`, and 248 in `scan_admission`.
+The extracted/new authority, retirement, legacy-residue, checkpoint, baseline-control and gap-transfer
+owners contain 260, 200, 116, 103, 53 and 112 lines respectively. They add no inline test cases.
+Dedicated relocation, legacy, checkpoint, retained-source and fallback test owners contain
+298, 143, 249, 182 and 372 lines respectively.
+
+Known blocked-folder causes use the existing notification surface in English, Simplified Chinese
+and Japanese. The 23 focused behavior cases and the complete
+[CI run for `bac4260f`](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46220391530) passed.
+That run precedes the native recovery changes; their exact-commit hosted qualification remains
+pending before Beta 2 publication.

@@ -2,7 +2,7 @@ use rusqlite::{Transaction, params};
 
 use crate::domain::ScanError;
 
-use super::super::super::database_error;
+use super::super::database_error;
 
 pub(super) fn retire(
     transaction: &Transaction<'_>,

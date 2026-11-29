@@ -2,6 +2,9 @@ use super::super::runtime_test_support::*;
 use super::super::*;
 use super::*;
 
+#[cfg(windows)]
+mod retired_baseline;
+
 struct RetainedSourceProbe;
 
 impl crate::ports::MetadataInventorySource for RetainedSourceProbe {

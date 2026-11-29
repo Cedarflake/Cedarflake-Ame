@@ -49,8 +49,15 @@ acceptance wrapper and its process/path guardrails; R2c-H is historical evidence
   `journal_work/fallback` owns the failed-read budget and root-boundary isolation across workers;
   successful reads and superseding checkpoints retire that evidence. `persistent_journal/recovery_failure`
   owns atomic failure admission. `persistent_journal/metadata_fallback` owns the independent receipt
-  and retains the journal cursor; `journal_fallback_session` owns one retry at the next process startup
-  and a fresh pass after interrupted verification. `metadata_inventory/recovery_journal` selects the
+  and retains the journal cursor. Its `baseline_control` owner promotes an unfinished existing-root
+  baseline's exact P2 control to metadata recovery inside that same transaction. Its inventory,
+  opening evidence, change ID and current lease remain intact; receipt or later admission failure
+  rolls back the promotion. Other control origins cannot acquire this conversion; the existing
+  fallback guards remain unchanged. `change_queue/pending_live_gap_recovery` owns claim transfer:
+  no pending claim requires no handoff, while a claimed gap still requires an independent allowlisted
+  recovery authority and cannot use the baseline's historical evidence. `journal_fallback_session`
+  owns one retry at the next process startup and a fresh pass after interrupted verification.
+  `metadata_inventory/recovery_journal` selects the
   journal or independently admitted inventory completion proof. The schema-46 owner validates that
   receipt separately from retained historical journal windows.
   The [runtime connection contract](native-composition.md#journal-runtime-resources) owns native
@@ -67,6 +74,10 @@ acceptance wrapper and its process/path guardrails; R2c-H is historical evidence
   to one shared take operation; failed worker startup restores that same owner. Catalog-session
   validation precedes handoff, and pruning resolves all authority reads before removing stale
   entries. Completed pages publish their retained source through the same owner.
+  `metadata_inventory/recovery_authority` owns persisted authority decoding and authorization
+  validation. Retired history remains readable after its execution baseline is released; active
+  authority and new authorization still require the complete opening boundary. Pruning can therefore
+  release an obsolete source without weakening admission of its replacement.
   `recovery_work` owns the admitted Recovery worker's cancellation, phase, result and join lifetime.
   Its automatic and drain implementations accept an immutable root binding, bounded policy and
   `CatalogLaneSession`; their lane-local catalogs implement the required persistence ports.
@@ -128,7 +139,12 @@ acceptance wrapper and its process/path guardrails; R2c-H is historical evidence
   cleanup live in `persistent_journal/root_unregister.rs` so removal cannot accidentally discard a
   surviving root's cross-root rename evidence.
   `baseline_lifecycle.rs` owns admission and closing-capture transactions; `baseline_state.rs`
-  owns baseline decoding and coverage reads. `volume_publication.rs` retains the complete volume
+  owns baseline decoding and coverage reads. `baseline_checkpoint.rs` establishes the single mutable
+  checkpoint slot inside closing capture. A newer active generation may replace its retired
+  predecessor only after the old journal authority, publication namespace, recovery authority and
+  queue work have retired. Same-generation and unretired owners remain conflicts; replacement and
+  closing publication roll back together, while generation-keyed journal history remains intact.
+  `volume_publication.rs` retains the complete volume
   transaction, calling its range/checkpoint, pending-rename and cross-root-lineage owners without
   passing commit authority. `completed_history.rs` terminalizes ranges and cleans only closed proof
   clusters inside the caller's transaction. The facade retains the port and existing recovery

@@ -133,16 +133,29 @@ impl SqliteCatalog {
         if let Some(identity) = publication_identity {
             let established = transaction
                 .query_row(
-                    "SELECT identity_scheme, identity_value
+                    "SELECT identity_scheme, identity_value, root_generation
                      FROM library_root_publication_namespaces WHERE root_id = ?1",
                     [root_id],
-                    |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
+                    |row| {
+                        Ok((
+                            row.get::<_, String>(0)?,
+                            row.get::<_, String>(1)?,
+                            row.get::<_, i64>(2)?,
+                        ))
+                    },
                 )
                 .optional()
                 .map_err(database_error)?;
-            if established.as_ref().is_some_and(|(scheme, value)| {
-                scheme != &identity.scheme || value != &identity.value
-            }) {
+            if let Some((scheme, value, generation)) = established
+                && (scheme != identity.scheme || value != identity.value)
+            {
+                super::root_inventory_retirement::retire_inventory(
+                    &transaction,
+                    root_id,
+                    generation,
+                    now,
+                    || Ok(()),
+                )?;
                 retire_root_change_queue(&transaction, root_id, now)?;
                 activate_root_change_queue(&transaction, root_id, now)?;
             }

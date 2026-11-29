@@ -8,14 +8,14 @@ Ame 是一款面向日常使用的 Windows 本地图库，支持图片浏览、�
 
 ## 下载
 
-Ame 目前处于 **Beta 阶段**。在[发布页面](https://github.com/Cedarflake/Cedarflake-Ame/releases)可以下载适用于 **Windows 11 x64** 的安装版或便携版。
+Ame 目前处于 **Beta 阶段**。在[发布页面](https://github.com/Cedarflake/Cedarflake-Ame/releases)可以下载适用于 **Windows 11 x64 和 ARM64** 的安装版或便携版。
 
 - **MSI 安装程序**需要管理员权限。安装包自带图片分析模型和运行时，并会安装用于在后台更新图库的 Windows 服务。
 - **便携版 ZIP** 无需安装，不安装 Windows 服务，图片分析模型在首次使用时下载。
 
-[Windows 11 预览版](https://github.com/Cedarflake/Cedarflake-Ame/actions/workflows/quality_windows_arm64.yml)提供 x64 和 ARM64 两种 MSI 安装包，以及 ARM64 便携版 ZIP。从已安装的 x64 版 MSI 切换到 ARM64 版，需要先卸载 x64 版。
+Intel、AMD 电脑选择 `x64`，Windows on Arm 电脑选择 `arm64`。从已安装的 x64 版 MSI 切换到 ARM64 版，需要先卸载 x64 版。
 
-Ame 支持应用内更新，可选择自动检查或自动下载。发布包和预览包均未签名。各版本的改动和已知限制见[发行说明](docs/releases/README.md)。
+Ame 支持应用内更新，可选择自动检查或自动下载。发布包均未签名。各版本的改动和已知限制见[发行说明](docs/releases/README.md)。
 
 ## 主要功能
 

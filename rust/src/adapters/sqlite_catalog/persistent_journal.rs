@@ -24,6 +24,7 @@ use super::change_queue::{
 use super::{SqliteCatalog, database_error, sqlite_integer};
 
 mod baseline_capability;
+mod baseline_checkpoint;
 mod baseline_lifecycle;
 mod baseline_state;
 mod baseline_window;
