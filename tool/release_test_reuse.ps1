@@ -187,3 +187,4 @@ Invoke-AmeAcceptanceScratch -Name 'release-reuse-transport' -Action {
     } 'a changed receipt archive'
 }
 Write-Host 'Release reuse selection, provenance and package integrity fixtures passed'
+& (Join-Path $PSScriptRoot 'release_test_reuse_native.ps1')

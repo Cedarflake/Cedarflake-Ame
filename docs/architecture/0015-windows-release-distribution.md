@@ -81,8 +81,9 @@ protected signing channel remains qualified for x64 only; signed ARM64 requests 
 
 A hosted `windows-2025` Windows Server runner supplies reproducible x64 build and release checks, but it does not
 replace the separately authorized Windows 11 client acceptance evidence.
-Installer packaging uses `windows-2022` to retain the Visual Studio 2022 generator required by
-the native installer policy module. This packaging host does not change the supported client OS.
+x64 installer packaging uses `windows-2022` with Visual Studio 2022. ARM64 packaging uses
+`windows-11-arm` and the installed native Visual Studio generator.
+The packaging host does not change the supported client OS.
 
 Every release provides the MSI installer and portable ZIP under the same release tag. Its product
 version, embedded model payload and installation lifecycle follow [ADR 0027](0027-windows-installer-lifecycle.md).
@@ -130,8 +131,8 @@ Microsoft's license and are not relicensed under Ame's Apache license. App-local
 the portable package self-contained and avoids changes to other applications' runtime installation.
 Runtime security servicing requires a new Ame package from the updated supported toolchain.
 
-The release-candidate workflow is manually dispatched only from `main`; a tag push
-never obtains publication or signing credentials. The default `unsigned` channel verifies the
+Publication is manually dispatched only from `main`; the ARM64 `build_only` branch path cannot
+publish, and a tag push never obtains publication or signing credentials. The default `unsigned` channel verifies the
 manifest-bound source and binaries without a PFX or expected publisher. Optional `signed` release
 uses the `windows-production-signing` Environment, which must require a reviewer and restrict
 deployment branches and tags to `main`. Its PFX and password are Environment secrets,
@@ -316,6 +317,12 @@ must still admit the retained payload; reuse does not bypass changed compatibili
 Read-only validation may run on a branch to select, download and check artifacts. It skips building,
 signing, packaging and publishing. Publication retains an independent main-only guard and the
 existing no-checkout writer. Reuse never replaces a published attachment or moves a tag.
+
+ARM64 build-only qualification may explicitly reuse one unexpired candidate from the same branch.
+The producing native build and runtime job must have passed, and its artifact digest, source tag,
+commit and attempt must match. Only packaging and documentation changes permit reuse; changed or
+unknown native inputs require a fresh build. Current packaging revalidates the complete payload.
+This branch-only reuse path cannot publish packages; ARM64 publication uses fresh native gates.
 
 ## Related lifecycle decisions
 

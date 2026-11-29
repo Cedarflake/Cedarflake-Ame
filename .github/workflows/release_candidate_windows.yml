@@ -35,6 +35,11 @@ on:
         required: true
         default: auto
         type: string
+      arm64_reuse_run:
+        description: Build-only ARM64 candidate from one previous run on this branch, or none
+        required: true
+        default: none
+        type: string
       validate_only:
         description: Check artifact selection and bytes without building or publishing
         default: false
@@ -71,6 +76,7 @@ jobs:
           AME_VALIDATE_ONLY: ${{ inputs.validate_only }}
           AME_BUILD_ONLY: ${{ inputs.build_only }}
           AME_ARCHITECTURES: ${{ inputs.architectures }}
+          AME_ARM64_REUSE_RUN: ${{ inputs.arm64_reuse_run }}
         run: |
           $ErrorActionPreference = "Stop"
           $preReleaseIdentifier = (
@@ -102,6 +108,11 @@ jobs:
             throw "Unsupported Windows release signing mode"
           }
           if ($env:AME_ARCHITECTURES -cnotin @('all', 'x64', 'arm64')) { throw 'Unsupported release architectures' }
+          if ($env:AME_ARM64_REUSE_RUN -cne 'none' -and
+              ($env:AME_ARM64_REUSE_RUN -cnotmatch '^[1-9][0-9]*$' -or $env:AME_BUILD_ONLY -cne 'true' -or
+               $env:AME_VALIDATE_ONLY -ceq 'true' -or $env:AME_ARCHITECTURES -ceq 'x64')) {
+            throw 'ARM64 candidate reuse requires a build-only ARM64 request and one previous run ID'
+          }
           if ($env:AME_REF -cne 'refs/heads/main' -and $env:AME_BUILD_ONLY -ceq 'true' -and
               $env:AME_ARCHITECTURES -cne 'arm64') {
             throw 'Branch build-only qualification supports ARM64; x64 candidate gates require main'
@@ -246,10 +257,48 @@ jobs:
       installer_sha256: ${{ needs.package_windows.outputs.installer_sha256 || needs.release_prepare.outputs.installer_sha256 }}
       update_manifest_sha256: ${{ needs.package_windows.outputs.update_manifest_sha256 || needs.release_prepare.outputs.update_manifest_sha256 }}
 
+  reuse_arm64:
+    name: Admit build-only ARM64 candidate
+    needs: [release_request, release_prepare]
+    if: ${{ inputs.build_only && !inputs.validate_only && inputs.architectures != 'x64' && inputs.arm64_reuse_run != 'none' }}
+    runs-on: windows-2025
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      bundle_run: ${{ steps.reuse.outputs.bundle_run }}
+      bundle_artifact_id: ${{ steps.reuse.outputs.bundle_artifact_id }}
+      verified_bundle_artifact: ${{ steps.reuse.outputs.verified_bundle_artifact }}
+      manifest_sha256: ${{ steps.reuse.outputs.manifest_sha256 }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ needs.release_request.outputs.trusted_workflow_commit }}
+      - name: Verify native provenance and unchanged build inputs
+        id: reuse
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AME_REUSE_RUN: ${{ inputs.arm64_reuse_run }}
+          AME_TAG: ${{ inputs.release_tag }}
+          AME_SOURCE: ${{ needs.release_prepare.outputs.source_commit }}
+          AME_TOOLING: ${{ needs.release_request.outputs.trusted_workflow_commit }}
+        run: |
+          ./tool/release_reuse_native_prepare.ps1 -Repository $env:GITHUB_REPOSITORY `
+            -Branch $env:GITHUB_REF_NAME -PreviousRun $env:AME_REUSE_RUN -Tag $env:AME_TAG `
+            -SourceCommit $env:AME_SOURCE -WorkflowCommit $env:AME_TOOLING -BuildOnly `
+            -GitHubOutput $env:GITHUB_OUTPUT
+
   native_arm64:
     name: ARM64 Candidate Gate
-    needs: [release_request, release_prepare]
-    if: ${{ !inputs.validate_only && inputs.architectures != 'x64' }}
+    needs: [release_request, release_prepare, reuse_arm64]
+    if: >-
+      ${{ !cancelled() && !inputs.validate_only && inputs.architectures != 'x64' &&
+          needs.release_request.result == 'success' && needs.release_prepare.result == 'success' &&
+          needs.reuse_arm64.result == 'skipped' }}
     permissions:
       contents: read
     uses: ./.github/workflows/release_native_arm64.yml
@@ -260,7 +309,10 @@ jobs:
 
   package_arm64:
     name: ARM64 Packages
-    needs: [release_request, release_prepare, native_arm64]
+    needs: [release_request, release_prepare, native_arm64, reuse_arm64]
+    if: >-
+      ${{ !cancelled() && needs.release_request.result == 'success' && needs.release_prepare.result == 'success' &&
+          (needs.native_arm64.result == 'success' || (inputs.build_only && needs.reuse_arm64.result == 'success')) }}
     permissions:
       contents: read
       actions: read
@@ -271,7 +323,10 @@ jobs:
       release_tag: ${{ inputs.release_tag }}
       source_commit: ${{ needs.release_prepare.outputs.source_commit }}
       trusted_workflow_commit: ${{ needs.release_request.outputs.trusted_workflow_commit }}
-      verified_bundle_artifact: ${{ needs.native_arm64.outputs.verified_bundle_artifact }}
+      verified_bundle_artifact: ${{ needs.reuse_arm64.outputs.verified_bundle_artifact || needs.native_arm64.outputs.verified_bundle_artifact }}
+      bundle_run: ${{ needs.reuse_arm64.outputs.bundle_run }}
+      bundle_artifact_id: ${{ needs.reuse_arm64.outputs.bundle_artifact_id }}
+      manifest_sha256: ${{ needs.reuse_arm64.outputs.manifest_sha256 }}
       release_signing_mode: unsigned
 
   publish_arm64:

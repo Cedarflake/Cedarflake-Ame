@@ -14,7 +14,7 @@ function Get-AmeReleaseReuseStage {
                 '.github/workflows/release_publish_windows.yml', '.github/workflows/release_verify_published.yml',
                 '.github/workflows/release_tooling_checks.yml', '.github/workflows/quality_ci.yml',
                 'tool/quality_ci_policy.ps1', 'tool/quality_select_ci.ps1', 'tool/quality_test_ci_policy.ps1') -or
-            $path -cmatch '^tool/release_(reuse_[^/]+|prepare_reuse|validate_reuse|test_reuse|test_tooling|test_windows_publication[^/]*)\.ps1$') {
+            $path -cmatch '^tool/release_(reuse_[^/]+|prepare_reuse|validate_reuse|test_reuse(?:_native)?|test_tooling|test_windows_publication[^/]*)\.ps1$') {
             continue
         }
         if ($path -ceq '.github/workflows/release_package_windows.yml' -or
@@ -34,7 +34,7 @@ function Test-AmeReleaseToolingPath {
 
     if ($Path -cmatch '^tool/release_(store_[^/]+|prepare_store|submit_store|retrieve_store|test_store|msix_[^/]+|test_msix_payload)\.ps1$' -or
         $Path -ceq '.github/workflows/release_store_windows.yml') { return $true }
-    return $Path -cmatch '^tool/release_(reuse_[^/]+|prepare_reuse|validate_reuse|test_reuse|test_tooling|package_[^/]+|installer_[^/]+|prepare_installer_[^/]+|prepare_update_[^/]+|update_[^/]+|portable_[^/]+|verify_portable_[^/]+|test_portable_[^/]+|test_update_[^/]+|test_windows_publication[^/]*)\.ps1$' -or
+    return $Path -cmatch '^tool/release_(reuse_[^/]+|prepare_reuse|validate_reuse|test_reuse(?:_native)?|test_tooling|package_[^/]+|installer_[^/]+|prepare_installer_[^/]+|prepare_update_[^/]+|update_[^/]+|portable_[^/]+|verify_portable_[^/]+|test_portable_[^/]+|test_update_[^/]+|test_windows_publication[^/]*)\.ps1$' -or
         $Path -cmatch '^tool/patches/velopack-[^/]+\.patch$' -or
         $Path -cmatch '^\.github/workflows/release_(candidate_windows|package_windows|publish_windows|verify_published|tooling_checks)\.yml$' -or
         $Path -cin @('tool/release_classification_models.ps1', 'tool/release_prepare_classification_models.ps1',

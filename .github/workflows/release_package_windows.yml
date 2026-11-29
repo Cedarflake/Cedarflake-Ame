@@ -132,6 +132,21 @@ jobs:
             throw "Package source is not an ancestor of the trusted workflow commit"
           }
 
+      - name: Select installed generator for a reused native candidate
+        if: inputs.architecture == 'arm64' && inputs.bundle_run != ''
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $installations = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.ARM64 -format json | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or @($installations).Count -ne 1) { throw 'Native packaging requires one installed ARM64 Visual Studio toolchain' }
+          $major = ([version]$installations.installationVersion).Major
+          $generator = switch ($major) {
+            17 { 'Visual Studio 17 2022' }
+            18 { 'Visual Studio 18 2026' }
+            default { throw 'Native packaging found an unsupported Visual Studio version' }
+          }
+          "CMAKE_GENERATOR=$generator" >> $env:GITHUB_ENV
+
       - name: Download immutable verified Windows bundle
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
