@@ -8,7 +8,7 @@ Ame 是一款面向日常使用的 Windows 本地图库，支持图片浏览、�
 
 ## 下载
 
-Ame 目前处于 **Beta 阶段**。在[发布页面](https://github.com/Cedarflake/Cedarflake-Ame/releases)可以下载适用于 **Windows 11 x64 和 ARM64** 的安装版或便携版。
+在[发布页面](https://github.com/Cedarflake/Cedarflake-Ame/releases)可以下载适用于 **Windows 11 x64 和 ARM64** 的安装版或便携版。
 
 - **MSI 安装程序**需要管理员权限。安装包自带图片分析模型和运行时，并会安装用于在后台更新图库的 Windows 服务。
 - **便携版 ZIP** 无需安装，不安装 Windows 服务，图片分析模型在首次使用时下载。
@@ -67,7 +67,7 @@ Ame 支持应用内更新，可选择自动检查或自动下载。发布包均�
 
 ## 从源码运行
 
-Ame 仍在开发中。在 Windows 11 x64 上构建需要[固定版本的 Flutter SDK](docs/architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)（`06f1c243`，Flutter `3.51.0-1.0.pre-357`）、[rust-toolchain.toml](rust-toolchain.toml) 指定的 Rust 工具链，以及 Visual Studio 2022。安装 Visual Studio 时，请勾选「使用 C++ 的桌面开发」工作负载，并安装 Windows SDK 和 CMake 工具。在 Windows on Arm 设备上构建请参阅 [ARM64 构建指南](docs/acceptance/quality/commands.md#build-on-windows-arm64)。
+在 Windows 11 x64 上构建需要[固定版本的 Flutter SDK](docs/architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)（`06f1c243`，Flutter `3.51.0-1.0.pre-357`）、[rust-toolchain.toml](rust-toolchain.toml) 指定的 Rust 工具链，以及 Visual Studio 2022。安装 Visual Studio 时，请勾选「使用 C++ 的桌面开发」工作负载，并安装 Windows SDK 和 CMake 工具。在 Windows on Arm 设备上构建请参阅 [ARM64 构建指南](docs/acceptance/quality/commands.md#build-on-windows-arm64)。
 
 ```powershell
 flutter pub get

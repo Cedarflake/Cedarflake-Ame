@@ -11,8 +11,8 @@ It is free and open source under [Apache-2.0](LICENSE).
 
 ## Download
 
-Ame is currently in **Beta**. The [current release](https://github.com/Cedarflake/Cedarflake-Ame/releases)
-provides two package formats for **Windows 11 x64 and ARM64**:
+Download Ame for **Windows 11 x64 and ARM64** from the
+[Releases page](https://github.com/Cedarflake/Cedarflake-Ame/releases) in either format:
 
 - **MSI installer**: includes the image-analysis models, runtime, and background library-update
   service. Installation requires administrator permissions.
@@ -99,7 +99,7 @@ shortcuts and local diagnostic exports.
 
 ## Run from source
 
-Ame is still in development. To build it, use Windows 11 x64, the
+To build Ame, use Windows 11 x64, the
 [pinned Flutter SDK](docs/architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)
 (`06f1c243`, Flutter `3.51.0-1.0.pre-357`), the Rust toolchain
 in [rust-toolchain.toml](rust-toolchain.toml), and Visual Studio 2022 with the **Desktop development
