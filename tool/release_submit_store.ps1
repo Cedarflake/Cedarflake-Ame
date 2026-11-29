@@ -29,7 +29,7 @@ try {
         if ([string]$submission.id -cne $SubmissionId) { throw 'Store returned another submission identity' }
         Assert-AmeStoreSubmissionIdentity $submission $receipt
     } else {
-        if ($Operation -cne 'Submit') { throw 'Status requires the recorded submission ID' }
+        if ($Operation -ne 'Submit') { throw 'Status requires the recorded submission ID' }
         $application = Invoke-AmeStoreRequest Get $appPath $token
         if (-not $application.lastPublishedApplicationSubmission) { throw 'Complete the first Store publication in Partner Center' }
         if ($application.pendingApplicationSubmission) { throw 'An existing Store draft must be resolved; it will not be deleted' }
@@ -42,7 +42,7 @@ try {
         Assert-AmeStoreSubmissionIdentity $submission $receipt
     }
     Save-AmeStoreSubmissionReceipt $resultPath $receipt $SubmissionId $submission.status
-    if ($Operation -ceq 'Submit' -and $submission.status -ceq 'PendingCommit') {
+    if ($Operation -eq 'Submit' -and $submission.status -ceq 'PendingCommit') {
         Invoke-AmeAcceptanceScratch -Name 'store-submission-upload' -Action {
             param($scratch)
             Send-AmeStorePackageArchive $submission.fileUploadUrl $package (Join-Path $scratch 'upload.zip')

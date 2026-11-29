@@ -222,14 +222,14 @@ foreach ($storeCase in @(
             # Start from a cloned published submission, before this candidate was selected.
             $storeFixture.Draft.applicationPackages = @($storeFixture.Draft.applicationPackages | Select-Object -First 2)
             & (Join-Path $PSScriptRoot 'release_submit_store.ps1') -PackageDirectory $scratch `
-                -OutputDirectory (Join-Path $scratch 'submitted') -Operation Submit -Architecture $storeCase.Architecture
+                -OutputDirectory (Join-Path $scratch 'submitted') -Operation submit -Architecture $storeCase.Architecture
             if (@($storeFixture.Requests | Where-Object { $_ -like 'Post */commit' }).Count -ne 1 -or
                 @($storeFixture.Requests | Where-Object { $_ -ceq 'Upload package' }).Count -ne 1) {
                 throw 'Submission did not upload and commit exactly once'
             }
             $storeFixture.Requests.Clear()
             & (Join-Path $PSScriptRoot 'release_submit_store.ps1') -PackageDirectory $scratch `
-                -OutputDirectory (Join-Path $scratch 'resumed') -Operation Submit -SubmissionId 1234 -Architecture $storeCase.Architecture
+                -OutputDirectory (Join-Path $scratch 'resumed') -Operation submit -SubmissionId 1234 -Architecture $storeCase.Architecture
             if (@($storeFixture.Requests | Where-Object { $_ -match '^(Post|Put|Upload)' }).Count -ne 0) {
                 throw 'Resuming an in-progress submission repeated mutation'
             }
@@ -237,14 +237,14 @@ foreach ($storeCase in @(
             $storeFixture.Requests.Clear()
             Assert-StoreRejected {
                 & (Join-Path $PSScriptRoot 'release_submit_store.ps1') -PackageDirectory $scratch `
-                    -OutputDirectory (Join-Path $scratch 'foreign-draft') -Operation Submit -Architecture $storeCase.Architecture
+                    -OutputDirectory (Join-Path $scratch 'foreign-draft') -Operation submit -Architecture $storeCase.Architecture
             } 'replacement of a pre-existing draft'
             if (@($storeFixture.Requests | Where-Object { $_ -match '^(Post|Put|Upload)' }).Count -ne 0) {
                 throw 'Foreign draft refusal mutated Store state'
             }
             Assert-StoreRejected {
                 & (Join-Path $PSScriptRoot 'release_submit_store.ps1') -PackageDirectory $scratch `
-                    -OutputDirectory (Join-Path $scratch 'wrong-id') -Operation Status -SubmissionId 5678 -Architecture $storeCase.Architecture
+                    -OutputDirectory (Join-Path $scratch 'wrong-id') -Operation status -SubmissionId 5678 -Architecture $storeCase.Architecture
             } 'another submission ID returned by the service'
         } finally {
             foreach ($name in $credentials.Keys) { [Environment]::SetEnvironmentVariable($name, $credentials[$name]) }
