@@ -181,8 +181,16 @@ checks that the original unsigned upload package remains unchanged.
 created the ARM64 MSIX successfully but stopped before certificate creation: the scratch helper's
 receipt shadowed the package receipt in PowerShell's dynamic scope. A distinct package-receipt
 binding now passes through the actual scratch callback and complete archive validation in a local
-read-only probe. Native MSIX installation remains pending; no ARM64 Partner Center submission or
-Microsoft-signed package retrieval has run.
+read-only probe.
+
+[Run 46204738278](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46204738278), tooling
+`4c35a9b993760b645979034afebdf212fb409401`, passed the complete native ARM64 lifecycle. The
+temporary signed copy installed as `1.1.4.0`, opened its native window with the reserved package
+family, exited normally and uninstalled. The original unsigned package was unchanged, and the
+temporary certificate and private key were removed. Artifact `15288410232`
+(`store-msix-arm64-46204738278-1`) contains the upload package and its receipt: 403,696,785 bytes,
+archive SHA-256 `94e790ed5f6fbd0da749106700bcf01ac01e5c10b1435d3ada25daab5b6a604b`.
+No ARM64 Partner Center submission or Microsoft-signed package retrieval has run.
 
 The Store workflow, artifact owner, submission API and preparation entrypoint contain 116, 94,
 122 and 30 production lines. The isolated lifecycle probe contains 124 verification lines;

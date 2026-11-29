@@ -249,8 +249,8 @@ bound together by the SCM-protected `AMEJBID2` manifest using protocol/max-frame
 path, binary SHA-256 values and the configured optional publisher/certificate policy validated by
 the installer.
 
-Hosted Daily checks reuse the eight isolated component jobs at the candidate's manifest-bound source
-commit. The release aggregate requires these jobs and the selected candidate verifier to succeed
+The x64 candidate's hosted Daily checks reuse the eight isolated component jobs at its
+manifest-bound source commit. The release aggregate requires these jobs and the selected candidate verifier to succeed
 before packaging. This preserves complete Daily coverage without placing the serial workstation gate
 inside a 90-minute candidate-verification job; runtime and synthetic-performance checks stay in that
 independent verifier. The local full-release entrypoint remains serial.
@@ -263,7 +263,7 @@ commit is an ancestor of the trusted workflow commit. The application and broker
 signing credentials and transferred as a bounded, exact path/length/SHA-256 manifest artifact whose
 `sourceCommit` records that immutable SHA.
 
-The default unsigned channel independently downloads and validates that artifact, including exact
+The x64 unsigned verifier independently downloads and validates that artifact, including exact
 manifest coverage, x64 executable identity, broker protocol, unsigned application/broker and
 packaged desktop behavior. Only the optional signed channel invokes the
 `windows-production-signing` GitHub Environment. Its signer does not check out or execute repository
@@ -291,8 +291,9 @@ mutation; GitHub does not make tag resolution and release-asset mutation one tra
 verification downloads and checks both assets against their API digests and the packager's hashes.
 Its pair verifier is read from the immutable workflow commit; application verification remains bound
 to the release source. ZIP verification enforces safe paths and bounded expansion, extracts into
-fresh repository scratch storage, validates x64 payload and broker protocol, and checks both unsigned executable states
-or the selected signatures/publisher before cleanup. The candidate workflow calls this reusable
+fresh repository scratch storage, validates the selected architecture's payload and broker protocol,
+and checks both unsigned executable states or the selected signatures/publisher before cleanup.
+The candidate workflow calls this reusable
 verifier directly after publication. Externally created `release: published` events use the default
 unsigned channel unless the repository Actions variable `AME_WINDOWS_RELEASE_SIGNING_MODE` explicitly
 selects `signed`, which also requires `AME_WINDOWS_EXPECTED_PUBLISHER`. Manual dispatch can select
@@ -360,8 +361,8 @@ Signing and publication retain their separate channel and authorization boundari
 - `tool/release_verify_portable_archive.ps1` validates identity, structure, and required runtime
   entries without extracting the archive.
 - `tool/release_verify_windows_candidate.ps1` checks the exact candidate manifest, file
-  lengths/hashes, required runtime, x64 executables and broker protocol; the selected channel
-  requires unsigned executables or valid signatures from the expected publisher.
+  lengths/hashes, required runtime, selected-architecture executables and broker protocol; the
+  selected channel requires unsigned executables or valid signatures from the expected publisher.
 - `tool/release_verify_portable_unsigned.ps1` safely extracts and verifies unsigned application
   and broker identity, while `tool/release_verify_portable_signatures.ps1` retains the corresponding
   publisher and Authenticode checks for an explicitly signed release.

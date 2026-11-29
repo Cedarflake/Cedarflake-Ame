@@ -414,13 +414,32 @@ repair of a removed file, service removal and update-handoff checks passed on th
 MSIX assembly also succeeded; its lifecycle probe stopped at receipt validation before installation
 because the scratch helper's local receipt shadowed the package receipt. The probe now uses a
 distinct package-receipt binding, verified locally through the real scratch callback and existing
-MSIX archive without creating a certificate or installing a package. Native MSIX deployment
-remains pending. No ARM64 assets have been added to the published Beta 1 release.
+MSIX archive without creating a certificate or installing a package.
 
-Production workflow sizes are 332 lines (candidate), 135 (native build), 345 (package),
+[Packaging qualification run 46204738278](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46204738278)
+passed at tooling `4c35a9b993760b645979034afebdf212fb409401`. It reused candidate `15285439956`
+from the successful native job in run `46199646247`, after checking its digest, producing attempt,
+source and unchanged native inputs. Current packaging revalidated every candidate file and passed
+the portable, MSI and update-handoff checks above. The ARM64 MSIX installed, opened its native
+window with the expected package family, closed normally and uninstalled; its unsigned upload
+package remained unchanged. The package job completed in 21 minutes 47 seconds.
+
+The retained package receipt binds portable ZIP SHA-256
+`5048b9a80a0b1bc8b189e16e76d222dc0f4077022ffeccc87b01bcdc291e880e`, MSI SHA-256
+`4074e0f2b292e2b49c8fdc421ef7afcbed6d8b90576a961a07f10c452f64d067` and update-manifest SHA-256
+`fe40e746ee3c8c8a5adcba3caf87af111f1f847df0a539f618c47c0165b40d4a` to the immutable Beta 1 source.
+This run was build-only; no ARM64 assets have been added to the published release.
+The pinned download action emitted the upstream
+[`DEP0005` ZIP-extraction warning](https://github.com/actions/toolkit/issues/2003).
+Artifact SHA-256 verification and native lifecycle checks succeeded; the warning remains visible
+in the hosted log and is outside the application and installer compilation results.
+
+Production workflow sizes are 387 lines (candidate), 135 (native build), 360 (package),
 301 (publication) and 190 (published verification). Candidate staging, candidate verification,
 update metadata and downloaded-package admission contain 50, 165, 101 and 69 production lines;
-updater construction contains 122 lines.
+updater construction contains 122 lines. Native candidate reuse admission and preparation contain
+79 and 50 production lines, with 117 dedicated boundary-test lines. Its positive prior-run API
+check, incompatible-input cases and changed-artifact rejection passed.
 The dedicated update metadata, publication transaction and publication contract suites contain
 82, 253 and 121 lines. These owners have no inline tests.
 

@@ -46,17 +46,20 @@ candidate gates and downloaded packages passed their owning checks. The
 
 ### ARM64 release distribution
 
-Connect the native ARM64 build to versioned MSI, portable ZIP and update-package publication.
+Connect the native ARM64 build to versioned MSI, portable ZIP, update-package publication and
+MSIX Store preparation.
 Use the same tagged application source and pinned SDK as x64, retain native installation and
 runtime checks, and verify architecture-specific update metadata before publication. Native
-package qualification is in progress; the published Beta 1 currently contains x64 assets.
+package qualification is complete; see the
+[ARM64 evidence](acceptance/unsigned-windows-release.md#arm64-release-qualification--2026-11-29).
+PR, merge and release publication remain pending; the published Beta 1 currently contains x64 assets.
 
 ### Microsoft Store distribution
 
 MSIX packaging and Store-managed updates are implemented; see the
 [distribution plan](plans/store-msix.md) and [acceptance](acceptance/store-msix.md).
-The unsigned Beta 1 Store upload package is prepared and verified. Store submission awaits the
-listing materials and separate publication authorization.
+Unsigned x64 and ARM64 Beta 1 packages have passed their installation checks. Store submission awaits
+Partner Center access and listing review; ARM64 delivery also awaits the integration above.
 
 The remaining [Store-signed Release asset workflow](plans/store-msix.md#store-signed-github-release-asset)
 needs first Store publication, Entra submission credentials and an eligible Windows user session
