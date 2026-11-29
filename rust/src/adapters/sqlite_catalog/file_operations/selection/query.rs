@@ -1,8 +1,8 @@
 use rusqlite::Connection;
 
+use crate::domain::ScanError;
 use crate::domain::file_operation_selection::FileOperationSelectionScope as Scope;
 use crate::domain::organization::stale_selection;
-use crate::domain::{GalleryDuplicateMode, ScanError};
 
 use super::super::super::{database_error, gallery};
 
@@ -35,18 +35,6 @@ pub(super) fn selected(scope: &Scope) -> Result<gallery::BuiltGalleryQuery, Scan
                     parameters: members.parameters,
                 });
             }
-            let mut query = query.clone();
-            if matches!(
-                scope,
-                Scope::MergedGalleryGroups {
-                    all_matching: false,
-                    ..
-                }
-            ) {
-                // An explicitly selected card still identifies its group after the display
-                // representative changes. Expansion freezes current members before confirmation.
-                query.duplicate_mode = GalleryDuplicateMode::All;
-            }
             let source = if !all_matching && query.semantic_results.is_none() {
                 // Start from the selected identities even before SQLite has table statistics.
                 "FROM temp.file_operation_selection_input AS selected
@@ -55,9 +43,15 @@ pub(super) fn selected(scope: &Scope) -> Result<gallery::BuiltGalleryQuery, Scan
                  CROSS JOIN library_roots AS roots
                    ON roots.id = locations.root_id AND roots.active_scan_id = locations.scan_id".into()
             } else {
-                gallery::gallery_source(&query, &mut parameters)
+                gallery::gallery_source(query, &mut parameters)
             };
-            gallery::push_gallery_filters(&query, &mut clauses, &mut parameters);
+            if *all_matching {
+                gallery::push_gallery_filters(query, &mut clauses, &mut parameters);
+            } else {
+                // Display representatives can change without retiring the selected files.
+                // Preserve their collection and physical scope before any group expansion.
+                gallery::push_source_filters(query, &mut clauses, &mut parameters);
+            }
             let membership = if *all_matching {
                 "NOT EXISTS(SELECT 1 FROM temp.file_operation_selection_input AS selected
                     WHERE selected.asset_id = locations.asset_id)"
