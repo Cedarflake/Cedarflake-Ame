@@ -47,6 +47,11 @@ Commands and examples must work within their documented preconditions. Include e
 clarify a rule or meaningful exception. Do not restate code line by line or narrate editing, review
 rounds, conversations or agent actions as policy.
 
+For GitHub-rendered documents, pull requests and release notes, follow GitHub's
+[writing and formatting syntax](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax).
+Use ordinary blockquotes for quotations and an appropriate Alert for essential notices. Keep Alerts
+sparse, generally one or two per document, without nesting or consecutive blocks.
+
 Distinguish requirements from evidence and unresolved observations from demonstrated causes. Record
 dates and exact revisions where evidence depends on them. Never copy a historical pass into a
 present-tense status. Preserve meaningful failures and superseded-decision reasons in their owning
