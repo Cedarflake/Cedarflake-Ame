@@ -6,7 +6,8 @@ Last planning update: 2026-11-29
 
 Ame is a local-first Windows photo library for everyday browsing, intelligent search,
 automatic classification, and duplicate cleanup.
-The current release is `v0.1.0-beta.1`. Product boundaries belong to the
+The current release, `v0.1.0-beta.1`, has a known folder-relocation defect; Beta 2 repair and
+qualification take priority over Store submission. Product boundaries belong to the
 [workbench contract](product/workbench.md) and [organization workflows](product/organization-workflows.md).
 
 ## Delivery sequence
@@ -44,6 +45,17 @@ candidate gates and downloaded packages passed their owning checks. The
 
 ## Current execution queue
 
+### Beta 2 recovery repair
+
+Repair retirement of in-progress synchronization work when a source folder is relocated, including
+safe recovery of affected Beta 1 catalogs. Preserve catalog validation and user data. Explain known
+folder failures in the existing notification surface, with consistent English, Chinese and Japanese
+guidance. Verify interrupted relocation, repeated relocation, reopening affected catalogs and
+successful synchronization before packaging and uploading Beta 2 for x64 and ARM64.
+
+Beta 1 is marked as a known-defect release. Promotional screenshot production is paused; the Store
+draft must use the verified Beta 2 packages before submission.
+
 ### ARM64 release distribution
 
 Connect the native ARM64 build to versioned MSI, portable ZIP, update-package publication and
@@ -52,17 +64,17 @@ Use the same tagged application source and pinned SDK as x64, retain native inst
 runtime checks, and verify architecture-specific update metadata before publication. Native
 package qualification is complete; see the
 [ARM64 evidence](acceptance/unsigned-windows-release.md#arm64-release-qualification--2026-11-29).
-Release publication remains pending; the published Beta 1 currently contains x64 assets.
+Beta 1 assets are published for both architectures; Beta 2 retains this distribution scope.
 
 ### Microsoft Store distribution
 
 MSIX packaging and Store-managed updates are implemented; see the
 [distribution plan](plans/store-msix.md) and [acceptance](acceptance/store-msix.md).
-Unsigned x64 and ARM64 Beta 1 packages have passed their installation checks. Store submission awaits
-Partner Center access and listing review.
+Unsigned x64 and ARM64 Beta 1 packages have passed their installation checks. Partner Center access
+and submission credentials are configured. The listing draft awaits Beta 2 packages and final review.
 
 The remaining [Store-signed Release asset workflow](plans/store-msix.md#store-signed-github-release-asset)
-needs first Store publication, Entra submission credentials and an eligible Windows user session
+needs first Store publication and an eligible Windows user session
 for package download. Complete its end-to-end verification when those prerequisites are available.
 Store submission and attaching the signed package remain separately authorized release actions.
 
