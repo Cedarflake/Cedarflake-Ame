@@ -63,8 +63,12 @@ function Assert-AmeStoreSubmissionIdentity {
     $packages = @($Submission.applicationPackages | Where-Object {
         $_.fileName -ceq $Receipt.fileName -and $_.fileStatus -cne 'PendingDelete'
     })
-    if ([string]$Submission.id -cnotmatch '^[1-9][0-9]*$' -or $notes -cnotcontains $marker -or $packages.Count -ne 1) {
-        throw 'Store submission belongs to another package; it will not be changed or reused'
+    if ([string]$Submission.id -cnotmatch '^[1-9][0-9]*$') { throw 'Store returned an invalid submission ID' }
+    if ($notes -cnotcontains $marker) {
+        throw 'Store submission has no matching package SHA-256 marker; check the saved certification notes'
+    }
+    if ($packages.Count -ne 1) {
+        throw "Store submission must contain exactly one active package named $($Receipt.fileName); found $($packages.Count)"
     }
     if ($packages[0].PSObject.Properties['version'] -and $packages[0].version -and
         $packages[0].version -cne $Receipt.packageVersion) { throw 'Store submission package version differs' }
