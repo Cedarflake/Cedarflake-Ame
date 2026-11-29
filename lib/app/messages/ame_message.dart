@@ -157,6 +157,8 @@ enum AmeLabel implements AmeMessage {
   synchronizationRetryLater,
   synchronizationRetryPending,
   synchronizationScanningFolder,
+  synchronizationSourceChanged,
+  synchronizationSourceMissing,
   synchronizationSourceStarting,
   synchronizationSourceUnavailable,
   synchronizationSourceUnhealthy,

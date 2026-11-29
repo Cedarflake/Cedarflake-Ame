@@ -1808,6 +1808,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get synchronizationSourceUnavailable => 'このフォルダーを開けませんでした。';
 
   @override
+  String get synchronizationSourceChanged =>
+      'この場所のフォルダーが変更されています。メニューで「フォルダーの場所を指定し直す」を選んでください。';
+
+  @override
+  String get synchronizationSourceMissing =>
+      'このフォルダーが見つかりません。ドライブが接続されているか確認してください。移動した場合は、メニューで「フォルダーの場所を指定し直す」を選んでください。';
+
+  @override
   String get synchronizationSourceUnhealthy => '自動更新が中断されました。';
 
   @override

@@ -900,6 +900,8 @@
     }
   },
   "synchronizationSourceUnavailable": "打不开这个目录。",
+  "synchronizationSourceChanged": "这个位置的文件夹已发生变化。请在目录菜单选择“重新定位目录”。",
+  "synchronizationSourceMissing": "找不到这个目录。请检查磁盘是否已连接；如果文件夹已移动，请在目录菜单选择“重新定位目录”。",
   "synchronizationSourceUnhealthy": "自动更新已中断。",
   "synchronizationSourceStarting": "正在准备自动更新。",
   "synchronizationEvidenceGap": "部分文件变化还没有更新到图库。",

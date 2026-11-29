@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:cedarflake_ame/app/ame_app.dart";
+import "package:cedarflake_ame/app/messages/ame_message.dart";
 import "package:cedarflake_ame/app/notifications/ame_notification_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_scanner.dart";
@@ -113,24 +114,31 @@ void main() {
     expect(feedback.severity, AmeNotificationSeverity.warning);
   });
 
-  test("blocked authority precedes issue and freshness fallback promises", () {
-    for (final issue in [
-      null,
-      "unknown_directory_failure",
-      "change_source_callback_capacity_exceeded",
-      "change_source_watch_failed",
-      "authoritative_recovery_failed",
-      "library_reconciliation_failed",
-    ]) {
+  test("blocked work explains its cause without admitting a manual scan", () {
+    final cases = <String?, AmeLabel>{
+      null: AmeLabel.synchronizationRecoveryBlocked,
+      "unknown_directory_failure": AmeLabel.synchronizationRecoveryBlocked,
+      "change_source_callback_capacity_exceeded":
+          AmeLabel.synchronizationCapacityExceeded,
+      "change_source_watch_failed": AmeLabel.synchronizationSourceUnhealthy,
+      "authoritative_recovery_failed": AmeLabel.synchronizationRecoveryFailed,
+      "library_reconciliation_failed": AmeLabel.synchronizationRecoveryFailed,
+      "metadata_inventory_root_identity_changed":
+          AmeLabel.synchronizationSourceChanged,
+      "root_identity_changed": AmeLabel.synchronizationSourceChanged,
+      "root_unavailable": AmeLabel.synchronizationSourceMissing,
+      "change_source_root_unavailable": AmeLabel.synchronizationSourceMissing,
+      "change_source_watch_access_denied":
+          AmeLabel.synchronizationMonitoringAccessDenied,
+      "root_identity_unavailable": AmeLabel.synchronizationSourceUnavailable,
+    };
+    for (final entry in cases.entries) {
       for (final cause in LibraryCatalogFreshnessCause.values) {
         final feedback = LibrarySynchronizationFeedback.fromStatus(
-          _status(issueCode: issue, cause: cause),
+          _status(issueCode: entry.key, cause: cause),
         );
-        expect(
-          feedback.message.resolve(testChinese),
-          testChinese.synchronizationRecoveryBlocked,
-          reason: "$issue / $cause",
-        );
+        expect(feedback.message, entry.value, reason: "${entry.key} / $cause");
+        expect(feedback.shouldNotify, isTrue);
         expect(feedback.requiresManualLibraryUpdate, isFalse);
       }
     }
@@ -149,7 +157,7 @@ void main() {
         );
         expect(
           feedback.message.resolve(testChinese),
-          testChinese.synchronizationRecoveryBlocked,
+          testChinese.synchronizationPersistenceFailed,
         );
         expect(feedback.severity, AmeNotificationSeverity.error);
         expect(feedback.requiresManualLibraryUpdate, isFalse);
@@ -406,10 +414,12 @@ void main() {
     expect(feedback.severity, AmeNotificationSeverity.error);
   });
 
-  test("retired manual recovery codes cannot override current progress", () {
+  test("historical recovery failures cannot override current progress", () {
     for (final issue in [
       "legacy_recovery_authority_missing",
       "live_gap_v30_explicit_recovery_required",
+      "metadata_inventory_root_identity_changed",
+      "root_unavailable",
     ]) {
       final progress = LibrarySynchronizationFeedback.fromStatus(
         _status(
@@ -704,7 +714,7 @@ void main() {
       expect(history, hasLength(1));
       expect(
         history.single.message.resolve(testChinese),
-        testChinese.synchronizationRecoveryBlocked,
+        testChinese.synchronizationPersistenceFailed,
       );
       expect(history.single.technicalCode, "catalog_database_busy");
       expect(history.single.severity, AmeNotificationSeverity.error);

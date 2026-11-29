@@ -523,6 +523,8 @@
   "synchronizationUncheckedFolder": "“{name}” hasn't been checked yet",
   "firstImportRequiredFolder": "“{name}” hasn't been fully added",
   "synchronizationSourceUnavailable": "Couldn't open this folder.",
+  "synchronizationSourceChanged": "The folder at this location has changed. Choose Relocate folder in the folder menu.",
+  "synchronizationSourceMissing": "Couldn't find this folder. Check that its drive is connected. If the folder has moved, choose Relocate folder in the folder menu.",
   "synchronizationSourceUnhealthy": "Automatic updates were interrupted.",
   "synchronizationSourceStarting": "Preparing automatic updates.",
   "synchronizationEvidenceGap": "Some file changes haven't reached the library yet.",

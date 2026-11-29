@@ -523,6 +523,8 @@
   "synchronizationUncheckedFolder": "「{name}」はまだ確認されていません",
   "firstImportRequiredFolder": "「{name}」の追加が完了していません",
   "synchronizationSourceUnavailable": "このフォルダーを開けませんでした。",
+  "synchronizationSourceChanged": "この場所のフォルダーが変更されています。メニューで「フォルダーの場所を指定し直す」を選んでください。",
+  "synchronizationSourceMissing": "このフォルダーが見つかりません。ドライブが接続されているか確認してください。移動した場合は、メニューで「フォルダーの場所を指定し直す」を選んでください。",
   "synchronizationSourceUnhealthy": "自動更新が中断されました。",
   "synchronizationSourceStarting": "自動更新を準備しています。",
   "synchronizationEvidenceGap": "ファイルの変更の一部がまだライブラリに反映されていません。",

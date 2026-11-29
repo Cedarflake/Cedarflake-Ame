@@ -3237,6 +3237,18 @@ abstract class AppLocalizations {
   /// **'打不开这个目录。'**
   String get synchronizationSourceUnavailable;
 
+  /// No description provided for @synchronizationSourceChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个位置的文件夹已发生变化。请在目录菜单选择“重新定位目录”。'**
+  String get synchronizationSourceChanged;
+
+  /// No description provided for @synchronizationSourceMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'找不到这个目录。请检查磁盘是否已连接；如果文件夹已移动，请在目录菜单选择“重新定位目录”。'**
+  String get synchronizationSourceMissing;
+
   /// No description provided for @synchronizationSourceUnhealthy.
   ///
   /// In zh, this message translates to:

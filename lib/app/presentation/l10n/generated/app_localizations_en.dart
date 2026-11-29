@@ -1975,6 +1975,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get synchronizationSourceUnavailable => 'Couldn\'t open this folder.';
 
   @override
+  String get synchronizationSourceChanged =>
+      'The folder at this location has changed. Choose Relocate folder in the folder menu.';
+
+  @override
+  String get synchronizationSourceMissing =>
+      'Couldn\'t find this folder. Check that its drive is connected. If the folder has moved, choose Relocate folder in the folder menu.';
+
+  @override
   String get synchronizationSourceUnhealthy =>
       'Automatic updates were interrupted.';
 

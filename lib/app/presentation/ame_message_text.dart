@@ -194,6 +194,10 @@ extension AmeMessageText on AmeMessage {
         strings.synchronizationRetryPending,
       AmeLabel.synchronizationScanningFolder =>
         strings.synchronizationScanningFolder,
+      AmeLabel.synchronizationSourceChanged =>
+        strings.synchronizationSourceChanged,
+      AmeLabel.synchronizationSourceMissing =>
+        strings.synchronizationSourceMissing,
       AmeLabel.synchronizationSourceStarting =>
         strings.synchronizationSourceStarting,
       AmeLabel.synchronizationSourceUnavailable =>

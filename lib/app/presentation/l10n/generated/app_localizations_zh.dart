@@ -1769,6 +1769,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get synchronizationSourceUnavailable => '打不开这个目录。';
 
   @override
+  String get synchronizationSourceChanged => '这个位置的文件夹已发生变化。请在目录菜单选择“重新定位目录”。';
+
+  @override
+  String get synchronizationSourceMissing =>
+      '找不到这个目录。请检查磁盘是否已连接；如果文件夹已移动，请在目录菜单选择“重新定位目录”。';
+
+  @override
   String get synchronizationSourceUnhealthy => '自动更新已中断。';
 
   @override

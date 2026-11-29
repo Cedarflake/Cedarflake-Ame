@@ -1,5 +1,6 @@
 import "../../../app/messages/ame_message.dart";
 import "../../../app/notifications/ame_notification_controller.dart";
+import "../domain/library_models.dart";
 import "../domain/library_synchronization_models.dart";
 import "library_strings.dart";
 import "library_synchronization_feedback_state.dart";
@@ -84,7 +85,9 @@ AmeMessage _synchronizationNotificationMessage(
     return AmeLabel.firstImportIncomplete;
   }
   if (state == LibrarySynchronizationFeedbackState.unavailable) {
-    return AmeLabel.synchronizationSourceUnavailable;
+    return status.availability == LibraryRootAvailability.missing
+        ? AmeLabel.synchronizationSourceMissing
+        : AmeLabel.synchronizationSourceUnavailable;
   }
   if (state == LibrarySynchronizationFeedbackState.blocked) {
     if (status.lastIssueCode == "legacy_recovery_authority_missing") {
@@ -93,7 +96,8 @@ AmeMessage _synchronizationNotificationMessage(
     if (status.lastIssueCode == "live_gap_v30_explicit_recovery_required") {
       return AmeLabel.synchronizationLegacyRecoveryAuthorityMissing;
     }
-    return AmeLabel.synchronizationRecoveryBlocked;
+    return _synchronizationIssueMessage(status.lastIssueCode) ??
+        AmeLabel.synchronizationRecoveryBlocked;
   }
   if (state == LibrarySynchronizationFeedbackState.awaitingRetry) {
     return AmeLabel.synchronizationAutomaticRetry;
@@ -133,14 +137,21 @@ AmeMessage _synchronizationNotificationMessage(
 
 AmeMessage? _synchronizationIssueMessage(String? issueCode) {
   final message = switch (issueCode) {
+    "metadata_inventory_root_identity_changed" ||
+    "root_identity_changed" ||
+    "catalog_root_identity_changed" => AmeLabel.synchronizationSourceChanged,
+    "root_unavailable" ||
+    "change_source_callback_path_unavailable" ||
+    "change_source_root_removed" ||
+    "change_source_root_unavailable" => AmeLabel.synchronizationSourceMissing,
+    "root_identity_unavailable" ||
+    "metadata_inventory_root_identity_unavailable" ||
+    "source_reconciliation_root_unavailable" =>
+      AmeLabel.synchronizationSourceUnavailable,
     "change_source_callback_access_denied" ||
     "change_source_start_access_denied" ||
     "change_source_watch_access_denied" =>
       AmeLabel.synchronizationMonitoringAccessDenied,
-    "change_source_callback_path_unavailable" ||
-    "change_source_root_removed" ||
-    "change_source_root_unavailable" =>
-      AmeLabel.synchronizationSourceUnavailable,
     "change_source_callback_capacity_exceeded" ||
     "change_source_ingress_overflow" ||
     "change_source_rescan_required" ||
