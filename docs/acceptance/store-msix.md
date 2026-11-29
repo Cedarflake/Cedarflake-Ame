@@ -182,6 +182,22 @@ passed in the release run. These unchanged unsigned archives are ready for the e
 they have not yet replaced its Beta 1 package. Store certification and signed-package retrieval
 remain outside this completed package qualification.
 
+## Localized listing materials — 2026-11-29
+
+The isolated Beta 2 client supplied six matching scenes in English, Simplified Chinese and Japanese:
+library, search, albums, duplicate groups, viewer and year-based file organization. Native capture
+produced 18 client-area PNGs at 1584 × 891; Screenshot Studio exported matching 1920 × 1080 promotional
+images with the same composition, rounded corners and light theme. Original and exported images
+were checked for language, legibility, scene consistency and unwanted desktop or window borders.
+
+The import folder contains 18 images, the 300 × 300 logo and a listing CSV. Its five language columns
+map English variants to the English images, Japanese variants to the Japanese images and Simplified
+Chinese to its own images. All 30 screenshot references resolve to the intended PNGs, each below
+50 MB. Descriptions reflect the bundled models and omit release-specific versions and hardware
+requirements. English privacy text matches the current privacy policy; Beta 2 certification notes
+identify both prepared packages. These materials are prepared locally, without changing or
+submitting the Partner Center draft.
+
 ## ARM64 Store distribution — 2026-11-29
 
 Tooling `fe6b498b` extends package preparation, submission and signed-package retrieval to ARM64.

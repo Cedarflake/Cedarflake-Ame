@@ -50,9 +50,10 @@ candidate gates and downloaded packages passed their owning checks. The
 MSIX packaging and Store-managed updates are implemented; see the
 [distribution plan](plans/store-msix.md) and [acceptance](acceptance/store-msix.md).
 Unsigned x64 and ARM64 Beta 2 packages are prepared from the qualified release. Partner Center access
-and submission credentials are configured. The listing draft awaits replacement of its Beta 1
-package, localized Chinese/Japanese screenshots and final review. Promotional screenshot production
-remains paused; retain the draft until the localized assets are ready.
+and submission credentials are configured. English, Simplified Chinese and Japanese listing assets
+are prepared; see [material verification](acceptance/store-msix.md#localized-listing-materials--2026-11-29).
+The next step is to replace the draft's Beta 1 package and listing assets, then complete final review
+before submission.
 
 The remaining [Store-signed Release asset workflow](plans/store-msix.md#store-signed-github-release-asset)
 needs first Store publication and an eligible Windows user session
