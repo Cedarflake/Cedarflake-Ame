@@ -29,8 +29,9 @@ try {
     } else {
         if ($Operation -ne 'Submit') { throw 'Status requires the recorded submission ID' }
         $application = Invoke-AmeStoreRequest Get $appPath $token
-        if (-not $application.lastPublishedApplicationSubmission) { throw 'Complete the first Store publication in Partner Center' }
-        if ($application.pendingApplicationSubmission) {
+        if (-not $application.PSObject.Properties['lastPublishedApplicationSubmission'] -or
+            -not $application.lastPublishedApplicationSubmission) { throw 'Complete the first Store publication in Partner Center' }
+        if ($application.PSObject.Properties['pendingApplicationSubmission'] -and $application.pendingApplicationSubmission) {
             $conflict = Get-AmeStoreSubmissionConflict $application $appPath $token
             Save-AmeStoreSubmissionConflict $output $conflict
             throw "Existing Store submission $($conflict.pendingSubmissionId) blocks a new draft; inspect store-submission-conflict.json. No draft was changed"

@@ -56,6 +56,12 @@ listing content and upload credentials are excluded from the retained record and
 Do not edit an API-created draft through Partner Center while the API is managing it; Microsoft's
 API requires subsequent updates through the API.
 
+Website and support-contact URLs are managed on Partner Center's Properties page. The submission
+API's `websiteUrl` and `supportContact` listing fields are obsolete and writes are ignored; do not
+use them as an automated metadata-update path. Complete any manual listing update separately from
+an API-managed submission. The [base-listing contract](https://learn.microsoft.com/en-us/windows/uwp/monetize/manage-app-submissions#base-listing-resource)
+defines which fields remain writable.
+
 The `store-submission` artifact records the exact ID even if upload or commit fails. Dual-architecture
 submissions retain an aggregate `store-submission.json` and compatible single-package
 `store-submission-x64.json` and `store-submission-arm64.json` receipts. Certification notes retain each

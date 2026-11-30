@@ -192,10 +192,13 @@ foreach ($storeCase in @(
             $path = ([uri]$Uri).AbsolutePath
             $storeFixture.Requests.Add("$Method $path")
             if ($path -eq '/v1.0/my/applications/9NRXBZ70WGVX') {
-                return [pscustomobject]@{
+                $application = [pscustomobject]@{
                     lastPublishedApplicationSubmission = @{ id = '1000' }
-                    pendingApplicationSubmission = $(if ($storeFixture.HasOtherDraft) { @{ id = '9999' } } else { $null })
                 }
+                if ($storeFixture.HasOtherDraft) {
+                    $application | Add-Member -NotePropertyName pendingApplicationSubmission -NotePropertyValue @{ id = '9999' }
+                }
+                return $application
             }
             if ($path.EndsWith('/submissions') -and $Method -eq 'Post') { return $storeFixture.Draft }
             if ($path.EndsWith('/commit')) { $storeFixture.Draft.status = 'Certification'; return @{} }
