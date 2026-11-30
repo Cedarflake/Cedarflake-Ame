@@ -318,6 +318,8 @@ class LibrarySearch extends ChangeNotifier {
 
   void cancelPending() {
     _generation += 1;
+    _debounce?.cancel();
+    _poll?.cancel();
     _session?.cancel();
     supersedePublication();
     loading = false;

@@ -883,7 +883,12 @@ class _Backend implements LibraryFileOperations {
   Future<LibraryFileTask> recover(
     List<BigInt> ids, {
     required bool continueMove,
-  }) async => task;
+    required LibraryFileStartAdmission admission,
+  }) async {
+    admission.ensureCanStart();
+    return task;
+  }
+
   @override
   Future<List<LibraryFileRecord>> history({
     BigInt? before,

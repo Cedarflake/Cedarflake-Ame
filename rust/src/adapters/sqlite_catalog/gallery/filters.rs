@@ -87,7 +87,7 @@ pub(in crate::adapters::sqlite_catalog) fn semantic_candidate_source(
     )
 }
 
-pub(super) fn push_source_filters(
+pub(in crate::adapters::sqlite_catalog) fn push_source_filters(
     query: &GalleryQuery,
     clauses: &mut Vec<String>,
     parameters: &mut Vec<Value>,

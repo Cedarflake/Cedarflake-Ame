@@ -28,8 +28,9 @@ pub(super) use scroll_sections::project_name_sections;
 pub(super) use timeline::load_gallery_timeline;
 pub(super) use timeline::load_source_count;
 
-use filters::push_source_filters;
-pub(super) use filters::{gallery_source, push_gallery_filters, semantic_candidate_source};
+pub(super) use filters::{
+    gallery_source, push_gallery_filters, push_source_filters, semantic_candidate_source,
+};
 
 pub(super) use location_anchor::{
     GalleryAssetAnchor, find_gallery_query_anchor, resolve_gallery_asset_anchor,

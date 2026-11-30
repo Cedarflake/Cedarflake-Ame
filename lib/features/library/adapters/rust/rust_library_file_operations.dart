@@ -74,15 +74,18 @@ class RustLibraryFileOperations implements LibraryFileOperations {
   Future<LibraryFileTask> recover(
     List<BigInt> ids, {
     required bool continueMove,
-  }) => fileOperationCall(
-    () async => _Task(
+    required LibraryFileStartAdmission admission,
+  }) => fileOperationCall(() async {
+    final ownerWindow = await platform.ownerWindow();
+    admission.ensureCanStart();
+    return _Task(
       await api.recoverFileOperations(
         ids: Uint64List.fromList(ids),
         continueCopiedMove: continueMove,
-        ownerWindow: await platform.ownerWindow(),
+        ownerWindow: ownerWindow,
       ),
-    ),
-  );
+    );
+  });
 
   @override
   Future<void> openRecycleBin() => platform.openRecycleBin();

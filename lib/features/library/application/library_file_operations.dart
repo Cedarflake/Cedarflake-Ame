@@ -5,6 +5,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../domain/library_file_operations.dart";
 import "library_file_publication.dart";
 import "library_file_selection.dart";
+import "library_file_start.dart";
 import "library_organization_publication.dart";
 import "library_organization_requests.dart";
 import "ports/library_file_operations.dart";
@@ -37,6 +38,7 @@ final libraryFileActionsProvider =
 class LibraryFileActions extends Notifier<LibraryFileActivity> {
   LibraryFileSelectionSession? _selection;
   LibraryFileTask? _task;
+  LibraryFileStartControl? _startControl;
   Future<void>? _running;
   bool _closing = false;
   bool _disposed = false;
@@ -76,21 +78,22 @@ class LibraryFileActions extends Notifier<LibraryFileActivity> {
   Future<void> recover(List<BigInt> ids, {bool continueMove = false}) =>
       _startExisting(
         LibraryFileActivityPurpose.recovery,
-        () => ref
+        (admission) => ref
             .read(libraryFileOperationsProvider)
-            .recover(ids, continueMove: continueMove),
+            .recover(ids, continueMove: continueMove, admission: admission),
       );
 
   Future<void> writeReport(String batchId) => _startExisting(
     LibraryFileActivityPurpose.report,
-    () => ref.read(libraryFileOperationsProvider).writeReport(batchId),
+    (_) => ref.read(libraryFileOperationsProvider).writeReport(batchId),
   );
 
   Future<void> _startExisting(
     LibraryFileActivityPurpose purpose,
-    Future<LibraryFileTask> Function() start,
+    Future<LibraryFileTask> Function(LibraryFileStartAdmission) start,
   ) {
     if (_closing || _running != null) return Future.value();
+    final control = _startControl = LibraryFileStartControl();
     _stopping = false;
     state = LibraryFileActivity(
       purpose: purpose,
@@ -98,7 +101,10 @@ class LibraryFileActions extends Notifier<LibraryFileActivity> {
         phase: LibraryFileTaskPhase.preparing,
       ),
     );
-    return _running = _run(start);
+    return _running = _run(() {
+      control.ensureCanStart();
+      return start(control);
+    });
   }
 
   Future<LibraryFileProgress?> _run(
@@ -166,7 +172,8 @@ class LibraryFileActions extends Notifier<LibraryFileActivity> {
       final cancelledPreparation =
           _stopping &&
           error is LibraryFileFailure &&
-          error.code == "file_operation_selection_closed";
+          (error.code == "file_operation_selection_closed" ||
+              error.code == "file_operation_start_cancelled");
       final failure = error is LibraryFileFailure
           ? error
           : LibraryFileFailure("file_operation_failed", error.toString());
@@ -188,6 +195,7 @@ class LibraryFileActions extends Notifier<LibraryFileActivity> {
       await publication.close();
       _task = null;
       _selection = null;
+      _startControl = null;
       _running = null;
     }
     return completed;
@@ -206,6 +214,7 @@ class LibraryFileActions extends Notifier<LibraryFileActivity> {
   Future<void> cancel() async {
     if (_running == null) return;
     _stopping = true;
+    _startControl?.cancel();
     if (!_disposed && state.progress != null) _accept(state.progress!);
     await _task?.cancel();
     await _selection?.cancel();

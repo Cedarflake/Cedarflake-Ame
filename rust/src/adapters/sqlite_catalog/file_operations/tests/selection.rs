@@ -9,12 +9,14 @@ use crate::domain::exact_duplicates::{
     FingerprintCandidate,
 };
 use crate::domain::file_operation_selection::FileOperationSelectionScope as Scope;
-use crate::domain::organization::OrganizationSelection;
-use crate::domain::{GalleryDuplicateMode, GalleryQuery};
+use crate::domain::organization::{OrganizationAction, OrganizationSelection};
+use crate::domain::organization_queue::OrganizationQueue;
+use crate::domain::{GalleryCollection, GalleryDuplicateMode, GalleryQuery};
 use crate::ports::IncrementalCatalogRepository;
 use crate::ports::exact_duplicate_review::ExactDuplicateReviewRepository;
 use crate::ports::exact_duplicates::ExactDuplicateRepository;
 use crate::ports::file_operation_selection::FileOperationSelectionRepository;
+use crate::ports::organization::OrganizationRepository;
 
 fn open(path: &std::path::Path, scope: Scope) -> SqliteFileOperationSelection {
     SqliteFileOperationSelection::new(
@@ -158,6 +160,59 @@ fn file_operation_selection_freezes_visible_files_or_explicitly_selected_groups(
             }),
         )
         .unwrap();
+    for (scope, expected_locations) in [
+        (
+            Scope::Gallery {
+                query: Box::new(query.clone()),
+                catalog_revision: revision,
+                all_matching: false,
+            },
+            vec!["photo-a"],
+        ),
+        (
+            Scope::MergedGalleryGroups {
+                query: Box::new(group_query.clone()),
+                catalog_revision: revision,
+                all_matching: false,
+            },
+            vec!["photo-a", "photo-b"],
+        ),
+    ] {
+        let mut current = open(&path, scope);
+        current
+            .append_ids(std::slice::from_ref(&first.asset_id))
+            .unwrap();
+        assert_eq!(
+            current.prepare().unwrap().file_count,
+            expected_locations.len() as u64
+        );
+        assert_eq!(
+            current
+                .page(None)
+                .unwrap()
+                .iter()
+                .map(|item| item.location.location_id.as_str())
+                .collect::<Vec<_>>(),
+            expected_locations,
+        );
+    }
+    for scope in [
+        Scope::Gallery {
+            query: Box::new(query.clone()),
+            catalog_revision: revision,
+            all_matching: true,
+        },
+        Scope::MergedGalleryGroups {
+            query: Box::new(group_query.clone()),
+            catalog_revision: revision,
+            all_matching: true,
+        },
+    ] {
+        assert_eq!(
+            open(&path, scope).prepare().unwrap_err().code,
+            "organization_selection_changed"
+        );
+    }
     assert_eq!(
         selected.page(None).unwrap()[0].location.location_id,
         first.location_id
@@ -227,6 +282,132 @@ fn file_operation_selection_freezes_visible_files_or_explicitly_selected_groups(
     assert_eq!(
         pending.prepare().unwrap_err().code,
         "organization_evidence_pending"
+    );
+}
+
+#[test]
+fn file_operation_selection_keeps_collection_and_queue_membership_after_representative_changes() {
+    use crate::adapters::sqlite_catalog::organization::tests::{fixture, publish, selected};
+
+    let (directory, mut catalog) = fixture();
+    for id in ["a", "c"] {
+        publish(&mut catalog, id, 'a');
+    }
+    let first = selected(&catalog, "a");
+    let preferred = selected(&catalog, "c");
+    let unrelated = selected(&catalog, "b");
+    catalog
+        .publish_exact_analysis_batch(
+            "organization-fixture",
+            &[first.source_generation, preferred.source_generation],
+        )
+        .unwrap();
+    let prepared = catalog
+        .prepare_organization_selection(std::slice::from_ref(&first))
+        .unwrap();
+    catalog
+        .set_organization_favorite("favorite-selected", &prepared, true)
+        .unwrap();
+    catalog
+        .set_duplicate_preference(
+            &ExactDuplicateReviewKey {
+                digest: "a".repeat(64),
+                byte_length: 20,
+            },
+            Some(&ExactDuplicatePreference {
+                location_id: preferred.location_id,
+                asset_id: preferred.asset_id,
+                source_generation: preferred.source_generation,
+            }),
+        )
+        .unwrap();
+    let selection = |query: GalleryQuery, asset_id: &str| {
+        let mut current = open(
+            &directory.path().join("catalog.sqlite3"),
+            Scope::Gallery {
+                query: Box::new(query),
+                catalog_revision: 0,
+                all_matching: false,
+            },
+        );
+        current.append_ids(&[asset_id.to_owned()]).unwrap();
+        current
+    };
+    let favorites = GalleryQuery {
+        collection: GalleryCollection::Favorites,
+        duplicate_mode: GalleryDuplicateMode::Merged,
+        ..GalleryQuery::default()
+    };
+    let pending = GalleryQuery {
+        organization_queue: Some(OrganizationQueue::Pending),
+        ..GalleryQuery::default()
+    };
+    for query in [favorites.clone(), pending.clone()] {
+        let mut current = selection(query, &first.asset_id);
+        assert_eq!(current.prepare().unwrap().file_count, 1);
+        assert_eq!(current.page(None).unwrap()[0].location.location_id, "a");
+    }
+    assert_eq!(
+        selection(favorites.clone(), &unrelated.asset_id)
+            .prepare()
+            .unwrap_err()
+            .code,
+        "organization_selection_changed"
+    );
+    let revision = catalog
+        .load_organization_albums(None)
+        .unwrap()
+        .organization_revision;
+    let album = catalog
+        .create_organization_album("create-selected", revision, "Selected", Default::default())
+        .unwrap();
+    let prepared = catalog
+        .prepare_organization_selection(std::slice::from_ref(&first))
+        .unwrap();
+    catalog
+        .change_organization(
+            "assign-selected",
+            &prepared,
+            &OrganizationAction::AssignAlbum {
+                album_id: album.album_id.clone(),
+            },
+        )
+        .unwrap();
+    let album_query = GalleryQuery {
+        collection: GalleryCollection::Album {
+            album_id: album.album_id,
+        },
+        ..GalleryQuery::default()
+    };
+    let mut current = selection(album_query.clone(), &first.asset_id);
+    assert_eq!(current.prepare().unwrap().file_count, 1);
+    assert_eq!(current.page(None).unwrap()[0].location.location_id, "a");
+    assert_eq!(
+        selection(album_query, &unrelated.asset_id)
+            .prepare()
+            .unwrap_err()
+            .code,
+        "organization_selection_changed"
+    );
+    assert_eq!(
+        selection(pending, &first.asset_id)
+            .prepare()
+            .unwrap_err()
+            .code,
+        "organization_selection_changed"
+    );
+    let prepared = catalog
+        .prepare_organization_selection(std::slice::from_ref(&first))
+        .unwrap();
+    catalog
+        .set_organization_favorite("unfavorite-selected", &prepared, false)
+        .unwrap();
+    assert_eq!(
+        selection(favorites, &first.asset_id)
+            .prepare()
+            .unwrap_err()
+            .code,
+        "organization_selection_changed"
     );
 }
 

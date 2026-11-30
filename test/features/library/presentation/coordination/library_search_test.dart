@@ -188,6 +188,75 @@ void main() {
     }
   });
 
+  for (final filterChange in [false, true]) {
+    testWidgets(
+      "${filterChange ? 'filter' : 'folder'} change consumes the pending text search",
+      (tester) async {
+        final fixture = _Fixture();
+        try {
+          fixture.text.text = "fox";
+          final target = filterChange
+              ? fixture.query.copyWith(
+                  metadataFilter: const LibraryMetadataFilter(
+                    extensions: ["png"],
+                  ),
+                )
+              : fixture.query.copyWith(rootId: "root-b");
+          final search = filterChange
+              ? fixture.search.changeFilters(target)
+              : fixture.search.changeScope(target);
+          await tester.pump();
+          final request = fixture.service.requests.single;
+          await tester.pump(const Duration(milliseconds: 300));
+          expect(request.cancelled, isFalse);
+          expect(fixture.service.requests, hasLength(1));
+          request.result.complete(_results("changed-scope"));
+          await search;
+          expect(fixture.query.semanticResults?.id, "changed-scope");
+          expect(fixture.query.rootId, target.rootId);
+          expect(fixture.query.metadataFilter, target.metadataFilter);
+        } finally {
+          fixture.dispose();
+        }
+      },
+    );
+  }
+
+  testWidgets("previous result polling retires when a new search starts", (
+    tester,
+  ) async {
+    final fixture = _Fixture();
+    try {
+      fixture.text.text = "fox";
+      await tester.pump(const Duration(milliseconds: 250));
+      fixture.service.requests.single.result.complete(_results("first"));
+      await tester.pump();
+      fixture.service.status = LibrarySemanticIndexStatus(
+        indexing: false,
+        featureGeneration: BigInt.two,
+        budgetReached: false,
+        blocked: true,
+        issueCode: "model_unavailable",
+      );
+
+      fixture.text.text = "mountain";
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(seconds: 3));
+      expect(fixture.search.error, isNull);
+      expect(fixture.search.hasUpdates, isFalse);
+      expect(fixture.errors.whereType<LibrarySemanticIndexFailure>(), isEmpty);
+
+      fixture.service.requests.last.result.complete(_results("second"));
+      await tester.pump();
+      expect(fixture.query.semanticResults?.id, "second");
+      await tester.pump(const Duration(seconds: 3));
+      expect(fixture.search.error, isA<LibrarySemanticIndexFailure>());
+      expect(fixture.search.hasUpdates, isTrue);
+    } finally {
+      fixture.dispose();
+    }
+  });
+
   testWidgets(
     "committed input and explicit scope compose with remembered mode",
     (tester) async {
@@ -291,6 +360,7 @@ class _Service implements LibrarySemanticSearch {
   final scopes = <LibraryGalleryQuery>[];
   Completer<void>? retryGate;
   Completer<void>? nextPreparation;
+  LibrarySemanticIndexStatus? status;
   int retries = 0;
   @override
   Future<LibrarySemanticSearchRequest> prepare(
@@ -310,7 +380,7 @@ class _Service implements LibrarySemanticSearch {
   }
 
   @override
-  Future<LibrarySemanticIndexStatus?> indexStatus() async => null;
+  Future<LibrarySemanticIndexStatus?> indexStatus() async => status;
   @override
   Future<void> retryIndex() async {
     retries += 1;
