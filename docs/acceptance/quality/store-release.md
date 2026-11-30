@@ -46,9 +46,21 @@ and `store-msix` artifact IDs. For a release containing both architectures, sele
 checks and contain the same source commit, release tag, application build, Store version and reserved
 Store identity. Preparation remains a separate single-architecture operation.
 
-The operation creates one draft, uploads both packages in one ZIP and commits once for publication
-after certification. It replaces only the selected architectures and preserves all listing, pricing
-and unrelated package data. Selecting `x64` or `arm64` without companion inputs retains the
+Before submitting, prepare `docs/releases/store/<releaseTag>/release.json` and its localized UTF-8
+plain-text files. The manifest's `releaseTag` must match the admitted MSIX receipt; its `languages`
+maps each existing Store listing language to a text filename without the `.txt` extension. English
+(`en`, `en-us`) and Japanese (`ja`, `ja-jp`) share their respective translations; `zh-hans` has its own.
+Each text must contain 1–1500 characters. Use paragraphs or plain bullet characters rather than
+Markdown formatting. These files belong to the immutable workflow checkout and are selected by the
+package's release tag, independently of the checkout's current application version. Do not copy the
+complete GitHub release announcement into this field.
+
+The operation reads the last published submission and admits every listing language before creating
+a draft. Missing files, invalid UTF-8, empty or overlong text, an unmatched version or an unmapped
+language stop before draft creation. It creates one draft, uploads both packages in one ZIP and
+commits once for publication after certification. It replaces only the selected architectures and
+each existing `baseListing.releaseNotes`, preserving other listing fields, images, pricing and
+unrelated package data. Selecting `x64` or `arm64` without companion inputs retains the
 single-package entrypoint. An existing pending submission stops the operation and produces
 `store-submission-conflict.json` with its ID, status, package metadata and last-published ID. The
 diagnostic reads only that pending submission; it does not change, adopt or delete it. Private notes,
@@ -67,11 +79,17 @@ submissions retain an aggregate `store-submission.json` and compatible single-pa
 `store-submission-x64.json` and `store-submission-arm64.json` receipts. Certification notes retain each
 package's digest marker plus a batch digest binding all inputs. Resume the same candidate with that
 `submission_id` and both original artifact inputs; a single package cannot resume a dual-package
-submission. An already committed submission is queried without another upload or commit.
+submission. Release notes have a separate certification-note digest binding their release tag,
+listing languages and normalized text. Submit retries verify this binding and the actual listing
+text, including an already committed or published submission; they never replace it with edited
+local text. The text is checked after PUT and before and after upload, before commit. Preserve the
+original versioned text for recovery. An already committed submission is queried without another
+upload or commit.
 If creation succeeds but the package-binding update fails, inspect the recorded draft before recovery;
 it is not automatically deleted or adopted. Use `operation: status` with the
 same package artifact and submission ID for a read-only status query. Status accepts either both
-inputs or one architecture's artifact; it never changes a submission. `PendingPublication` is not
+inputs or one architecture's artifact; it never changes a submission or reads local release notes.
+Use Status for historical submissions without a release-notes binding. `PendingPublication` is not
 `Published`; certification errors remain visible in Partner Center.
 
 ## Retrieve the Store-signed package
@@ -124,6 +142,9 @@ listing/architecture data, foreign-draft refusal, retry without another commit a
 conflict handling. Dual-package cases reject mixed release/source/build/identity inputs before
 authentication, verify both ZIP entries and digests, retain compatible per-package receipts, require
 the complete batch on recovery and revalidate the companion package before commit.
+Release-note checks cover all language aliases, the 1500-character boundary, invalid encoding,
+rejection before draft creation, preservation of other listing fields, changed text after PUT or
+upload, interrupted recovery, published retries and status without local notes.
 Submission entrypoint checks use a controlled HTTP transport; they do not contact
 Partner Center. `release_test_store.ps1` belongs to both the release-tooling and Static gates.
 

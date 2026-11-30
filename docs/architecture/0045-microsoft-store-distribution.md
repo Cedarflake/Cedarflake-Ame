@@ -121,7 +121,8 @@ successful main release run. Branch-only validation artifacts cannot enter Store
 Use Microsoft's documented submission REST API with Entra client credentials in the existing
 protected release environment. This avoids the CLI's replacement of an existing pending draft.
 Create a draft only when none exists; retain its exact ID before uploading, update packages of the
-selected architectures, preserve listing/pricing and other architectures, then commit that ID.
+selected architectures and versioned `baseListing.releaseNotes`, preserve other listing fields,
+images, pricing and other architectures, then commit that ID.
 `AmeStoreSubmissionBatch` owns package leases and cross-package identity admission. A two-package
 batch requires exactly x64 and ARM64 with the same tag, source commit, application build, mapped Store
 version and reserved identity. Upload both admitted archives in one ZIP and commit the draft once.
@@ -134,6 +135,14 @@ cannot commit a two-package draft. Retain each package's existing digest marker 
 receipt for independent read-only status and signed-package retrieval, with an additional aggregate
 receipt for a two-package submission. Never delete an unrelated draft. No access tokens or upload SAS
 URLs enter retained artifacts.
+
+An independent release-notes owner admits versioned UTF-8 plain text from the workflow checkout,
+selected by the package receipt's release tag. It validates the manifest's version, every existing
+Store language and the 1500-character limit before draft creation. A separate certification-note
+digest binds the release tag, language set and text. Verify that binding and the listing values
+after update, before upload and before commit. Submit retries, including published submissions,
+require the original text and never rewrite a bound draft. Status remains read-only without local
+release notes, including for historical submissions without this binding.
 
 The supported signed-package download adapter is WinGet on Windows with an authenticated Entra
 user session. `--skip-license` omits the offline license, but package discovery still uses Windows

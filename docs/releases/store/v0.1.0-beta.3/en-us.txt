@@ -1,0 +1,6 @@
+Improved reliability for search, file operations, and background library updates.
+
+• Prevent repeated searches and outdated status messages when changing search terms, folders, or filters.
+• Keep explicitly selected files when the image shown for a duplicate group changes during copy or move operations, with consistent handling in albums and favorites.
+• Prevent pending file operations from starting after you cancel recovery of an interrupted operation.
+• Reduce unnecessary folder rechecks when Windows file-attribute queries fail.
