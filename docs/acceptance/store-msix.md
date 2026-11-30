@@ -229,7 +229,12 @@ including its isolated installation, activation and uninstall checks.
 [Submission run 46365910267](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46365910267)
 admitted both immutable artifacts and authenticated successfully. The application response contained
 an existing pending submission, so the operation stopped before creating a draft, uploading packages
-or committing. Its identity and state need inspection before the next submission attempt.
+or committing. The subsequent read-only
+[inspection run 46367825097](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46367825097)
+identified pending draft `1152921505702545117` in `PendingCommit`, containing both Beta 2 packages
+at `1.1.5.0`. It differs from published submission `1152921505702522913`.
+The retained conflict receipt contains only submission IDs, state and package metadata. No draft
+was changed; deleting this existing draft requires an explicit choice before Beta 3 can proceed.
 
 Hosted signed-package retrieval remains blocked: the Store submission API exposes package metadata
 and an upload URL, but no signed-package download method. WinGet requires Windows user WAM

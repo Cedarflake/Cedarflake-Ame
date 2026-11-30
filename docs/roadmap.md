@@ -50,9 +50,10 @@ candidate gates and downloaded packages passed their owning checks. The
 MSIX packaging and Store-managed updates are implemented; see the
 [distribution plan](plans/store-msix.md) and [acceptance](acceptance/store-msix.md).
 Beta 2 is published. Beta 3 x64 and ARM64 packages are prepared, but the CI submission is blocked
-by an existing pending Store submission; see
+by an existing unsubmitted draft containing Beta 2 packages; see
 [submission evidence](acceptance/store-msix.md#beta-3-store-submission--2026-11-30).
-Inspect that submission before continuing Beta 3 publication, then verify the published packages.
+Resolve that draft with explicit deletion authorization before continuing Beta 3 publication, then
+verify the published packages.
 
 The remaining [Store-signed Release asset workflow](plans/store-msix.md#store-signed-github-release-asset)
 is blocked on a supported unattended download method for hosted CI. The submission API has no
