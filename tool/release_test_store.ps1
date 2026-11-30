@@ -5,11 +5,38 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'release_store_api.ps1')
 . (Join-Path $PSScriptRoot 'release_store_batch.ps1')
 . (Join-Path $PSScriptRoot 'release_store_artifacts.ps1')
+. (Join-Path $PSScriptRoot 'release_store_release_notes.ps1')
+
+function New-StoreTestReleaseNotes {
+    param([string]$Root)
+    $directory = Join-Path $Root 'v0.1.0-beta.1'
+    [void][IO.Directory]::CreateDirectory($directory)
+    @{ releaseTag = 'v0.1.0-beta.1'; languages = @{ en = 'en-us'; 'en-us' = 'en-us'; ja = 'ja-jp'; 'ja-jp' = 'ja-jp'; 'zh-hans' = 'zh-hans' } } |
+        ConvertTo-Json | Set-Content -LiteralPath (Join-Path $directory 'release.json') -Encoding utf8
+    foreach ($locale in @('en-us', 'ja-jp', 'zh-hans')) {
+        [IO.File]::WriteAllText((Join-Path $directory "$locale.txt"), "Update $locale`n• Library reliability.", [Text.UTF8Encoding]::new($false))
+    }
+}
+
+function New-StoreTestListings {
+    $listings = [ordered]@{}
+    foreach ($language in @('en', 'en-us', 'ja', 'ja-jp', 'zh-hans')) {
+        $listings[$language] = @{
+            baseListing = @{ title = 'Ame'; description = 'Keep this listing'; releaseNotes = 'Previous release'
+                images = @(@{ id = '123'; fileStatus = 'Uploaded'; imageType = 'Screenshot' }) }
+            platformOverrides = @{ Windows81 = @{ description = 'Keep platform text' } }
+        }
+    }
+    return ($listings | ConvertTo-Json -Depth 8 | ConvertFrom-Json)
+}
 
 function Assert-StoreRejected {
-    param([scriptblock]$Action, [string]$Reason)
+    param([scriptblock]$Action, [string]$Reason, [string]$ExpectedMessage)
     $rejected = $false
-    try { & $Action | Out-Null } catch { $rejected = $true }
+    try { & $Action | Out-Null } catch {
+        if ($ExpectedMessage -and $_.Exception.Message -notmatch $ExpectedMessage) { throw }
+        $rejected = $true
+    }
     if (-not $rejected) { throw "Store boundary admitted $Reason" }
 }
 
@@ -128,6 +155,8 @@ foreach ($storeCase in @(
 )) {
     Invoke-AmeAcceptanceScratch -Name "store-publication-$($storeCase.Architecture)" -Action {
         param($scratch)
+        $notesRoot = Join-Path $scratch 'release-notes'
+        New-StoreTestReleaseNotes $notesRoot
         $manifestPath = Join-Path $scratch 'AppxManifest.xml'
         New-AmeMsixManifest $manifestPath '1.1.4.0' -Architecture $storeCase.Architecture
         $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding utf8
@@ -181,7 +210,7 @@ foreach ($storeCase in @(
         $draft = [pscustomobject]@{
             id = '1234'; status = 'PendingCommit'; notesForCertification = 'Existing review notes'
             targetPublishMode = 'Manual'; fileUploadUrl = 'https://example.blob.core.windows.net/package?fixture'
-            listings = @{ 'en-us' = @{ title = 'Ame' } }; pricing = @{ priceId = 'Free' }
+            listings = New-StoreTestListings; pricing = @{ priceId = 'Free' }
             applicationPackages = @(
                 [pscustomobject]@{ fileName = 'old.msix'; architecture = 'x64'; version = '1.1.3.0'; fileStatus = 'Uploaded' }
                 [pscustomobject]@{ fileName = 'arm.msix'; architecture = 'ARM64'; version = '1.1.3.0'; fileStatus = 'Uploaded' }
@@ -196,7 +225,7 @@ foreach ($storeCase in @(
         if ($replaced.Count -ne 1 -or $replaced[0].fileStatus -cne 'PendingDelete' -or
             $retained.Count -ne 1 -or $retained[0].fileStatus -cne 'Uploaded' -or
             -not $updated.notesForCertification.StartsWith('Existing review notes') -or
-            $updated.listings['en-us'].title -cne 'Ame' -or $updated.pricing.priceId -cne 'Free') {
+            $updated.listings.'en-us'.baseListing.title -cne 'Ame' -or $updated.pricing.priceId -cne 'Free') {
             throw 'Package replacement changed retained Store content or another architecture'
         }
         $other = $receipt | ConvertTo-Json -Depth 8 | ConvertFrom-Json
@@ -237,6 +266,11 @@ foreach ($storeCase in @(
                 return $application
             }
             if ($path.EndsWith('/submissions') -and $Method -eq 'Post') { return $storeFixture.Draft }
+            if ($path.EndsWith('/submissions/1000')) {
+                $published = $storeFixture.Draft | ConvertTo-Json -Depth 20 | ConvertFrom-Json
+                $published.id = '1000'
+                return $published
+            }
             if ($path.EndsWith('/commit')) { $storeFixture.Draft.status = 'Certification'; return @{} }
             if ($path.EndsWith('/status')) { return @{ status = $storeFixture.Draft.status } }
             if ($path.EndsWith('/submissions/9999')) {
@@ -269,6 +303,7 @@ foreach ($storeCase in @(
             # Start from a cloned published submission, before this candidate was selected.
             $storeFixture.Draft.applicationPackages = @($storeFixture.Draft.applicationPackages | Select-Object -First 2)
             & (Join-Path $PSScriptRoot 'release_submit_store.ps1') -PackageDirectory $scratch `
+                -ReleaseNotesRoot $notesRoot `
                 -OutputDirectory (Join-Path $scratch 'submitted') -Operation submit -Architecture $storeCase.Architecture
             if (@($storeFixture.Requests | Where-Object { $_ -like 'Post */commit' }).Count -ne 1 -or
                 @($storeFixture.Requests | Where-Object { $_ -ceq 'Upload package' }).Count -ne 1) {
@@ -279,6 +314,7 @@ foreach ($storeCase in @(
                 -not $_.StartsWith('Ame submission batch SHA-256: ')
             })) -join "`n"
             & (Join-Path $PSScriptRoot 'release_submit_store.ps1') -PackageDirectory $scratch `
+                -ReleaseNotesRoot $notesRoot `
                 -OutputDirectory (Join-Path $scratch 'resumed') -Operation submit -SubmissionId 1234 -Architecture $storeCase.Architecture
             if (@($storeFixture.Requests | Where-Object { $_ -match '^(Post|Put|Upload)' }).Count -ne 0) {
                 throw 'Resuming an in-progress submission repeated mutation'
@@ -306,4 +342,5 @@ foreach ($storeCase in @(
     }
 }
 . (Join-Path $PSScriptRoot 'release_test_store_batch.ps1')
+. (Join-Path $PSScriptRoot 'release_test_store_release_notes.ps1')
 Write-Host 'Store provenance, payload, submission and immutable attachment contracts passed'

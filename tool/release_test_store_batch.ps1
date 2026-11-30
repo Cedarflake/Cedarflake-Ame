@@ -2,6 +2,8 @@ $ErrorActionPreference = 'Stop'
 
 Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
     param($scratch)
+    $notesRoot = Join-Path $scratch 'release-notes'
+    New-StoreTestReleaseNotes $notesRoot
     $directories = @{}
     $receipts = @{}
     foreach ($architecture in @('x64', 'arm64')) {
@@ -32,18 +34,19 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
         $receipt | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $directory 'msix-package.json') -Encoding utf8
         $receipts[$architecture] = $receipt
     }
-    $inputs = @{ PackageDirectory = $directories.x64; CompanionPackageDirectory = $directories.arm64; Architecture = 'all' }
+    $inputs = @{ PackageDirectory = $directories.x64; CompanionPackageDirectory = $directories.arm64; Architecture = 'all'; ReleaseNotesRoot = $notesRoot }
     $fixture = @{
         Requests = [Collections.Generic.List[string]]::new()
         HasOtherDraft = $false; FailBinding = $false; FailUpload = $false; ChangeCompanion = $false
         PendingId = '9999'; PublishedId = '1000'; PendingResponseId = '9999'
+        ChangeNotesAt = ''; PublishedResponseId = '1000'
         Draft = $null
     }
     function New-StoreBatchDraft {
         [pscustomobject]@{
             id = '1234'; status = 'PendingCommit'; notesForCertification = "Existing review notes`nAme package SHA-256: $('c' * 64)"
             targetPublishMode = 'Manual'; fileUploadUrl = 'https://example.blob.core.windows.net/package?fixture'
-            listings = @{ 'en-us' = @{ title = 'Ame'; description = 'Keep this listing' } }
+            listings = New-StoreTestListings
             pricing = @{ priceId = 'Free'; marketSpecificPricings = @{ US = 'Free' } }
             enterpriseLicensing = 'Online'; applicationCategory = 'PhotoAndVideo'
             applicationPackages = @(
@@ -69,6 +72,11 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
         }
         if ($path.EndsWith('/commit')) { $fixture.Draft.status = 'Certification'; return @{} }
         if ($path.EndsWith('/status')) { return @{ status = $fixture.Draft.status } }
+        if (-not $fixture.HasOtherDraft -and $path.EndsWith('/submissions/1000')) {
+            $published = $fixture.Draft | ConvertTo-Json -Depth 20 | ConvertFrom-Json
+            $published.id = $fixture.PublishedResponseId
+            return $published
+        }
         if ($fixture.HasOtherDraft -and $path.EndsWith("/submissions/$($fixture.PendingId)")) {
             $pending = $fixture.Draft | ConvertTo-Json -Depth 20 | ConvertFrom-Json
             $pending.id = $fixture.PendingResponseId
@@ -77,6 +85,7 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
         if ($Method -eq 'Put') {
             if ($fixture.FailBinding) { throw 'Controlled binding interruption' }
             $fixture.Draft = [Text.Encoding]::UTF8.GetString($Body) | ConvertFrom-Json
+            if ($fixture.ChangeNotesAt -ceq 'Put') { $fixture.Draft.listings.'ja-jp'.baseListing.releaseNotes = 'Changed during update' }
         }
         return ($fixture.Draft | ConvertTo-Json -Depth 20 | ConvertFrom-Json)
     }
@@ -96,6 +105,7 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
             }
         } finally { $zip.Dispose() }
         $fixture.Requests.Add('Upload batch')
+        if ($fixture.ChangeNotesAt -ceq 'Upload') { $fixture.Draft.listings.'ja-jp'.baseListing.releaseNotes = 'Changed during upload' }
         if ($fixture.FailUpload) { throw 'Controlled upload interruption' }
         if ($fixture.ChangeCompanion) {
             $fixture.Draft.applicationPackages[-1].fileName = 'replacement.msix'
@@ -152,7 +162,34 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
         }
         if ($fixture.Requests.Count -ne 0) { throw 'Invalid architecture inputs contacted Store' }
 
+        foreach ($case in @('missing', 'empty', 'overlong', 'wrong-version', 'unmapped-language', 'published-id')) {
+            New-StoreTestReleaseNotes $notesRoot
+            $fixture.Draft = New-StoreBatchDraft
+            $notesDirectory = Join-Path $notesRoot 'v0.1.0-beta.1'
+            switch ($case) {
+                'missing' { [IO.File]::Move((Join-Path $notesDirectory 'ja-jp.txt'), (Join-Path $notesDirectory 'missing.txt')) }
+                'empty' { [IO.File]::WriteAllText((Join-Path $notesDirectory 'ja-jp.txt'), ' ', [Text.UTF8Encoding]::new($false)) }
+                'overlong' { [IO.File]::WriteAllText((Join-Path $notesDirectory 'ja-jp.txt'), ('x' * 1501), [Text.UTF8Encoding]::new($false)) }
+                'wrong-version' {
+                    $path = Join-Path $notesDirectory 'release.json'
+                    $manifest = Get-Content -LiteralPath $path -Raw -Encoding utf8 | ConvertFrom-Json
+                    $manifest.releaseTag = 'v0.1.0-beta.2'
+                    $manifest | ConvertTo-Json | Set-Content -LiteralPath $path -Encoding utf8
+                }
+                'unmapped-language' { $fixture.Draft.listings | Add-Member -NotePropertyName fr -NotePropertyValue $fixture.Draft.listings.en }
+                'published-id' { $fixture.PublishedResponseId = '9999' }
+            }
+            $fixture.Requests.Clear()
+            Assert-StoreRejected {
+                & (Join-Path $PSScriptRoot 'release_submit_store.ps1') @inputs -Operation Submit -OutputDirectory (Join-Path $scratch "notes-$case")
+            } "invalid release notes: $case"
+            Assert-NoStoreBatchMutation
+        }
+        $fixture.PublishedResponseId = '1000'
+        New-StoreTestReleaseNotes $notesRoot
+
         $fixture.Draft = New-StoreBatchDraft
+        $retainedListings = $fixture.Draft.listings | ConvertTo-Json -Depth 20 | ConvertFrom-Json
         $output = Join-Path $scratch 'submitted'
         & (Join-Path $PSScriptRoot 'release_submit_store.ps1') @inputs -Operation Submit -OutputDirectory $output
         foreach ($pattern in @('Post */submissions', 'Put */submissions/1234', 'Upload batch', 'Post */commit')) {
@@ -165,11 +202,27 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
             $draft.applicationPackages[0].fileStatus -cne 'PendingDelete' -or
             $draft.applicationPackages[1].fileStatus -cne 'PendingDelete' -or
             $draft.applicationPackages[2].fileStatus -cne 'Uploaded' -or
-            $draft.listings.'en-us'.description -cne 'Keep this listing' -or
+            $draft.listings.'en-us'.baseListing.description -cne 'Keep this listing' -or
+            $draft.listings.'en-us'.baseListing.images[0].id -cne '123' -or
+            $draft.listings.'en-us'.platformOverrides.Windows81.description -cne 'Keep platform text' -or
             $draft.pricing.marketSpecificPricings.US -cne 'Free' -or
             $draft.enterpriseLicensing -cne 'Online' -or $draft.applicationCategory -cne 'PhotoAndVideo' -or
             -not $draft.notesForCertification.StartsWith('Existing review notes') -or $draft.targetPublishMode -cne 'Immediate') {
             throw 'Batch replacement changed a listing, policy or unrelated architecture'
+        }
+        foreach ($language in @('en', 'en-us', 'ja', 'ja-jp', 'zh-hans')) {
+            $locale = switch ($language) { 'en' { 'en-us' }; 'ja' { 'ja-jp' }; default { $language } }
+            if ($draft.listings.$language.baseListing.releaseNotes -cne "Update $locale`n• Library reliability.") {
+                throw "Submitted release notes did not reach the $language base listing"
+            }
+        }
+        $actualListings = $draft.listings | ConvertTo-Json -Depth 20 | ConvertFrom-Json
+        foreach ($language in @('en', 'en-us', 'ja', 'ja-jp', 'zh-hans')) {
+            $actualListings.$language.baseListing.PSObject.Properties.Remove('releaseNotes')
+            $retainedListings.$language.baseListing.PSObject.Properties.Remove('releaseNotes')
+        }
+        if (($actualListings | ConvertTo-Json -Depth 20) -cne ($retainedListings | ConvertTo-Json -Depth 20)) {
+            throw 'Release notes changed another listing field or image'
         }
         $record = Get-Content -LiteralPath (Join-Path $output 'store-submission.json') -Raw -Encoding utf8 | ConvertFrom-Json
         if ($record.format -cne 'cedarflake-ame-store-submission-batch-v1' -or $record.packages.Count -ne 2 -or
@@ -189,6 +242,20 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
         $fixture.Requests.Clear()
         & (Join-Path $PSScriptRoot 'release_submit_store.ps1') @inputs -Operation Submit -SubmissionId 1234 -OutputDirectory (Join-Path $scratch 'resumed')
         Assert-NoStoreBatchMutation
+        $fixture.Draft.status = 'Published'
+        $fixture.Requests.Clear()
+        & (Join-Path $PSScriptRoot 'release_submit_store.ps1') @inputs -Operation Submit -SubmissionId 1234 -OutputDirectory (Join-Path $scratch 'published-retry')
+        Assert-NoStoreBatchMutation
+        $boundCertification = $fixture.Draft.notesForCertification
+        $fixture.Draft.notesForCertification = (@($boundCertification.Split("`n") | Where-Object {
+            -not $_.StartsWith('Ame Store release notes SHA-256: ')
+        })) -join "`n"
+        $fixture.Requests.Clear()
+        & (Join-Path $PSScriptRoot 'release_submit_store.ps1') -PackageDirectory $directories.x64 -Architecture x64 `
+            -Operation Status -SubmissionId 1234 -ReleaseNotesRoot (Join-Path $scratch 'absent-notes') `
+            -OutputDirectory (Join-Path $scratch 'legacy-published-status')
+        Assert-NoStoreBatchMutation
+        $fixture.Draft.notesForCertification = $boundCertification
         $fixture.Requests.Clear()
         Assert-StoreRejected {
             & (Join-Path $PSScriptRoot 'release_submit_store.ps1') -PackageDirectory $directories.x64 -Architecture x64 `
@@ -229,6 +296,14 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
             throw 'Upload failure lost recovery identity or committed incomplete work'
         }
         $fixture.FailUpload = $false
+        $savedNotes = $fixture.Draft.listings.'ja-jp'.baseListing.releaseNotes
+        $fixture.Draft.listings.'ja-jp'.baseListing.releaseNotes = 'Edited after interruption'
+        $fixture.Requests.Clear()
+        Assert-StoreRejected {
+            & (Join-Path $PSScriptRoot 'release_submit_store.ps1') @inputs -Operation Submit -SubmissionId 1234 -OutputDirectory (Join-Path $scratch 'notes-changed-recovery')
+        } 'changed release notes during recovery' 'Store release notes changed'
+        Assert-NoStoreBatchMutation
+        $fixture.Draft.listings.'ja-jp'.baseListing.releaseNotes = $savedNotes
         $fixture.Requests.Clear()
         & (Join-Path $PSScriptRoot 'release_submit_store.ps1') @inputs -Operation Submit -SubmissionId 1234 -OutputDirectory (Join-Path $scratch 'upload-resumed')
         if (@($fixture.Requests | Where-Object { $_ -like 'Post */submissions' -or $_ -like 'Put *' }).Count -ne 0 -or
@@ -236,6 +311,20 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
             @($fixture.Requests | Where-Object { $_ -like 'Post */commit' }).Count -ne 1) {
             throw 'Pending batch recovery did not reuse its exact draft and both packages'
         }
+
+        foreach ($phase in @('Put', 'Upload')) {
+            $fixture.Draft = New-StoreBatchDraft
+            $fixture.ChangeNotesAt = $phase
+            $fixture.Requests.Clear()
+            Assert-StoreRejected {
+                & (Join-Path $PSScriptRoot 'release_submit_store.ps1') @inputs -Operation Submit -OutputDirectory (Join-Path $scratch "changed-notes-$phase")
+            } "release notes changed during $phase" 'Store release notes changed'
+            if (@($fixture.Requests | Where-Object { $_ -like 'Post */commit' }).Count -ne 0 -or
+                ($phase -ceq 'Put' -and @($fixture.Requests | Where-Object { $_ -ceq 'Upload batch' }).Count -ne 0)) {
+                throw 'Changed release notes reached upload or commit'
+            }
+        }
+        $fixture.ChangeNotesAt = ''
 
         $fixture.Draft = New-StoreBatchDraft
         $fixture.ChangeCompanion = $true
@@ -249,7 +338,7 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
         $fixture.Draft = New-StoreBatchDraft
         $fixture.Draft.notesForCertification = 'private-certification-notes'
         $fixture.Draft.fileUploadUrl = 'https://example.blob.core.windows.net/package?sig=private-upload-sas'
-        $fixture.Draft.listings.'en-us'.description = 'private-listing-content'
+        $fixture.Draft.listings.'en-us'.baseListing.description = 'private-listing-content'
         $beforeConflict = $fixture.Draft | ConvertTo-Json -Depth 20
         foreach ($publishedId in @('1000', '9999')) {
             $fixture.PublishedId = $publishedId
