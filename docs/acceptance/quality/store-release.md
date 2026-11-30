@@ -49,9 +49,12 @@ Store identity. Preparation remains a separate single-architecture operation.
 The operation creates one draft, uploads both packages in one ZIP and commits once for publication
 after certification. It replaces only the selected architectures and preserves all listing, pricing
 and unrelated package data. Selecting `x64` or `arm64` without companion inputs retains the
-single-package entrypoint. An existing unrelated draft stops the operation. Do not edit an API-created
-draft through Partner Center while the API is managing it; Microsoft's API requires subsequent updates
-through the API.
+single-package entrypoint. An existing pending submission stops the operation and produces
+`store-submission-conflict.json` with its ID, status, package metadata and last-published ID. The
+diagnostic reads only that pending submission; it does not change, adopt or delete it. Private notes,
+listing content and upload credentials are excluded from the retained record and job log.
+Do not edit an API-created draft through Partner Center while the API is managing it; Microsoft's
+API requires subsequent updates through the API.
 
 The `store-submission` artifact records the exact ID even if upload or commit fails. Dual-architecture
 submissions retain an aggregate `store-submission.json` and compatible single-package

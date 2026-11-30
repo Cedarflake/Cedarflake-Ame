@@ -36,6 +36,7 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
     $fixture = @{
         Requests = [Collections.Generic.List[string]]::new()
         HasOtherDraft = $false; FailBinding = $false; FailUpload = $false; ChangeCompanion = $false
+        PendingId = '9999'; PublishedId = '1000'; PendingResponseId = '9999'
         Draft = $null
     }
     function New-StoreBatchDraft {
@@ -59,8 +60,8 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
         $path = ([uri]$Uri).AbsolutePath
         if ($path -eq '/v1.0/my/applications/9NRXBZ70WGVX') {
             return [pscustomobject]@{
-                lastPublishedApplicationSubmission = @{ id = '1000' }
-                pendingApplicationSubmission = $(if ($fixture.HasOtherDraft) { @{ id = '9999' } } else { $null })
+                lastPublishedApplicationSubmission = @{ id = $fixture.PublishedId }
+                pendingApplicationSubmission = $(if ($fixture.HasOtherDraft) { @{ id = $fixture.PendingId } } else { $null })
             }
         }
         if ($path.EndsWith('/submissions') -and $Method -eq 'Post') {
@@ -68,6 +69,11 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
         }
         if ($path.EndsWith('/commit')) { $fixture.Draft.status = 'Certification'; return @{} }
         if ($path.EndsWith('/status')) { return @{ status = $fixture.Draft.status } }
+        if ($fixture.HasOtherDraft -and $path.EndsWith("/submissions/$($fixture.PendingId)")) {
+            $pending = $fixture.Draft | ConvertTo-Json -Depth 20 | ConvertFrom-Json
+            $pending.id = $fixture.PendingResponseId
+            return $pending
+        }
         if ($Method -eq 'Put') {
             if ($fixture.FailBinding) { throw 'Controlled binding interruption' }
             $fixture.Draft = [Text.Encoding]::UTF8.GetString($Body) | ConvertFrom-Json
@@ -240,11 +246,68 @@ Invoke-AmeAcceptanceScratch -Name 'store-publication-batch' -Action {
         if (@($fixture.Requests | Where-Object { $_ -like 'Post */commit' }).Count -ne 0) { throw 'Changed companion was committed' }
         $fixture.ChangeCompanion = $false
         $fixture.HasOtherDraft = $true
-        $fixture.Requests.Clear()
-        Assert-StoreRejected {
-            & (Join-Path $PSScriptRoot 'release_submit_store.ps1') @inputs -Operation Submit -OutputDirectory (Join-Path $scratch 'foreign-draft')
-        } 'a foreign pending draft'
-        Assert-NoStoreBatchMutation
+        $fixture.Draft = New-StoreBatchDraft
+        $fixture.Draft.notesForCertification = 'private-certification-notes'
+        $fixture.Draft.fileUploadUrl = 'https://example.blob.core.windows.net/package?sig=private-upload-sas'
+        $fixture.Draft.listings.'en-us'.description = 'private-listing-content'
+        $beforeConflict = $fixture.Draft | ConvertTo-Json -Depth 20
+        foreach ($publishedId in @('1000', '9999')) {
+            $fixture.PublishedId = $publishedId
+            $fixture.Requests.Clear()
+            $conflictOutput = Join-Path $scratch "conflict-$publishedId"
+            $messages = @(Assert-StoreRejected {
+                & (Join-Path $PSScriptRoot 'release_submit_store.ps1') @inputs -Operation Submit -OutputDirectory $conflictOutput
+            } 'a pre-existing pending submission' 6>&1)
+            Assert-NoStoreBatchMutation
+            $requests = @($fixture.Requests | Where-Object { $_ -notlike 'Post */oauth2/token' })
+            if ($requests.Count -ne 2 -or @($requests | Where-Object { $_ -cnotlike 'Get *' }).Count -ne 0 -or
+                $requests[-1] -cne 'Get /v1.0/my/applications/9NRXBZ70WGVX/submissions/9999') {
+                throw 'Conflict inspection must only GET the application and its exact pending submission'
+            }
+            $diagnosticPath = Join-Path $conflictOutput 'store-submission-conflict.json'
+            $diagnosticJson = Get-Content -LiteralPath $diagnosticPath -Raw -Encoding utf8
+            $diagnostic = $diagnosticJson | ConvertFrom-Json
+            if ($diagnostic.pendingSubmissionId -cne '9999' -or $diagnostic.pendingStatus -cne 'PendingCommit' -or
+                $diagnostic.lastPublishedSubmissionId -cne $publishedId -or
+                $diagnostic.pendingIsLastPublished -ne ($publishedId -ceq '9999') -or $diagnostic.packages.Count -ne 3) {
+                throw 'Conflict record lost the pending and published submission relationship'
+            }
+            if ($diagnostic.packages[0].fileName -cne 'old-x64.msix' -or
+                $diagnostic.packages[0].version -cne '1.1.3.0' -or $diagnostic.packages[0].architecture -cne 'x64' -or
+                $diagnostic.packages[0].fileStatus -cne 'Uploaded') { throw 'Conflict record lost package metadata' }
+            $logged = $messages -join "`n"
+            if ($logged -notmatch '"pendingSubmissionId":"9999"' -or $logged -notmatch '"pendingStatus":"PendingCommit"') {
+                throw 'Conflict metadata was not printed in the job log'
+            }
+            foreach ($privateValue in @('fixture-token', 'private-certification-notes', 'private-upload-sas', 'private-listing-content')) {
+                if ($diagnosticJson.Contains($privateValue) -or $logged.Contains($privateValue)) {
+                    throw 'Conflict diagnostics disclosed a private submission field'
+                }
+            }
+            $allowed = @('format', 'pendingSubmissionId', 'pendingStatus', 'lastPublishedSubmissionId', 'pendingIsLastPublished', 'packages')
+            if (@($diagnostic.PSObject.Properties.Name | Where-Object { $_ -cnotin $allowed }).Count -ne 0 -or
+                @($diagnostic.packages | ForEach-Object { $_.PSObject.Properties.Name } | Where-Object {
+                    $_ -cnotin @('fileName', 'version', 'architecture', 'fileStatus')
+                }).Count -ne 0) { throw 'Conflict record contains fields outside the diagnostic allowlist' }
+            if (($fixture.Draft | ConvertTo-Json -Depth 20) -cne $beforeConflict) { throw 'Conflict inspection changed the draft' }
+        }
+        foreach ($case in @(
+            @{ Name = 'invalid-pending-id'; Pending = '../1234'; Response = '9999'; Reads = 0 },
+            @{ Name = 'mismatched-response-id'; Pending = '9999'; Response = '1234'; Reads = 1 }
+        )) {
+            $fixture.PendingId = $case.Pending
+            $fixture.PendingResponseId = $case.Response
+            $fixture.Requests.Clear()
+            $rejectedOutput = Join-Path $scratch $case.Name
+            Assert-StoreRejected {
+                & (Join-Path $PSScriptRoot 'release_submit_store.ps1') @inputs -Operation Submit -OutputDirectory $rejectedOutput
+            } $case.Name
+            Assert-NoStoreBatchMutation
+            if (@($fixture.Requests | Where-Object { $_ -like 'Get */submissions/*' }).Count -ne $case.Reads -or
+                (Test-Path -LiteralPath (Join-Path $rejectedOutput 'store-submission-conflict.json'))) {
+                throw 'Unvalidated conflict identity reached a request or retained diagnostic'
+            }
+        }
     } finally {
         foreach ($name in $credentials.Keys) { [Environment]::SetEnvironmentVariable($name, $credentials[$name]) }
     }

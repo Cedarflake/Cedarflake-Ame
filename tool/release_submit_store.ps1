@@ -12,6 +12,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'release_store_identity.ps1')
 . (Join-Path $PSScriptRoot 'release_store_api.ps1')
 . (Join-Path $PSScriptRoot 'release_store_batch.ps1')
+. (Join-Path $PSScriptRoot 'release_store_conflict.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
 $batch = Open-AmeStoreSubmissionBatch -PackageDirectory $PackageDirectory -Architecture $Architecture `
     -CompanionPackageDirectory $CompanionPackageDirectory
@@ -29,7 +30,11 @@ try {
         if ($Operation -ne 'Submit') { throw 'Status requires the recorded submission ID' }
         $application = Invoke-AmeStoreRequest Get $appPath $token
         if (-not $application.lastPublishedApplicationSubmission) { throw 'Complete the first Store publication in Partner Center' }
-        if ($application.pendingApplicationSubmission) { throw 'An existing Store draft must be resolved; it will not be deleted' }
+        if ($application.pendingApplicationSubmission) {
+            $conflict = Get-AmeStoreSubmissionConflict $application $appPath $token
+            Save-AmeStoreSubmissionConflict $output $conflict
+            throw "Existing Store submission $($conflict.pendingSubmissionId) blocks a new draft; inspect store-submission-conflict.json. No draft was changed"
+        }
         $submission = Invoke-AmeStoreRequest Post "$appPath/submissions" $token
         $SubmissionId = [string]$submission.id
         if ($SubmissionId -cnotmatch '^[1-9][0-9]*$') { throw 'Store returned an invalid draft ID' }

@@ -200,6 +200,11 @@ foreach ($storeCase in @(
             if ($path.EndsWith('/submissions') -and $Method -eq 'Post') { return $storeFixture.Draft }
             if ($path.EndsWith('/commit')) { $storeFixture.Draft.status = 'Certification'; return @{} }
             if ($path.EndsWith('/status')) { return @{ status = $storeFixture.Draft.status } }
+            if ($path.EndsWith('/submissions/9999')) {
+                $pending = $storeFixture.Draft | ConvertTo-Json -Depth 20 | ConvertFrom-Json
+                $pending.id = '9999'
+                return $pending
+            }
             if ($Method -eq 'Put') {
                 $storeFixture.Draft = [Text.Encoding]::UTF8.GetString($Body) | ConvertFrom-Json
             }
@@ -248,6 +253,10 @@ foreach ($storeCase in @(
             if (@($storeFixture.Requests | Where-Object { $_ -match '^(Post|Put|Upload)' }).Count -ne 0) {
                 throw 'Foreign draft refusal mutated Store state'
             }
+            $conflict = Get-Content -LiteralPath (Join-Path $scratch 'foreign-draft/store-submission-conflict.json') `
+                -Raw -Encoding utf8 | ConvertFrom-Json
+            if ($conflict.pendingSubmissionId -cne '9999' -or $conflict.pendingStatus -cne 'Certification' -or
+                $conflict.packages.Count -ne 3) { throw 'Single-package refusal did not retain its conflict diagnostic' }
             Assert-StoreRejected {
                 & (Join-Path $PSScriptRoot 'release_submit_store.ps1') -PackageDirectory $scratch `
                     -OutputDirectory (Join-Path $scratch 'wrong-id') -Operation status -SubmissionId 5678 -Architecture $storeCase.Architecture
