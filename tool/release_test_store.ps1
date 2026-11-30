@@ -222,6 +222,9 @@ foreach ($storeCase in @(
         function Invoke-RestMethod {
             param($Method, $Uri, $Headers, $TimeoutSec, $MaximumRedirection, $ContentType, $Body)
             if ($Uri -like 'https://login.microsoftonline.com/*') { return @{ access_token = 'fixture-token' } }
+            if ($Method -eq 'Post' -and ($ContentType -notlike 'application/json*' -or $null -ne $Body)) {
+                throw 'Store create and commit require JSON content type without a request body'
+            }
             $path = ([uri]$Uri).AbsolutePath
             $storeFixture.Requests.Add("$Method $path")
             if ($path -eq '/v1.0/my/applications/9NRXBZ70WGVX') {

@@ -35,6 +35,7 @@ function Invoke-AmeStoreRequest {
         Headers = @{ Authorization = "Bearer $Token" }
         TimeoutSec = 120; MaximumRedirection = 0
     }
+    if ($Method -in @('Post', 'Put')) { $arguments.ContentType = 'application/json; charset=utf-8' }
     if ($null -ne $Body) {
         $arguments.ContentType = 'application/json; charset=utf-8'
         $arguments.Body = [Text.Encoding]::UTF8.GetBytes(($Body | ConvertTo-Json -Depth 50))
