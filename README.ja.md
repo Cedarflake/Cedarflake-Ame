@@ -8,14 +8,20 @@ Ame は、写真や画像の日常的な閲覧・整理に使える Windows 向�
 
 ## ダウンロード
 
-[リリースページ](https://github.com/Cedarflake/Cedarflake-Ame/releases)から **Windows 11 x64 と ARM64** 向けのパッケージをダウンロードできます。
+**Windows 11 x64 と ARM64** 向けの Ame は [Microsoft Store](https://apps.microsoft.com/detail/9NRXBZ70WGVX) から入手できます。インストールと更新はストアが管理します。
+
+<a href="https://apps.microsoft.com/detail/9NRXBZ70WGVX">
+  <img src="https://get.microsoft.com/images/ja%20dark.svg" alt="Microsoft Store からダウンロード" width="200">
+</a>
+
+[リリースページ](https://github.com/Cedarflake/Cedarflake-Ame/releases)では、次の形式もダウンロードできます。
 
 - **MSI インストーラー**には画像解析モデルとランタイムが含まれています。ライブラリをバックグラウンドで更新する Windows サービスもインストールします。インストールには管理者権限が必要です。
 - **ポータブル版 ZIP** はインストール不要で利用できます。画像解析モデルは初めて使うときにダウンロードされ、Windows サービスはインストールされません。
 
 Intel・AMD 搭載 PC では `x64`、Windows on Arm PC では `arm64` を選んでください。x64 版 MSI から ARM64 版 MSI に切り替える場合は、既存の MSI 版をアンインストールしてから再インストールする必要があります。
 
-アプリ内での更新に対応し、自動確認と自動ダウンロードを選べます。リリースパッケージは未署名です。変更点や既知の制限は[リリースノート](docs/releases/README.md)に記載しています。
+MSI 版とポータブル版はアプリ内での更新に対応し、自動確認と自動ダウンロードを選べます。GitHub Releases のパッケージは未署名です。変更点や既知の制限は[リリースノート](docs/releases/README.md)に記載しています。
 
 ## 主な機能
 

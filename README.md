@@ -11,8 +11,16 @@ It is free and open source under [Apache-2.0](LICENSE).
 
 ## Download
 
-Download Ame for **Windows 11 x64 and ARM64** from the
-[Releases page](https://github.com/Cedarflake/Cedarflake-Ame/releases) in either format:
+Get Ame for **Windows 11 x64 and ARM64** from the
+[Microsoft Store](https://apps.microsoft.com/detail/9NRXBZ70WGVX), with installation and updates
+managed by the Store.
+
+<a href="https://apps.microsoft.com/detail/9NRXBZ70WGVX">
+  <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Download from the Microsoft Store" width="200">
+</a>
+
+You can also download either format from the
+[Releases page](https://github.com/Cedarflake/Cedarflake-Ame/releases):
 
 - **MSI installer**: includes the image-analysis models, runtime, and background library-update
   service. Installation requires administrator permissions.
@@ -22,8 +30,8 @@ Download Ame for **Windows 11 x64 and ARM64** from the
 Choose `x64` for Intel or AMD PCs and `arm64` for Windows on Arm PCs.
 Switching from an installed x64 MSI to ARM64 requires uninstalling the x64 version first.
 
-Ame supports in-app updates, with automatic checking and downloading options.
-Release packages are unsigned. See the [release notes](docs/releases/README.md)
+The MSI and portable editions support in-app updates, with automatic checking and downloading options.
+Packages from GitHub Releases are unsigned. See the [release notes](docs/releases/README.md)
 for changes and known limits.
 
 ## Features
