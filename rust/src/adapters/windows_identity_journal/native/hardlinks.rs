@@ -16,7 +16,6 @@ const MAX_LINKS: usize = 1_024;
 pub(super) struct HardlinkLookup {
     pub(super) identity: FileIdentityEvidence,
     pub(super) link_count: u32,
-    pub(super) attributes: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -74,8 +73,8 @@ impl HardlinkLookup {
         let mut failure = metadata_error(code, error);
         // Persist enough identity evidence to locate a later failure without recording paths.
         failure.message = format!(
-            "{}; operation={api}; identity={}; links={}; attributes={:#010x}",
-            failure.message, self.identity.value, self.link_count, self.attributes,
+            "{}; operation={api}; identity={}; links={}",
+            failure.message, self.identity.value, self.link_count,
         );
         failure
     }

@@ -12,21 +12,28 @@ fn reference_for(path: &std::path::Path) -> JournalFileReference {
 }
 
 #[test]
-fn single_link_identity_tracks_current_membership_after_moving_out() {
+fn file_and_directory_identities_track_kind_and_membership_after_moving_out() {
     let fixture = tempdir().unwrap();
     let source = fixture.path().join("library");
     fs::create_dir(&source).unwrap();
-    let file = source.join("single.txt");
-    fs::write(&file, b"generated metadata fixture").unwrap();
-    let reference = reference_for(&file);
     let registration = describe_production_persistent_journal_root("root", 1, &source).unwrap();
     let root = NativeRoot::open(&registration.authorization).unwrap();
 
-    let locations = root.locations(&reference).unwrap().unwrap();
-    assert_eq!(locations.len(), 1);
-    assert_eq!(locations[0].relative_path, "single.txt");
-    fs::rename(&file, fixture.path().join("outside.txt")).unwrap();
-    assert!(root.locations(&reference).unwrap().unwrap().is_empty());
+    for (name, is_directory) in [("single.txt", false), ("photos", true)] {
+        let path = source.join(name);
+        if is_directory {
+            fs::create_dir(&path).unwrap();
+        } else {
+            fs::write(&path, b"generated metadata fixture").unwrap();
+        }
+        let reference = reference_for(&path);
+        let locations = root.locations(&reference).unwrap().unwrap();
+        assert_eq!(locations.len(), 1);
+        assert_eq!(locations[0].relative_path, name);
+        assert_eq!(locations[0].is_directory, is_directory);
+        fs::rename(&path, fixture.path().join(name)).unwrap();
+        assert!(root.locations(&reference).unwrap().unwrap().is_empty());
+    }
 }
 
 #[test]

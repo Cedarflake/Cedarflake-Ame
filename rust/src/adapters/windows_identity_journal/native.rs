@@ -9,12 +9,11 @@ use std::time::Instant;
 use windows_sys::Win32::Foundation::GENERIC_READ;
 use windows_sys::Win32::Foundation::{HANDLE, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::Storage::FileSystem::{
-    CreateFileW, ExtendedFileIdType, FILE_ATTRIBUTE_DIRECTORY, FILE_FLAG_BACKUP_SEMANTICS,
-    FILE_FLAG_OPEN_NO_RECALL, FILE_FLAG_OPEN_REPARSE_POINT, FILE_ID_128, FILE_ID_DESCRIPTOR,
-    FILE_ID_DESCRIPTOR_0, FILE_ID_INFO, FILE_READ_ATTRIBUTES, FILE_SHARE_DELETE, FILE_SHARE_READ,
-    FILE_SHARE_WRITE, FILE_STANDARD_INFO, FileIdInfo, FileStandardInfo,
-    GetFileInformationByHandleEx, GetFinalPathNameByHandleW, OPEN_EXISTING, OpenFileById,
-    VOLUME_NAME_GUID,
+    CreateFileW, ExtendedFileIdType, FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_NO_RECALL,
+    FILE_FLAG_OPEN_REPARSE_POINT, FILE_ID_128, FILE_ID_DESCRIPTOR, FILE_ID_DESCRIPTOR_0,
+    FILE_ID_INFO, FILE_READ_ATTRIBUTES, FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE,
+    FILE_STANDARD_INFO, FileIdInfo, FileStandardInfo, GetFileInformationByHandleEx,
+    GetFinalPathNameByHandleW, OPEN_EXISTING, OpenFileById, VOLUME_NAME_GUID,
 };
 use windows_sys::Win32::System::Ioctl::FSCTL_QUERY_USN_JOURNAL;
 
@@ -172,15 +171,13 @@ impl NativeRoot {
             return Ok(None);
         }
         let path = final_path(&file)?;
-        let file_attributes = attributes(&file)?;
-        let is_directory = file_attributes & FILE_ATTRIBUTE_DIRECTORY != 0;
+        let is_directory = standard.Directory;
         let candidates = if is_directory || standard.NumberOfLinks == 1 {
             vec![path]
         } else {
             HardlinkLookup {
                 identity: identity(&info),
                 link_count: standard.NumberOfLinks,
-                attributes: file_attributes,
             }
             .paths(&path, &self.volume.volume_guid)?
         };
@@ -258,27 +255,6 @@ fn file_info(file: &File) -> Result<FILE_ID_INFO, ScanError> {
         ));
     }
     Ok(info)
-}
-
-fn attributes(file: &File) -> Result<u32, ScanError> {
-    use windows_sys::Win32::Storage::FileSystem::{FILE_ATTRIBUTE_TAG_INFO, FileAttributeTagInfo};
-    let mut info = FILE_ATTRIBUTE_TAG_INFO::default();
-    // SAFETY: the exact SDK structure and its writable storage match FileAttributeTagInfo.
-    if unsafe {
-        GetFileInformationByHandleEx(
-            file.as_raw_handle() as HANDLE,
-            FileAttributeTagInfo,
-            (&mut info as *mut FILE_ATTRIBUTE_TAG_INFO).cast(),
-            size_of::<FILE_ATTRIBUTE_TAG_INFO>() as u32,
-        )
-    } == 0
-    {
-        return Err(metadata_error(
-            "identity_journal_file_attributes",
-            io::Error::last_os_error(),
-        ));
-    }
-    Ok(info.FileAttributes)
 }
 
 fn standard_info(file: &File) -> Result<FILE_STANDARD_INFO, ScanError> {

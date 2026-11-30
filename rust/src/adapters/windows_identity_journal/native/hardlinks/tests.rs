@@ -7,7 +7,6 @@ fn lookup() -> HardlinkLookup {
             value: "0000000000000007:00000000000000000000000000000003".to_owned(),
         },
         link_count: 2,
-        attributes: 0x420,
     }
 }
 
@@ -30,7 +29,7 @@ fn unsupported_lookup_keeps_identity_and_the_exact_failing_operation() {
                 .message
                 .contains(&format!("identity={}", lookup().identity.value))
         );
-        assert!(failure.message.contains("links=2; attributes=0x00000420"));
+        assert!(failure.message.contains("links=2"));
     }
 }
 
