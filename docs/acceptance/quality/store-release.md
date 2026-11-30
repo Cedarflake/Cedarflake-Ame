@@ -40,17 +40,29 @@ The Store identity's MSA application ID is not a substitute for this Entra appli
 are supplied through the environment; never place them in workflow inputs, receipts or source files.
 
 Dispatch `Release / Microsoft Store` with `operation: submit` and the admitted package run
-and `store-msix` artifact IDs. The operation creates a draft, uploads the package and commits it for
-publication after certification. Select the package's `architecture` again. It preserves the existing
-listing, pricing and published package of the other architecture. An existing
-unrelated draft stops the operation. Do not edit an API-created draft through Partner Center while
-the API is managing it; Microsoft's API requires subsequent updates through the API.
+and `store-msix` artifact IDs. For a release containing both architectures, select `architecture: all`:
+`artifact_run` and `artifact_id` identify the x64 MSIX, while `companion_artifact_run` and
+`companion_artifact_id` identify the ARM64 MSIX. Both artifacts must pass their producer and release-tag
+checks and contain the same source commit, release tag, application build, Store version and reserved
+Store identity. Preparation remains a separate single-architecture operation.
 
-The `store-submission` artifact records the exact ID even if upload or commit fails. Resume the same
-candidate with that `submission_id`; an already committed submission is queried without another
-upload or commit. If creation succeeds but the package-binding update fails, inspect the recorded
-draft before recovery; it is not automatically deleted or adopted. Use `operation: status` with the
-same package artifact and submission ID for a read-only status query. `PendingPublication` is not
+The operation creates one draft, uploads both packages in one ZIP and commits once for publication
+after certification. It replaces only the selected architectures and preserves all listing, pricing
+and unrelated package data. Selecting `x64` or `arm64` without companion inputs retains the
+single-package entrypoint. An existing unrelated draft stops the operation. Do not edit an API-created
+draft through Partner Center while the API is managing it; Microsoft's API requires subsequent updates
+through the API.
+
+The `store-submission` artifact records the exact ID even if upload or commit fails. Dual-architecture
+submissions retain an aggregate `store-submission.json` and compatible single-package
+`store-submission-x64.json` and `store-submission-arm64.json` receipts. Certification notes retain each
+package's digest marker plus a batch digest binding all inputs. Resume the same candidate with that
+`submission_id` and both original artifact inputs; a single package cannot resume a dual-package
+submission. An already committed submission is queried without another upload or commit.
+If creation succeeds but the package-binding update fails, inspect the recorded draft before recovery;
+it is not automatically deleted or adopted. Use `operation: status` with the
+same package artifact and submission ID for a read-only status query. Status accepts either both
+inputs or one architecture's artifact; it never changes a submission. `PendingPublication` is not
 `Published`; certification errors remain visible in Partner Center.
 
 ## Retrieve the Store-signed package
@@ -74,6 +86,8 @@ for repository artifact access. Run with the admitted package run, its artifact 
 
 Use `-Architecture x64` for the x64 package (the default). Retrieval selects that architecture in
 WinGet and the attached asset name. Retain each architecture's exact package-run and submission IDs.
+Packages submitted together share one submission ID; retrieve each using its own immutable package
+artifact and per-package digest marker. The retrieval command and receipt format are unchanged.
 
 The command waits at most the requested interval (0–45 minutes). Pending publication saves status
 without downloading or uploading. Use a new output directory on retry. A published submission is
@@ -98,7 +112,10 @@ retention is 90 days.
 Local contract checks exercise actual package archives and receipt parsing, trusted producer
 admission, wrong-version/build rejection, exact submission identity, preservation of unrelated
 listing/architecture data, foreign-draft refusal, retry without another commit and same-name asset
-conflict handling. Submission entrypoint checks use a controlled HTTP transport; they do not contact
+conflict handling. Dual-package cases reject mixed release/source/build/identity inputs before
+authentication, verify both ZIP entries and digests, retain compatible per-package receipts, require
+the complete batch on recovery and revalidate the companion package before commit.
+Submission entrypoint checks use a controlled HTTP transport; they do not contact
 Partner Center. `release_test_store.ps1` belongs to both the release-tooling and Static gates.
 
 No Store submission, WAM download or signed Ame deployment has yet been exercised. Complete those

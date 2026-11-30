@@ -3,6 +3,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
 . (Join-Path $PSScriptRoot 'release_store_identity.ps1')
 . (Join-Path $PSScriptRoot 'release_store_api.ps1')
+. (Join-Path $PSScriptRoot 'release_store_batch.ps1')
 . (Join-Path $PSScriptRoot 'release_store_artifacts.ps1')
 
 function Assert-StoreRejected {
@@ -153,7 +154,9 @@ foreach ($storeCase in @(
                 [pscustomobject]@{ fileName = 'arm.msix'; architecture = 'ARM64'; version = '1.1.3.0'; fileStatus = 'Uploaded' }
             )
         }
-        $updated = Set-AmeStoreSubmissionPackage $draft $receipt
+        $batch = Open-AmeStoreSubmissionBatch $scratch -Architecture $storeCase.Architecture
+        try { $updated = Set-AmeStoreSubmissionBatch $draft $batch }
+        finally { $batch.Dispose() }
         Assert-AmeStoreSubmissionIdentity $updated $receipt
         $replaced = @($updated.applicationPackages | Where-Object fileName -CEQ $storeCase.Replaced)
         $retained = @($updated.applicationPackages | Where-Object fileName -CEQ $storeCase.Retained)
@@ -228,6 +231,9 @@ foreach ($storeCase in @(
                 throw 'Submission did not upload and commit exactly once'
             }
             $storeFixture.Requests.Clear()
+            $storeFixture.Draft.notesForCertification = (@($storeFixture.Draft.notesForCertification.Split("`n") | Where-Object {
+                -not $_.StartsWith('Ame submission batch SHA-256: ')
+            })) -join "`n"
             & (Join-Path $PSScriptRoot 'release_submit_store.ps1') -PackageDirectory $scratch `
                 -OutputDirectory (Join-Path $scratch 'resumed') -Operation submit -SubmissionId 1234 -Architecture $storeCase.Architecture
             if (@($storeFixture.Requests | Where-Object { $_ -match '^(Post|Put|Upload)' }).Count -ne 0) {
@@ -251,4 +257,5 @@ foreach ($storeCase in @(
         }
     }
 }
+. (Join-Path $PSScriptRoot 'release_test_store_batch.ps1')
 Write-Host 'Store provenance, payload, submission and immutable attachment contracts passed'

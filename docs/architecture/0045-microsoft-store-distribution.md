@@ -121,10 +121,19 @@ successful main release run. Branch-only validation artifacts cannot enter Store
 Use Microsoft's documented submission REST API with Entra client credentials in the existing
 protected release environment. This avoids the CLI's replacement of an existing pending draft.
 Create a draft only when none exists; retain its exact ID before uploading, update packages of the
-selected architecture, preserve listing/pricing and other architectures, then commit that ID.
+selected architectures, preserve listing/pricing and other architectures, then commit that ID.
+`AmeStoreSubmissionBatch` owns package leases and cross-package identity admission. A two-package
+batch requires exactly x64 and ARM64 with the same tag, source commit, application build, mapped Store
+version and reserved identity. Upload both admitted archives in one ZIP and commit the draft once.
+Single-architecture submission remains supported without a companion input.
+
 An explicit submission operation selects publication after certification. Resume only a submission
-whose certification note and package identity bind it to the admitted package digest. Never delete
-an unrelated draft. No access tokens or upload SAS URLs enter retained artifacts.
+whose certification notes and package identities bind it to every admitted package digest and the
+complete batch. Revalidate the same batch after upload and before commit; a single-package retry
+cannot commit a two-package draft. Retain each package's existing digest marker and v1 submission
+receipt for independent read-only status and signed-package retrieval, with an additional aggregate
+receipt for a two-package submission. Never delete an unrelated draft. No access tokens or upload SAS
+URLs enter retained artifacts.
 
 The supported signed-package download adapter is WinGet on Windows with an authenticated Entra
 user session. `--skip-license` omits the offline license, but package discovery still uses Windows

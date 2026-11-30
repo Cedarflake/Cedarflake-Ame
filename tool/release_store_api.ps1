@@ -76,34 +76,18 @@ function Assert-AmeStoreSubmissionIdentity {
         $packages[0].architecture -ine $Receipt.architecture) { throw 'Store submission package architecture differs' }
 }
 
-function Set-AmeStoreSubmissionPackage {
-    param([object]$Submission, [object]$Receipt)
-    # The API clones the last published listing. Retain listing, pricing and other architectures.
-    foreach ($package in $Submission.applicationPackages) {
-        if ($package.architecture -ieq $Receipt.architecture) { $package.fileStatus = 'PendingDelete' }
-    }
-    $Submission.applicationPackages = @($Submission.applicationPackages) + @([pscustomobject]@{
-        fileName = $Receipt.fileName; fileStatus = 'PendingUpload'
-        minimumDirectXVersion = 'None'; minimumSystemRam = 'None'
-    })
-    $notes = @(([string]$Submission.notesForCertification).Split("`n") | Where-Object {
-        $_ -notmatch '^Ame package SHA-256: [0-9a-f]{64}\r?$'
-    })
-    $Submission.notesForCertification = ($notes + "Ame package SHA-256: $($Receipt.sha256)") -join "`n"
-    $Submission.targetPublishMode = 'Immediate'
-    return $Submission
-}
-
 function Send-AmeStorePackageArchive {
-    param([string]$UploadUrl, [string]$PackagePath, [string]$ZipPath)
+    param([string]$UploadUrl, [string[]]$PackagePath, [string]$ZipPath)
     $uri = [uri]$UploadUrl
     if ($uri.Scheme -cne 'https' -or -not $uri.Host.EndsWith('.blob.core.windows.net') -or $uri.UserInfo) {
         throw 'Store upload endpoint is not an Azure Blob SAS URL'
     }
     $archive = [IO.Compression.ZipFile]::Open($ZipPath, [IO.Compression.ZipArchiveMode]::Create)
     try {
-        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $PackagePath,
-            [IO.Path]::GetFileName($PackagePath), [IO.Compression.CompressionLevel]::NoCompression)
+        foreach ($path in $PackagePath) {
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $path,
+                [IO.Path]::GetFileName($path), [IO.Compression.CompressionLevel]::NoCompression)
+        }
     } finally { $archive.Dispose() }
     try {
         Invoke-WebRequest -Method Put -Uri $uri -InFile $ZipPath -ContentType 'application/zip' `
