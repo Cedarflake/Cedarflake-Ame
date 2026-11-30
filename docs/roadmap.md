@@ -2,12 +2,12 @@
 
 Status: canonical active delivery plan
 
-Last planning update: 2026-11-29
+Last planning update: 2026-11-30
 
 Ame is a local-first Windows photo library for everyday browsing, intelligent search,
 automatic classification, and duplicate cleanup.
-The current release, `v0.1.0-beta.2`, includes the folder-relocation recovery repair and
-x64/ARM64 distribution. Product boundaries belong to the
+The current release, `v0.1.0-beta.3`, improves search, file-operation recovery and background
+library updates, with x64/ARM64 distribution. Product boundaries belong to the
 [workbench contract](product/workbench.md) and [organization workflows](product/organization-workflows.md).
 
 ## Delivery sequence
@@ -49,14 +49,15 @@ candidate gates and downloaded packages passed their owning checks. The
 
 MSIX packaging and Store-managed updates are implemented; see the
 [distribution plan](plans/store-msix.md) and [acceptance](acceptance/store-msix.md).
-Beta 2 x64 and ARM64 packages and localized listings have been submitted to Microsoft Store.
-Certification is in progress, with publication set to begin immediately after approval; see
-[submission evidence](acceptance/store-msix.md#beta-2-store-submission--2026-11-29).
-The next step is to resolve any certification feedback and verify the published Store packages.
+Beta 2 is published. Beta 3 x64 and ARM64 packages are prepared, but the CI submission is blocked
+by an existing pending Store submission; see
+[submission evidence](acceptance/store-msix.md#beta-3-store-submission--2026-11-30).
+Inspect that submission before continuing Beta 3 publication, then verify the published packages.
 
 The remaining [Store-signed Release asset workflow](plans/store-msix.md#store-signed-github-release-asset)
-needs first Store publication and an eligible Windows user session
-for package download. Complete its end-to-end verification when those prerequisites are available.
+is blocked on a supported unattended download method for hosted CI. The submission API has no
+signed-package download endpoint, and WinGet requires Windows user authentication. Resume its
+end-to-end verification when hosted retrieval is supported.
 Store submission and attaching the signed package remain separately authorized release actions.
 
 ## Delivered supporting work

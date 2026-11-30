@@ -211,7 +211,31 @@ The saved certification notes were reopened and verified before submission.
 
 The overview showed the submission step complete, preprocessing active and the product status
 `In certification`. Publication is configured to begin immediately after certification passes.
-Microsoft approval, Store publication and retrieval of the matching signed packages remain pending.
+The subsequent publication check is recorded below; retrieval of the matching signed packages
+remains pending.
+
+## Beta 3 Store submission — 2026-11-30
+
+Beta 2 publication was reported in Partner Center and confirmed by the Store API returning a
+last-published submission during the Beta 3 CI attempt. WinGet also resolved the public product.
+
+Beta 3 retains source `8b9fec9f434f8fcba7e1f7190c9f559959f26118`, application `0.1.0-beta.3+6`
+and Store version `1.1.6.0`. The x64 package is artifact `15352765716` from successful
+[preparation run 46365366192](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46365366192).
+The ARM64 package is artifact `15350743504` from successful
+[candidate run 46358689516](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46358689516),
+including its isolated installation, activation and uninstall checks.
+
+[Submission run 46365910267](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46365910267)
+admitted both immutable artifacts and authenticated successfully. The application response contained
+an existing pending submission, so the operation stopped before creating a draft, uploading packages
+or committing. Its identity and state need inspection before the next submission attempt.
+
+Hosted signed-package retrieval remains blocked: the Store submission API exposes package metadata
+and an upload URL, but no signed-package download method. WinGet requires Windows user WAM
+authentication, including with `--skip-license`; the submission service principal cannot supply that
+session. No local or self-hosted runner substitutes for the requested hosted flow. The
+[distribution plan](../plans/store-msix.md#store-signed-github-release-asset) owns resumption.
 
 ## ARM64 Store distribution — 2026-11-29
 
@@ -269,7 +293,7 @@ changed by this follow-up.
 
 The 2026-11-27 tooling verification did not submit to Partner Center. The subsequent Beta 2
 submission is recorded above. WAM-authenticated download, Microsoft-signed Ame package installation
-and Release attachment upload still require the first published version; the
+and Release attachment upload remain unverified; the
 [Store procedure](quality/store-release.md) defines that remaining validation. Local fixtures
 do not establish Store certification or offline-license compatibility.
 

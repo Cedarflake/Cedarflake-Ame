@@ -118,8 +118,9 @@ the complete batch on recovery and revalidate the companion package before commi
 Submission entrypoint checks use a controlled HTTP transport; they do not contact
 Partner Center. `release_test_store.ps1` belongs to both the release-tooling and Static gates.
 
-No Store submission, WAM download or signed Ame deployment has yet been exercised. Complete those
-checks after first publication; do not report a fixture pass as Store certification or deployment.
+The [Store acceptance record](../store-msix.md) owns live submission and publication results.
+WAM download and signed Ame deployment remain separate verification steps; fixture results do not
+establish Store certification or deployment.
 
 References: [submission API](https://learn.microsoft.com/en-us/windows/uwp/monetize/manage-app-submissions),
 [submission prerequisites](https://learn.microsoft.com/en-us/windows/uwp/monetize/create-and-manage-submissions-using-windows-store-services),

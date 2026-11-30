@@ -402,6 +402,20 @@ title, Alert formatting and remaining release content. Verified installer and po
 The architecture-specific update manifests and packages passed the same published-download
 admission. Store package provenance and submission remain in [Store acceptance](store-msix.md).
 
+## Beta 3 release qualification — 2026-11-30
+
+[Beta 3](https://github.com/Cedarflake/Cedarflake-Ame/releases/tag/v0.1.0-beta.3) was published by
+[release run 46358689516](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46358689516)
+from tag and workflow source `8b9fec9f434f8fcba7e1f7190c9f559959f26118`, with application version
+`0.1.0-beta.3+6`. Both architectures retain the qualified Flutter SDK `06f1c243`.
+
+Both native builds, runtime checks, all Daily components, five synthetic workloads, package
+validation, publication and downloaded-release checks passed. ARM64 MSIX installation, activation
+and uninstall also passed. The public prerelease contains eight uploaded assets: MSI, portable ZIP,
+update package and update metadata for each architecture. Its body matches the tagged release notes.
+MSI maps to `0.1.6`; Store package preparation maps the same application build to `1.1.6.0`.
+The [Store acceptance record](store-msix.md) owns subsequent MSIX submission and signing status.
+
 ## ARM64 release qualification — 2026-11-29
 
 The ARM64 distribution change retains immutable Beta 1 source

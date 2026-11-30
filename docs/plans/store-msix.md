@@ -61,10 +61,12 @@ retrieved Store package to the same version's GitHub Release when it becomes ava
    Existing same-name assets must match the admitted digest; retries must not replace another build.
 
 The implementation uses the [Store release procedure](../acceptance/quality/store-release.md).
-Submission runs in hosted CI; signed-package retrieval runs in an authenticated Windows user
-session because WinGet requires WAM authentication even with `--skip-license`. No dedicated runner
-or account is provisioned by this implementation. First publication, offline-download eligibility,
-submission credentials and actual signed-package deployment remain external prerequisites.
+Submission runs in hosted CI. Signed-package retrieval remains blocked for a hosted-CI-only flow:
+the supported WinGet adapter requires Windows user WAM authentication even with `--skip-license`,
+and the submission API exposes no signed-package download method. Resume automatic attachment
+publication when a supported unattended retrieval method is available. No local or self-hosted
+runner is provisioned as a substitute. First signed-package deployment remains an isolated
+verification requirement after retrieval becomes available.
 Submission and external asset upload remain explicit release actions. The
 [WinGet download contract](https://learn.microsoft.com/en-us/windows/package-manager/winget/download)
 owns package and license retrieval; downloaded packages retain their actual Store format.
