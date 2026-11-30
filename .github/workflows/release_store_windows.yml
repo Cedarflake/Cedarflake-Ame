@@ -13,11 +13,11 @@ on:
         description: Existing release tag (prepare only)
         type: string
       architecture:
-        description: Architecture of the candidate and Store package
+        description: Package architecture; all submits x64 and ARM64 together (not for prepare)
         required: true
         default: x64
         type: choice
-        options: [x64, arm64]
+        options: [x64, arm64, all]
       artifact_run:
         description: Successful main candidate or Store preparation run owning the selected artifact
         required: true
@@ -25,6 +25,12 @@ on:
       artifact_id:
         description: Immutable unsigned candidate or store-msix artifact ID from that run
         required: true
+        type: string
+      companion_artifact_run:
+        description: ARM64 MSIX producer run (required only when architecture is all)
+        type: string
+      companion_artifact_id:
+        description: Immutable ARM64 MSIX artifact ID (primary artifact must be x64 when all)
         type: string
       submission_id:
         description: Recorded Store submission ID (required for status and resuming a submission)
@@ -57,7 +63,12 @@ jobs:
           AME_RUN: ${{ inputs.artifact_run }}
           AME_ARTIFACT: ${{ inputs.artifact_id }}
           AME_ARCHITECTURE: ${{ inputs.architecture }}
+          AME_COMPANION_RUN: ${{ inputs.companion_artifact_run }}
+          AME_COMPANION_ARTIFACT: ${{ inputs.companion_artifact_id }}
         run: |
+          if ($env:AME_ARCHITECTURE -eq 'all' -or $env:AME_COMPANION_RUN -or $env:AME_COMPANION_ARTIFACT) {
+            throw 'Prepare accepts one architecture and one candidate artifact'
+          }
           ./tool/release_prepare_store.ps1 -Tag $env:AME_TAG -CandidateRun $env:AME_RUN `
             -CandidateArtifact $env:AME_ARTIFACT -Architecture $env:AME_ARCHITECTURE
       - name: Retain unsigned upload package and candidate identity
@@ -78,21 +89,39 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
-      - name: Admit the immutable Store package
+      - name: Admit the immutable Store packages
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           AME_RUN: ${{ inputs.artifact_run }}
           AME_ARTIFACT: ${{ inputs.artifact_id }}
           AME_ARCHITECTURE: ${{ inputs.architecture }}
+          AME_COMPANION_RUN: ${{ inputs.companion_artifact_run }}
+          AME_COMPANION_ARTIFACT: ${{ inputs.companion_artifact_id }}
         run: |
           . ./tool/release_store_artifacts.ps1
           . ./tool/release_store_identity.ps1
+          $primaryArchitecture = $env:AME_ARCHITECTURE
+          if ($env:AME_ARCHITECTURE -eq 'all') {
+            if (-not $env:AME_COMPANION_RUN -or -not $env:AME_COMPANION_ARTIFACT) {
+              throw 'Both x64 and ARM64 package artifact identities are required'
+            }
+            $primaryArchitecture = 'x64'
+          } elseif ($env:AME_COMPANION_RUN -or $env:AME_COMPANION_ARTIFACT) {
+            throw 'A companion artifact is only accepted for architecture all'
+          }
           $directory = Receive-AmeStoreArtifact -Repository $env:GITHUB_REPOSITORY `
             -RunId $env:AME_RUN -ArtifactId $env:AME_ARTIFACT -Kind Msix -Directory build/store-package `
-            -Architecture $env:AME_ARCHITECTURE
-          $receipt = Read-AmeStorePackageReceipt (Join-Path $directory 'msix-package.json') -Architecture $env:AME_ARCHITECTURE
+            -Architecture $primaryArchitecture
+          $receipt = Read-AmeStorePackageReceipt (Join-Path $directory 'msix-package.json') -Architecture $primaryArchitecture
           Assert-AmeStoreReleaseTag $env:GITHUB_REPOSITORY $receipt
+          if ($env:AME_ARCHITECTURE -eq 'all') {
+            $companion = Receive-AmeStoreArtifact -Repository $env:GITHUB_REPOSITORY `
+              -RunId $env:AME_COMPANION_RUN -ArtifactId $env:AME_COMPANION_ARTIFACT -Kind Msix `
+              -Directory build/store-package-arm64 -Architecture arm64
+            $receipt = Read-AmeStorePackageReceipt (Join-Path $companion 'msix-package.json') -Architecture arm64
+            Assert-AmeStoreReleaseTag $env:GITHUB_REPOSITORY $receipt
+          }
       - name: Submit or query the exact Store submission
         shell: pwsh
         env:
@@ -103,14 +132,16 @@ jobs:
           AME_SUBMISSION: ${{ inputs.submission_id }}
           AME_ARCHITECTURE: ${{ inputs.architecture }}
         run: |
-          ./tool/release_submit_store.ps1 -PackageDirectory build/store-package `
+          $packages = @{ PackageDirectory = 'build/store-package'; Architecture = $env:AME_ARCHITECTURE }
+          if ($env:AME_ARCHITECTURE -eq 'all') { $packages.CompanionPackageDirectory = 'build/store-package-arm64' }
+          ./tool/release_submit_store.ps1 @packages `
             -OutputDirectory build/store-submission -Operation $env:AME_OPERATION `
-            -SubmissionId $env:AME_SUBMISSION -Architecture $env:AME_ARCHITECTURE
+            -SubmissionId $env:AME_SUBMISSION
       - name: Retain submission ID even after upload or commit failure
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: store-submission-${{ github.run_id }}-${{ github.run_attempt }}
-          path: build/store-submission/store-submission.json
+          path: build/store-submission/store-submission*.json
           if-no-files-found: ignore
           retention-days: 90

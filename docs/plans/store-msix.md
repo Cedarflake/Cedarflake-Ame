@@ -10,8 +10,8 @@ Produce an MSIX package for the reserved Cedarflake-Ame Store product and exerci
 workflows in an isolated Windows environment. Preserve MSI and portable delivery and bind each
 package to its release candidate. Store submission, release publication and merging require separate authority.
 Prepare x64 and ARM64 independently from the same immutable tag, retaining one Store product and
-version. Each preparation and submission selects one architecture; submission preserves the other
-architecture's existing package. Keep separate artifacts and receipts for each Store round trip.
+version. Submit both packages in one Store batch, retaining separate package artifacts and receipts.
+Single-architecture submission remains available and preserves the other architecture's package.
 
 The Store build uses Windows-managed updates and ordinary-user journal synchronization. It does
 not install the retained MSI service. MSI, portable and MSIX share per-user catalog, settings and
