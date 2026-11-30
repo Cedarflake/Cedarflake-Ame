@@ -29,6 +29,39 @@ function New-StoreTestArchive {
     } finally { $archive.Dispose() }
 }
 
+& {
+    $response = [Net.Http.HttpResponseMessage]::new([Net.HttpStatusCode]::Conflict)
+    try {
+        $failure = [Management.Automation.ErrorRecord]::new(
+            [Microsoft.PowerShell.Commands.HttpResponseException]::new('Request failed', $response),
+            'StoreConflict', [Management.Automation.ErrorCategory]::InvalidOperation, $null)
+        function Invoke-RestMethod { throw $failure }
+        foreach ($body in @(
+            @{ code = 'Conflict'; message = 'Create failed'; details = @(@{ code = 'Unsupported'; message = 'Unsupported feature' }); ignored = 'private-response' },
+            @{ error = @{ code = 'Conflict'; message = 'Unsupported feature' }; ignored = 'private-response' }
+        )) {
+            $failure.ErrorDetails = [Management.Automation.ErrorDetails]::new(($body | ConvertTo-Json))
+            $message = ''
+            try { Invoke-AmeStoreRequest Post 'applications/9NRXBZ70WGVX/submissions' 'fixture-token' }
+            catch { $message = $_.Exception.Message }
+            if ($message -notmatch 'HTTP 409' -or $message -notmatch 'Unsupported feature' -or
+                $message.Contains('private-response')) { throw 'Store request lost its safe error diagnostic' }
+        }
+        $failure.ErrorDetails = [Management.Automation.ErrorDetails]::new((@{
+            code = 'Conflict'
+            message = "fixture-token https://example.blob.core.windows.net/upload?sig=private Bearer private-token`nretry"
+        } | ConvertTo-Json))
+        $message = Get-AmeStoreRequestFailure $failure 'fixture-token'
+        if ($message -match 'fixture-token|sig=private|private-token|[\r\n]') {
+            throw 'Store error diagnostic disclosed credentials or control characters'
+        }
+        $failure.ErrorDetails = [Management.Automation.ErrorDetails]::new('<html>private-response</html>')
+        if ((Get-AmeStoreRequestFailure $failure '') -cne 'HTTP 409') {
+            throw 'An unstructured Store response entered the diagnostic'
+        }
+    } finally { $response.Dispose() }
+}
+
 $run = [pscustomobject]@{
     id = 123; head_sha = 'a' * 40; status = 'completed'; conclusion = 'success'
     event = 'workflow_dispatch'; head_branch = 'main'; path = '.github/workflows/release_store_windows.yml'

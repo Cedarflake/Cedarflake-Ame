@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'release_store_error.ps1')
 
 function Get-AmeStoreAccessToken {
     foreach ($name in @('AME_STORE_TENANT_ID', 'AME_STORE_CLIENT_ID', 'AME_STORE_CLIENT_SECRET')) {
@@ -39,7 +40,10 @@ function Invoke-AmeStoreRequest {
         $arguments.Body = [Text.Encoding]::UTF8.GetBytes(($Body | ConvertTo-Json -Depth 50))
     }
     try { Invoke-RestMethod @arguments }
-    catch { throw "Store $Method request failed at $Path; inspect that submission before retrying" }
+    catch {
+        $detail = Get-AmeStoreRequestFailure $_ $Token
+        throw "Store $Method request failed at $Path ($detail); inspect that submission before retrying"
+    }
 }
 
 function Get-AmeStoreStatusDisposition {
