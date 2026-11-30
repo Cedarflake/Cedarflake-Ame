@@ -226,15 +226,27 @@ The ARM64 package is artifact `15350743504` from successful
 [candidate run 46358689516](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46358689516),
 including its isolated installation, activation and uninstall checks.
 
-[Submission run 46365910267](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46365910267)
-admitted both immutable artifacts and authenticated successfully. The application response contained
-an existing pending submission, so the operation stopped before creating a draft, uploading packages
-or committing. The subsequent read-only
+[Submission run 46389098523](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46389098523)
+at tooling `3b265a87246748502d445b0b4b9964e6d71e9251` completed successfully. It admitted both
+immutable artifacts, created submission `1152921505702546965`, uploaded the two packages and
+committed it once. Microsoft returned `CommitStarted`. Artifact `15362651689` retains the batch
+receipt and both architecture receipts, binding the package digests to this submission and source.
+The subsequent read-only
+[status run 46389690320](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46389690320)
+revalidated the same batch and returned `CommitStarted` at 09:23 UTC. This records submission
+acceptance; Store processing and publication follow separately.
+
+The earlier read-only
 [inspection run 46367825097](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46367825097)
-identified pending draft `1152921505702545117` in `PendingCommit`, containing both Beta 2 packages
-at `1.1.5.0`. It differs from published submission `1152921505702522913`.
-The retained conflict receipt contains only submission IDs, state and package metadata. No draft
-was changed; deleting this existing draft requires an explicit choice before Beta 3 can proceed.
+identified an unsubmitted Beta 2 draft, `1152921505702545117`; the user removed it before this
+submission. Live CI then exposed an omitted optional `pendingApplicationSubmission` property and
+HTTP 400 `InvalidParameterValue`: `Only JSON content is accepted`. The submission entrypoint now
+accepts an absent pending property; the request adapter explicitly declares JSON for bodyless
+create/commit requests, overriding PowerShell's form-content default. Structured HTTP failures
+retain bounded, credential-redacted diagnostics. The affected fixtures and
+[release-tooling CI 46389058913](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46389058913)
+passed before the successful live submission. Existing Store descriptions and screenshots were
+retained.
 
 Hosted signed-package retrieval remains blocked: the Store submission API exposes package metadata
 and an upload URL, but no signed-package download method. WinGet requires Windows user WAM
