@@ -43,7 +43,9 @@ the existing ignore policy. Coverage, argument, matrix and local serial-lock gua
 
 Hosted native fixtures use the inherited system temporary directory, after the workflow verifies
 that its volume is local NTFS. The runner workspace and `RUNNER_TEMP` may use ReFS and cannot host
-fixtures that require NTFS publication guards. Rust retains inherited `TEMP` and `TMP`; Windows
+fixtures that require NTFS publication guards. Full Static uses an independent, exact-revision
+checkout on the verified NTFS volume so repository-contained native safety fixtures retain their
+scope restrictions. Rust retains inherited `TEMP` and `TMP`; Windows
 scan integration receives `AME_WINDOWS_SCAN_STORAGE_PARENT` and creates fresh run-owned storage
 there. The workstation defaults to repository `build`; `integration_test_windows.ps1 -StorageParent`
 can select an explicit fixture parent. A bounded preflight records eight durable 1 MiB writes in

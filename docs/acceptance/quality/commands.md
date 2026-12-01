@@ -208,6 +208,8 @@ change. Do not retain an undocumented alias that creates two canonical entrypoin
   switches phases on its structured device-start event. GUID-isolated logs and phase timings
   survive failures; nonempty
   fixture storage is retained rather than recursively deleted without cleanup authority.
+  `-StorageParent` selects the parent of a fresh run directory, defaulting to repository `build`.
+  Hosted runs supply the verified NTFS parent through `AME_WINDOWS_SCAN_STORAGE_PARENT`.
   `./tool/integration_test_windows_scan_guardrails.ps1` verifies its compiler-free lifecycle protocol
   in lint, including original-failure precedence and independent environment restoration.
 - `./tool/integration_test_native_directory_picker.ps1` verifies the native picker action lifetime

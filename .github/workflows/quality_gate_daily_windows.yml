@@ -51,6 +51,33 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.checkout_ref || github.sha }}
 
+      - name: Prepare NTFS static workspace
+        if: matrix.component == 'static' && !inputs.quick
+        id: workspace
+        shell: pwsh
+        run: |
+          $parent = [IO.Path]::GetTempPath()
+          $volume = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($parent))
+          if ($volume.DriveType -ne [IO.DriveType]::Fixed -or $volume.DriveFormat -ne "NTFS") {
+            throw "Native safety checks require a local NTFS workspace"
+          }
+          $destination = Join-Path $parent ("ame-static-" + [Guid]::NewGuid().ToString("N"))
+          $revision = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Could not resolve checked-out source" }
+          $remote = git remote get-url origin
+          if ($LASTEXITCODE -ne 0) { throw "Could not resolve repository remote" }
+          git clone --local --no-hardlinks --no-checkout . $destination
+          if ($LASTEXITCODE -ne 0) { throw "Could not prepare NTFS workspace" }
+          git -C $destination checkout --detach $revision
+          if ($LASTEXITCODE -ne 0) { throw "Could not select exact source revision" }
+          git -C $destination remote set-url origin $remote
+          if ($LASTEXITCODE -ne 0) { throw "Could not retain repository provenance" }
+          $actual = git -C $destination rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $revision) {
+            throw "NTFS workspace source revision differs from checkout"
+          }
+          "path=$destination" >> $env:GITHUB_OUTPUT
+
       - name: Install pinned actionlint
         if: matrix.component == 'static' && !inputs.quick
         id: actionlint
@@ -78,6 +105,7 @@ jobs:
 
       - name: Lint GitHub Actions workflows
         if: matrix.component == 'static' && !inputs.quick
+        working-directory: ${{ steps.workspace.outputs.path || github.workspace }}
         shell: pwsh
         env:
           AME_ACTIONLINT_PATH: ${{ steps.actionlint.outputs.path }}
@@ -104,11 +132,13 @@ jobs:
           cargo --version
 
       - name: Restore locked Dart dependencies
+        working-directory: ${{ steps.workspace.outputs.path || github.workspace }}
         shell: pwsh
         run: flutter pub get --enforce-lockfile
 
       - name: Run Windows PowerShell platform compatibility probes
         if: matrix.component == 'static' && !inputs.quick
+        working-directory: ${{ steps.workspace.outputs.path || github.workspace }}
         shell: powershell
         run: |
           ./tool/quality_test_windows_powershell_compatibility.ps1
@@ -162,6 +192,7 @@ jobs:
           "AME_WINDOWS_SCAN_STORAGE_PARENT=$parent" >> $env:GITHUB_ENV
 
       - name: Run daily component
+        working-directory: ${{ steps.workspace.outputs.path || github.workspace }}
         shell: pwsh
         env:
           AME_DAILY_COMPONENT: ${{ matrix.component }}
@@ -180,6 +211,7 @@ jobs:
 
       - name: Check committed whitespace
         if: matrix.component == 'static'
+        working-directory: ${{ steps.workspace.outputs.path || github.workspace }}
         shell: pwsh
         env:
           AME_BASE_REVISION: ${{ inputs.base_revision }}
