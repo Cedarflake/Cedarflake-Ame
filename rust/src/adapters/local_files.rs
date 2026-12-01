@@ -3094,8 +3094,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn publication_guard_rebinds_the_configured_path_and_pins_its_identity() {
-        let current_directory = std::env::current_dir().expect("current directory");
-        let directory = tempdir_in(current_directory).expect("long-path temporary directory");
+        let directory = tempdir().expect("long-path temporary directory");
         let root = directory.path().join("root");
         let moved = directory.path().join("moved-root");
         fs::create_dir(&root).expect("source root");
@@ -3139,8 +3138,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn preview_publication_guard_pins_file_root_and_mutable_ancestors_until_drop() {
-        let current_directory = std::env::current_dir().expect("current directory");
-        let directory = tempdir_in(current_directory).expect("ordinary-user temporary directory");
+        let directory = tempdir().expect("ordinary-user temporary directory");
         let ancestor = directory.path().join("ancestor");
         let root = ancestor.join("root");
         let source = root.join("source.png");
@@ -3198,8 +3196,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn metadata_inventory_cursor_retains_its_own_publication_guard() {
-        let directory = tempdir_in(std::env::current_dir().expect("current directory"))
-            .expect("ordinary-user disposable directory");
+        let directory = tempdir().expect("ordinary-user disposable directory");
         let root = directory.path().join("root");
         let moved = directory.path().join("moved-root");
         let album = root.join("album");
@@ -3242,8 +3239,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn publication_guard_pins_configured_root_and_temp_owned_ancestors_until_drop() {
-        let current_directory = std::env::current_dir().expect("current directory");
-        let directory = tempdir_in(current_directory).expect("long-path temporary directory");
+        let directory = tempdir().expect("long-path temporary directory");
         let first = directory.path().join("first");
         let second = first.join("second");
         let root = second.join("root");
@@ -3295,8 +3291,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn metadata_inventory_source_guard_rejects_a_replaced_ancestor_before_open() {
-        let current_directory = std::env::current_dir().expect("current directory");
-        let directory = tempdir_in(current_directory).expect("long-path temporary directory");
+        let directory = tempdir().expect("long-path temporary directory");
         let ancestor = directory.path().join("configured-ancestor");
         let root = ancestor.join("library-root");
         fs::create_dir_all(&root).expect("nested source root");
@@ -3325,8 +3320,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn directory_guard_createfile_matrix_uses_long_path_and_no_delete_sharing() {
-        let current_directory = std::env::current_dir().expect("current directory");
-        let directory = tempdir_in(current_directory).expect("long-path temporary directory");
+        let directory = tempdir().expect("long-path temporary directory");
         let short_root = directory.path().join("matrix-root");
         let moved_root = directory.path().join("matrix-root-moved");
         fs::create_dir(&short_root).expect("matrix root");
@@ -3461,8 +3455,7 @@ mod tests {
             Err(error) => panic!("unexpected user-profile guard failure: {error}"),
         }
 
-        let current_directory = std::env::current_dir().expect("current directory");
-        let directory = tempdir_in(current_directory).expect("ordinary-user disposable directory");
+        let directory = tempdir().expect("ordinary-user disposable directory");
         let namespace = directory.path().join("namespace");
         let source = namespace.join("source");
         fs::create_dir_all(&source).expect("ordinary-user disposable source root");
@@ -3500,8 +3493,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn win32_traverse_guard_helper_pins_each_temp_owned_namespace_layer() {
-        let current_directory = std::env::current_dir().expect("current directory");
-        let directory = tempdir_in(current_directory).expect("long-path temporary directory");
+        let directory = tempdir().expect("long-path temporary directory");
         let first = directory.path().join("first");
         let second = first.join("second");
         let root = second.join("root");

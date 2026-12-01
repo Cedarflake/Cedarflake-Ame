@@ -45,6 +45,7 @@ import "support/organization_unavailable_workflow.dart";
 import "support/organization_workflow.dart";
 import "support/parent_folder_workflow.dart";
 import "support/retained_import_workflow.dart";
+import "support/scan_fixture_storage.dart";
 import "support/viewer_source_workflow.dart";
 import "support/workbench_destinations_workflow.dart";
 
@@ -165,11 +166,9 @@ void main() {
   testWidgets("selects and scans a controlled folder through the real picker", (
     tester,
   ) async {
-    final sourceDirectory = await Directory(
-      "${Directory.current.path}${Platform.pathSeparator}build"
-      "${Platform.pathSeparator}integration-fixture-"
-      "${DateTime.now().microsecondsSinceEpoch}",
-    ).create(recursive: true);
+    final sourceDirectory = await scanFixtureStorage.createTemp(
+      "integration-fixture-",
+    );
     final nestedSourceDirectory = await Directory(
       "${sourceDirectory.path}${Platform.pathSeparator}本地图片",
     ).create();
@@ -179,11 +178,9 @@ void main() {
     final corruptSource = File(
       "${sourceDirectory.path}${Platform.pathSeparator}损坏.jpg",
     );
-    final secondSourceDirectory = await Directory(
-      "${Directory.current.path}${Platform.pathSeparator}build"
-      "${Platform.pathSeparator}integration-fixture-second-"
-      "${DateTime.now().microsecondsSinceEpoch}",
-    ).create(recursive: true);
+    final secondSourceDirectory = await scanFixtureStorage.createTemp(
+      "integration-fixture-second-",
+    );
     final secondValidSource = File(
       "${secondSourceDirectory.path}${Platform.pathSeparator}second.png",
     );
@@ -466,10 +463,9 @@ void main() {
     );
     addTearDown(classification.lifecycle.close);
     addTearDown(classification.modelInstallation.close);
-    final workspace = Directory.current.path;
     final stamp = DateTime.now().microsecondsSinceEpoch;
     final archive = File(
-      "$workspace/build/integration-archive-$stamp.ame-backup",
+      "${scanFixtureStorage.path}/integration-archive-$stamp.ame-backup",
     );
     expect(await archive.exists(), isFalse);
     addTearDown(() async {

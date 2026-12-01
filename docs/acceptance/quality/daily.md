@@ -41,9 +41,12 @@ New modules enter the remaining partition automatically; duplicate names across 
 their multiplicity. Each partition then runs native libtest filters with `--test-threads=1` and
 the existing ignore policy. Coverage, argument, matrix and local serial-lock guardrails run in lint.
 
-Hosted Rust partitions use the runner's disposable temporary directory for fixture catalogs and
-sources by setting process-local `TEMP` and `TMP` in the workflow. The workstation entrypoint and
-its storage selection are unchanged. A bounded preflight records eight durable 1 MiB writes in
+Hosted native fixtures use the inherited system temporary directory, after the workflow verifies
+that its volume is local NTFS. The runner workspace and `RUNNER_TEMP` may use ReFS and cannot host
+fixtures that require NTFS publication guards. Rust retains inherited `TEMP` and `TMP`; Windows
+scan integration receives `AME_WINDOWS_SCAN_STORAGE_PARENT` and creates fresh run-owned storage
+there. The workstation defaults to repository `build`; `integration_test_windows.ps1 -StorageParent`
+can select an explicit fixture parent. A bounded preflight records eight durable 1 MiB writes in
 both the inherited system temporary directory and runner temporary directory before testing;
 it removes only its own probe files. This records storage conditions without relaxing SQLite
 durability, workloads, timing assertions or test isolation.
@@ -71,7 +74,7 @@ integration gate holds the repository mutex and an owned process-tree Job Object
 path or a process appearing after startup does not establish cleanup authority. Other commands may
 stop only a process that their own process tree or an equivalently isolated identity proves they own.
 
-The Windows scan integration fixture contains only controlled temporary files under `build`. It
+The Windows scan integration fixture contains only controlled temporary files in its run storage. It
 opens the real directory picker through automation, exercises scanning and preview publication,
 verifies that source bytes remain unchanged, and retains nonempty storage as evidence. Cleanup must
 prove ownership and cannot recursively remove that storage merely because the run has ended.

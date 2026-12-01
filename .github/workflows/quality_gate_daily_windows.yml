@@ -149,6 +149,18 @@ jobs:
             }
           }
 
+      - name: Select NTFS fixture storage
+        if: startsWith(matrix.component, 'rust_') || matrix.component == 'windows_scan'
+        shell: pwsh
+        run: |
+          $parent = [IO.Path]::GetTempPath()
+          $volume = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($parent))
+          if ($volume.DriveType -ne [IO.DriveType]::Fixed -or $volume.DriveFormat -ne "NTFS") {
+            throw "Native fixtures require a local NTFS temporary directory: $parent"
+          }
+          Write-Host "Native fixture storage: $parent ($($volume.DriveFormat))"
+          "AME_WINDOWS_SCAN_STORAGE_PARENT=$parent" >> $env:GITHUB_ENV
+
       - name: Run daily component
         shell: pwsh
         env:
@@ -158,8 +170,6 @@ jobs:
         run: |
           if ($env:AME_DAILY_COMPONENT.StartsWith("rust_", [StringComparison]::Ordinal)) {
             $env:CEDARFLAKE_AME_ORDINARY_JOURNAL_PARENT = [IO.Path]::GetTempPath()
-            $env:TEMP = $env:RUNNER_TEMP
-            $env:TMP = $env:RUNNER_TEMP
           }
           if ($env:AME_PRESENTATION_ONLY -eq "true") {
             ./tool/quality_verify_daily.ps1 -Component $env:AME_DAILY_COMPONENT `
@@ -181,8 +191,8 @@ jobs:
         with:
           name: windows-scan-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            build/integration-storage-*/flutter.stdout.log
-            build/integration-storage-*/flutter.stderr.log
-            build/integration-storage-*/completion.json
+            ${{ env.AME_WINDOWS_SCAN_STORAGE_PARENT }}/integration-storage-*/flutter.stdout.log
+            ${{ env.AME_WINDOWS_SCAN_STORAGE_PARENT }}/integration-storage-*/flutter.stderr.log
+            ${{ env.AME_WINDOWS_SCAN_STORAGE_PARENT }}/integration-storage-*/completion.json
           if-no-files-found: warn
           retention-days: 7

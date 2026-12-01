@@ -2,8 +2,7 @@ use super::*;
 
 #[cfg(windows)]
 fn ordinary_user_test_directory() -> tempfile::TempDir {
-    tempfile::tempdir_in(std::env::current_dir().expect("current directory"))
-        .expect("ordinary-user disposable test directory")
+    tempfile::tempdir().expect("ordinary-user disposable test directory")
 }
 
 #[cfg(windows)]

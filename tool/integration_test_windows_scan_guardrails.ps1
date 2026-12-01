@@ -12,6 +12,33 @@ function Assert-AmeScanGuardrail {
     if (-not $Condition) { throw $Message }
 }
 
+$repository = Get-AmeRepositoryRoot
+$defaultRun = [Guid]::NewGuid().ToString("N")
+$defaultStorage = New-AmeWindowsScanStorage $repository $defaultRun
+$explicitRun = [Guid]::NewGuid().ToString("N")
+$explicitStorage = $null
+try {
+    Assert-AmeScanGuardrail (
+        $defaultStorage -eq (Join-Path $repository "build\integration-storage-$defaultRun")
+    ) "Default scan storage escaped repository build"
+    $explicitStorage = New-AmeWindowsScanStorage $repository $explicitRun $defaultStorage
+    Assert-AmeScanGuardrail (
+        [IO.Path]::GetDirectoryName($explicitStorage) -eq $defaultStorage
+    ) "Explicit scan storage parent was ignored"
+    $rejected = $false
+    try { New-AmeWindowsScanStorage $repository $explicitRun $defaultStorage | Out-Null }
+    catch { $rejected = $_.Exception.Message.Contains("must be fresh") }
+    Assert-AmeScanGuardrail $rejected "Scan storage adopted an existing run directory"
+    $rejected = $false
+    try { New-AmeWindowsScanStorage $repository "../escaped" $defaultStorage | Out-Null }
+    catch { $rejected = $_.Exception.Message.Contains("Invalid Windows scan run identity") }
+    Assert-AmeScanGuardrail $rejected "Invalid run identity escaped its fixture parent"
+} finally {
+    # These newly created directories are empty; non-recursive removal refuses unexpected contents.
+    if ($null -ne $explicitStorage) { [IO.Directory]::Delete($explicitStorage) }
+    [IO.Directory]::Delete($defaultStorage)
+}
+
 $failure = [InvalidOperationException]::new("current-run-failure")
 $failed = New-AmeWindowsScanOutcome
 $failed.RunFailure = $failure
@@ -194,7 +221,7 @@ try {
     $calls = [pscustomobject]@{ setup = 0; releases = 0; releaseFails = $false }
     function Enter-AmeRepositoryToolLock { return $lockSentinel }
     function New-AmeWindowsScanStorage {
-        param([string]$RepositoryRoot, [string]$RunId)
+        param([string]$RepositoryRoot, [string]$RunId, [string]$StorageParent)
         $calls.setup += 1
         [Environment]::SetEnvironmentVariable("CEDARFLAKE_AME_TEST_STORAGE_ROOT", "mutated-during-setup", "Process")
         throw $setupFailure

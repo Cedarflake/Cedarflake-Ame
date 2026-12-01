@@ -17,6 +17,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 
 import "../../test/support/application_test_bindings.dart";
+import "scan_fixture_storage.dart";
 
 void registerRetainedImportWorkflowTests(
   LibrarySynchronization Function() readSynchronization,
@@ -26,9 +27,9 @@ void registerRetainedImportWorkflowTests(
     (tester) async {
       const scanner = RustLibraryScanner();
       const catalog = RustLibraryCatalog();
-      final source = await Directory(
-        "${Directory.current.path}/build",
-      ).createTemp("integration-retained-");
+      final source = await scanFixtureStorage.createTemp(
+        "integration-retained-",
+      );
       final sourceBytes = base64Decode(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
       );

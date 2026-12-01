@@ -18,16 +18,20 @@ function Assert-AmeWindowsScanDirectoryChain {
 }
 
 function New-AmeWindowsScanStorage {
-    param([string]$RepositoryRoot, [string]$RunId)
+    param([string]$RepositoryRoot, [string]$RunId, [string]$StorageParent)
 
     if ($RunId -cnotmatch '^[a-f0-9]{32}$') { throw "Invalid Windows scan run identity" }
     Assert-AmeWindowsScanDirectoryChain $RepositoryRoot
-    $build = Join-Path ([IO.Path]::GetFullPath($RepositoryRoot)) "build"
-    if (-not (Test-Path -LiteralPath $build)) {
-        $null = New-Item -ItemType Directory -Path $build
+    $parent = if ([string]::IsNullOrWhiteSpace($StorageParent)) {
+        Join-Path ([IO.Path]::GetFullPath($RepositoryRoot)) "build"
+    } else {
+        [IO.Path]::GetFullPath($StorageParent)
     }
-    Assert-AmeWindowsScanDirectoryChain $build
-    $storage = Join-Path $build "integration-storage-$RunId"
+    if (-not (Test-Path -LiteralPath $parent)) {
+        $null = New-Item -ItemType Directory -Path $parent
+    }
+    Assert-AmeWindowsScanDirectoryChain $parent
+    $storage = Join-Path $parent "integration-storage-$RunId"
     if (Test-Path -LiteralPath $storage) { throw "Windows scan storage must be fresh" }
     $null = New-Item -ItemType Directory -Path $storage
     Assert-AmeWindowsScanDirectoryChain $storage
@@ -94,6 +98,7 @@ function Invoke-AmeWindowsScanRun {
     param(
         [Parameter(Mandatory = $true)] [string]$RepositoryRoot,
         [Parameter(Mandatory = $true)] [string]$FlutterPath,
+        [string]$StorageParent,
         [ValidateRange(60, 1800)] [int]$BuildTimeoutSeconds = 900,
         [ValidateRange(60, 1800)] [int]$TimeoutSeconds = 900
     )
@@ -110,7 +115,7 @@ function Invoke-AmeWindowsScanRun {
     try {
         if ($env:OS -ne "Windows_NT") { throw "Windows scan integration requires Windows" }
         $lock = Enter-AmeRepositoryToolLock
-        $outcome.StorageRoot = New-AmeWindowsScanStorage $RepositoryRoot $outcome.RunId
+        $outcome.StorageRoot = New-AmeWindowsScanStorage $RepositoryRoot $outcome.RunId $StorageParent
         Write-Host "Windows scan integration evidence: $($outcome.StorageRoot)"
         $stdout = Join-Path $outcome.StorageRoot "flutter.stdout.log"
         $stderr = Join-Path $outcome.StorageRoot "flutter.stderr.log"

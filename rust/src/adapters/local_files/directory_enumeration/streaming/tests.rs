@@ -34,8 +34,7 @@ fn publication_visits_reject_rebound_directory_at_completion() {
 fn partial_stream_cannot_finish_or_retain_its_publication_namespace_after_drop() {
     use super::super::super::PublicationGuardedFileDiscovery;
 
-    let directory = tempfile::tempdir_in(std::env::current_dir().expect("current directory"))
-        .expect("owned publication directory");
+    let directory = tempdir().expect("owned publication directory");
     let root = directory.path().join("root");
     let moved = directory.path().join("moved");
     fs::create_dir(&root).expect("owned root");

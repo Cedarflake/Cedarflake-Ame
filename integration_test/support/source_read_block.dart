@@ -1,6 +1,8 @@
 import "dart:ffi";
 import "dart:io";
 
+import "scan_fixture_storage.dart";
+
 class SourceReadBlock {
   SourceReadBlock._(this._handle, this._closeHandle, this._lastError);
 
@@ -14,15 +16,13 @@ class SourceReadBlock {
     }
     final source = File(fixturePath).absolute;
     final canonical = await source.resolveSymbolicLinks();
-    final build = await Directory(
-      "${Directory.current.path}/build",
-    ).resolveSymbolicLinks();
-    final prefix = "${_normalized(build)}\\";
+    final storage = await scanFixtureStorage.resolveSymbolicLinks();
+    final prefix = "${_normalized(storage)}\\";
     final path = _normalized(canonical);
     if (path != _normalized(source.path) ||
         !path.startsWith(prefix) ||
         !RegExp(
-          r"^integration-fixture-(?:second-)?[0-9]+\\",
+          r"^integration-fixture-(?:second-)?[a-z0-9]+\\",
         ).hasMatch(path.substring(prefix.length))) {
       throw ArgumentError("The source must be an owned native fixture");
     }

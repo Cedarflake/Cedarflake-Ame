@@ -3,8 +3,7 @@ use super::*;
 #[cfg(windows)]
 #[test]
 fn p0_root_and_subtree_use_the_reserved_worker_while_p2_is_full_active_and_retrying() {
-    let current_directory = std::env::current_dir().expect("current directory");
-    let directory = tempfile::tempdir_in(current_directory).expect("test directory");
+    let directory = tempfile::tempdir().expect("test directory");
     let source = directory.path().join("source");
     std::fs::create_dir_all(source.join("album")).expect("source subtree");
     let discovery = crate::adapters::FileDiscovery::new(&source.to_string_lossy())

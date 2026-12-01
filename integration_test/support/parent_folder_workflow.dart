@@ -15,6 +15,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 
 import "../../test/support/application_test_bindings.dart";
+import "scan_fixture_storage.dart";
 
 void registerParentFolderWorkflowTests(
   LibrarySynchronization Function() readSynchronization,
@@ -22,9 +23,7 @@ void registerParentFolderWorkflowTests(
   testWidgets(
     "complete parent import replaces its child and retains the current folder",
     (tester) async {
-      final source = await Directory(
-        "${Directory.current.path}/build",
-      ).createTemp("integration-parent-");
+      final source = await scanFixtureStorage.createTemp("integration-parent-");
       final child = await Directory("${source.path}/旅行").create();
       final nested = await Directory("${child.path}/海边").create();
       final bytes = base64Decode(
