@@ -423,3 +423,28 @@ and the similar → exact return retained the loaded cards. Navigation performed
 The exact controller, similar controller and workspace have 188, 244 and 239 production lines;
 the existing dedicated review suites have 500 and 143 lines. No inline tests or additional result
 caches were introduced.
+
+## First filmstrip selections — 2026-12-02
+
+A controlled first-selection check reproduced an empty viewer frame when a larger preview acquired
+a new path after the visible thumbnail had decoded. The mounted-thumbnail registry now carries its
+existing source identity, allowing that same source's decoded pixels to remain until original-image
+reveal completes. Source replacement and retry retire the retained placeholder.
+
+The expanded existing viewer check selects three distinct originals once each, holds their reads
+independently, and verifies the displayed thumbnail pixels before each original completes. It failed
+before the repair and passes afterward; a changed source generation rejects the earlier thumbnail.
+All 38 focused viewer-image, filmstrip, scrollbar and transition checks pass.
+
+The rebuilt Windows Debug client was started in a new process and opened seven different images
+consecutively through the filmstrip, without revisiting them. The originals range from 2,092 to 4,000
+pixels wide; captured loading states retained the selected image's preview. This exercises first
+original-image loads in the process, not a purged operating-system disk cache. Per-frame continuity
+is established by the controlled check rather than the point-in-time desktop captures.
+
+Both scrollbar buttons now use the matching rounded symbol family. The actual window displays
+left/right arrows; each moves the strip while preserving the selected image and count. No source
+files were changed, and no additional pixel cache or original-image prefetch was introduced.
+
+The thumbnail-registration, viewer-image and image-reveal owners have 329, 305 and 177 production
+lines; the existing viewer-image suite has 758 dedicated-test lines and no inline tests.

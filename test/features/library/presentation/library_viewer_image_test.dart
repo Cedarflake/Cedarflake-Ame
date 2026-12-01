@@ -27,103 +27,172 @@ import "../../../support/application_test_bindings.dart";
 import "../../../support/localized_test_app.dart";
 
 void main() {
-  testWidgets("filmstrip navigation starts with its visible decoded thumbnail", (
-    tester,
-  ) async {
-    final bytes = await tester.runAsync(() => _png(Colors.red));
-    final image = MemoryImage(bytes!);
-    final selected = ValueNotifier<LibraryAsset?>(null);
-    final scheduler = LibrarySourceReadScheduler(reader: const _SourceReader());
-    final source = Completer<ui.ImmutableBuffer>();
-    final origins = LibraryViewerOrigins();
-    final asset = _asset("pending-source.png").withPreview(
-      previewPath: "uncached-preview.png",
-      width: 2,
-      height: 2,
-      previewStatus: LibraryPreviewStatus.ready,
-    );
-    addTearDown(selected.dispose);
-    addTearDown(scheduler.dispose);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: applicationTestOverrides([
-          initialLibraryStateProvider.overrideWithValue(
-            LibraryState(assets: [asset]),
+  testWidgets(
+    "first filmstrip selections retain decoded pixels during preview upgrades",
+    (tester) async {
+      final bytes = await tester.runAsync(
+        () async => [
+          for (final color in [Colors.red, Colors.blue, Colors.green])
+            await _png(color),
+        ],
+      );
+      final images = {
+        for (var index = 0; index < bytes!.length; index++) ...{
+          "thumbnail-$index": MemoryImage(bytes[index]),
+          "larger-$index": MemoryImage(Uint8List.fromList(bytes[index])),
+        },
+      };
+      final selected = ValueNotifier<LibraryAsset?>(null);
+      final scheduler = LibrarySourceReadScheduler(
+        reader: const _SourceReader(),
+      );
+      final sources = {
+        for (var index = 0; index < bytes.length; index++)
+          "source-$index": Completer<ui.ImmutableBuffer>(),
+      };
+      final reads = <String>[];
+      final origins = LibraryViewerOrigins();
+      final assets = [
+        for (var index = 0; index < bytes.length; index++)
+          _asset("source-$index", id: "$index").withPreview(
+            previewPath: "thumbnail-$index",
+            width: 2,
+            height: 2,
+            previewStatus: LibraryPreviewStatus.ready,
           ),
-          libraryPreviewImagesProvider.overrideWithValue((_) => image),
-        ]),
-        child: LocalizedTestApp(
-          home: Scaffold(
-            body: LibraryViewerOriginScope(
-              origins: origins,
-              prepare: (_) =>
-                  fail("Navigation changed the gallery return target"),
-              take: () => null,
-              child: ValueListenableBuilder(
-                valueListenable: selected,
-                builder: (context, current, _) => Column(
-                  children: [
-                    Expanded(
-                      child: current == null
-                          ? const SizedBox.expand()
-                          : LibraryViewerImage(
-                              asset: current,
-                              previewImages: (_) => image,
-                              sourceReadScheduler: scheduler,
-                              sourceBufferLoader: (_) => source.future,
-                            ),
-                    ),
-                    SizedBox(
-                      height: 104,
-                      child: LibraryViewerFilmstrip(
-                        selection: asset,
-                        onSelected: (asset) => selected.value = asset,
-                        loadPrevious: () async {},
+      ];
+      addTearDown(selected.dispose);
+      addTearDown(scheduler.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: applicationTestOverrides([
+            initialLibraryStateProvider.overrideWithValue(
+              LibraryState(assets: assets),
+            ),
+            libraryPreviewImagesProvider.overrideWithValue(
+              (path) => images[path]!,
+            ),
+          ]),
+          child: LocalizedTestApp(
+            home: Scaffold(
+              body: LibraryViewerOriginScope(
+                origins: origins,
+                prepare: (_) =>
+                    fail("Navigation changed the gallery return target"),
+                take: () => null,
+                child: ValueListenableBuilder(
+                  valueListenable: selected,
+                  builder: (context, current, _) => Column(
+                    children: [
+                      Expanded(
+                        child: current == null
+                            ? const SizedBox.expand()
+                            : LibraryViewerImage(
+                                asset: current,
+                                previewImages: (path) => images[path]!,
+                                sourceReadScheduler: scheduler,
+                                sourceBufferLoader: (path) {
+                                  reads.add(path);
+                                  return sources[path]!.future;
+                                },
+                              ),
                       ),
-                    ),
-                  ],
+                      SizedBox(
+                        height: 104,
+                        child: LibraryViewerFilmstrip(
+                          selection: current ?? assets.first,
+                          onSelected: (asset) =>
+                              selected.value = asset.withPreview(
+                                previewPath: "larger-${assets.indexOf(asset)}",
+                                width: 2,
+                                height: 2,
+                                previewStatus: LibraryPreviewStatus.ready,
+                              ),
+                          loadPrevious: () async {},
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    await _waitForFrame(
-      tester,
-      () => tester.widget<RawImage>(find.byType(RawImage)).image != null,
-    );
-    final thumbnailPixels = tester
-        .widget<RawImage>(find.byType(RawImage))
-        .image!;
-    expect(origins.find(asset.galleryEntryId), isNull);
-    expect(
-      origins.findPreview(asset.galleryEntryId, MemoryImage(Uint8List(1))),
-      isNull,
-    );
-    await tester.tap(find.byKey(ValueKey(asset.galleryEntryId)));
-    await tester.pump();
-    final viewerPixels = tester.widgetList<RawImage>(
-      find.descendant(
-        of: find.byType(LibraryViewerImage),
-        matching: find.byType(RawImage),
-      ),
-    );
-    expect(
-      viewerPixels.any((raw) => raw.image?.isCloneOf(thumbnailPixels) ?? false),
-      isTrue,
-      reason:
-          "The first navigation frame must retain the selected thumbnail pixels",
-    );
-    await tester.pumpWidget(const SizedBox.shrink());
-    expect(origins.findPreview(asset.galleryEntryId, image), isNull);
-    source.complete(
-      await tester.runAsync(() => ui.ImmutableBuffer.fromUint8List(bytes)),
-    );
-    await tester.pump();
-    await image.evict();
-    expect(tester.takeException(), isNull);
-  });
+      );
+      await _waitForFrame(
+        tester,
+        () =>
+            tester
+                .widgetList<RawImage>(find.byType(RawImage))
+                .where((raw) => raw.image != null)
+                .length ==
+            assets.length,
+      );
+      for (var index = 0; index < assets.length; index++) {
+        final asset = assets[index];
+        final thumbnail = find.byKey(ValueKey(asset.galleryEntryId));
+        final thumbnailPixels = tester
+            .widget<RawImage>(
+              find.descendant(of: thumbnail, matching: find.byType(RawImage)),
+            )
+            .image!;
+        expect(origins.find(asset.galleryEntryId), isNull);
+        expect(
+          origins.findPreview(
+            asset.galleryEntryId,
+            images["thumbnail-$index"]!,
+            asset: _asset("source-$index", id: "$index", generation: 2),
+          ),
+          isNull,
+          reason: "A replacement source must not reuse the prior thumbnail",
+        );
+        await tester.tap(thumbnail);
+        await tester.pump();
+        final viewerPixels = tester.widgetList<RawImage>(
+          find.descendant(
+            of: find.byType(LibraryViewerImage),
+            matching: find.byType(RawImage),
+          ),
+        );
+        expect(
+          viewerPixels.any(
+            (raw) => raw.image?.isCloneOf(thumbnailPixels) ?? false,
+          ),
+          isTrue,
+          reason:
+              "First selection $index must display its thumbnail before the original is decoded",
+        );
+        sources[asset.sourcePath]!.complete(
+          await tester.runAsync(
+            () => ui.ImmutableBuffer.fromUint8List(bytes[index]),
+          ),
+        );
+        await _waitForFrame(
+          tester,
+          () =>
+              find.byKey(const Key("viewer-image-loading")).evaluate().isEmpty,
+        );
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(reads, [
+          for (var item = 0; item <= index; item++) "source-$item",
+        ]);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      for (var index = 0; index < assets.length; index++) {
+        expect(
+          origins.findPreview(
+            assets[index].galleryEntryId,
+            images["thumbnail-$index"]!,
+          ),
+          isNull,
+        );
+      }
+      for (final image in images.values) {
+        await image.evict();
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   for (final route in [false, true]) {
     testWidgets(
@@ -663,12 +732,13 @@ Future<List<int>> _visiblePixel(WidgetTester tester) async {
 
 LibraryAsset _asset(
   String path, {
+  String id = "1",
   int generation = 1,
   String revision = "r1",
   String scanId = "scan-1",
 }) => LibraryAsset(
-  assetId: "asset-1",
-  locationId: "location-1",
+  assetId: "asset-$id",
+  locationId: "location-$id",
   rootId: "root-1",
   activeScanId: scanId,
   sourcePath: path,

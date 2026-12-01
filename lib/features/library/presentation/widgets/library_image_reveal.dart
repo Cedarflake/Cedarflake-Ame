@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../application/library_preview_store.dart";
 import "library_viewer_launch.dart";
 
 /// Reveals decoded pixels without animating the card's geometry or compositing the whole wall.
@@ -107,7 +108,15 @@ class _LibraryImageRevealState extends State<LibraryImageReveal>
     bool synchronous,
   ) {
     if (frame != null || synchronous) {
-      _thumbnail?.publish(this, widget.image, widget.filterQuality);
+      _thumbnail?.publish(
+        this,
+        widget.image,
+        widget.filterQuality,
+        switch (widget.revealIdentity) {
+          LibraryPreviewSourceIdentity identity => identity,
+          _ => null,
+        },
+      );
     }
     if (!_hasFrame && !widget.deferReveal && (frame != null || synchronous)) {
       _hasFrame = true;
