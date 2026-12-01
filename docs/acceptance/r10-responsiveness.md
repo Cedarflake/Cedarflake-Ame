@@ -382,13 +382,21 @@ older query finishes. Query-changing controls wait for their destination context
 remains available. The latest 19 navigation checks pass, along with the retained synchronization and
 duplicate-window checks. Static analysis reports no issues.
 
-The final transition check found an intermediate Albums frame borrowing the gallery while
-navigation admission was pending. The landing now appears immediately. Search suspends input
-without a transient disabled appearance, and published count/photo/timeline content shares one
-effects entrance. The rebuilt client retained the search appearance during album restoration and
-showed the destination heading before its results, with no former collection count or timeline.
-The 21 focused navigation, first-entry and transition checks pass, including interrupted publication,
-retained child state and reduced motion. Same-result refresh does not restart the entrance.
+An earlier transition check covered an intermediate Albums landing and stable search appearance,
+but its entrance-only motion still removed the departing count and timeline abruptly. The renewed
+check on 2026-12-02 reproduced this on Gallery/Albums returns. Results now finish their shared exit
+before the single mounted gallery adopts the latest destination. Outgoing layout feedback is muted;
+only the latest pending position publishes after exit, before the incoming result becomes visible.
+Queries and primary navigation continue during that exit.
+
+The four focused transition, first-entry, query-navigation and browse-workspace suites pass. The
+transition fixture covers interrupted destinations, one scroll attachment, blocked outgoing actions
+and layout feedback, retained scroll position, and reduced motion while a position is pending.
+The rebuilt Windows client returned between All images and the 12-image album with their respective
+counts and timelines. A captured departure from November retained that scrolled position while its
+images and timeline faded, followed by the album's 2026 result. Desktop captures are point-in-time;
+the controlled fixture supplies the intermediate-frame and rapid-interruption checks. Same-result
+refresh does not restart the transition.
 
 One gallery-refresh failure notification was observed in the earlier diagnostic client. The underlying
 error was not retained, so its cause remains unclassified. The clean rebuilt client and independently
@@ -400,8 +408,9 @@ initial failure.
 The affected Dart refresh, exact-publication and synchronization owners have 186, 132 and 143
 production lines, with dedicated tests of 310, 438 and 336 lines. The browse-workspace owner has 234
 production lines and 419 dedicated-test lines; the 2,076-line screen connects its presentation to the
-existing shell and gallery. The result-transition owner has 62 production lines and 69 dedicated-test
-lines. The viewport facade returns to its prior 1,215 lines. Native
+existing shell and gallery. The updated screen has 2,094 production lines; result transition and
+position handoff have 125 and 34 production lines with 219 dedicated-test lines. The viewport facade
+returns to its prior 1,215 lines. Native
 cache, projection, geometry and snapshot owners have 202, 451, 90 and 426 production lines. The new
 cache and publication-reuse test modules have 173 and 240 lines. There are no new inline test bodies.
 Temporary timing instrumentation and the ineffective Dart cache are excluded from delivery.

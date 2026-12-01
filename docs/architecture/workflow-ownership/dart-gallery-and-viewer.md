@@ -167,6 +167,10 @@ existing decoded cache, with no additional pixel store or source read.
   application publication. The screen composes the resulting layout transition without owning a
   second asynchronous query-position lifecycle. A gesture waiter belongs to its presentation
   generation; a newer query or disposal retires it without issuing its old read.
+  `LibraryWorkspaceResultHandoff` holds at most the latest position publication during the outgoing
+  workspace's exit. The result-transition widget releases it before showing the incoming result;
+  the screen revalidates its presentation generation. It delays no catalog read, and disposal drops
+  the pending position. Outgoing gallery layout callbacks remain inactive through the same exit.
   Explicit return-to-start positioning survives scroll-position replacement and framework layout
   corrections; real user scrolling interrupts it before a later publication can move the viewport.
   `LibraryGalleryPositionResolver` captures the geometry still on screen before a newer snapshot's

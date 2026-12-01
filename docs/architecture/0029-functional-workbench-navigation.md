@@ -200,9 +200,18 @@ secondary sidebar; explicitly opening it restores the same panel and its retaine
 `LibraryBrowseWorkspaces` owns the two bounded browsing contexts and serial query restoration.
 Primary selection and the destination shell publish immediately, before search cleanup, review
 retirement or catalog reads. The latest selection owns the visible destination; an older read
-cannot navigate back when it completes. Pending scopes use the target heading and existing delayed
-loading feedback without displaying another collection's pictures or a provisional zero count.
-Matching published content remains visible. This presentation does not create a second catalog.
+cannot navigate back when it completes. The outgoing result remains mounted only through its effects
+exit, with pointer, focus and semantics excluded, before the same gallery adopts the latest pending
+or published destination. Pending scopes then use the target heading and existing delayed loading
+feedback without a provisional zero count. Matching published content remains visible.
+`LibraryWorkspaceResultTransition` retains one outgoing widget, not another gallery controller or
+result cache. Flutter's installed `AnimatedSwitcher` keeps outgoing entries beside the incoming
+child; a sequential handoff instead preserves the shared gallery's single scroll attachment.
+The existing `AnimationController` and `AmeMotion.effects` carry both phases from the displayed
+opacity without resetting an interrupted exit. Reduced motion and hidden workspaces settle
+without another animated phase. The outgoing subtree stops layout feedback while it leaves;
+position restoration follows the exit, before the new result becomes visible. Catalog queries and
+primary navigation continue independently. This presentation does not create a second catalog.
 It retains query snapshots with empty ordinary selection and position; an organization-mode departure
 keeps its complete active snapshot. A departing active review session retires before the other
 collection can use the shared gallery. Returning restores the query before reactivating organization

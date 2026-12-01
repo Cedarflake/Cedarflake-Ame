@@ -23,14 +23,17 @@ Published empty and no-result content remains visible during refreshes, with the
 until the next result publishes. Refresh feedback uses the delayed top loading line; the centered
 loading indicator is reserved for waiting without a published result.
 Primary navigation selects and shows its destination immediately. Query restoration follows in
-that destination, retaining matching content when available. A different pending collection shows
-its target heading and delayed loading feedback without borrowing the former collection's images
-or counts. Failure stays at the selected destination with the existing retry action. Later clicks
+that destination, retaining matching content when available. The departing result finishes a short
+noninteractive fade before its single mounted gallery adopts the latest destination. A different
+pending collection then shows its target heading and delayed loading feedback. Failure stays at
+the selected destination with the existing retry action. Later clicks
 take precedence over older navigation completions.
 The Albums landing is selected immediately, including while navigation admission is pending.
 Temporary query restoration suspends search input without changing its available appearance.
-Published counts, photos and the timeline enter together using the shared effects motion; a
-background refresh of the same visible result does not replay this entrance.
+Published counts, photos and the timeline leave and enter together using the shared effects motion.
+The outgoing result is released after its exit, even if the new query is still pending; only the
+latest publication enters. A background refresh of the same visible result does not replay this
+transition. Reduced motion and a hidden workspace release the departing presentation immediately.
 Smoothly move and resize visible photos when sidebar or window dimensions change,
 including maximize/restore, while retaining the current browsing anchor.
 Keep the gallery's right edge, toolbar and time rail anchored to the window. Ordinary actions remain

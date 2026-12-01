@@ -61,6 +61,7 @@ import "../library_search_strings.dart";
 import "../library_synchronization_notifications.dart";
 import "../coordination/library_synchronization_refresh.dart";
 import "../coordination/library_viewer_session.dart";
+import "../coordination/library_workspace_result_handoff.dart";
 import "../library_workbench_destinations.dart";
 import "../widgets/library_album_navigation.dart";
 import "../widgets/library_albums_sidebar.dart";
@@ -142,6 +143,9 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   LibraryGalleryLayoutTransition? _galleryLayoutTransition;
   final _galleryLayoutContinuity = LibraryGalleryLayoutContinuity();
   late final LibraryGalleryQueryTransition _queryTransition;
+  late final _resultHandoff = LibraryWorkspaceResultHandoff(
+    onPublished: _publishQueryPosition,
+  );
   final _filmstripPosition = LibraryFilmstripPosition();
   late final LibraryReviewQueryTransition _reviewQueryTransition;
   late final LibraryQueryProjectionRegistration _queryProjection;
@@ -172,7 +176,17 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
       review: _review,
       readLocaleName: () => context.l10n.localeName,
       prepareNavigation: _prepareWorkspaceNavigation,
-      publish: ref.read(libraryWorkbenchControllerProvider.notifier).select,
+      publish: (destination) {
+        if (_destination != destination &&
+            _destination.isBrowsing &&
+            destination.isBrowsing &&
+            !MediaQuery.disableAnimationsOf(context)) {
+          _resultHandoff.begin();
+        }
+        ref
+            .read(libraryWorkbenchControllerProvider.notifier)
+            .select(destination);
+      },
     );
     _organizationPublication = ref.read(libraryOrganizationPublicationProvider);
     _organizationProjection = _organizationPublication.attach(
@@ -239,7 +253,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
       readViewerAnchor: _readViewerQueryAnchor,
       readViewerBrowseAnchor: _filmstripPosition.read,
       reconcileViewer: _viewer.reconcile,
-      onPublished: _publishQueryPosition,
+      onPublished: _resultHandoff.publish,
       onFailed: _dimensionPublication.schedulePublication,
     );
     _queryProjection = _libraryController.queryProjections.attach(
@@ -286,6 +300,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     _previousWindowCompensation?.retire();
     _libraryController.queryProjections.detach(_queryProjection);
     _queryTransition.dispose();
+    _resultHandoff.dispose();
     _viewer.removeListener(_handleViewerChanged);
     _review.removeListener(_handleViewerChanged);
     _browseWorkspaces.dispose();
@@ -874,6 +889,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
         controller: controller,
         child: LibraryWorkspaceResultTransition(
           destination: workspace,
+          handoff: _resultHandoff,
           hasResults:
               workspace.isBrowsing &&
               (workspace != LibraryWorkspace.albums ||
@@ -1353,7 +1369,9 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   }
 
   void _publishQueryPosition(LibraryGalleryQueryPublication publication) {
-    if (!mounted || _isDisposing) {
+    if (!mounted ||
+        _isDisposing ||
+        !_queryTransition.isCurrent(publication.generation)) {
       return;
     }
     _previousWindowCompensation?.retire();

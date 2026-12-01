@@ -2,18 +2,21 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../../app/presentation/ame_motion.dart";
 import "../../application/library_workbench_controller.dart";
+import "../coordination/library_workspace_result_handoff.dart";
 
-/// Reveals one published result without retaining another gallery or its input.
+/// Hands one mounted result from its exit motion to the latest publication.
 class LibraryWorkspaceResultTransition extends StatefulWidget {
   const LibraryWorkspaceResultTransition({
     required this.destination,
     required this.hasResults,
     required this.builder,
+    required this.handoff,
     super.key,
   });
 
   final LibraryWorkspace destination;
   final bool hasResults;
+  final LibraryWorkspaceResultHandoff handoff;
   final Widget Function(BuildContext, Animation<double>) builder;
 
   @override
@@ -27,32 +30,92 @@ class _LibraryWorkspaceResultTransitionState
   late final _opacity = AnimationController(
     vsync: this,
     value: widget.hasResults ? 1 : 0,
-  );
+  )..addStatusListener(_handleStatus);
+  Widget? _displayedChild;
+  bool _isExiting = false;
+
+  bool get _skipMotion =>
+      MediaQuery.disableAnimationsOf(context) ||
+      !TickerMode.valuesOf(context).enabled;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _opacity.value = widget.hasResults ? 1 : 0;
+    if (_skipMotion) {
+      _settleWithoutMotion();
     }
   }
 
   @override
   void didUpdateWidget(covariant LibraryWorkspaceResultTransition oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.hasResults) {
+    if (_skipMotion) {
+      _settleWithoutMotion();
+      return;
+    }
+    if (_isExiting) return;
+
+    final changedDestination = oldWidget.destination != widget.destination;
+    if ((changedDestination || !widget.hasResults) &&
+        _opacity.value > 0 &&
+        _displayedChild != null) {
+      _isExiting = true;
+      AmeMotion.effects.animate(_opacity, forward: false);
+    } else if (widget.hasResults &&
+        (!oldWidget.hasResults || changedDestination)) {
+      AmeMotion.effects.animate(_opacity, forward: true);
+    } else if (!widget.hasResults) {
       _opacity.value = 0;
-    } else if (MediaQuery.disableAnimationsOf(context)) {
-      _opacity.value = 1;
-    } else if (!oldWidget.hasResults ||
-        oldWidget.destination != widget.destination) {
-      _opacity.value = 0;
+    }
+    if (!_isExiting) _scheduleRelease();
+  }
+
+  void _handleStatus(AnimationStatus status) {
+    if (!_isExiting || status != AnimationStatus.dismissed) return;
+    setState(() => _isExiting = false);
+    widget.handoff.release();
+    if (widget.hasResults) {
       AmeMotion.effects.animate(_opacity, forward: true);
     }
   }
 
+  void _scheduleRelease() {
+    if (!widget.handoff.isAwaitingExit) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _isExiting) return;
+      widget.handoff.release();
+      if (widget.hasResults && _opacity.value == 0 && !_opacity.isAnimating) {
+        if (_skipMotion) {
+          _opacity.value = 1;
+        } else {
+          AmeMotion.effects.animate(_opacity, forward: true);
+        }
+      }
+    });
+  }
+
+  void _settleWithoutMotion() {
+    _isExiting = false;
+    _opacity.value = widget.hasResults && !widget.handoff.isAwaitingExit
+        ? 1
+        : 0;
+    _scheduleRelease();
+  }
+
   @override
-  Widget build(BuildContext context) => widget.builder(context, _opacity);
+  Widget build(BuildContext context) {
+    if (!_isExiting) _displayedChild = widget.builder(context, _opacity);
+    return ExcludeFocus(
+      excluding: _isExiting,
+      child: ExcludeSemantics(
+        excluding: _isExiting,
+        child: IgnorePointer(
+          ignoring: _isExiting,
+          child: TickerMode(enabled: !_isExiting, child: _displayedChild!),
+        ),
+      ),
+    );
+  }
 
   @override
   void dispose() {
