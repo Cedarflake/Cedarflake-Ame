@@ -573,6 +573,9 @@ void main() {
         await tester.tap(viewerMore);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 250));
+        await tester.tap(find.byKey(const Key("viewer-copy-submenu")));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
         expect(find.text(testChinese.copyPath), findsOneWidget);
         if (cycle == 0) {
           await nativeUiaProbe.checkpoint(tester, "viewer-menu-open");
