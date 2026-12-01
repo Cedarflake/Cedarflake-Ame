@@ -9,6 +9,11 @@ use crate::domain::classification::{
 use super::super::database_error;
 use super::{codec, predictions};
 
+mod cached;
+mod stability;
+
+pub(super) use cached::reuse_latest;
+
 pub(super) struct DisplayPrediction {
     pub prediction_id: ClassificationRecordId,
     pub category: CategoryId,
@@ -103,7 +108,15 @@ pub(super) fn begin(connection: &Connection, run: &ClassificationRun) -> Result<
     Ok(())
 }
 
-pub(super) fn publish(connection: &Connection, publication: i64) -> Result<(), ScanError> {
+pub(super) fn publish(
+    connection: &Connection,
+    publication: i64,
+    evidence: &crate::domain::classification::PredictionEvidence,
+    taxonomy: &Taxonomy,
+) -> Result<bool, ScanError> {
+    if stability::retain_previous(connection, evidence, taxonomy)? {
+        return Ok(false);
+    }
     connection.execute(
         "INSERT INTO classification_display_predictions
            (fingerprint_scheme, digest, byte_length, publication_id, generation, category_id, review)
@@ -114,9 +127,10 @@ pub(super) fn publish(connection: &Connection, publication: i64) -> Result<(), S
          WHERE prediction.publication_id = ?1
          ON CONFLICT(fingerprint_scheme, digest, byte_length) DO UPDATE SET
            publication_id = excluded.publication_id, generation = excluded.generation,
-           category_id = excluded.category_id, review = excluded.review", [publication],
-    ).map_err(database_error)?;
-    Ok(())
+           category_id = excluded.category_id, review = excluded.review
+         WHERE classification_display_predictions.publication_id != excluded.publication_id
+            OR classification_display_predictions.generation != excluded.generation", [publication],
+    ).map(|changed| changed != 0).map_err(database_error)
 }
 
 pub(super) fn retire_categories(

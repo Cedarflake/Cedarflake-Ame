@@ -130,7 +130,12 @@ pub(super) fn publish(
             ],
         )
         .map_err(database_error)?;
-    super::display::publish(connection, connection.last_insert_rowid())?;
+    super::display::publish(
+        connection,
+        connection.last_insert_rowid(),
+        evidence,
+        &taxonomy,
+    )?;
     operations::publish_catalog(connection)?;
     Ok(true)
 }

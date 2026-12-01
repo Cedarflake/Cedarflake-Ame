@@ -4,6 +4,7 @@ use crate::domain::classification::CategoryId;
 use crate::domain::classification_review::ClassificationReviewFilter;
 use crate::domain::{GalleryCollection, GalleryQuery, ScanError};
 
+use super::super::classification::category_parents;
 use super::duplicates::{DISPLAY_FINGERPRINTS, compatible_fingerprint};
 use super::organization::record_expression;
 
@@ -72,15 +73,20 @@ pub(super) fn push_filter(
     };
     let mut conditions = Vec::new();
     if let Some(category) = category_id {
-        conditions.push("category_id = ?");
+        conditions.push(format!(
+            "category_id IN (SELECT ? UNION ALL
+             SELECT category_id FROM ({}) AS parents WHERE parent_category_id = ?)",
+            category_parents::QUERY
+        ));
+        parameters.push(Value::Text(category.clone()));
         parameters.push(Value::Text(category.clone()));
     }
     match review {
         ClassificationReviewFilter::All => {}
         ClassificationReviewFilter::Pending => {
-            conditions.push("review IN ('needs_review', 'deferred', 'conflict')");
+            conditions.push("review IN ('needs_review', 'deferred', 'conflict')".into());
         }
-        ClassificationReviewFilter::Confirmed => conditions.push("review = 'confirmed'"),
+        ClassificationReviewFilter::Confirmed => conditions.push("review = 'confirmed'".into()),
     }
     if conditions.is_empty() {
         return;

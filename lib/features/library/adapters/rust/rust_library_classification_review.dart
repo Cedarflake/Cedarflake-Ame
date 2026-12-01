@@ -53,6 +53,7 @@ LibraryClassificationItem _item(dto.ClassificationItemState value) =>
     LibraryClassificationItem(
       assetId: value.assetId,
       categoryId: value.categoryId,
+      parentCategoryId: value.parentCategoryId,
       reviewReason: value.reviewReason == null
           ? null
           : _reason(value.reviewReason!),

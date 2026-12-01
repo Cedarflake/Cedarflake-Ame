@@ -2,6 +2,20 @@
 
 Status: scoped calibration evidence; stage disposition belongs to the roadmap.
 
+## Label-switching stability
+
+On 2026-12-01, a bounded read-only sample of 512 recent local-primary predictions was compared with
+each content's previous different-run prediction. Images were not read or re-encoded. Of 179 changed
+leaders with the old category still available, margins of `0.0025`, `0.005`, and `0.01` retained 19,
+41, and 84 previous labels respectively. The `0.005` operating band retains the 41 close switches
+while allowing the remaining 138 larger changes. Scores are compared within the new ranking.
+
+This is a label-stability tradeoff on existing evidence, without independent correctness labels;
+it does not establish improved accuracy or a calibrated confidence threshold. The selected band is
+bound to the admitted SigLIP 2 embedding/text identity and applies only with unchanged source,
+encoder and category meaning. Domain and SQLite regressions cover ties, alternating close leaders,
+clear corrections, semantic changes, retirement, reopening and immutable prediction preservation.
+
 The [requirements](../product/r5-classification.md) own the purpose-aware rubric and separated
 evaluation. [ADR 0034](../architecture/0034-versioned-classification-contracts.md)
 owns feature compatibility and the one-refinement application boundary.

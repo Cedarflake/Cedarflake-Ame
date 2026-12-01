@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:cedarflake_ame/app/window/ame_window_placement.dart";
 import "package:cedarflake_ame/features/library/application/library_classification_review.dart";
 import "package:cedarflake_ame/features/library/application/library_classification_settings.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
@@ -26,8 +27,22 @@ void main() {
   testWidgets("preview category refresh preserves retained Windows semantics", (
     tester,
   ) async {
+    tester.view.physicalSize = ameMinimumWindowSize;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final parentLabel = List.filled(40, "插画").join();
+    final childLabel = List.filled(20, "城市插画").join();
     final semantics = tester.ensureSemantics();
-    final service = ClassificationReviewFixture();
+    final service = ClassificationReviewFixture()
+      ..items = const [
+        LibraryClassificationItem(
+          assetId: "asset-one",
+          categoryId: "city-drawing",
+          parentCategoryId: "drawing",
+          review: LibraryClassificationReview.suggested,
+        ),
+      ];
     final target = organizationTarget("one");
     final container = ProviderContainer(
       overrides: applicationTestOverrides([
@@ -38,11 +53,16 @@ void main() {
             revision: BigInt.one,
             dispatchRevision: BigInt.one,
             mode: LibraryClassificationMode.automatic,
-            categories: const [
+            categories: [
               LibraryClassificationCategory(
                 id: "drawing",
-                label: "插画",
-                descriptions: ["drawing"],
+                label: parentLabel,
+                descriptions: const ["drawing"],
+              ),
+              LibraryClassificationCategory(
+                id: "city-drawing",
+                label: childLabel,
+                descriptions: const ["drawing of a city"],
               ),
             ],
             runId: "run",
@@ -71,7 +91,9 @@ void main() {
                       onPressed: () {},
                       icon: const Icon(Icons.favorite, semanticLabel: "收藏"),
                     ),
-                    LibraryViewerClassification(target: target),
+                    Flexible(
+                      child: LibraryViewerClassification(target: target),
+                    ),
                   ],
                 ),
               ),
@@ -80,8 +102,22 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await pointer.addPointer(location: tester.getCenter(find.text("插画")));
-      await pointer.moveTo(tester.getCenter(find.text("插画")));
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byKey(const Key("window-close")).hitTestable(),
+        findsOneWidget,
+      );
+      final captions = tester.getRect(find.byKey(const Key("window-minimize")));
+      for (final label in [parentLabel, childLabel]) {
+        expect(
+          tester.getRect(find.text(label)).right,
+          lessThanOrEqualTo(captions.left),
+        );
+      }
+      await pointer.addPointer(
+        location: tester.getCenter(find.text(parentLabel)),
+      );
+      await pointer.moveTo(tester.getCenter(find.text(parentLabel)));
       await tester.pump(const Duration(milliseconds: 700));
       for (var cycle = 0; cycle < 4; cycle++) {
         final pending = Completer<List<LibraryClassificationItem>>();

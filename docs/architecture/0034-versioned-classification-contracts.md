@@ -46,16 +46,35 @@ activates a dormant definition; an empty batch is read-only. One semantic batch 
 classification session, and operation replay retains the existing idempotency contract.
 Name-only changes retain the active run, encoder and calibration; semantic changes retire live
 classification sessions and reuse compatible image features.
-The catalog retains a separate display publication per content, updated with each admitted prediction.
+The catalog retains a separate display publication per content, considered with each admitted prediction.
 Term edits and admitted automatic category additions carry that display generation across the
 same-encoder transition in the configuration transaction; unrelated run replacements invalidate it.
-Current compatible results take precedence.
+Displayed labels use a separate stable selection from the latest analysis evidence.
 Gallery, navigation and viewer reads retain admitted results during rematching, including while paused,
 without granting confirmation, work completion or file-organization authority. Current source identity
 and active category membership still apply; a retirement publication floor prevents a removed category
 from recovering its old results merely by being added again. Schema 84 upgrades schema 83 atomically,
 seeding display pointers only from currently admitted predictions. Later term edits perform bounded
 configuration work and do not copy or rewrite the library's prediction rows.
+
+Schema 85 makes that display selection authoritative for browsing while keeping every newly admitted
+prediction available to analysis completion and maintenance. A close challenger retains the previous
+display publication when content, encoder, refinement identity and the incumbent's meaning are unchanged. Both categories
+are compared using the new ranking; historical scores are not compared across runs. An edited
+challenger definition also releases retention. The selected SigLIP 2 embedding/text identity uses a
+`0.005` cosine-separation stability band; equality retains the incumbent. This is a display-switching
+policy, not calibrated probability or an accuracy band. Other model identities receive no inherited
+cutoff. [The paired sample](../acceptance/r5-calibration.md#label-switching-stability) records the
+operating tradeoff. The migration preserves the latest previously visible choice before changing
+views atomically; predictions and user decisions remain intact. Restoring a previously used rule set
+readmits cached evidence through the bounded verified-source queue and the same display policy.
+Cached results retain their original run and publication identities and require no new inference.
+
+An admitted purpose-specific definition also belongs to its broad purpose for browsing. One bounded
+relation joins current parent/child meanings to managed admission evidence. Renames retain it;
+editing either description or retiring either definition removes the derived relationship. Broad
+filters include specific members without duplicating assets, and previews display both labels.
+This does not change the single specific prediction, maintenance occupancy, or command authority.
 Retirement removes a definition from future matching; persistence retains its identity and description
 history for saved human choices. Refreshing the active taxonomy never remaps a retired human choice.
 The current desktop has no manual category-decision commands, under the

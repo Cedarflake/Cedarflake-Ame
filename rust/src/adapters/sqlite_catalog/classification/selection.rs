@@ -1,8 +1,10 @@
+use std::collections::BTreeMap;
+
 use crate::domain::ScanError;
 use crate::domain::classification::plan_classification_change;
 use crate::domain::classification::{
-    ClassificationAction, ClassificationObservation, ClassificationReview, ClassificationSubject,
-    HumanClassification, ReviewRecommendation, Taxonomy,
+    CategoryId, ClassificationAction, ClassificationObservation, ClassificationReview,
+    ClassificationSubject, HumanClassification, ReviewRecommendation, Taxonomy,
 };
 use crate::domain::classification_selection::{
     ClassificationItemReview, ClassificationItemState, ClassificationReviewReason,
@@ -36,13 +38,20 @@ pub(super) fn load(
     let Some(taxonomy) = state.taxonomy.as_ref() else {
         return Ok(Vec::new());
     };
+    let parents = super::category_parents::load(&transaction)?;
     let mut result = Vec::with_capacity(selections.len());
     for selection in selections {
         let prepared =
             organization::selection::prepare(&transaction, std::slice::from_ref(selection))?;
         let target = prepared.groups.first().ok_or_else(super::changed)?;
         let observation = observations::for_target(&transaction, target, &state)?;
-        result.push(item_state(&transaction, selection, &observation, taxonomy)?);
+        result.push(item_state(
+            &transaction,
+            selection,
+            &observation,
+            taxonomy,
+            &parents,
+        )?);
     }
     transaction.commit().map_err(super::super::database_error)?;
     Ok(result)
@@ -53,6 +62,7 @@ pub(super) fn item_state(
     selection: &OrganizationSelection,
     observation: &ClassificationObservation,
     taxonomy: &Taxonomy,
+    parents: &BTreeMap<CategoryId, CategoryId>,
 ) -> Result<ClassificationItemState, ScanError> {
     let mut effective = observation.effective();
     let mut recommendation = None;
@@ -78,6 +88,11 @@ pub(super) fn item_state(
     }
     Ok(ClassificationItemState {
         asset_id: selection.asset_id.clone(),
+        parent_category_id: effective
+            .category
+            .as_ref()
+            .and_then(|category| parents.get(category))
+            .map(|category| category.as_str().into()),
         category_id: effective.category.map(|category| category.as_str().into()),
         review: match effective.review {
             ClassificationReview::Unclassified => ClassificationItemReview::Unclassified,

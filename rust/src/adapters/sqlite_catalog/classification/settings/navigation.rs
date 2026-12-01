@@ -61,6 +61,12 @@ impl ClassificationNavigationRepository for SqliteCatalog {
                 let category: CategoryId = codec::category_id(row.map_err(database_error)?)?;
                 populated_categories.insert(category);
             }
+            let parents = super::super::category_parents::load(&transaction)?;
+            let inherited = populated_categories
+                .iter()
+                .filter_map(|category| parents.get(category).cloned())
+                .collect::<Vec<_>>();
+            populated_categories.extend(inherited);
         }
         transaction.commit().map_err(database_error)?;
         Ok(ClassificationNavigationSnapshot {

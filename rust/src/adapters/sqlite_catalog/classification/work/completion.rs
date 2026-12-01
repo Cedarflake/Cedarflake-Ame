@@ -24,7 +24,7 @@ pub(super) fn verified(
         return Ok(false);
     };
     let run = predictions::load_run(connection, lease.run_id.as_str())?;
-    let phase = if predictions::latest(connection, &content, run.configuration())?.is_some() {
+    let phase = if super::super::display::reuse_latest(connection, &content, &run)? {
         "done"
     } else {
         "queued"
@@ -35,9 +35,10 @@ pub(super) fn verified(
          VALUES (?1, ?2, 'content', ?3, ?4, ?5, ?6, ?7, 0, ?8)
          ON CONFLICT(configuration_revision, fingerprint_scheme, digest, byte_length) WHERE kind = 'content'
          DO UPDATE SET priority = min(excluded.priority, classification_work_items.priority),
-             phase = CASE WHEN classification_work_items.phase = 'retired' THEN excluded.phase ELSE classification_work_items.phase END,
+             phase = CASE WHEN classification_work_items.phase IN ('retired', 'done') THEN excluded.phase ELSE classification_work_items.phase END,
              failure_count = CASE WHEN classification_work_items.phase = 'retired' THEN 0 ELSE classification_work_items.failure_count END
          WHERE classification_work_items.phase = 'retired'
+            OR (classification_work_items.phase = 'done' AND excluded.phase = 'queued')
             OR (excluded.priority < classification_work_items.priority
                 AND classification_work_items.phase IN ('queued', 'running', 'waiting'))",
         params![run.id().as_str(), codec::revision(run.configuration()), content.scheme.as_str(),

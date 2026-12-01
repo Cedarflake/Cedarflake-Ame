@@ -17,6 +17,7 @@ mod classification_merge;
 mod classification_projection;
 mod classification_publications;
 mod classification_setup;
+mod classification_stability;
 mod classification_work;
 mod compact_gallery_search;
 mod compatibility_repair_shape;

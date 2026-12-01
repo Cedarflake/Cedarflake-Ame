@@ -45,6 +45,11 @@ void main() {
                 label: "插画",
                 descriptions: ["drawing"],
               ),
+              LibraryClassificationCategory(
+                id: "city-drawing",
+                label: "城市插画",
+                descriptions: ["drawing of a city"],
+              ),
             ],
             runId: "run",
             installationSelected: true,
@@ -126,6 +131,41 @@ void main() {
       expect(find.byType(PopupMenuButton<String>), findsNothing);
     });
   }
+
+  testWidgets("preview keeps a parent only while catalog membership is valid", (
+    tester,
+  ) async {
+    final service = ClassificationReviewFixture()
+      ..items = const [
+        LibraryClassificationItem(
+          assetId: "asset-one",
+          categoryId: "city-drawing",
+          parentCategoryId: "drawing",
+          review: LibraryClassificationReview.suggested,
+        ),
+      ];
+    final container = await mount(
+      tester,
+      service,
+      LibraryClassificationMode.automatic,
+    );
+    expect(find.text("插画"), findsOneWidget);
+    expect(find.text("城市插画"), findsOneWidget);
+    expect(find.byType(IconButton), findsNothing);
+    service.items = const [
+      LibraryClassificationItem(
+        assetId: "asset-one",
+        categoryId: "city-drawing",
+        review: LibraryClassificationReview.suggested,
+      ),
+    ];
+    container.invalidate(
+      libraryClassificationItemProvider(organizationTarget("one")),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text("插画"), findsNothing);
+    expect(find.text("城市插画"), findsOneWidget);
+  });
 
   testWidgets("catalog refresh retains the category until its replacement", (
     tester,

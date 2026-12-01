@@ -43,7 +43,7 @@ fn taxonomy() -> Taxonomy {
     .unwrap()
 }
 
-fn setup(catalog: &mut SqliteCatalog) -> ClassificationRun {
+pub(in crate::adapters::sqlite_catalog) fn setup(catalog: &mut SqliteCatalog) -> ClassificationRun {
     let taxonomy = taxonomy();
     catalog
         .configure_classification(&id("configure"), 0, &taxonomy)
@@ -75,7 +75,7 @@ fn prepare(catalog: &SqliteCatalog, ids: &[&str]) -> PreparedClassificationSelec
         .unwrap()
 }
 
-fn predict(
+pub(in crate::adapters::sqlite_catalog) fn predict(
     catalog: &mut SqliteCatalog,
     run: &ClassificationRun,
     image: &str,

@@ -7844,6 +7844,7 @@ impl SseDecode for crate::domain::classification_selection::ClassificationItemSt
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_assetId = <String>::sse_decode(deserializer);
         let mut var_categoryId = <Option<String>>::sse_decode(deserializer);
+        let mut var_parentCategoryId = <Option<String>>::sse_decode(deserializer);
         let mut var_review =
             <crate::domain::classification_selection::ClassificationItemReview>::sse_decode(
                 deserializer,
@@ -7855,6 +7856,7 @@ impl SseDecode for crate::domain::classification_selection::ClassificationItemSt
         return crate::domain::classification_selection::ClassificationItemState {
             asset_id: var_assetId,
             category_id: var_categoryId,
+            parent_category_id: var_parentCategoryId,
             review: var_review,
             can_confirm: var_canConfirm,
             review_reason: var_reviewReason,
@@ -13695,6 +13697,7 @@ impl flutter_rust_bridge::IntoDart
         [
             self.asset_id.into_into_dart().into_dart(),
             self.category_id.into_into_dart().into_dart(),
+            self.parent_category_id.into_into_dart().into_dart(),
             self.review.into_into_dart().into_dart(),
             self.can_confirm.into_into_dart().into_dart(),
             self.review_reason.into_into_dart().into_dart(),
@@ -19219,6 +19222,7 @@ impl SseEncode for crate::domain::classification_selection::ClassificationItemSt
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.asset_id, serializer);
         <Option<String>>::sse_encode(self.category_id, serializer);
+        <Option<String>>::sse_encode(self.parent_category_id, serializer);
         <crate::domain::classification_selection::ClassificationItemReview>::sse_encode(
             self.review,
             serializer,

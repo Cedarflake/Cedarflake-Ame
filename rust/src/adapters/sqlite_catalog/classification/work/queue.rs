@@ -72,6 +72,14 @@ pub(super) fn enqueue_source(
     priority: ClassificationWorkPriority,
     now_unix_ms: u64,
 ) -> Result<u64, ScanError> {
+    // A restored configuration reuses its evidence through the normal verified-source lease.
+    let reconsidered = connection.execute(
+        "UPDATE classification_work_items SET created_run_id = ?1, phase = 'queued', ready_unix_ms = ?4
+         WHERE configuration_revision = ?2 AND kind = 'source' AND source_generation = ?3
+           AND phase = 'done' AND created_run_id != ?1",
+        params![run.id().as_str(), codec::revision(run.configuration()),
+            sqlite_integer(generation, "source generation")?, sqlite_integer(now_unix_ms, "work ready time")?],
+    ).map_err(database_error)?;
     let changed = connection.execute(
         "INSERT INTO classification_work_items(created_run_id, configuration_revision, kind, source_generation,
              priority, phase, failure_count, ready_unix_ms)
@@ -88,7 +96,7 @@ pub(super) fn enqueue_source(
                 stored_priority(priority), sqlite_integer(now_unix_ms, "work ready time")?],
     ).map_err(database_error)?;
     let resumed = sources::wake_generation(connection, run, generation, now_unix_ms)?;
-    Ok(u64::from(changed != 0 || resumed))
+    Ok(u64::from(changed != 0 || reconsidered != 0 || resumed))
 }
 
 pub(super) fn verified_content(

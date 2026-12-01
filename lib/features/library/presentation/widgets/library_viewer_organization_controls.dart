@@ -59,7 +59,7 @@ class LibraryViewerOrganizationControls extends ConsumerWidget {
           LibraryAlbumViewerAction(target: target)
         else if (entry != null && entry.target == target)
           LibraryReviewActions(mode: mode, entry: entry),
-        LibraryViewerClassification(target: target),
+        Flexible(child: LibraryViewerClassification(target: target)),
         if (needsRetry)
           AmeTooltip(
             message: retryLabel,

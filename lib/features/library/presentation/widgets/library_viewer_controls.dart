@@ -41,30 +41,39 @@ class LibraryViewerTopBar extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: AmeWindowDragRegion(
-                key: const Key("viewer-window-drag-region"),
-                child: Row(
+              child: LayoutBuilder(
+                builder: (context, constraints) => Row(
                   children: [
                     Expanded(
-                      child: DefaultTextStyle.merge(
-                        style: Theme.of(context).textTheme.titleMedium,
-                        child: title,
+                      child: AmeWindowDragRegion(
+                        key: const Key("viewer-window-drag-region"),
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: DefaultTextStyle.merge(
+                            style: Theme.of(context).textTheme.titleMedium,
+                            child: title,
+                          ),
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    if (organizationActions case final actions?) ...[
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: constraints.maxWidth / 2,
+                        ),
+                        child: actions,
+                      ),
+                      const VerticalDivider(
+                        width: 24,
+                        thickness: 1,
+                        indent: 18,
+                        endIndent: 18,
+                      ),
+                    ],
                   ],
                 ),
               ),
             ),
-            if (organizationActions case final actions?) ...[
-              actions,
-              const VerticalDivider(
-                width: 24,
-                thickness: 1,
-                indent: 18,
-                endIndent: 18,
-              ),
-            ],
             const AmeWindowCaptionControls(height: 64),
           ],
         ),

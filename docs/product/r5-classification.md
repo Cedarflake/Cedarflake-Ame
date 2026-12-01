@@ -48,6 +48,10 @@ category definitions independently of manual-album membership management.
 
 Categories are flat definitions with stable identities, display names, and
 classification descriptions. Ame supplies a finite, versioned catalog of useful everyday topics.
+Purpose-specific categories retain their admitted broad membership: an animal-character illustration
+can appear in both its specific smart album and Illustration. Broad filters include specific members;
+specific filters remain narrow. Previews show both labels. This relationship follows the admitted
+meanings, so name-only edits preserve it and description changes require renewed relationship evidence.
 The existing 42-topic vocabulary is the starting material: consolidate overlapping topics and define
 each topic's supported image purposes and visible names explicitly. Do not compose every topic with
 every purpose. Application updates maintain the bundled meanings; users may edit active definitions
@@ -120,6 +124,12 @@ specific versioned descriptions, reusing image features. Compare calibrated scor
 separation; raw scores are not probabilities. Remaining uncertainty keeps its best usable suggestion
 in the category view without requesting a user decision. Confidence and ambiguity remain analysis
 evidence for evaluation, rather than a manual-review queue.
+
+During rematching, a slightly higher competing score does not immediately replace a still-valid
+displayed category. Compare both candidates under the new rules and require the admitted switching
+margin. Clear wins update the label; changed content, model, category meaning or retirement releases
+retention. Analysis still records the latest result, while browsing and smart-album membership share
+the stable selection. This adds no repeat-inference voting or user confirmation step.
 
 The ordinary Library includes groups without usable category evidence, including failed analysis
 and unresolved legacy conflicts. Per-image analysis failures remain internal and recover silently

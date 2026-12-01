@@ -28,6 +28,7 @@ pub struct ClassificationAnnotation {
 pub struct ClassificationItemState {
     pub asset_id: String,
     pub category_id: Option<String>,
+    pub parent_category_id: Option<String>,
     pub review: ClassificationItemReview,
     pub can_confirm: bool,
     pub review_reason: Option<ClassificationReviewReason>,

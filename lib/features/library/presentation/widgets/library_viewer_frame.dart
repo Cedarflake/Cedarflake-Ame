@@ -140,12 +140,16 @@ class _LibraryViewerFrameState extends ConsumerState<LibraryViewerFrame> {
                   if (isFullscreen && actions != null)
                     Positioned(
                       top: 12,
+                      left: 20,
                       right: 20,
-                      child: LibraryViewerChrome(
-                        child: Material(
-                          color: AmeWorkbenchSurfaces.of(context).chrome,
-                          shape: const StadiumBorder(),
-                          child: actions,
+                      child: Align(
+                        alignment: Alignment.topRight,
+                        child: LibraryViewerChrome(
+                          child: Material(
+                            color: AmeWorkbenchSurfaces.of(context).chrome,
+                            shape: const StadiumBorder(),
+                            child: actions,
+                          ),
                         ),
                       ),
                     ),

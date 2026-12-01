@@ -39,6 +39,7 @@ enum ClassificationItemReview {
 class ClassificationItemState {
   final String assetId;
   final String? categoryId;
+  final String? parentCategoryId;
   final ClassificationItemReview review;
   final bool canConfirm;
   final ClassificationReviewReason? reviewReason;
@@ -46,6 +47,7 @@ class ClassificationItemState {
   const ClassificationItemState({
     required this.assetId,
     this.categoryId,
+    this.parentCategoryId,
     required this.review,
     required this.canConfirm,
     this.reviewReason,
@@ -55,6 +57,7 @@ class ClassificationItemState {
   int get hashCode =>
       assetId.hashCode ^
       categoryId.hashCode ^
+      parentCategoryId.hashCode ^
       review.hashCode ^
       canConfirm.hashCode ^
       reviewReason.hashCode;
@@ -66,6 +69,7 @@ class ClassificationItemState {
           runtimeType == other.runtimeType &&
           assetId == other.assetId &&
           categoryId == other.categoryId &&
+          parentCategoryId == other.parentCategoryId &&
           review == other.review &&
           canConfirm == other.canConfirm &&
           reviewReason == other.reviewReason;

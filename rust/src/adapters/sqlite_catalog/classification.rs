@@ -11,6 +11,7 @@ use crate::ports::classification_selection::ClassificationSelectionReader;
 
 use super::{SqliteCatalog, database_error};
 
+pub(super) mod category_parents;
 pub(super) mod codec;
 mod configuration;
 mod display;
@@ -147,4 +148,4 @@ fn changed() -> ScanError {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

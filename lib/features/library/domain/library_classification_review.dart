@@ -21,10 +21,12 @@ class LibraryClassificationItem {
     required this.assetId,
     required this.review,
     this.categoryId,
+    this.parentCategoryId,
     this.reviewReason,
   });
   final String assetId;
   final String? categoryId;
+  final String? parentCategoryId;
   final LibraryClassificationReview review;
   final LibraryClassificationReviewReason? reviewReason;
 }

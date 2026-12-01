@@ -15,6 +15,7 @@ use super::*;
 
 mod contexts;
 mod fixture;
+mod membership;
 mod reduction;
 #[cfg(all(windows, feature = "classification-worker"))]
 mod runtime;

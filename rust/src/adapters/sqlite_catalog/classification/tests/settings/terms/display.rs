@@ -6,6 +6,8 @@ use crate::ports::classification_selection::ClassificationSelectionReader;
 use super::super::super::queries::{ids, publish_group, query};
 use super::*;
 
+mod stability;
+
 fn start(catalog: &mut SqliteCatalog, rules: Taxonomy) -> ClassificationAnalysisSetup {
     let change = request(
         catalog,

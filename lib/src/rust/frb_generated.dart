@@ -8799,15 +8799,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ClassificationItemState dco_decode_classification_item_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return ClassificationItemState(
       assetId: dco_decode_String(arr[0]),
       categoryId: dco_decode_opt_String(arr[1]),
-      review: dco_decode_classification_item_review(arr[2]),
-      canConfirm: dco_decode_bool(arr[3]),
+      parentCategoryId: dco_decode_opt_String(arr[2]),
+      review: dco_decode_classification_item_review(arr[3]),
+      canConfirm: dco_decode_bool(arr[4]),
       reviewReason: dco_decode_opt_box_autoadd_classification_review_reason(
-        arr[4],
+        arr[5],
       ),
     );
   }
@@ -13641,6 +13642,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_assetId = sse_decode_String(deserializer);
     var var_categoryId = sse_decode_opt_String(deserializer);
+    var var_parentCategoryId = sse_decode_opt_String(deserializer);
     var var_review = sse_decode_classification_item_review(deserializer);
     var var_canConfirm = sse_decode_bool(deserializer);
     var var_reviewReason =
@@ -13648,6 +13650,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return ClassificationItemState(
       assetId: var_assetId,
       categoryId: var_categoryId,
+      parentCategoryId: var_parentCategoryId,
       review: var_review,
       canConfirm: var_canConfirm,
       reviewReason: var_reviewReason,
@@ -19466,6 +19469,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.assetId, serializer);
     sse_encode_opt_String(self.categoryId, serializer);
+    sse_encode_opt_String(self.parentCategoryId, serializer);
     sse_encode_classification_item_review(self.review, serializer);
     sse_encode_bool(self.canConfirm, serializer);
     sse_encode_opt_box_autoadd_classification_review_reason(

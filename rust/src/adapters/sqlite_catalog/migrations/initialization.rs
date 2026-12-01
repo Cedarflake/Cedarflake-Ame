@@ -32,6 +32,7 @@ pub(super) fn initialize(connection: &mut Connection) -> Result<(), ScanError> {
                 .execute_batch(include_str!("initialization.sql"))
                 .map_err(database_error)?;
             super::classification_display::create(&transaction)?;
+            super::classification_stability::install(&transaction)?;
             transaction
                 .execute("UPDATE schema_info SET version = ?1", [SCHEMA_VERSION])
                 .map_err(database_error)?;
@@ -54,6 +55,9 @@ pub(super) fn initialize(connection: &mut Connection) -> Result<(), ScanError> {
         .map_err(database_error)?;
     if versions == [83] {
         super::classification_display::upgrade(connection)?;
+        super::classification_stability::upgrade(connection)?;
+    } else if versions == [84] {
+        super::classification_stability::upgrade(connection)?;
     } else if versions != [SCHEMA_VERSION] {
         return Err(ScanError::new(
             "catalog_schema_unsupported",

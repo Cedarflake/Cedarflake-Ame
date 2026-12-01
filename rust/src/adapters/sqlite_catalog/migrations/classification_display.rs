@@ -2,7 +2,7 @@ use rusqlite::{Connection, TransactionBehavior};
 
 use crate::domain::ScanError;
 
-use super::{SCHEMA_VERSION, SQLITE_APPLICATION_ID, database_error, schema_shape};
+use super::{SQLITE_APPLICATION_ID, database_error, schema_shape};
 
 const OBJECTS: &[(&str, &str, &str)] = &[
     ("table", "classification_display_state", "CREATE TABLE classification_display_state (
@@ -87,8 +87,8 @@ pub(super) fn upgrade(connection: &mut Connection) -> Result<(), ScanError> {
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .map_err(database_error)?;
-    if markers == (SCHEMA_VERSION, SCHEMA_VERSION, SQLITE_APPLICATION_ID) {
-        super::current_schema::validate_current_schema_contract(&transaction)?;
+    if markers == (84, 84, SQLITE_APPLICATION_ID) || markers == (85, 85, SQLITE_APPLICATION_ID) {
+        super::current_schema::validate_in_snapshot(&transaction, markers.0)?;
         return transaction.commit().map_err(database_error);
     }
     if markers != (83, 83, SQLITE_APPLICATION_ID) {
@@ -100,17 +100,35 @@ pub(super) fn upgrade(connection: &mut Connection) -> Result<(), ScanError> {
     super::current_schema::validate_in_snapshot(&transaction, 83)?;
     create(&transaction)?;
     transaction
-        .execute("UPDATE schema_info SET version = ?1", [SCHEMA_VERSION])
+        .execute("UPDATE schema_info SET version = ?1", [84])
         .map_err(database_error)?;
     transaction
-        .pragma_update(None, "user_version", SCHEMA_VERSION)
+        .pragma_update(None, "user_version", 84)
         .map_err(database_error)?;
-    super::current_schema::validate_current_schema_contract(&transaction)?;
+    super::current_schema::validate_in_snapshot(&transaction, 84)?;
     transaction.commit().map_err(database_error)
 }
 
 pub(super) fn validate(connection: &Connection) -> Result<(), ScanError> {
+    validate_objects(connection, false)
+}
+
+pub(super) fn validate_stable(connection: &Connection) -> Result<(), ScanError> {
+    validate_objects(connection, true)?;
+    super::classification_stability::validate(connection)
+}
+
+fn validate_objects(connection: &Connection, stable: bool) -> Result<(), ScanError> {
     for (kind, name, statement) in OBJECTS {
+        if stable
+            && matches!(
+                *name,
+                "classification_current_display_projection"
+                    | "classification_retained_display_projection"
+            )
+        {
+            continue;
+        }
         if !schema_shape::schema_object_sql_matches(connection, kind, name, statement)? {
             return Err(invalid());
         }

@@ -155,7 +155,9 @@ pub(super) fn validate_schema_structure(
     super::classification_availability::validate(connection)?;
     super::classification_publications::validate(connection)?;
     super::classification_projection::validate(connection)?;
-    if schema_version >= 84 {
+    if schema_version >= 85 {
+        super::classification_display::validate_stable(connection)?;
+    } else if schema_version >= 84 {
         super::classification_display::validate(connection)?;
     }
     super::classification_maintenance::validate(connection)?;
