@@ -54,9 +54,6 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
     widget.animation.addStatusListener(_routeStatusChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (widget.items.any((item) => item is AmePopupSubmenuItem<T>)) {
-        _focusFirst(root);
-      }
       final initialValue = widget.initialValue;
       if (initialValue == null) return;
       final index = widget.items.indexWhere(
@@ -109,6 +106,8 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
   }
 
   void _hover(_MenuLevel<T> level, int index) {
+    if (level.hoveredIndex == index || !_active.contains(level)) return;
+    level.hoveredIndex = index;
     _hoverTimer?.cancel();
     _entryFocus(level, index)?.requestFocus();
     if (level.items[index] is AmePopupSubmenuItem<T>) {
@@ -126,10 +125,41 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
 
   void _openFocusedSubmenu(_MenuLevel<T> level) {
     final index = level.focusNodes.indexWhere((node) => node.hasFocus);
-    if (index >= 0) _openSubmenu(level, index);
+    if (index >= 0) _openSubmenu(level, index, focusFirst: true);
   }
 
-  void _openSubmenu(_MenuLevel<T> parent, int index) {
+  void _entryFocused(_MenuLevel<T> level, int index, bool focused) {
+    final childDepth = level.depth + 1;
+    // A pending pointer switch leaves the current submenu reachable diagonally.
+    if (focused &&
+        !(_hoverTimer?.isActive ?? false) &&
+        _active.contains(level) &&
+        _active.length > childDepth &&
+        _active[childDepth].parentIndex != index) {
+      _closeFrom(childDepth, restoreFocus: false);
+    }
+  }
+
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent || event is KeyRepeatEvent) {
+      _cancelPointerHover();
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void _cancelPointerHover() {
+    _hoverTimer?.cancel();
+    for (final level in _active) {
+      level.hoveredIndex = null;
+    }
+  }
+
+  void _openSubmenu(
+    _MenuLevel<T> parent,
+    int index, {
+    bool focusFirst = false,
+  }) {
+    if (focusFirst) _cancelPointerHover();
     _hoverTimer?.cancel();
     if (!_active.contains(parent) || !widget.animation.isForwardOrCompleted) {
       return;
@@ -142,7 +172,7 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
     }
     final depth = parent.depth + 1;
     if (_active.length > depth && _active[depth].parentIndex == index) {
-      _focusFirst(_active[depth]);
+      if (focusFirst) _focusFirst(_active[depth]);
       return;
     }
     final anchor = parent.keys[index].currentContext?.findRenderObject();
@@ -182,9 +212,15 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
     );
     setState(() => _active.add(level));
     controller.forward();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _active.contains(level)) _focusFirst(level);
-    });
+    if (focusFirst) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted &&
+            _active.contains(level) &&
+            parent.focusNodes[index].hasFocus) {
+          _focusFirst(level);
+        }
+      });
+    }
   }
 
   void _closeFrom(int depth, {bool restoreFocus = true}) {
@@ -271,16 +307,24 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
                 itemCount: level.items.length,
                 child: CallbackShortcuts(
                   bindings: {
+                    const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
+                        level.scope.nextFocus(),
+                    const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
+                        level.scope.previousFocus(),
                     const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
                         _openFocusedSubmenu(level),
-                    const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
-                        _closeFrom(level.depth),
+                    const SingleActivator(LogicalKeyboardKey.arrowLeft): () {
+                      if (_active.length > 1) {
+                        _closeFrom(_active.length - 1);
+                      }
+                    },
                     const SingleActivator(LogicalKeyboardKey.escape): () =>
-                        _closeFrom(level.depth),
+                        _closeFrom(_active.length - 1),
                   },
                   child: FocusScope(
                     node: level.scope,
-                    autofocus: true,
+                    autofocus: level.depth == 0,
+                    onKeyEvent: _handleKey,
                     child: FocusTraversalGroup(
                       policy: WidgetOrderTraversalPolicy(),
                       child: Column(
@@ -316,11 +360,18 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
         _active[level.depth + 1].parentIndex == index;
     return Focus(
       focusNode: level.focusNodes[index],
+      onFocusChange: (focused) => _entryFocused(level, index, focused),
       child: MouseRegion(
-        onEnter: (_) => _hover(level, index),
-        onExit: (_) => _hoverTimer?.cancel(),
+        onHover: (_) => _hover(level, index),
+        onExit: (_) {
+          level.hoveredIndex = null;
+          _hoverTimer?.cancel();
+        },
         child: AmePopupSubmenuScope(
-          open: () => _openSubmenu(level, index),
+          open: () {
+            _entryFocus(level, index)?.requestFocus();
+            _openSubmenu(level, index);
+          },
           expanded: expanded,
           child: FadeTransition(
             key: level.keys[index],
@@ -332,12 +383,22 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
                 ),
               ),
             ),
-            child: selected
-                ? ColoredBox(
-                    color: Theme.of(context).highlightColor,
-                    child: item,
-                  )
-                : item,
+            child: CallbackShortcuts(
+              bindings: {
+                if (item is AmePopupSubmenuItem<T>) ...{
+                  const SingleActivator(LogicalKeyboardKey.enter): () =>
+                      _openSubmenu(level, index, focusFirst: true),
+                  const SingleActivator(LogicalKeyboardKey.space): () =>
+                      _openSubmenu(level, index, focusFirst: true),
+                },
+              },
+              child: selected
+                  ? ColoredBox(
+                      color: Theme.of(context).highlightColor,
+                      child: item,
+                    )
+                  : item,
+            ),
           ),
         ),
       ),
@@ -370,6 +431,7 @@ class _MenuLevel<T> {
   final AnimationController? controller;
   final CurvedAnimation? curve;
   final scope = FocusScopeNode();
+  int? hoveredIndex;
   final List<GlobalKey> keys;
   final List<FocusNode> focusNodes;
 

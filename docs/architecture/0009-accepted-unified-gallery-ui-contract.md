@@ -422,7 +422,10 @@ barrier per call. Stacking those routes blocks interaction with parent menu item
 route therefore composes Material surfaces and native `PopupMenuEntry` controls in one route;
 `AmePopupSubmenuItem` opens another panel without another barrier. Flutter still owns route
 dismissal, input, traversal and focus nodes. The menu tree owns only the active branch, delayed
-hover, per-level focus return and retiring animations. All panels use `AmePopupMenuPanel`.
+hover, per-level focus return and retiring animations. Pointer hover responds only to pointer
+movement, not layout changes; it opens a branch without entering its child focus scope. Explicit
+keyboard entry focuses a child, and moving to another parent item closes the previous branch.
+All panels use `AmePopupMenuPanel`.
 For bottom-toolbar menus, the captured `AmePopupMenuSurface` carries the upward origin and the
 button passes the bounded height. Root and child panels reveal from their fixed bottom edge above
 the toolbar; other menus retain their downward origin. Child panels flip horizontally at the viewport edge.

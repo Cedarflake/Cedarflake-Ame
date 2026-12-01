@@ -14,7 +14,9 @@ The viewer uses the existing `AmePopupMenuButton` with `AmePopupSubmenuItem` ent
 Flat and cascading menus both use `AmePopupMenuRoute` and `AmePopupMenuPanel`, including the
 200 ms `AmeMenuTransition`. Flutter `PopupRoute` owns dismissal and route focus;
 native `PopupMenuEntry` controls, focus scopes and traversal own item input.
-Each level takes focus on opening and restores its trigger on closing. Submenus open upward
+The root route contains focus without preselecting an item on a pointer-opened menu. Hovering a
+group retains focus on that group; keyboard entry focuses its first child. Closing a submenu
+restores its parent item, and changing parent items retires the previous branch. Submenus open upward
 beside the parent row, aligning their last row with it and staying above the toolbar.
 Menus clamp within the viewport and flip sides only when needed.
 

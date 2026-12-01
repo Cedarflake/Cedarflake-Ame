@@ -93,6 +93,8 @@ void main() {
       expect(invoked.length, 6);
       await tester.tap(find.byKey(const Key("more")));
       await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
       expect(_menuFocus(tester, "viewer-copy-submenu").hasFocus, isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pumpAndSettle();
@@ -144,6 +146,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       await tester.tap(find.byKey(const Key("more")));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pumpAndSettle();
       expect(_menuFocus(tester, "viewer-copy-submenu").hasFocus, isTrue);
       await tester.tapAt(const Offset(700, 100));
