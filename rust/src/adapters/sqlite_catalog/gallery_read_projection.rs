@@ -22,8 +22,10 @@ use super::{
     read_stored_asset, sqlite_u32, sqlite_unsigned, stored_asset_view,
 };
 
+mod geometry;
+
 /// One bounded ordered selection supplies geometry, navigation and detail windows.
-/// Reuse requires the same query and catalog revision in the caller's read transaction.
+/// The session cache proves membership at the caller's revision; geometry is read afresh.
 pub(super) struct GalleryReadProjection {
     items: Vec<StoredLayoutManifestItem>,
     pub(super) timeline: GalleryTimeline,
@@ -174,6 +176,7 @@ impl GalleryReadProjection {
         &self,
         transaction: &Transaction<'_>,
         catalog_path: &str,
+        revision: u64,
         start: u64,
         max_items: u32,
     ) -> Result<CatalogSnapshot, ScanError> {
@@ -235,17 +238,20 @@ impl GalleryReadProjection {
                 "The detail window does not match its selected gallery locations",
             ));
         }
+        let cursor = |item: &StoredLayoutManifestItem| {
+            let mut cursor = self.cursor(item);
+            cursor.revision = revision;
+            cursor
+        };
         Ok(CatalogSnapshot {
             catalog_path: catalog_path.to_owned(),
-            revision: self.timeline.revision,
+            revision,
             query_id: self.timeline.query_id.clone(),
             roots: load_root_views(transaction)?,
             assets,
-            previous_cursor: (start > 0)
-                .then(|| selected.first().map(|item| self.cursor(item)))
-                .flatten(),
+            previous_cursor: (start > 0).then(|| selected.first().map(cursor)).flatten(),
             next_cursor: (end < self.items.len())
-                .then(|| selected.last().map(|item| self.cursor(item)))
+                .then(|| selected.last().map(cursor))
                 .flatten(),
             query_anchor_resolution: None,
         })
@@ -338,11 +344,19 @@ impl GalleryReadProjection {
     pub(super) fn refresh_geometry(
         &self,
         transaction: &Transaction<'_>,
+        revision: u64,
+        query: &GalleryQuery,
     ) -> Result<Self, ScanError> {
         let mut items = self.items.clone();
+        geometry::refresh(
+            transaction,
+            query,
+            &self.items,
+            &mut items,
+            self.timeline.total_source_items,
+        )?;
         let mut sums = BTreeMap::<Option<String>, u64>::new();
         for chunk in items.chunks_mut(MAX_LAYOUT_MANIFEST_CHUNK_ITEMS as usize) {
-            super::gallery_layout_manifest::refresh_dimensions(transaction, chunk)?;
             for item in chunk {
                 let month = item
                     .date_key
@@ -352,6 +366,7 @@ impl GalleryReadProjection {
             }
         }
         let mut timeline = self.timeline.clone();
+        timeline.revision = revision;
         for bucket in &mut timeline.buckets {
             bucket.aspect_ratio_milli_sum = sums.remove(&bucket.month_key).unwrap_or(0);
         }

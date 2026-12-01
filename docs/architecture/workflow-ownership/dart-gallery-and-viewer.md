@@ -133,13 +133,12 @@ additional pixel store or source read.
   authority and revalidates it before reading. Expired paging cursors use the same position-aware
   refresh boundary, but retain their original query/publication authority; unlike a committed scan
   obligation, they cannot resume against a later user query or erase its failure.
-- `library_query_projection_cache.dart` retains at most two coherent timeline/layout projections,
-  with a combined 64 MiB estimated budget and no retained asset pages or decoded images. The query
-  snapshot reader can reuse them for unanchored user navigation only after a fresh first-page read
-  matches catalog path, query identity and revision. A mismatch uses the complete coherent snapshot
-  path; anchored and committed refreshes retain their existing reads. New revisions retire older
-  projections, late older reads cannot evict newer evidence, and viewport disposal releases retention.
-  Fresh page data always supplies current assets, preview references and root availability.
+- `LibrarySynchronizationRefresh` consumes revisions already covered by a completed publication,
+  including a read that also covers an update queued while it was running. Uncovered revisions keep
+  their existing retry and failure ownership. Later successful query publication clears a covered
+  pending failure without another query. `LibraryExactAnalysisPublication` checks a bounded
+  current catalog page after native retirement and compares its revision with the latest published
+  state before requesting a full refresh. Failed checks remain retryable; disposal retires them.
 - `library_query_projection.dart` owns the current gallery's optional projection registration.
   A committed application refresh may use that projection to capture a stable visible identity;
   without a mounted gallery it still reads the catalog. Detaching an old registration cannot
@@ -163,6 +162,8 @@ additional pixel store or source read.
   application publication. The screen composes the resulting layout transition without owning a
   second asynchronous query-position lifecycle. A gesture waiter belongs to its presentation
   generation; a newer query or disposal retires it without issuing its old read.
+  Explicit return-to-start positioning survives scroll-position replacement and framework layout
+  corrections; real user scrolling interrupts it before a later publication can move the viewport.
   `LibraryGalleryPositionResolver` captures the geometry still on screen before a newer snapshot's
   first frame. Its current, coherent manifest can rebase that location and both fractions into the
   new revision; another query or a future geometry revision cannot supply that position.

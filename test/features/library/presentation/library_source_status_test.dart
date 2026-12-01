@@ -1,9 +1,11 @@
 import "dart:async";
 
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
+import "package:cedarflake_ame/features/library/application/library_catalog.dart";
 import "package:cedarflake_ame/features/library/application/library_exact_analysis_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_exact_analysis_scheduler.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_exact_duplicates.dart";
+import "package:cedarflake_ame/features/library/application/ports/library_catalog.dart";
 import "package:cedarflake_ame/features/library/domain/library_exact_duplicates.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_state.dart";
@@ -32,6 +34,7 @@ void main() {
         final container = ProviderContainer(
           overrides: applicationTestOverrides([
             libraryControllerProvider.overrideWith(_Library.new),
+            libraryCatalogProvider.overrideWithValue(_Catalog()),
             libraryExactAnalysisControllerProvider.overrideWithValue(analysis),
             libraryExactAnalysisSchedulerProvider.overrideWithValue(scheduler),
           ]),
@@ -198,6 +201,22 @@ class _Library extends LibraryController {
     refreshCount++;
     return publication?.future ?? true;
   }
+}
+
+class _Catalog extends Fake implements LibraryCatalog {
+  @override
+  Future<LibrarySnapshot> load({
+    required int maxItems,
+    required LibraryGalleryQuery query,
+    LibraryCatalogCursor? after,
+    LibraryCatalogCursor? before,
+  }) async => LibrarySnapshot(
+    catalogPath: "fixture",
+    revision: BigInt.from(3),
+    queryId: "retired-analysis",
+    roots: const [],
+    assets: const [],
+  );
 }
 
 class _AnalysisService implements LibraryExactDuplicates {

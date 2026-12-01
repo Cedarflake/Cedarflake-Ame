@@ -9,7 +9,7 @@ use crate::domain::classification_configuration::{
 };
 use crate::ports::classification_configuration::ClassificationConfigurationRepository;
 
-use super::super::{SqliteCatalog, database_error};
+use super::super::{SqliteCatalog, database_error, load_catalog_revision};
 use super::{changed, codec, configuration, operations, setup, work::control};
 
 mod authority;
@@ -40,6 +40,7 @@ impl ClassificationConfigurationRepository for SqliteCatalog {
         change: &ClassificationConfigurationChange,
     ) -> Result<ClassificationConfigurationSnapshot, ScanError> {
         let transaction = self.begin_user_interactive_write()?;
+        let previous_revision = load_catalog_revision(&transaction)?;
         let digest = request_digest(change)?;
         if let Some(before) = apply(&transaction, change, &digest)? {
             super::maintenance::protect_manual_changes(
@@ -49,7 +50,11 @@ impl ClassificationConfigurationRepository for SqliteCatalog {
             )?;
         }
         let snapshot = load(&transaction)?;
+        let revision = load_catalog_revision(&transaction)?;
         transaction.commit().map_err(database_error)?;
+        self.session
+            .gallery_projections
+            .classification_committed(previous_revision, revision);
         Ok(snapshot)
     }
 }

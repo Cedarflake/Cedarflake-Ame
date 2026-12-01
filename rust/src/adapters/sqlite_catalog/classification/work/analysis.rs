@@ -9,7 +9,7 @@ use crate::ports::classification_analysis::{
     ClassificationAnalysisRepository, ClassificationAnalysisSource,
 };
 
-use super::super::super::{SqliteCatalog, database_error, exact_duplicates};
+use super::super::super::{SqliteCatalog, database_error, exact_duplicates, load_catalog_revision};
 use super::super::predictions;
 use super::{completion, invalid, leases, queue, sources};
 
@@ -55,11 +55,16 @@ impl ClassificationAnalysisRepository for SqliteCatalog {
             return Ok(false);
         }
         let transaction = self.begin_write()?;
+        let previous_revision = load_catalog_revision(&transaction)?;
         let published = completion::publish(&transaction, lease, evidence)?;
         if cancelled.load(Ordering::Acquire) {
             return Ok(false);
         }
+        let revision = load_catalog_revision(&transaction)?;
         transaction.commit().map_err(database_error)?;
+        self.session
+            .gallery_projections
+            .classification_committed(previous_revision, revision);
         Ok(published)
     }
 }

@@ -31,12 +31,13 @@ fn stable_selection_survives_reopen_and_does_not_replace_analysis_evidence() {
     let ClassificationSubject::Exact(content) = &observed.groups[0].target.subject else {
         panic!("Expected content")
     };
-    for (index, photo_score, expected) in [
-        (0, 0.203, "drawing"),
-        (1, 0.21, "photo"),
-        (2, 0.197, "photo"),
-        (3, 0.19, "drawing"),
+    for (index, photo_score, expected, revision_delta) in [
+        (0, 0.203, "drawing", 0),
+        (1, 0.21, "photo", 1),
+        (2, 0.197, "photo", 0),
+        (3, 0.19, "drawing", 1),
     ] {
+        let revision = scalar(&catalog, "SELECT revision FROM catalog_state");
         let evidence = PredictionEvidence::new(
             id(&format!("next-{index}")),
             change.setup.run().clone(),
@@ -69,6 +70,14 @@ fn stable_selection_survives_reopen_and_does_not_replace_analysis_evidence() {
                 .publish_classification_prediction(&selected(&catalog, "a"), &evidence)
                 .unwrap()
         );
+        assert_eq!(
+            scalar(&catalog, "SELECT revision FROM catalog_state"),
+            revision + revision_delta
+        );
+        assert_eq!(
+            scalar(&catalog, "SELECT COUNT(*) FROM classification_predictions"),
+            index + 2
+        );
         assert_eq!(members(&mut catalog, expected), ["a"]);
         let other = if expected == "drawing" {
             "photo"
@@ -82,6 +91,10 @@ fn stable_selection_survives_reopen_and_does_not_replace_analysis_evidence() {
         );
         drop(catalog);
         catalog = SqliteCatalog::open(directory.path().join("catalog.sqlite3")).unwrap();
+        assert_eq!(
+            scalar(&catalog, "SELECT revision FROM catalog_state"),
+            revision + revision_delta
+        );
         assert_eq!(
             displayed(&catalog, "a").category_id.as_deref(),
             Some(expected)

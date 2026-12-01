@@ -16,7 +16,7 @@ use crate::ports::classification_configuration::CategoryExpansionRepository;
 
 use super::super::super::exact_duplicates::queries::CURRENT_LOCATIONS;
 use super::super::maintenance;
-use super::{SqliteCatalog, changed, codec, database_error, operations};
+use super::{SqliteCatalog, changed, codec, database_error, load_catalog_revision, operations};
 
 mod identity;
 use identity::snapshot;
@@ -44,6 +44,7 @@ impl CategoryExpansionRepository for SqliteCatalog {
         let payload = maintenance::encode(plan)?;
         let digest = request_digest(plan, &payload)?;
         let transaction = self.begin_user_interactive_write()?;
+        let previous_revision = load_catalog_revision(&transaction)?;
         let result = super::coverage::interruptible(&transaction, cancelled, |_| {
             if operations::replay(&transaction, &plan.configuration.operation_id, &digest)?
                 .is_none()
@@ -80,7 +81,11 @@ impl CategoryExpansionRepository for SqliteCatalog {
             super::load(&transaction)
         })?;
         check_cancelled(cancelled)?;
+        let revision = load_catalog_revision(&transaction)?;
         transaction.commit().map_err(database_error)?;
+        self.session
+            .gallery_projections
+            .classification_committed(previous_revision, revision);
         Ok(result)
     }
 }

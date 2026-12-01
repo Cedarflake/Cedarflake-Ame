@@ -2,8 +2,10 @@ import "dart:async";
 
 import "package:cedarflake_ame/features/library/application/library_exact_analysis_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_exact_analysis_publication.dart";
+import "package:cedarflake_ame/features/library/application/ports/library_catalog.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_exact_duplicates.dart";
 import "package:cedarflake_ame/features/library/domain/library_exact_duplicates.dart";
+import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:flutter_test/flutter_test.dart";
 
 void main() {
@@ -17,6 +19,8 @@ void main() {
         var refreshes = 0;
         final publication = LibraryExactAnalysisPublication(
           analysis,
+          catalog: _Catalog(),
+          readPublishedRevision: () => BigInt.zero,
           canRefresh: () => canBrowse,
           refresh: () async {
             refreshes += 1;
@@ -59,6 +63,8 @@ void main() {
       final completion = Completer<bool>();
       publication = LibraryExactAnalysisPublication(
         analysis,
+        catalog: _Catalog(),
+        readPublishedRevision: () => BigInt.zero,
         canRefresh: () => true,
         refresh: () => completion.future,
       );
@@ -83,6 +89,8 @@ void main() {
       var attempts = 0;
       final publication = LibraryExactAnalysisPublication(
         analysis,
+        catalog: _Catalog(),
+        readPublishedRevision: () => BigInt.zero,
         canRefresh: () => true,
         refresh: () {
           attempts++;
@@ -117,11 +125,15 @@ void main() {
         final analysis = LibraryExactAnalysisController(service);
         addTearDown(analysis.dispose);
         var refreshes = 0;
+        final refreshed = Completer<void>();
         final publication = LibraryExactAnalysisPublication(
           analysis,
+          catalog: _Catalog(),
+          readPublishedRevision: () => BigInt.zero,
           canRefresh: () => true,
           refresh: () async {
             refreshes += 1;
+            refreshed.complete();
             return true;
           },
         );
@@ -132,6 +144,7 @@ void main() {
         expect(refreshes, 0);
         await service.finish();
         await analysis.whenStopped;
+        await refreshed.future;
         expect(refreshes, 1);
         await analysis.stop();
         expect(refreshes, 1);
@@ -149,6 +162,8 @@ void main() {
       var refreshes = 0;
       final publication = LibraryExactAnalysisPublication(
         analysis,
+        catalog: _Catalog(),
+        readPublishedRevision: () => BigInt.zero,
         canRefresh: () => true,
         refresh: () {
           refreshes += 1;
@@ -177,6 +192,8 @@ void main() {
     var refreshes = 0;
     final publication = LibraryExactAnalysisPublication(
       analysis,
+      catalog: _Catalog(),
+      readPublishedRevision: () => BigInt.zero,
       canRefresh: () => true,
       refresh: () {
         refreshes += 1;
@@ -197,6 +214,187 @@ void main() {
     await service.finish();
     expect(refreshes, 1);
   });
+
+  for (final covered in [true, false]) {
+    test(
+      "retirement refreshes only an uncovered catalog revision: $covered",
+      () async {
+        final service = _Service();
+        final analysis = LibraryExactAnalysisController(service);
+        addTearDown(analysis.dispose);
+        final catalog = _Catalog();
+        var refreshes = 0;
+        final publication = LibraryExactAnalysisPublication(
+          analysis,
+          catalog: catalog,
+          readPublishedRevision: () => covered ? BigInt.one : BigInt.zero,
+          canRefresh: () => true,
+          refresh: () async {
+            refreshes++;
+            return true;
+          },
+        );
+        addTearDown(publication.dispose);
+
+        analysis.start();
+        service.emit(LibraryExactAnalysisPhase.completed);
+        await service.finish();
+        await Future<void>.delayed(Duration.zero);
+
+        expect(catalog.loads, 1);
+        expect(refreshes, covered ? 0 : 1);
+        expect(publication.isPublishing, isFalse);
+        expect(publication.hasFailure, isFalse);
+      },
+    );
+  }
+
+  test(
+    "synchronization can cover the retirement while its revision read waits",
+    () async {
+      final service = _Service();
+      final analysis = LibraryExactAnalysisController(service);
+      addTearDown(analysis.dispose);
+      final probe = Completer<LibrarySnapshot>();
+      final catalog = _Catalog()..read = () => probe.future;
+      var published = BigInt.zero;
+      var refreshes = 0;
+      final publication = LibraryExactAnalysisPublication(
+        analysis,
+        catalog: catalog,
+        readPublishedRevision: () => published,
+        canRefresh: () => true,
+        refresh: () async {
+          refreshes++;
+          return true;
+        },
+      );
+      addTearDown(publication.dispose);
+
+      analysis.start();
+      service.emit(LibraryExactAnalysisPhase.completed);
+      await service.finish();
+      expect(publication.isPublishing, isTrue);
+      expect(catalog.loads, 1);
+      published = BigInt.two;
+      probe.complete(_snapshot(BigInt.one));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(refreshes, 0);
+      expect(publication.isPublishing, isFalse);
+      expect(publication.hasFailure, isFalse);
+    },
+  );
+
+  for (final disposeBeforeCompletion in [false, true]) {
+    test(
+      "failed revision reads remain retryable without late publication: dispose=$disposeBeforeCompletion",
+      () async {
+        final service = _Service();
+        final analysis = LibraryExactAnalysisController(service);
+        addTearDown(analysis.dispose);
+        final probe = Completer<LibrarySnapshot>();
+        final catalog = _Catalog()..read = () => probe.future;
+        var refreshes = 0;
+        final publication = LibraryExactAnalysisPublication(
+          analysis,
+          catalog: catalog,
+          readPublishedRevision: () => BigInt.zero,
+          canRefresh: () => true,
+          refresh: () async {
+            refreshes++;
+            return true;
+          },
+        );
+        if (!disposeBeforeCompletion) addTearDown(publication.dispose);
+
+        analysis.start();
+        service.emit(LibraryExactAnalysisPhase.completed);
+        await service.finish();
+        if (disposeBeforeCompletion) publication.dispose();
+        probe.completeError(
+          const LibraryCatalogFailure(
+            code: "catalog_busy",
+            message: "Retry the read",
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(refreshes, 0);
+        if (disposeBeforeCompletion) {
+          publication.retry();
+          expect(catalog.loads, 1);
+        } else {
+          expect(publication.isPublishing, isFalse);
+          expect(publication.hasFailure, isTrue);
+          catalog.read = null;
+          publication.retry();
+          await Future<void>.delayed(Duration.zero);
+          expect(catalog.loads, 2);
+          expect(refreshes, 1);
+          expect(publication.hasFailure, isFalse);
+        }
+      },
+    );
+  }
+
+  test(
+    "disposing during a successful revision read prevents refresh",
+    () async {
+      final service = _Service();
+      final analysis = LibraryExactAnalysisController(service);
+      addTearDown(analysis.dispose);
+      final probe = Completer<LibrarySnapshot>();
+      final catalog = _Catalog()..read = () => probe.future;
+      var refreshes = 0;
+      final publication = LibraryExactAnalysisPublication(
+        analysis,
+        catalog: catalog,
+        readPublishedRevision: () => BigInt.zero,
+        canRefresh: () => true,
+        refresh: () async {
+          refreshes++;
+          return true;
+        },
+      );
+
+      analysis.start();
+      service.emit(LibraryExactAnalysisPhase.completed);
+      await service.finish();
+      publication.dispose();
+      probe.complete(_snapshot(BigInt.one));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(refreshes, 0);
+    },
+  );
+}
+
+LibrarySnapshot _snapshot(BigInt revision) => LibrarySnapshot(
+  catalogPath: "fixture",
+  revision: revision,
+  queryId: "revision-probe",
+  roots: const [],
+  assets: const [],
+);
+
+class _Catalog extends Fake implements LibraryCatalog {
+  Future<LibrarySnapshot> Function()? read;
+  var loads = 0;
+
+  @override
+  Future<LibrarySnapshot> load({
+    required int maxItems,
+    required LibraryGalleryQuery query,
+    LibraryCatalogCursor? after,
+    LibraryCatalogCursor? before,
+  }) {
+    loads++;
+    expectSync(maxItems, 1);
+    expectSync(query, const LibraryGalleryQuery());
+    expectSync(after, isNull);
+    expectSync(before, isNull);
+    return read?.call() ?? Future.value(_snapshot(BigInt.one));
+  }
 }
 
 class _Service implements LibraryExactDuplicates {

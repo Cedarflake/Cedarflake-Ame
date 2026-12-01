@@ -2,10 +2,84 @@ import "dart:typed_data";
 
 import "package:cedarflake_ame/features/library/domain/gallery_layout_manifest.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_position.dart";
+import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_reflow.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 
 void main() {
+  for (final replacesScrollPosition in [false, true]) {
+    testWidgets(
+      "return to start survives ${replacesScrollPosition ? 'reattachment' : 'layout correction'}",
+      (tester) async {
+        var scroll = await _attachScroll(tester);
+        scroll.jumpTo(0);
+        final first = LibraryGalleryVisiblePosition(
+          queryId: "query",
+          revision: BigInt.one,
+          monthKey: "2026-11",
+          locationId: "first",
+          globalItemIndex: 0,
+          itemFraction: 0,
+          viewportFraction: 0,
+        );
+        final transition = LibraryGalleryLayoutTransition.start(
+          generation: 1,
+          position: first,
+        );
+        if (replacesScrollPosition) {
+          final previous = scroll.position;
+          await tester.pumpWidget(const SizedBox());
+          scroll = await _attachScroll(tester);
+          expect(scroll.position, isNot(same(previous)));
+        } else {
+          scroll.position.correctBy(75);
+        }
+
+        expect(
+          transition.constrainScrollOffset(
+            current: scroll.position,
+            imageOffset: 75,
+            maximum: 1000,
+          ),
+          0,
+          reason:
+              "Returning to start includes the date header before the first row",
+        );
+        expect(
+          transition.anchorForScrollPosition(scroll.position)?.scrollEdge,
+          LibraryGalleryScrollEdge.start,
+        );
+        transition.interrupt();
+        scroll.jumpTo(500);
+        final latest = _position("latest");
+        final resolver = LibraryGalleryPositionResolver()
+          ..update(
+            queryId: latest.queryId,
+            revision: latest.revision,
+            resolve: (_, _) => latest,
+          );
+        expect(
+          transition.resolvePosition(
+            current: scroll.position,
+            resolver: resolver,
+            fallback: first,
+          ),
+          same(latest),
+        );
+        expect(transition.anchorForScrollPosition(scroll.position), isNull);
+        expect(
+          transition.constrainScrollOffset(
+            current: scroll.position,
+            imageOffset: 500,
+            maximum: 1000,
+          ),
+          500,
+          reason: "Later browsing cancels the pending return to start",
+        );
+      },
+    );
+  }
+
   test(
     "a new snapshot retains the displayed position before its first frame",
     () {

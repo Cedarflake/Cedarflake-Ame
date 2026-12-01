@@ -2,12 +2,16 @@ import "dart:async";
 
 import "package:flutter/foundation.dart";
 
+import "../domain/library_models.dart";
 import "library_exact_analysis_controller.dart";
+import "ports/library_catalog.dart";
 
 /// Reconciles gallery membership after native analysis has retired its stream.
 class LibraryExactAnalysisPublication extends ChangeNotifier {
   LibraryExactAnalysisPublication(
     this._analysis, {
+    required this._catalog,
+    required this.readPublishedRevision,
     required this.refresh,
     required this.canRefresh,
   }) {
@@ -15,6 +19,8 @@ class LibraryExactAnalysisPublication extends ChangeNotifier {
   }
 
   final LibraryExactAnalysisController _analysis;
+  final LibraryCatalog _catalog;
+  final BigInt? Function() readPublishedRevision;
   final Future<bool> Function() refresh;
   final bool Function() canRefresh;
   Timer? _retryTimer;
@@ -55,8 +61,8 @@ class LibraryExactAnalysisPublication extends ChangeNotifier {
     }
     _lastRunId = progress.runId;
     // A zero-read run can publish complete evidence retained by an interrupted
-    // process. Refresh after every retirement; the catalog owns error reporting
-    // and keeps newer user queries and viewport anchors during publication.
+    // process. Check every retirement against the catalog; a synchronization read
+    // may already have published that revision while the native stream retired.
     _pending = true;
     _hasFailure = false;
     if (!_refreshing) {
@@ -79,9 +85,32 @@ class LibraryExactAnalysisPublication extends ChangeNotifier {
           return;
         }
         _pending = false;
-        final applied = await refresh();
-        if (!_isDisposed) {
-          _hasFailure = !applied;
+        try {
+          final snapshot = await _catalog.load(
+            maxItems: 1,
+            query: const LibraryGalleryQuery(),
+          );
+          if (_isDisposed) {
+            return;
+          }
+          final publishedRevision = readPublishedRevision();
+          if (publishedRevision != null &&
+              publishedRevision >= snapshot.revision) {
+            _hasFailure = false;
+            continue;
+          }
+          if (!canRefresh()) {
+            _pending = true;
+            continue;
+          }
+          final applied = await refresh();
+          if (!_isDisposed) {
+            _hasFailure = !applied;
+          }
+        } on Object {
+          if (!_isDisposed) {
+            _hasFailure = true;
+          }
         }
       }
     } finally {

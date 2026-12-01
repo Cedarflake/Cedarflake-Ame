@@ -97,10 +97,18 @@ Within the inline budget, chronological and name-sorted snapshots select ordered
 and derive the timeline and encoded layout from that selection. Detail windows use indexed location reads
 against the same transaction. A validated catalog session may retain ordered membership for up to
 eight folded queries without metadata filters within a combined 64 MiB budget, keyed by the complete typed query,
-query identity and catalog revision. New revisions retire retained membership; late old readers
-cannot republish it. Similarity/group filters and semantic manifests retain their direct read path.
+query identity and catalog revision. Revisions normally retire retained membership. A classification
+transaction may preserve ordinary Library, Favorites and Album selections without organization
+queues only when the transaction starts at the cache's observed revision and commits a newer one.
+The known transaction may publish multiple classification changes atomically; those writes do not
+change the retained selections. Missing edges, other writers and
+classification-dependent queries invalidate membership; late readers cannot restore older entries.
+Every returned page, timeline and cursor uses its current read revision, and old cursors remain stale.
+Similarity/group filters and semantic manifests retain their direct read path.
 Each reuse reads dimensions and detail windows in the current transaction and rebuilds timeline
-geometry sums: preview dimension recovery does not advance the ordering revision. This replaces
+geometry sums: preview dimension recovery does not advance the ordering revision. Dense unfiltered
+Library selections reconcile dimensions in bounded active-source order; sparse and scoped selections
+retain bounded indexed lookups. Counts and selected identities must match the read snapshot. This replaces
 transaction-only membership lifetime to avoid repeating unchanged grouping on navigation; it does
 not reuse source state, previews or operation authority. Other sort modes and larger scopes retain
 their bounded query paths. Remove this derived cache to return to the original read path.

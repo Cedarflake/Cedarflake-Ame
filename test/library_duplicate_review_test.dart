@@ -4,6 +4,7 @@ import "package:cedarflake_ame/features/library/application/library_controller.d
 import "package:cedarflake_ame/features/library/application/library_duplicate_review.dart";
 import "package:cedarflake_ame/features/library/application/library_duplicate_review_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_exact_analysis_controller.dart";
+import "package:cedarflake_ame/features/library/application/library_workbench_controller.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_exact_duplicates.dart";
 import "package:cedarflake_ame/features/library/domain/library_duplicate_review.dart";
 import "package:cedarflake_ame/features/library/domain/library_exact_duplicates.dart";
@@ -191,6 +192,101 @@ void main() {
       await controller.ensureRange(2, 4);
       expect(service.memberCursors, [null, "boundary"]);
       expect(controller.members.decision.preferredLocationId, "one");
+    },
+  );
+
+  testWidgets(
+    "workspace visits retain exact groups while catalog publications revalidate them",
+    (tester) async {
+      tester.view.physicalSize = const Size(1100, 850);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final service = ReviewFixtureService();
+      final analysis = LibraryExactAnalysisController(_NoAnalysis());
+      final library = ReviewFixtureLibrary();
+      final container = ProviderContainer(
+        overrides: applicationTestOverrides([
+          libraryControllerProvider.overrideWith(() => library),
+          libraryDuplicateReviewProvider.overrideWithValue(service),
+          librarySimilarReviewProvider.overrideWithValue(
+            SimilarReviewFixture(),
+          ),
+          libraryExactAnalysisControllerProvider.overrideWithValue(analysis),
+        ]),
+      );
+      addTearDown(container.dispose);
+      addTearDown(analysis.dispose);
+      final navigation = container.read(
+        libraryWorkbenchControllerProvider.notifier,
+      );
+      navigation.select(LibraryWorkspace.duplicates);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: LocalizedTestApp(
+            home: Consumer(
+              builder: (context, ref, child) => Scaffold(
+                body: Visibility(
+                  visible:
+                      ref.watch(libraryWorkbenchControllerProvider) ==
+                      LibraryWorkspace.duplicates,
+                  maintainState: true,
+                  child: const LibraryDuplicatesPage(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(service.loads, 1);
+      expect(find.text("查看重复图片"), findsOneWidget);
+
+      final replacement = Completer<LibraryDuplicateReviewPage>();
+      service.pendingGroups = replacement;
+      for (final destination in [
+        LibraryWorkspace.gallery,
+        LibraryWorkspace.albums,
+      ]) {
+        navigation.select(destination);
+        await tester.pump();
+        navigation.select(LibraryWorkspace.duplicates);
+        await tester.pump();
+        expect(service.loads, 1);
+        expect(find.text("查看重复图片"), findsOneWidget);
+      }
+
+      service.pendingGroups = null;
+      await tester.tap(find.text("查看重复图片"));
+      await tester.pumpAndSettle();
+      expect(find.text("two.png"), findsOneWidget);
+      navigation.select(LibraryWorkspace.albums);
+      await tester.pumpAndSettle();
+      navigation.select(LibraryWorkspace.duplicates);
+      await tester.pumpAndSettle();
+      expect(service.loads, 2);
+      expect(find.text("查看重复图片"), findsOneWidget);
+      expect(find.text("two.png"), findsNothing);
+
+      service.pendingGroups = replacement;
+      navigation.select(LibraryWorkspace.albums);
+      await tester.pump();
+      library.publishCatalogRevision(BigInt.one);
+      await tester.pump();
+      expect(service.loads, 3);
+      navigation.select(LibraryWorkspace.duplicates);
+      await tester.pump();
+      expect(service.loads, 3);
+      expect(find.text("查看重复图片"), findsOneWidget);
+      service.pendingGroups = null;
+      replacement.complete(
+        const LibraryDuplicateReviewPage(groups: [], totalGroups: 0),
+      );
+      await tester.pumpAndSettle();
+      expect(service.loads, 3);
+      expect(find.text("查看重复图片"), findsNothing);
+      expect(tester.takeException(), isNull);
     },
   );
 

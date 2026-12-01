@@ -22,6 +22,15 @@ own this placement so later content does not require another sidebar animation.
 Published empty and no-result content remains visible during refreshes, with the same query heading
 until the next result publishes. Refresh feedback uses the delayed top loading line; the centered
 loading indicator is reserved for waiting without a published result.
+Primary navigation selects and shows its destination immediately. Query restoration follows in
+that destination, retaining matching content when available. A different pending collection shows
+its target heading and delayed loading feedback without borrowing the former collection's images
+or counts. Failure stays at the selected destination with the existing retry action. Later clicks
+take precedence over older navigation completions.
+The Albums landing is selected immediately, including while navigation admission is pending.
+Temporary query restoration suspends search input without changing its available appearance.
+Published counts, photos and the timeline enter together using the shared effects motion; a
+background refresh of the same visible result does not replay this entrance.
 Smoothly move and resize visible photos when sidebar or window dimensions change,
 including maximize/restore, while retaining the current browsing anchor.
 Keep the gallery's right edge, toolbar and time rail anchored to the window. Ordinary actions remain

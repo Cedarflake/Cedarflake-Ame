@@ -4,6 +4,8 @@ use crate::ports::IncrementalCatalogRepository;
 
 use super::*;
 
+mod projection_reuse;
+
 #[test]
 fn classification_publication_keeps_counts_and_pages_on_one_snapshot() {
     let (directory, mut catalog) = fixture();

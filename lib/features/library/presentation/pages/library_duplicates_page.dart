@@ -76,7 +76,8 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
     );
     ref.listenManual(libraryWorkbenchControllerProvider, (previous, next) {
       if (previous == LibraryWorkspace.duplicates &&
-          next != LibraryWorkspace.duplicates) {
+          next != LibraryWorkspace.duplicates &&
+          _workspace.hasMembers) {
         unawaited(_workspace.showView(_workspace.view));
       }
     });

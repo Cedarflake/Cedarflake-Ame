@@ -151,6 +151,11 @@ class ReviewFixtureLibrary extends LibraryController {
   @override
   LibraryState build() =>
       LibraryState(query: LibraryGalleryQuery(duplicateMode: duplicateMode));
+
+  void publishCatalogRevision(BigInt revision) {
+    state = state.copyWith(catalogRevision: revision);
+  }
+
   @override
   Stream<void> watchPreview(String locationId) => const Stream.empty();
   @override

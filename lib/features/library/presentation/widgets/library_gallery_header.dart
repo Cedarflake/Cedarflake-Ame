@@ -28,6 +28,8 @@ class LibraryGalleryHeader extends StatelessWidget {
     this.isReviewing = false,
     this.onToggleReview,
     required this.totalItems,
+    this.hasPublishedResults = true,
+    this.resultOpacity = const AlwaysStoppedAnimation(1),
     this.groupFilter = LibraryGalleryGroupFilter.unrestricted,
     this.mergedItems,
     required this.selectedCount,
@@ -57,6 +59,8 @@ class LibraryGalleryHeader extends StatelessWidget {
   final bool isReviewing;
   final VoidCallback? onToggleReview;
   final int totalItems;
+  final bool hasPublishedResults;
+  final Animation<double> resultOpacity;
   final LibraryGalleryGroupFilter groupFilter;
   final int? mergedItems;
   final int selectedCount;
@@ -188,7 +192,13 @@ class LibraryGalleryHeader extends StatelessWidget {
                     );
               return LibraryGalleryHeaderActions(
                 title: titleBlock,
-                summary: summary,
+                summary: Visibility(
+                  visible: hasPublishedResults,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: FadeTransition(opacity: resultOpacity, child: summary),
+                ),
                 primary: toolbar,
                 secondary: reviewToolbar,
               );

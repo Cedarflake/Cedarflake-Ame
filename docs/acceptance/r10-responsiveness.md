@@ -327,25 +327,81 @@ and the recorded measurement limitations retain their existing scope.
 
 ## Workspace query reuse — 2026-12-01
 
-Returning from an album previously reloaded the complete gallery timeline and layout manifest.
-The query reader now retains two projections within a combined 64 MiB estimated budget, admitting
-reuse only after a fresh first page matches the catalog, query and revision. Anchored reads and
-committed refreshes retain complete snapshot reads. Superseded query waiters settle immediately;
-physical completion remains tracked and cannot publish or clear a newer attempt.
+The real-library return from a selected album measured 1,575 ms from navigation dispatch to the
+first frame after query publication, including about 1,480 ms of query work. The earlier Dart
+projection cache in `3a9b3b6a` did not address this path: classification publications repeatedly
+invalidated its revision, and anchored returns still required full native grouping. That cache and
+its dedicated tests were removed. Its isolated read timings do not qualify workspace responsiveness.
 
-Six alternating gallery/favorites reads against the 63,173-image retained library measured full
-snapshot reads at 346–629 ms, median 465 ms, and retained-projection reads at 38–69 ms, median 53 ms.
-The gallery layout's primitive storage was 4,748,349 bytes. These measurements include native reads,
-bridge transfer and Dart projection construction, not input-to-first-frame latency; operating-system
-caches were not purged. The probe performed catalog reads without source-media mutation.
+The retained native selection now survives committed classification-only changes under
+[ADR 0014](../architecture/0014-query-wide-gallery-layout-manifest.md#deterministic-layout-snapshot).
+The real reproduction included both prediction publication and terminal failure reporting. In two
+observed intervals, a failure count increase coincided with cache invalidation while fingerprints
+and rules remained unchanged. Known classification transactions preserve ordinary gallery
+membership; smart-album queries and unknown revision gaps still invalidate. Current dimensions,
+detail rows, timeline geometry and cursor revisions are read from one current transaction.
 
-Sixty focused checks passed across query refresh, projection reuse, snapshot coherence, review
-transitions and browse-workspace coordination. They cover stale and late results, failure/retry,
-first-page freshness, anchor bypass, revision changes and bounded eviction. The Windows Debug build
-passed using the accepted Flutter framework revision `06f1c24345`. Native-window checks exercised
-Gallery → smart album → Gallery, Gallery → smart album → Duplicates → Gallery, and Settings → Gallery
-with the expected destination and contents restored. Existing presentation and motion were retained.
+Synchronization consumes revisions already covered by the current publication, and exact-analysis
+retirement checks the latest revision through a bounded one-row read before requesting another full
+refresh. Superseded query waiters settle immediately while their physical reads retain ownership.
+Explicit destination navigation keeps the first date row at the start through layout correction;
+user scrolling interrupts that position intent. Existing motion and browse restoration rules are retained.
 
-The viewport facade has 1,218 production lines and adds only three lifecycle/read connections.
-The projection cache, snapshot reader and refresh coordinator have 124, 116 and 186 production
-lines respectively, with no inline tests. Dedicated reuse and refresh tests have 450 and 310 lines.
+With 63,173 source images and 47,929 folded entries, the rebuilt Windows Debug client on Flutter
+framework `06f1c24345` measured these navigation-dispatch-to-first-frame intervals:
+
+| Path | Elapsed time |
+| --- | --- |
+| Selected album → Gallery | 422 ms; repeated at 393 ms |
+| Gallery → Albums → Duplicates → Gallery, final return | 525 ms |
+| Settings → Gallery | 64 ms |
+
+These measurements include query publication and the next rendered frame, not completion of every
+thumbnail decode. The operating-system cache was not purged. During the check, terminal classification
+failures increased from 7,679 to 7,680 while fingerprints and rules remained unchanged; no retained
+ordinary-gallery selection was invalidated. Native geometry refresh at that publication took 191 ms.
+The real window restored the expected collection, counts and first date row. Cold or genuinely changed
+queries still perform their normal reads; this check does not establish a universal latency bound.
+
+Focused regressions cover pure classification commits, terminal failures, rollback, missing revision
+edges, stale cursors, current dimensions, exact-fingerprint changes and late completions. The settings
+and recovery selection initially ran concurrently: 103 checks passed and three shared-runtime checks
+reported `classification_runtime_active`. All five runtime checks passed with the repository's
+required `--test-threads=1` setting. This was a local invocation error, not a product workaround.
+
+Primary navigation now publishes the selected workspace before search cleanup or query restoration.
+The live client showed the All images sidebar and heading before the album-return query completed,
+then restored the expected 63,173 / 47,929 counts and first date. Albums-to-Duplicates return retained
+the 12,571-group list without clearing its cards. A controlled page/provider check also covers a real
+catalog publication while the page is hidden: it revalidates while retaining the previous payload,
+then replaces that payload when the read completes. Member-page departure retains its prior behavior.
+
+Navigation checks cover immediate selection during review and search preparation, newer selections,
+failure/retry, album retirement, and a language change made while Settings becomes visible before an
+older query finishes. Query-changing controls wait for their destination context; the primary rail
+remains available. The latest 19 navigation checks pass, along with the retained synchronization and
+duplicate-window checks. Static analysis reports no issues.
+
+The final transition check found an intermediate Albums frame borrowing the gallery while
+navigation admission was pending. The landing now appears immediately. Search suspends input
+without a transient disabled appearance, and published count/photo/timeline content shares one
+effects entrance. The rebuilt client retained the search appearance during album restoration and
+showed the destination heading before its results, with no former collection count or timeline.
+The 21 focused navigation, first-entry and transition checks pass, including interrupted publication,
+retained child state and reduced motion. Same-result refresh does not restart the entrance.
+
+One gallery-refresh failure notification was observed in the earlier diagnostic client. The underlying
+error was not retained, so its cause remains unclassified. The clean rebuilt client and independently
+launched process did not reproduce it during the subsequent workspace checks. A separate confirmed
+feedback defect is covered: when a later successful query satisfies the pending revision, the old
+refresh-failure notice clears without an unnecessary retry. This does not establish the cause of the
+initial failure.
+
+The affected Dart refresh, exact-publication and synchronization owners have 186, 132 and 143
+production lines, with dedicated tests of 310, 438 and 336 lines. The browse-workspace owner has 234
+production lines and 419 dedicated-test lines; the 2,076-line screen connects its presentation to the
+existing shell and gallery. The result-transition owner has 62 production lines and 69 dedicated-test
+lines. The viewport facade returns to its prior 1,215 lines. Native
+cache, projection, geometry and snapshot owners have 202, 451, 90 and 426 production lines. The new
+cache and publication-reuse test modules have 173 and 240 lines. There are no new inline test bodies.
+Temporary timing instrumentation and the ineffective Dart cache are excluded from delivery.

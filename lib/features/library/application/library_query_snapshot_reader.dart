@@ -3,60 +3,28 @@ import "library_catalog.dart";
 import "library_foreground_reads.dart";
 import "ports/library_catalog.dart";
 import "../domain/library_query_snapshot.dart";
-import "../domain/library_state.dart";
-import "library_query_projection_cache.dart";
 
 class LibraryQuerySnapshotReader {
-  LibraryQuerySnapshotReader(this._catalog);
+  const LibraryQuerySnapshotReader(this._catalog);
 
   final LibraryCatalog _catalog;
-  final _projections = LibraryQueryProjectionCache();
-  bool _disposed = false;
-
-  void retain(LibraryState state) {
-    if (!_disposed) _projections.retainState(state);
-  }
-
-  void dispose() {
-    _disposed = true;
-    _projections.clear();
-  }
 
   Future<LibraryQuerySnapshot?> loadCurrent({
     required LibraryGalleryQuery query,
     required LibraryQueryAnchor? anchor,
     required bool Function() canPublish,
     BigInt? minimumRevision,
-    bool reuseProjection = false,
   }) async {
     if (!canPublish()) {
       return null;
     }
     try {
-      if (reuseProjection && anchor == null) {
-        final projection = _projections.find(query);
-        if (projection != null &&
-            (minimumRevision == null ||
-                projection.timeline.revision >= minimumRevision)) {
-          final page = await libraryForegroundReads.run(
-            () => _catalog.load(maxItems: libraryCatalogWindow, query: query),
-          );
-          if (!canPublish()) return null;
-          final reused = projection.withCurrentPage(page);
-          if (reused != null) {
-            if (!_disposed) _projections.retainSnapshot(query, reused);
-            return reused;
-          }
-        }
-      }
-      final result = await _load(
+      final result = await load(
         query: query,
         anchor: anchor,
         minimumRevision: minimumRevision,
       );
-      if (!canPublish()) return null;
-      if (!_disposed) _projections.retainSnapshot(query, result);
-      return result;
+      return canPublish() ? result : null;
     } on Object {
       if (!canPublish()) {
         return null;
@@ -66,20 +34,6 @@ class LibraryQuerySnapshotReader {
   }
 
   Future<LibraryQuerySnapshot> load({
-    required LibraryGalleryQuery query,
-    LibraryQueryAnchor? anchor,
-    BigInt? minimumRevision,
-  }) async {
-    final result = await _load(
-      query: query,
-      anchor: anchor,
-      minimumRevision: minimumRevision,
-    );
-    if (!_disposed) _projections.retainSnapshot(query, result);
-    return result;
-  }
-
-  Future<LibraryQuerySnapshot> _load({
     required LibraryGalleryQuery query,
     LibraryQueryAnchor? anchor,
     BigInt? minimumRevision,

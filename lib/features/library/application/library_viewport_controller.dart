@@ -97,7 +97,6 @@ class LibraryViewportController {
       return;
     }
     _isDisposed = true;
-    _querySnapshots.dispose();
     _queryTransition.retire();
     _queryRefresh.dispose();
     queryProjections.dispose();
@@ -319,7 +318,6 @@ class LibraryViewportController {
     }
     _supersedeQueryWindowRequests();
     final priorGeneration = _publicationGeneration;
-    _querySnapshots.retain(_state);
     final requestGeneration = ++_publicationGeneration;
     final transition = _queryTransition.begin(
       generation: requestGeneration,
@@ -344,7 +342,6 @@ class LibraryViewportController {
     try {
       final result = await _querySnapshots.loadCurrent(
         query: normalized,
-        reuseProjection: true,
         anchor: anchorLocationId == null
             ? null
             : LibraryQueryAnchor(

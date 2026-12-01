@@ -13,7 +13,9 @@ use crate::ports::classification_source::{
     ClassificationSourcePreparation, ClassificationSourceRepository,
 };
 
-use super::super::super::{SqliteCatalog, database_error, exact_duplicates, sqlite_integer};
+use super::super::super::{
+    SqliteCatalog, database_error, exact_duplicates, load_catalog_revision, sqlite_integer,
+};
 use super::{completion, invalid, leases, sources};
 
 impl ClassificationSourceRepository for SqliteCatalog {
@@ -38,13 +40,18 @@ impl ClassificationSourceRepository for SqliteCatalog {
             return Ok(ClassificationSourcePreparation::Superseded);
         };
         if exact_duplicates::gallery_publication::publish_verified_source(&transaction, source)? {
+            let previous_revision = load_catalog_revision(&transaction)?;
             if !completion::verified(&transaction, lease)? {
                 return Err(invalid());
             }
             if cancelled.load(Ordering::Acquire) {
                 return Ok(ClassificationSourcePreparation::Superseded);
             }
+            let revision = load_catalog_revision(&transaction)?;
             transaction.commit().map_err(database_error)?;
+            self.session
+                .gallery_projections
+                .classification_committed(previous_revision, revision);
             return Ok(ClassificationSourcePreparation::Completed);
         }
         transaction.commit().map_err(database_error)?;
@@ -101,15 +108,21 @@ impl ClassificationSourceRepository for SqliteCatalog {
         if result == exact_duplicates::publication::FingerprintPublication::Superseded {
             return Ok(false);
         }
-        if !exact_duplicates::gallery_publication::publish_verified_source(&transaction, source)?
-            || !completion::verified(&transaction, lease)?
-        {
+        if !exact_duplicates::gallery_publication::publish_verified_source(&transaction, source)? {
+            return Err(invalid());
+        }
+        let previous_revision = load_catalog_revision(&transaction)?;
+        if !completion::verified(&transaction, lease)? {
             return Err(invalid());
         }
         if cancelled.load(Ordering::Acquire) {
             return Ok(false);
         }
+        let revision = load_catalog_revision(&transaction)?;
         transaction.commit().map_err(database_error)?;
+        self.session
+            .gallery_projections
+            .classification_committed(previous_revision, revision);
         Ok(true)
     }
 }

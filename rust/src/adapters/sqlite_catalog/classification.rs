@@ -78,8 +78,14 @@ impl ClassificationRepository for SqliteCatalog {
         refinement: Option<&Taxonomy>,
     ) -> Result<(), ScanError> {
         let transaction = self.begin_user_interactive_write()?;
+        let previous_revision = super::load_catalog_revision(&transaction)?;
         predictions::begin(&transaction, run, refinement)?;
-        transaction.commit().map_err(database_error)
+        let revision = super::load_catalog_revision(&transaction)?;
+        transaction.commit().map_err(database_error)?;
+        self.session
+            .gallery_projections
+            .classification_committed(previous_revision, revision);
+        Ok(())
     }
 
     fn publish_classification_prediction(
@@ -89,8 +95,13 @@ impl ClassificationRepository for SqliteCatalog {
     ) -> Result<bool, ScanError> {
         validate_selections(std::slice::from_ref(source))?;
         let transaction = self.begin_user_interactive_write()?;
+        let previous_revision = super::load_catalog_revision(&transaction)?;
         let published = predictions::publish(&transaction, source, evidence)?;
+        let revision = super::load_catalog_revision(&transaction)?;
         transaction.commit().map_err(database_error)?;
+        self.session
+            .gallery_projections
+            .classification_committed(previous_revision, revision);
         Ok(published)
     }
 

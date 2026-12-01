@@ -62,7 +62,10 @@ shared principles; the roadmap owns current delivery order and acceptance status
   snapshots. It derives navigation and geometry from that selection and loads bounded detail windows
   through the existing location index. `gallery_projection_cache.rs` owns session-local membership
   reuse under ADR 0014's complete query/revision keys, byte and entry budgets. It never holds its
-  mutex across SQL. New revisions retire entries and late readers cannot reinsert old membership.
+  mutex across SQL. Committed classification edges follow ADR 0014's narrowly scoped retention;
+  unknown revisions retire entries and late readers cannot reinsert old membership.
+  `gallery_read_projection/geometry.rs` reconciles current dimensions in the same read snapshot,
+  choosing bounded source-order reads for dense whole-library selections and indexed reads otherwise.
   Semantic candidate scans may borrow that same query/revision membership, then read current
   source generations and compatible published fingerprints in their own snapshot. Ranked Library
   result reads may omit repeated folding only when every requested member is in that selection;

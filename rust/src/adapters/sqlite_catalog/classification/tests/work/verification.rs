@@ -1,10 +1,13 @@
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::application::classification_verification::verify;
 use crate::domain::exact_duplicates::{ContentFingerprint, FingerprintCandidate};
+use crate::domain::{GalleryDuplicateMode, GalleryQuery};
+use crate::ports::GalleryQueryRepository;
 use crate::ports::exact_duplicates::{ExactContentReader, FingerprintReadLease};
 
 use super::*;
@@ -113,6 +116,133 @@ fn claim_source(
         .claim_classification_work(session, 10)
         .unwrap()
         .unwrap()
+}
+
+fn restore_cached_prediction(catalog: &mut SqliteCatalog) -> ClassificationRecordId {
+    super::verify(catalog, "a", 'a');
+    let (run, session) = start(catalog);
+    predict(catalog, &run, "a", "cached-drawing", "drawing");
+    let replacement_model = ModelCompatibility::new(
+        ClassificationRevision::from_bytes([4; 32]),
+        ClassificationRevision::from_bytes([5; 32]),
+        ClassificationRevision::from_bytes([6; 32]),
+        2,
+    )
+    .unwrap();
+    for (run_id, model) in [
+        ("other-model", replacement_model),
+        ("restored-model", run.model()),
+    ] {
+        let replacement =
+            ClassificationRun::new(id(run_id), model, run.primary_rules(), None).unwrap();
+        catalog
+            .begin_classification_run(&replacement, None)
+            .unwrap();
+        change(
+            catalog,
+            ClassificationDispatchCommand::ReplaceRun {
+                run_id: replacement.id().clone(),
+            },
+        );
+    }
+    session
+}
+
+#[test]
+fn cached_prediction_republication_keeps_already_published_exact_membership() {
+    let (directory, mut catalog) = fixture();
+    let session = restore_cached_prediction(&mut catalog);
+    let work = claim_source(&mut catalog, &session);
+    let query = GalleryQuery {
+        duplicate_mode: GalleryDuplicateMode::Merged,
+        ..Default::default()
+    };
+    let previous = catalog
+        .load_query_snapshot(1, &query, "library", None)
+        .unwrap();
+    let revision = previous.snapshot.revision;
+    let projections = Arc::clone(&catalog.session.gallery_projections);
+    let retained = projections.membership(&query, revision).unwrap();
+    let reader = Reader::new(&directory, ReadEffect::None);
+
+    assert_eq!(
+        verify(&mut catalog, &reader, &work, 20, &AtomicBool::new(false)).unwrap(),
+        ClassificationVerificationResult::Completed,
+    );
+
+    assert_eq!(reader.reads.get(), 0);
+    assert_eq!(
+        scalar(&catalog, "SELECT revision FROM catalog_state"),
+        revision as i64 + 1
+    );
+    assert_eq!(
+        scalar(&catalog, "SELECT COUNT(*) FROM classification_predictions"),
+        1
+    );
+    assert!(Arc::ptr_eq(
+        &projections.membership(&query, revision + 1).unwrap(),
+        &retained,
+    ));
+    let current = catalog
+        .load_query_snapshot(1, &query, "library", None)
+        .unwrap();
+    assert_eq!(current.snapshot.revision, revision + 1);
+    assert_eq!(current.timeline.revision, revision + 1);
+    assert_eq!(current.timeline.total_items, 3);
+}
+
+#[test]
+fn cached_prediction_republication_cannot_reuse_membership_across_a_new_fingerprint() {
+    let (directory, mut catalog) = fixture();
+    let session = restore_cached_prediction(&mut catalog);
+    request(
+        &mut catalog,
+        &session,
+        &["c"],
+        ClassificationWorkPriority::Requested,
+    );
+    let work = catalog
+        .claim_classification_work(&session, 10)
+        .unwrap()
+        .unwrap();
+    let query = GalleryQuery {
+        duplicate_mode: GalleryDuplicateMode::Merged,
+        ..Default::default()
+    };
+    let previous = catalog
+        .load_query_snapshot(1, &query, "library", None)
+        .unwrap();
+    let revision = previous.snapshot.revision;
+    let projections = Arc::clone(&catalog.session.gallery_projections);
+    let retained = projections.membership(&query, revision).unwrap();
+    let reader = Reader::new(&directory, ReadEffect::None);
+
+    assert_eq!(
+        verify(&mut catalog, &reader, &work, 20, &AtomicBool::new(false)).unwrap(),
+        ClassificationVerificationResult::Completed,
+    );
+
+    assert_eq!(reader.reads.get(), 1);
+    assert_eq!(
+        scalar(&catalog, "SELECT revision FROM catalog_state"),
+        revision as i64 + 2
+    );
+    assert_eq!(
+        scalar(&catalog, "SELECT COUNT(*) FROM classification_predictions"),
+        1
+    );
+    assert!(projections.membership(&query, revision).is_none());
+    assert!(projections.membership(&query, revision + 2).is_none());
+    let current = catalog
+        .load_query_snapshot(1, &query, "library", None)
+        .unwrap();
+    assert_eq!(previous.timeline.total_items, 3);
+    assert_eq!(current.timeline.total_items, 2);
+    assert_eq!(current.snapshot.revision, revision + 2);
+    assert!(!Arc::ptr_eq(
+        &projections.membership(&query, revision + 2).unwrap(),
+        &retained,
+    ));
 }
 
 #[test]
