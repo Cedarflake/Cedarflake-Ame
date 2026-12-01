@@ -448,3 +448,16 @@ files were changed, and no additional pixel cache or original-image prefetch was
 
 The thumbnail-registration, viewer-image and image-reveal owners have 329, 305 and 177 production
 lines; the existing viewer-image suite has 758 dedicated-test lines and no inline tests.
+
+## Repeated time-navigation admission — 2026-12-02
+
+The branch's hosted Flutter check exposed a request-sharing regression: a second jump to the same
+time target retired the first query waiter before the time-navigation owner reused its catalog read.
+Matching pending and active targets now share the explicit query completion, including passive-demand
+promotion. Different targets and query replacement retain their supersession behavior.
+
+All 66 checks in the existing controller and time-navigation suites pass, including the unchanged
+successful-result expectation from CI and a queued duplicate added to that same scenario. The
+navigation owner and viewport have 325 and 1,218 production lines; their existing suites have 270
+and 3,587 dedicated-test lines, with no inline tests. The same CI run's Clippy failure was an
+unnecessary cast of an already-`u64` layout bound; the cast was removed without changing the bound.

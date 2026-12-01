@@ -210,6 +210,7 @@ class _NavigationHost {
       isBlocked: () => isBlocked,
       isCompatible: (request) => request.timeline.queryId == queryId,
       load: _load,
+      runExplicit: (completion) => completion,
       onVisibleRangeLoading: (_) =>
           visibleLoading.add(requests.hasVisibleRangeLoading),
       onTimeAnchorLoadingReleased: () {

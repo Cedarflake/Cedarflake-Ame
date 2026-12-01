@@ -24,6 +24,7 @@ class LibraryTimeNavigationRequest {
   int get currentItemOffset =>
       _resolution?.targetItemOffset ?? globalItemOffset;
   final _completion = Completer<bool>();
+  Future<bool>? _explicitCompletion;
 }
 
 class LibraryTimeNavigationRequests {
@@ -32,6 +33,7 @@ class LibraryTimeNavigationRequests {
     required this._isBlocked,
     required this._isCompatible,
     required this._load,
+    required this._runExplicit,
     required this._onVisibleRangeLoading,
     required this._onTimeAnchorLoadingReleased,
   }) : _hostCannotPublish = cannotPublish;
@@ -40,6 +42,7 @@ class LibraryTimeNavigationRequests {
   final bool Function() _isBlocked;
   final bool Function(LibraryTimeNavigationRequest) _isCompatible;
   final Future<bool> Function(LibraryTimeNavigationRequest) _load;
+  final Future<bool> Function(Future<bool>) _runExplicit;
   final void Function(bool) _onVisibleRangeLoading;
   final void Function() _onTimeAnchorLoadingReleased;
   LibraryTimeNavigationRequest? _pending;
@@ -86,7 +89,7 @@ class LibraryTimeNavigationRequests {
         _visibleRangeOwner = pending;
         _setVisibleRangeLoading(pending, needsVisibleRangeLoading);
       }
-      return pending._completion.future;
+      return _completionFor(pending, ownsVisibleRange);
     }
     final active = _active;
     if (active != null &&
@@ -96,7 +99,7 @@ class LibraryTimeNavigationRequests {
         _visibleRangeOwner = active;
         _setVisibleRangeLoading(active, needsVisibleRangeLoading);
       }
-      return active._completion.future;
+      return _completionFor(active, ownsVisibleRange);
     }
     final request = LibraryTimeNavigationRequest._(
       generation: ++_generation,
@@ -112,7 +115,17 @@ class LibraryTimeNavigationRequests {
     }
     _settle(pending, false);
     _scheduleDrain();
-    return request._completion.future;
+    return _completionFor(request, ownsVisibleRange);
+  }
+
+  Future<bool> _completionFor(
+    LibraryTimeNavigationRequest request,
+    bool ownsVisibleRange,
+  ) {
+    if (!ownsVisibleRange) return request._completion.future;
+    return request._explicitCompletion ??= _runExplicit(
+      request._completion.future,
+    );
   }
 
   bool accepts(LibraryTimeNavigationRequest request) =>

@@ -57,6 +57,8 @@ existing decoded cache, with no additional pixel store or source read.
   Exclusion undo retains its operation identity independently of the currently open group.
 - `library_time_navigation_requests.dart` owns pending/active target reuse, latest navigation
   intent, explicit visible-range ownership, blocked retry and operation-matched loading release.
+  Matching explicit targets share query admission and completion as well as the catalog read;
+  promotion of passive demand admits explicit intent once through the viewport.
   The viewport retains query compatibility, publication generation, query-transition authority,
   catalog reads and immutable page projection. A result needs both current publication authority
   and acceptance by the navigation owner; those generations are not interchangeable. Query

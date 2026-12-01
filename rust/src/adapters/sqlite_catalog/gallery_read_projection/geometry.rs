@@ -26,7 +26,7 @@ pub(super) fn refresh(
     if !covers_library
         || items.len() < 1024
         || source_items > items.len() as u64 * 2
-        || source_items > MAX_INLINE_LAYOUT_ITEMS as u64
+        || source_items > MAX_INLINE_LAYOUT_ITEMS
     {
         for chunk in items.chunks_mut(MAX_LAYOUT_MANIFEST_CHUNK_ITEMS as usize) {
             super::super::gallery_layout_manifest::refresh_dimensions(transaction, chunk)?;
