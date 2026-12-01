@@ -22,6 +22,18 @@ own this placement so later content does not require another sidebar animation.
 Published empty and no-result content remains visible during refreshes, with the same query heading
 until the next result publishes. Refresh feedback uses the delayed top loading line; the centered
 loading indicator is reserved for waiting without a published result.
+Primary navigation selects and shows its destination immediately. Query restoration follows in
+that destination, retaining matching content when available. The departing result finishes a short
+noninteractive fade before its single mounted gallery adopts the latest destination. A different
+pending collection then shows its target heading and delayed loading feedback. Failure stays at
+the selected destination with the existing retry action. Later clicks
+take precedence over older navigation completions.
+The Albums landing is selected immediately, including while navigation admission is pending.
+Temporary query restoration suspends search input without changing its available appearance.
+Published counts, photos and the timeline leave and enter together using the shared effects motion.
+The outgoing result is released after its exit, even if the new query is still pending; only the
+latest publication enters. A background refresh of the same visible result does not replay this
+transition. Reduced motion and a hidden workspace release the departing presentation immediately.
 Smoothly move and resize visible photos when sidebar or window dimensions change,
 including maximize/restore, while retaining the current browsing anchor.
 Keep the gallery's right edge, toolbar and time rail anchored to the window. Ordinary actions remain
@@ -104,6 +116,9 @@ queries existing results. `已忽略` combines exact and similar
 groups with kind labels; similar groups there use the broad degree so choices remain reachable.
 Use `重复图片查找` for the exact list and the selected view name for the other headings. Reserve the
 group-count line during loading; omit a separate scope, description or analysis-status block.
+Returning from members or switching between the exact and similar lists keeps the destination's
+loaded groups visible while revalidating. Changing the ignored scope or similarity degree retires
+the previous scope; initial loading and failed-read retry retain their existing feedback.
 
 Member pages omit the degree menu; viewer and comparison pages omit workspace navigation. The member heading uses the initial
 representative filename, with the complete filename available through its tooltip. `对比图片` and

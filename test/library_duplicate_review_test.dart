@@ -4,9 +4,11 @@ import "package:cedarflake_ame/features/library/application/library_controller.d
 import "package:cedarflake_ame/features/library/application/library_duplicate_review.dart";
 import "package:cedarflake_ame/features/library/application/library_duplicate_review_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_exact_analysis_controller.dart";
+import "package:cedarflake_ame/features/library/application/library_workbench_controller.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_exact_duplicates.dart";
 import "package:cedarflake_ame/features/library/domain/library_duplicate_review.dart";
 import "package:cedarflake_ame/features/library/domain/library_exact_duplicates.dart";
+import "package:cedarflake_ame/features/library/presentation/coordination/library_duplicate_workspace.dart";
 import "package:cedarflake_ame/features/library/presentation/pages/library_duplicates_page.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_image_viewer.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_viewer_fade.dart";
@@ -22,6 +24,83 @@ import "support/localized_test_app.dart";
 import "support/similar_review_fixtures.dart";
 
 void main() {
+  for (final fromMembers in [true, false]) {
+    test(
+      "returning from ${fromMembers ? 'members' : 'similar groups'} retains exact groups until revalidation completes",
+      () async {
+        final service = ReviewFixtureService();
+        final workspace = LibraryDuplicateWorkspace(
+          exact: LibraryDuplicateReviewController(service),
+          similar: LibrarySimilarReviewController(SimilarReviewFixture()),
+        );
+        addTearDown(workspace.dispose);
+        await workspace.showView(LibraryDuplicateView.exact);
+        final published = workspace.exact.groupWindow.itemAt(0);
+        if (fromMembers) {
+          await workspace.openGroup(workspace.groupAt(0)!);
+          workspace.toggleComparison(reviewAsset("one"));
+          await workspace.catalogChanged();
+        } else {
+          await workspace.showView(LibraryDuplicateView.similar);
+        }
+
+        service.pendingGroups = Completer();
+        final returning = workspace.showView(LibraryDuplicateView.exact);
+        await Future<void>.delayed(Duration.zero);
+        expect(service.loads, 2);
+        expect(workspace.hasMembers, isFalse);
+        expect(workspace.comparison, isEmpty);
+        expect(workspace.hasLoadedContent, isTrue);
+        expect(workspace.loading, isFalse);
+        expect(workspace.exact.groupWindow.itemAt(0), same(published));
+
+        service.pendingGroups!.complete(
+          const LibraryDuplicateReviewPage(groups: [], totalGroups: 0),
+        );
+        await returning;
+        expect(workspace.groupCount, 0);
+        expect(workspace.hasLoadedContent, isFalse);
+        expect(workspace.loadFailed, isFalse);
+      },
+    );
+  }
+
+  test(
+    "explicit group refresh clears retained results and retries failed revalidation",
+    () async {
+      final service = ReviewFixtureService();
+      final workspace = LibraryDuplicateWorkspace(
+        exact: LibraryDuplicateReviewController(service),
+        similar: LibrarySimilarReviewController(SimilarReviewFixture()),
+      );
+      addTearDown(workspace.dispose);
+      await workspace.showView(LibraryDuplicateView.exact);
+      await workspace.openGroup(workspace.groupAt(0)!);
+
+      service.pendingGroups = Completer();
+      final returning = workspace.showView(LibraryDuplicateView.exact);
+      await Future<void>.delayed(Duration.zero);
+      service.pendingGroups!.completeError(StateError("review unavailable"));
+      await returning;
+      expect(workspace.hasLoadedContent, isTrue);
+      expect(workspace.loadFailed, isTrue);
+
+      service.pendingGroups = Completer();
+      final retry = workspace.refresh();
+      expect(workspace.hasLoadedContent, isFalse);
+      expect(workspace.loading, isTrue);
+      expect(workspace.loadFailed, isFalse);
+      service.pendingGroups!.complete(
+        LibraryDuplicateReviewPage(groups: [service.entry], totalGroups: 1),
+      );
+      await retry;
+      expect(workspace.groupCount, 1);
+      expect(workspace.hasLoadedContent, isTrue);
+      expect(workspace.loading, isFalse);
+      expect(workspace.loadFailed, isFalse);
+    },
+  );
+
   test(
     "group viewport forwards a distant position to the review service",
     () async {
@@ -191,6 +270,101 @@ void main() {
       await controller.ensureRange(2, 4);
       expect(service.memberCursors, [null, "boundary"]);
       expect(controller.members.decision.preferredLocationId, "one");
+    },
+  );
+
+  testWidgets(
+    "workspace visits retain exact groups while catalog publications revalidate them",
+    (tester) async {
+      tester.view.physicalSize = const Size(1100, 850);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final service = ReviewFixtureService();
+      final analysis = LibraryExactAnalysisController(_NoAnalysis());
+      final library = ReviewFixtureLibrary();
+      final container = ProviderContainer(
+        overrides: applicationTestOverrides([
+          libraryControllerProvider.overrideWith(() => library),
+          libraryDuplicateReviewProvider.overrideWithValue(service),
+          librarySimilarReviewProvider.overrideWithValue(
+            SimilarReviewFixture(),
+          ),
+          libraryExactAnalysisControllerProvider.overrideWithValue(analysis),
+        ]),
+      );
+      addTearDown(container.dispose);
+      addTearDown(analysis.dispose);
+      final navigation = container.read(
+        libraryWorkbenchControllerProvider.notifier,
+      );
+      navigation.select(LibraryWorkspace.duplicates);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: LocalizedTestApp(
+            home: Consumer(
+              builder: (context, ref, child) => Scaffold(
+                body: Visibility(
+                  visible:
+                      ref.watch(libraryWorkbenchControllerProvider) ==
+                      LibraryWorkspace.duplicates,
+                  maintainState: true,
+                  child: const LibraryDuplicatesPage(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(service.loads, 1);
+      expect(find.text("查看重复图片"), findsOneWidget);
+
+      final replacement = Completer<LibraryDuplicateReviewPage>();
+      service.pendingGroups = replacement;
+      for (final destination in [
+        LibraryWorkspace.gallery,
+        LibraryWorkspace.albums,
+      ]) {
+        navigation.select(destination);
+        await tester.pump();
+        navigation.select(LibraryWorkspace.duplicates);
+        await tester.pump();
+        expect(service.loads, 1);
+        expect(find.text("查看重复图片"), findsOneWidget);
+      }
+
+      service.pendingGroups = null;
+      await tester.tap(find.text("查看重复图片"));
+      await tester.pumpAndSettle();
+      expect(find.text("two.png"), findsOneWidget);
+      navigation.select(LibraryWorkspace.albums);
+      await tester.pumpAndSettle();
+      navigation.select(LibraryWorkspace.duplicates);
+      await tester.pumpAndSettle();
+      expect(service.loads, 2);
+      expect(find.text("查看重复图片"), findsOneWidget);
+      expect(find.text("two.png"), findsNothing);
+
+      service.pendingGroups = replacement;
+      navigation.select(LibraryWorkspace.albums);
+      await tester.pump();
+      library.publishCatalogRevision(BigInt.one);
+      await tester.pump();
+      expect(service.loads, 3);
+      navigation.select(LibraryWorkspace.duplicates);
+      await tester.pump();
+      expect(service.loads, 3);
+      expect(find.text("查看重复图片"), findsOneWidget);
+      service.pendingGroups = null;
+      replacement.complete(
+        const LibraryDuplicateReviewPage(groups: [], totalGroups: 0),
+      );
+      await tester.pumpAndSettle();
+      expect(service.loads, 3);
+      expect(find.text("查看重复图片"), findsNothing);
+      expect(tester.takeException(), isNull);
     },
   );
 

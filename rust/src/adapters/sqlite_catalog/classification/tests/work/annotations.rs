@@ -1,6 +1,10 @@
-use crate::ports::classification_selection::ClassificationSelectionReader;
+use std::sync::Arc;
 
+use crate::domain::classification_review::ClassificationReviewFilter;
 use crate::domain::classification_selection::ClassificationReviewReason;
+use crate::domain::{GalleryCollection, GalleryDuplicateMode, GalleryQuery};
+use crate::ports::GalleryQueryRepository;
+use crate::ports::classification_selection::ClassificationSelectionReader;
 
 use super::*;
 
@@ -36,6 +40,26 @@ fn terminal_failure_and_retry_publish_coherent_card_status() {
     let current_revision =
         |catalog: &SqliteCatalog| scalar(catalog, "SELECT revision FROM catalog_state") as u64;
     let revision = current_revision(&catalog);
+    let library = GalleryQuery {
+        duplicate_mode: GalleryDuplicateMode::Merged,
+        ..Default::default()
+    };
+    let smart = GalleryQuery {
+        collection: GalleryCollection::SmartAlbum {
+            category_id: None,
+            review: ClassificationReviewFilter::Pending,
+        },
+        ..library.clone()
+    };
+    let first = catalog
+        .load_query_snapshot(1, &library, "library", None)
+        .unwrap();
+    catalog
+        .load_query_snapshot(1, &smart, "pending", None)
+        .unwrap();
+    let cache = Arc::clone(&catalog.session.gallery_projections);
+    let library_membership = cache.membership(&library, revision).unwrap();
+    let smart_membership = cache.membership(&smart, revision).unwrap();
     for (attempt, now) in [10, 5_010, 35_010].into_iter().enumerate() {
         let claim = catalog
             .claim_classification_work(&session, now)
@@ -51,12 +75,32 @@ fn terminal_failure_and_retry_publish_coherent_card_status() {
                 },
             )
             .unwrap();
-        assert_eq!(
-            current_revision(&catalog),
-            revision + u64::from(attempt == 2)
-        );
+        let published = revision + u64::from(attempt == 2);
+        assert_eq!(current_revision(&catalog), published);
+        assert!(Arc::ptr_eq(
+            &cache.membership(&library, published).unwrap(),
+            &library_membership,
+        ));
+        if attempt == 2 {
+            assert!(cache.membership(&smart, published).is_none());
+        } else {
+            assert!(Arc::ptr_eq(
+                &cache.membership(&smart, published).unwrap(),
+                &smart_membership,
+            ));
+        }
     }
     let revision = current_revision(&catalog);
+    let refreshed = catalog
+        .load_query_snapshot(1, &library, "library", None)
+        .unwrap();
+    assert_eq!(refreshed.snapshot.revision, revision);
+    assert_eq!(refreshed.timeline.revision, revision);
+    assert_eq!(refreshed.timeline.total_items, first.timeline.total_items);
+    assert_eq!(
+        refreshed.snapshot.assets[0].location_id,
+        first.snapshot.assets[0].location_id,
+    );
     let targets = [selected(&catalog, "a"), selected(&catalog, "c")];
     let failed = catalog
         .classification_annotations(revision, &targets)

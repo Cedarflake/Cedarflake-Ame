@@ -39,7 +39,16 @@ another's pages or private widgets. The choice result distinguishes cancellation
 album. Feedback watches the existing calling `WidgetRef`, preserving precedence, confirmation,
 retry and dismissal authority. The workbench retains visited page owners. Duplicates resets nested
 navigation and temporary comparison selection when leaving its primary destination; ordinary viewer
-or comparison return retains the parent group and scroll position.
+or comparison return retains the parent group and scroll position. Leaving an already visible group
+list keeps its loaded window; catalog publication and analysis completion own revalidation.
+`LibraryBrowseWorkspaces` separates immediate primary selection from serial browse restoration.
+Its two saved query contexts and pending presentation use the shared viewport; the pending
+presentation cannot publish catalog state. Search cleanup and review retirement finish before the
+next browse query, while obsolete completion cannot change the selected destination.
+`LibraryWorkspaceResultTransition` owns one opacity animation for the published count, photo wall
+and timeline. It uses `AmeMotion.effects` and framework `FadeTransition`, retains the existing child
+tree, and resets only for a destination or unpublished-result transition. Reduced motion settles
+immediately. It owns no query, catalog cache or navigation authority.
 
 ## Presentation and application owners
 

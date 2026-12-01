@@ -1,6 +1,7 @@
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -13,6 +14,8 @@ use crate::application::classification_residency::{
 use crate::application::classification_screening::ScreeningClassifier;
 use crate::domain::classification::{ClassificationContent, Embedding, ImageFeature, TextFeature};
 use crate::domain::exact_duplicates::FingerprintCandidate;
+use crate::domain::{GalleryDuplicateMode, GalleryQuery};
+use crate::ports::GalleryQueryRepository;
 use crate::ports::classification_analysis::{ClassificationImageLease, ClassificationImageReader};
 use crate::ports::classification_encoder::{
     ClassificationEncoder, ClassificationEncoderFactory, ClassificationEncoderKind,
@@ -444,6 +447,16 @@ fn failed_checkpoint_rolls_back_prediction_and_retry_reuses_the_feature() {
     let (directory, mut catalog) = fixture();
     let (run, session) = start(&mut catalog);
     let lease = claimed(&mut catalog, &session);
+    let query = GalleryQuery {
+        duplicate_mode: GalleryDuplicateMode::Merged,
+        ..Default::default()
+    };
+    let previous = catalog
+        .load_query_snapshot(1, &query, "library", None)
+        .unwrap();
+    let revision = previous.snapshot.revision;
+    let projections = Arc::clone(&catalog.session.gallery_projections);
+    let retained = projections.membership(&query, revision).unwrap();
     catalog.connection.execute_batch(
         "CREATE TEMP TRIGGER reject_content_completion BEFORE UPDATE OF phase ON classification_work_items
          WHEN NEW.kind = 'content' AND NEW.phase = 'done' BEGIN SELECT RAISE(ABORT, 'checkpoint fixture'); END;",
@@ -473,6 +486,15 @@ fn failed_checkpoint_rolls_back_prediction_and_retry_reuses_the_feature() {
         scalar(&catalog, "SELECT count(*) FROM classification_predictions"),
         0
     );
+    assert_eq!(
+        scalar(&catalog, "SELECT revision FROM catalog_state"),
+        revision as i64
+    );
+    assert!(Arc::ptr_eq(
+        &projections.membership(&query, revision).unwrap(),
+        &retained,
+    ));
+    assert!(projections.membership(&query, revision + 1).is_none());
     assert_eq!(cache.feature_cache_stats().unwrap().entries, 1);
     catalog
         .connection
@@ -495,6 +517,20 @@ fn failed_checkpoint_rolls_back_prediction_and_retry_reuses_the_feature() {
     );
     assert_eq!(observed.inferences.get(), 1);
     assert_eq!(*observed.completed_at_release.borrow(), vec![0, 1]);
+    assert!(Arc::ptr_eq(
+        &projections.membership(&query, revision + 1).unwrap(),
+        &retained,
+    ));
+    let current = catalog
+        .load_query_snapshot(1, &query, "library", None)
+        .unwrap();
+    assert_eq!(current.snapshot.revision, revision + 1);
+    assert_eq!(current.timeline.revision, revision + 1);
+    assert_eq!(current.timeline.total_items, previous.timeline.total_items);
+    assert_eq!(
+        current.snapshot.assets[0].location_id,
+        previous.snapshot.assets[0].location_id,
+    );
 }
 
 #[test]

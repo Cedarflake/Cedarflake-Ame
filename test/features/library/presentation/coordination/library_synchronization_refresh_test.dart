@@ -6,6 +6,114 @@ import "package:cedarflake_ame/features/library/presentation/coordination/librar
 import "package:flutter_test/flutter_test.dart";
 
 void main() {
+  testWidgets("a publication before admission consumes the queued revision", (
+    tester,
+  ) async {
+    final fixture = _RefreshFixture();
+    addTearDown(fixture.refresh.dispose);
+    fixture.refresh.queueRevision(BigInt.two);
+    fixture.state = fixture.state.copyWith(catalogRevision: BigInt.from(3));
+    await tester.pump(Duration.zero);
+    expect(fixture.revisions, isEmpty);
+    expect(fixture.failures, isEmpty);
+  });
+
+  for (final publishedRevision in [2, 4]) {
+    testWidgets(
+      "an in-flight publication consumes only covered revisions: $publishedRevision",
+      (tester) async {
+        final fixture = _RefreshFixture();
+        addTearDown(fixture.refresh.dispose);
+        fixture.refresh.queueRevision(BigInt.two);
+        await tester.pump(Duration.zero);
+        fixture.refresh.queueRevision(BigInt.from(3));
+        fixture.complete(
+          0,
+          LibraryQueryUpdateOutcome.applied,
+          publishedRevision: publishedRevision,
+        );
+        await tester.pump(Duration.zero);
+        await tester.pump(Duration.zero);
+        if (publishedRevision == 2) {
+          expect(fixture.revisions, [BigInt.two, BigInt.from(3)]);
+          fixture.complete(
+            1,
+            LibraryQueryUpdateOutcome.applied,
+            publishedRevision: 3,
+          );
+        } else {
+          expect(fixture.revisions, [BigInt.two]);
+        }
+        await tester.pump(const Duration(seconds: 1));
+        expect(fixture.failures, isEmpty);
+      },
+    );
+  }
+
+  for (final outcome in [
+    LibraryQueryUpdateOutcome.busy,
+    LibraryQueryUpdateOutcome.superseded,
+    LibraryQueryUpdateOutcome.failed,
+  ]) {
+    testWidgets("another publication satisfies the pending $outcome retry", (
+      tester,
+    ) async {
+      final fixture = _RefreshFixture();
+      addTearDown(fixture.refresh.dispose);
+      fixture.refresh.queueRevision(BigInt.two);
+      await tester.pump(Duration.zero);
+      fixture.complete(0, outcome);
+      await tester.pump(Duration.zero);
+      fixture.state = fixture.state.copyWith(catalogRevision: BigInt.from(3));
+      if (outcome == LibraryQueryUpdateOutcome.failed) {
+        fixture.refresh.retry();
+      }
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(Duration.zero);
+      expect(fixture.revisions, [BigInt.two]);
+      expect(
+        fixture.failures,
+        outcome == LibraryQueryUpdateOutcome.failed ? [true, false] : isEmpty,
+      );
+    });
+  }
+
+  testWidgets("a later publication clears a covered failure without retry", (
+    tester,
+  ) async {
+    final fixture = _RefreshFixture();
+    addTearDown(fixture.refresh.dispose);
+    fixture.refresh.queueRevision(BigInt.two);
+    await tester.pump(Duration.zero);
+    fixture.complete(0, LibraryQueryUpdateOutcome.failed);
+    await tester.pump(Duration.zero);
+    expect(fixture.failures, [true]);
+
+    fixture.state = fixture.state.copyWith(catalogRevision: BigInt.from(3));
+    fixture.refresh.publicationChanged();
+    await tester.pump(Duration.zero);
+    expect(fixture.revisions, [BigInt.two]);
+    expect(fixture.failures, [true, false]);
+  });
+
+  testWidgets("a superseding query satisfies an in-flight refresh", (
+    tester,
+  ) async {
+    final fixture = _RefreshFixture();
+    addTearDown(fixture.refresh.dispose);
+    fixture.refresh.queueRevision(BigInt.two);
+    await tester.pump(Duration.zero);
+    fixture.complete(
+      0,
+      LibraryQueryUpdateOutcome.superseded,
+      publishedRevision: 3,
+    );
+    await tester.pump(Duration.zero);
+    await tester.pump(const Duration(seconds: 1));
+    expect(fixture.revisions, [BigInt.two]);
+    expect(fixture.failures, isEmpty);
+  });
+
   testWidgets("queued revisions coalesce to the highest unpublished value", (
     tester,
   ) async {

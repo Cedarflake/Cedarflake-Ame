@@ -6,6 +6,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../app/notifications/ame_notification_controller.dart";
 import "../../application/library_controller.dart";
+import "../../application/library_catalog.dart";
 import "../../application/library_browse_admission.dart";
 import "../../application/library_classification_lifecycle.dart";
 import "../../application/library_exact_analysis_controller.dart";
@@ -44,6 +45,9 @@ class _LibraryAnalysisActivityState
     _analysis = ref.read(libraryExactAnalysisControllerProvider);
     _publication = LibraryExactAnalysisPublication(
       _analysis,
+      catalog: ref.read(libraryCatalogProvider),
+      readPublishedRevision: () =>
+          ref.read(libraryControllerProvider).catalogRevision,
       canRefresh: () => LibraryBrowseAdmission(
         ref.read(libraryControllerProvider),
       ).canReadPage,

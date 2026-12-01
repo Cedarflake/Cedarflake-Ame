@@ -64,6 +64,7 @@ class LibraryViewportController {
     isBlocked: () => _isTimeNavigationBlocked,
     isCompatible: _isCompatibleTimeNavigation,
     load: _loadTimeNavigation,
+    runExplicit: _runExplicitTimeNavigation,
     onVisibleRangeLoading: _setVisibleRangeLoading,
     onTimeAnchorLoadingReleased: _releaseTimeNavigationLoading,
   );
@@ -648,16 +649,16 @@ class LibraryViewportController {
     }
   }
 
-  Future<bool> jumpToTime(
-    LibraryTimeBucket bucket, {
-    int itemOffset = 0,
-  }) async {
-    final outcome = await _queryRefresh.runUser(() async {
-      final didNavigate = await _requestTimeNavigation(
+  Future<bool> jumpToTime(LibraryTimeBucket bucket, {int itemOffset = 0}) =>
+      _requestTimeNavigation(
         bucket,
         itemOffset: itemOffset,
         ownsVisibleRange: true,
       );
+
+  Future<bool> _runExplicitTimeNavigation(Future<bool> navigation) async {
+    final outcome = await _queryRefresh.runUser(() async {
+      final didNavigate = await navigation;
       return didNavigate
           ? LibraryQueryUpdateOutcome.applied
           : LibraryQueryUpdateOutcome.superseded;

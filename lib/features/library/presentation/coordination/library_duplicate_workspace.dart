@@ -194,7 +194,10 @@ class LibraryDuplicateWorkspace extends ChangeNotifier {
   Future<void> refresh() async {
     if (memberKind == LibraryDuplicateKind.exact) return exact.refresh();
     if (memberKind == LibraryDuplicateKind.similar) return similar.refresh();
-    return showView(view);
+    await Future.wait([
+      if (view != LibraryDuplicateView.similar) exact.groupWindow.refresh(),
+      if (view != LibraryDuplicateView.exact) similar.groupWindow.refresh(),
+    ]);
   }
 
   Future<void> catalogChanged({bool keepComparison = false}) async {

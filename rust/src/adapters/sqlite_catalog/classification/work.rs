@@ -7,7 +7,7 @@ use crate::domain::classification::{ClassificationRecordId, PredictionEvidence};
 use crate::domain::organization::OrganizationSelection;
 use crate::ports::classification_work::ClassificationWorkRepository;
 
-use super::super::{SqliteCatalog, database_error};
+use super::super::{SqliteCatalog, database_error, load_catalog_revision};
 
 mod admission;
 #[cfg(any(all(windows, feature = "classification-worker"), test))]
@@ -47,8 +47,13 @@ impl ClassificationWorkRepository for SqliteCatalog {
         session_id: &ClassificationRecordId,
     ) -> Result<ClassificationDispatchState, ScanError> {
         let transaction = self.begin_user_interactive_write()?;
+        let previous_revision = load_catalog_revision(&transaction)?;
         let result = control::open_session(&transaction, expected_revision, session_id)?;
+        let revision = load_catalog_revision(&transaction)?;
         transaction.commit().map_err(database_error)?;
+        self.session
+            .gallery_projections
+            .classification_committed(previous_revision, revision);
         Ok(result)
     }
 
@@ -137,8 +142,13 @@ impl ClassificationWorkRepository for SqliteCatalog {
         issue: &ClassificationWorkIssue,
     ) -> Result<bool, ScanError> {
         let transaction = self.begin_write()?;
+        let previous_revision = load_catalog_revision(&transaction)?;
         let result = failures::record(&transaction, lease, issue)?;
+        let revision = load_catalog_revision(&transaction)?;
         transaction.commit().map_err(database_error)?;
+        self.session
+            .gallery_projections
+            .classification_committed(previous_revision, revision);
         Ok(result)
     }
 

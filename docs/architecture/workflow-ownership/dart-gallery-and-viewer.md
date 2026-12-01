@@ -18,10 +18,13 @@ factory neither replaces that path nor grants source-read authority.
 with its geometry. `LibraryImageReveal` publishes that key only after a frame is available and
 retires its registration on disposal. Both embedded and routed viewers reuse it for entry before
 blending in the guarded original; they do not start an unresized preview decode during the flight.
-The same mounted-thumbnail owner registers filmstrip pixels for adjacent navigation. Reuse requires
-the current entry and preview-provider identity. Filmstrip registrations cannot become gallery return
-targets, and disposal removes their suppliers. This uses Flutter's existing decoded cache, with no
-additional pixel store or source read.
+The same mounted-thumbnail owner registers filmstrip pixels and their source identity for adjacent
+navigation. Reuse requires the current entry and a compatible source version, so a larger preview's
+new path cannot discard already decoded pixels of that same source. Registrations without source
+evidence require the same preview provider. The viewer retains the selected decoded placeholder
+through original-image reveal; a new source or retry retires that selection. Filmstrip registrations
+cannot become gallery return targets, and disposal removes their suppliers. This uses Flutter's
+existing decoded cache, with no additional pixel store or source read.
 
 ## Query and image lifetimes
 
@@ -54,6 +57,8 @@ additional pixel store or source read.
   Exclusion undo retains its operation identity independently of the currently open group.
 - `library_time_navigation_requests.dart` owns pending/active target reuse, latest navigation
   intent, explicit visible-range ownership, blocked retry and operation-matched loading release.
+  Matching explicit targets share query admission and completion as well as the catalog read;
+  promotion of passive demand admits explicit intent once through the viewport.
   The viewport retains query compatibility, publication generation, query-transition authority,
   catalog reads and immutable page projection. A result needs both current publication authority
   and acceptance by the navigation owner; those generations are not interchangeable. Query
@@ -118,6 +123,9 @@ additional pixel store or source read.
   proven supersession, not after an arbitrary failure or unchanged busy result. Disposal settles
   every in-flight waiter, including replaced attempts. Catalog revision disagreement remains a
   genuine read failure, and retry cannot repeat the committed source scan.
+  Invalidating or replacing an attempt settles its waiter immediately as superseded. Its physical
+  read remains tracked until completion; late success, failure and cleanup cannot release the newer
+  active attempt. A committed obligation follows the latest query without waiting for retired I/O.
   Explicit date navigation shares user-query admission, so committed refresh waits for its result.
   Paging and prefetch recovery retain the initiating user intent; a newer query or date request
   retires that recovery without retrying it behind the request that is waiting for it to release.
@@ -130,6 +138,12 @@ additional pixel store or source read.
   authority and revalidates it before reading. Expired paging cursors use the same position-aware
   refresh boundary, but retain their original query/publication authority; unlike a committed scan
   obligation, they cannot resume against a later user query or erase its failure.
+- `LibrarySynchronizationRefresh` consumes revisions already covered by a completed publication,
+  including a read that also covers an update queued while it was running. Uncovered revisions keep
+  their existing retry and failure ownership. Later successful query publication clears a covered
+  pending failure without another query. `LibraryExactAnalysisPublication` checks a bounded
+  current catalog page after native retirement and compares its revision with the latest published
+  state before requesting a full refresh. Failed checks remain retryable; disposal retires them.
 - `library_query_projection.dart` owns the current gallery's optional projection registration.
   A committed application refresh may use that projection to capture a stable visible identity;
   without a mounted gallery it still reads the catalog. Detaching an old registration cannot
@@ -153,6 +167,12 @@ additional pixel store or source read.
   application publication. The screen composes the resulting layout transition without owning a
   second asynchronous query-position lifecycle. A gesture waiter belongs to its presentation
   generation; a newer query or disposal retires it without issuing its old read.
+  `LibraryWorkspaceResultHandoff` holds at most the latest position publication during the outgoing
+  workspace's exit. The result-transition widget releases it before showing the incoming result;
+  the screen revalidates its presentation generation. It delays no catalog read, and disposal drops
+  the pending position. Outgoing gallery layout callbacks remain inactive through the same exit.
+  Explicit return-to-start positioning survives scroll-position replacement and framework layout
+  corrections; real user scrolling interrupts it before a later publication can move the viewport.
   `LibraryGalleryPositionResolver` captures the geometry still on screen before a newer snapshot's
   first frame. Its current, coherent manifest can rebase that location and both fractions into the
   new revision; another query or a future geometry revision cannot supply that position.

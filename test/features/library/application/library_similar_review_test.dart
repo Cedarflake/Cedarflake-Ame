@@ -24,6 +24,20 @@ void main() {
     await old;
     expect(review.groupWindow.itemAt(0)?.id, "similar-one");
     expect(review.degree, LibrarySimilarityDegree.strict);
+    final published = review.groupWindow.itemAt(0)!;
+    await review.showGroup(published);
+    await review.catalogChanged();
+    final replacement = Completer<LibrarySimilarGroups>();
+    service.pendingGroups = replacement;
+    final returning = review.showGroups();
+    await Future<void>.value();
+    expect(review.loading, isFalse);
+    expect(review.groupWindow.itemAt(0), same(published));
+    replacement.complete(const LibrarySimilarGroups(groups: [], total: 0));
+    await returning;
+    expect(review.groupWindow.total, 0);
+    expect(review.groupWindow.itemAt(0), isNull);
+    service.pendingGroups = null;
     service.decision = LibrarySimilarDecision(
       revision: BigInt.one,
       ignored: true,

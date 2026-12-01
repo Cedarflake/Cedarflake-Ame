@@ -134,13 +134,23 @@ class LibraryGalleryLayoutTransition {
     this.scrollEdge,
   }) : _scrollOrigin = LibraryGalleryScrollOrigin(scrollPosition);
 
+  LibraryGalleryLayoutTransition.start({
+    required this.generation,
+    required this.position,
+  }) : scrollEdge = LibraryGalleryScrollEdge.start,
+       _scrollOrigin = null;
+
   final int generation;
   final LibraryGalleryVisiblePosition position;
   final LibraryGalleryScrollEdge? scrollEdge;
-  final LibraryGalleryScrollOrigin _scrollOrigin;
+  final LibraryGalleryScrollOrigin? _scrollOrigin;
+  bool _interrupted = false;
 
+  void interrupt() => _interrupted = true;
+
+  // Explicit navigation survives layout corrections until input interrupts it.
   bool retainsScrollPosition(ScrollPosition? current) =>
-      _scrollOrigin.matches(current);
+      !_interrupted && (_scrollOrigin?.matches(current) ?? true);
 
   LibraryGalleryScrollEdge? edgeForScrollPosition(ScrollPosition? current) =>
       retainsScrollPosition(current) ? scrollEdge : null;

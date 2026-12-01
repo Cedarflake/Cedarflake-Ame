@@ -30,6 +30,14 @@ class LibrarySynchronizationRefresh {
     _schedule();
   }
 
+  void publicationChanged() {
+    final pending = _pendingRevision;
+    if (pending != null &&
+        (_readState().catalogRevision ?? BigInt.zero) >= pending) {
+      _schedule();
+    }
+  }
+
   void retry() {
     if (_pendingRevision != null) {
       _schedule();
@@ -56,8 +64,22 @@ class LibrarySynchronizationRefresh {
     _retryTimer = Timer(Duration.zero, () => unawaited(_drain()));
   }
 
+  bool _consumePublishedPendingRevision() {
+    final pending = _pendingRevision;
+    if (pending == null ||
+        (_readState().catalogRevision ?? BigInt.zero) < pending) {
+      return false;
+    }
+    _pendingRevision = null;
+    _setFailure(false);
+    return true;
+  }
+
   Future<void> _drain() async {
     if (_isApplying || _isDisposed) {
+      return;
+    }
+    if (_consumePublishedPendingRevision()) {
       return;
     }
     final target = _pendingRevision;
@@ -80,17 +102,19 @@ class LibrarySynchronizationRefresh {
       return;
     }
     final revisionQueuedDuringAttempt = _pendingRevision;
+    _retainPendingRevision(target);
+    if (_consumePublishedPendingRevision()) {
+      return;
+    }
     switch (outcome) {
       case LibraryQueryUpdateOutcome.applied:
         _setFailure(false);
         break;
       case LibraryQueryUpdateOutcome.busy:
       case LibraryQueryUpdateOutcome.superseded:
-        _retainPendingRevision(target);
         _retryTimer = Timer(const Duration(milliseconds: 250), _schedule);
         return;
       case LibraryQueryUpdateOutcome.failed:
-        _retainPendingRevision(target);
         _setFailure(true);
         if (revisionQueuedDuringAttempt != null) {
           _schedule();
@@ -98,7 +122,6 @@ class LibrarySynchronizationRefresh {
         return;
     }
     if ((_readState().catalogRevision ?? BigInt.zero) < target) {
-      _retainPendingRevision(target);
       _setFailure(true);
       if (revisionQueuedDuringAttempt != null) {
         _schedule();

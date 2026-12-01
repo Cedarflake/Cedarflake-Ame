@@ -98,7 +98,11 @@ class _LibraryViewerFilmstripScrollbarState
                       child: IconButton(
                         key: const Key("viewer-filmstrip-scroll-left"),
                         style: style,
-                        icon: const Icon(Symbols.arrow_left, size: 20, fill: 1),
+                        icon: const Icon(
+                          Symbols.arrow_left_rounded,
+                          size: 20,
+                          fill: 1,
+                        ),
                         onPressed: ready && position!.extentBefore > 0
                             ? () => _scroll(-1)
                             : null,
@@ -111,7 +115,7 @@ class _LibraryViewerFilmstripScrollbarState
                         key: const Key("viewer-filmstrip-scroll-right"),
                         style: style,
                         icon: const Icon(
-                          Symbols.arrow_right,
+                          Symbols.arrow_right_rounded,
                           size: 20,
                           fill: 1,
                         ),

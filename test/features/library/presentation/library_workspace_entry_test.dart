@@ -8,6 +8,8 @@ import "package:cedarflake_ame/features/library/application/library_review.dart"
 import "package:cedarflake_ame/features/library/application/library_scanner.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_organization.dart";
+import "package:cedarflake_ame/features/library/presentation/widgets/library_albums_sidebar.dart";
+import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_header.dart";
 import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -59,6 +61,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.byKey(const Key("workbench-albums")));
       await tester.pump();
+      expect(find.byType(LibraryAlbumsLanding), findsOneWidget);
+      expect(find.byType(LibraryGalleryHeader), findsNothing);
       review.boundary.complete(BigInt.one);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("library-review-toolbar")), findsNothing);

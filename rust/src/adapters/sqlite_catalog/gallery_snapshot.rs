@@ -27,6 +27,7 @@ pub(super) struct GalleryReadTransaction<'connection, 'query> {
     query: Cow<'query, GalleryQuery>,
     query_id: &'query str,
     revision: u64,
+    retained_membership: Option<Arc<GalleryReadProjection>>,
 }
 
 impl<'connection, 'query> GalleryReadTransaction<'connection, 'query> {
@@ -44,12 +45,16 @@ impl<'connection, 'query> GalleryReadTransaction<'connection, 'query> {
         let query = cache
             .semantic_query(query, revision)
             .map_or_else(|| Cow::Borrowed(query), Cow::Owned);
+        let retained_membership = cache
+            .membership(&query, revision)
+            .filter(|projection| projection.timeline.query_id == query_id);
         Ok(Self {
             transaction,
             catalog_path: path.to_string_lossy().into_owned(),
             query,
             query_id,
             revision,
+            retained_membership,
         })
     }
 
@@ -73,7 +78,7 @@ impl<'connection, 'query> GalleryReadTransaction<'connection, 'query> {
                     self.revision,
                 )
             },
-            |projection| projection.refresh_geometry(&self.transaction),
+            |projection| projection.refresh_geometry(&self.transaction, self.revision, &self.query),
         )
     }
 
@@ -83,7 +88,13 @@ impl<'connection, 'query> GalleryReadTransaction<'connection, 'query> {
         start: u64,
         max_items: u32,
     ) -> Result<CatalogSnapshot, ScanError> {
-        projection.load_page(&self.transaction, &self.catalog_path, start, max_items)
+        projection.load_page(
+            &self.transaction,
+            &self.catalog_path,
+            self.revision,
+            start,
+            max_items,
+        )
     }
 
     pub(super) fn load_anchored_snapshot(
@@ -213,6 +224,14 @@ impl<'connection, 'query> GalleryReadTransaction<'connection, 'query> {
                 "catalog_cursor_stale",
                 "The catalog or gallery query changed after this time anchor was created",
             ));
+        }
+
+        if after.is_none()
+            && before.is_none()
+            && anchor.is_none()
+            && let Some(projection) = self.retained_membership.as_deref()
+        {
+            return self.load_projection_page(projection, 0, max_items);
         }
 
         let roots = load_root_views(transaction)?;

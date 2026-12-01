@@ -29,6 +29,27 @@ struct Entry {
 }
 
 impl GalleryProjectionCache {
+    pub(super) fn classification_committed(&self, previous_revision: u64, revision: u64) {
+        let mut state = self.state.lock().unwrap_or_else(|error| error.into_inner());
+        if state.revision == previous_revision && revision > previous_revision {
+            // Only this committed edge proves unchanged ordinary membership. A missing edge,
+            // including a publication from another catalog session, retains full invalidation.
+            state.entries.retain(|entry| {
+                entry.query.organization_queue.is_none()
+                    && matches!(
+                        &entry.query.collection,
+                        GalleryCollection::Library
+                            | GalleryCollection::Favorites
+                            | GalleryCollection::Album { .. }
+                    )
+            });
+            state.bytes = state.entries.iter().map(|entry| entry.bytes).sum();
+            state.revision = revision;
+        } else {
+            state.advance(revision);
+        }
+    }
+
     pub(super) fn semantic_query(
         &self,
         query: &GalleryQuery,
@@ -176,3 +197,6 @@ pub(super) fn query_bytes(query: &GalleryQuery) -> usize {
         + filter.date.start.as_ref().map_or(0, String::capacity)
         + filter.date.end.as_ref().map_or(0, String::capacity)
 }
+
+#[cfg(test)]
+mod tests;

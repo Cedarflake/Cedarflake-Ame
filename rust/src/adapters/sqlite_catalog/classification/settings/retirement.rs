@@ -13,7 +13,7 @@ use crate::domain::classification_configuration::ClassificationConfigurationSnap
 use crate::ports::classification_configuration::CategoryRetirementRepository;
 
 use super::super::maintenance;
-use super::{SqliteCatalog, changed, codec, database_error, operations};
+use super::{SqliteCatalog, changed, codec, database_error, load_catalog_revision, operations};
 
 mod evidence;
 
@@ -43,6 +43,7 @@ impl CategoryRetirementRepository for SqliteCatalog {
         operations::field(&mut hash, payload.as_bytes());
         let digest = hash.finalize().to_hex().to_string();
         let transaction = self.begin_user_interactive_write()?;
+        let previous_revision = load_catalog_revision(&transaction)?;
         if operations::replay(&transaction, &plan.configuration.operation_id, &digest)?.is_none() {
             let current = snapshot(&transaction)?;
             if current != plan.before
@@ -64,7 +65,11 @@ impl CategoryRetirementRepository for SqliteCatalog {
         }
         let result = super::load(&transaction)?;
         check_cancelled(cancelled)?;
+        let revision = load_catalog_revision(&transaction)?;
         transaction.commit().map_err(database_error)?;
+        self.session
+            .gallery_projections
+            .classification_committed(previous_revision, revision);
         Ok(result)
     }
 }

@@ -57,6 +57,7 @@ class _LibraryViewerImageState extends State<LibraryViewerImage> {
   int _retryGeneration = 0;
   bool _isActive = true;
   Animation<double>? _flight;
+  Widget? _preview;
 
   @override
   void initState() {
@@ -105,6 +106,7 @@ class _LibraryViewerImageState extends State<LibraryViewerImage> {
       _sourceImage.cancel();
       unawaited(_sourceImage.evict());
       _sourceImage = nextImage;
+      _preview = null;
     }
     widget.clipboard?.bind(_sourceImage);
   }
@@ -249,23 +251,28 @@ class _LibraryViewerImageState extends State<LibraryViewerImage> {
   }
 
   Widget _buildPreview() {
+    if (_preview case final preview?) return preview;
     var origin = LibraryViewerFlightScope.of(context)?.origin;
     if (origin?.locationId != widget.asset.locationId ||
         origin?.previewImage == null) {
       origin = LibraryViewerOriginScope.of(context)?.origins.findPreview(
         widget.asset.galleryEntryId,
         widget.previewImages(widget.asset.previewPath),
+        asset: widget.asset,
       );
     }
     final thumbnail = origin?.previewImage;
-    return Image(
+    final image = Image(
       image: thumbnail ?? widget.previewImages(widget.asset.previewPath),
+      gaplessPlayback: true,
       fit: BoxFit.contain,
       filterQuality: thumbnail == null
           ? FilterQuality.medium
           : origin!.previewQuality,
       errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
     );
+    if (thumbnail != null) _preview = image;
+    return image;
   }
 
   LibrarySourceImage _createSourceImage() => LibrarySourceImage(
@@ -286,11 +293,13 @@ class _LibraryViewerImageState extends State<LibraryViewerImage> {
     setState(() {
       _retryGeneration += 1;
       _sourceImage = _createSourceImage();
+      _preview = null;
       widget.clipboard?.bind(_sourceImage);
     });
   }
 
   bool get _hasPreview =>
-      widget.asset.previewStatus == LibraryPreviewStatus.ready &&
-      widget.asset.previewPath.isNotEmpty;
+      _preview != null ||
+      (widget.asset.previewStatus == LibraryPreviewStatus.ready &&
+          widget.asset.previewPath.isNotEmpty);
 }

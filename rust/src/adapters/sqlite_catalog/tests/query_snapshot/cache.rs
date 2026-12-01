@@ -117,35 +117,53 @@ fn snapshot_reuses_selection_across_readers_but_observes_publication_and_query_c
 
 #[test]
 fn reused_snapshot_reads_current_geometry_without_a_catalog_revision_change() {
-    let directory = tempdir().expect("temporary catalog");
-    let mut catalog =
-        SqliteCatalog::open(directory.path().join("catalog.sqlite3")).expect("catalog");
-    publish_gallery_fixture(
-        &mut catalog,
-        "initial",
-        "root",
-        "C:\\Fixture",
-        &[("one", None, 1)],
-    );
-    let query = GalleryQuery {
-        duplicate_mode: GalleryDuplicateMode::Merged,
-        ..Default::default()
-    };
-    let first = catalog
-        .load_query_snapshot(16, &query, TEST_QUERY_ID, None)
-        .expect("initial geometry");
-    catalog
-        .connection
-        .execute(
-            "UPDATE asset_locations SET width = 2000, height = 1000 WHERE location_id = 'one'",
-            [],
-        )
-        .expect("preview dimension recovery");
-    let next = catalog
-        .load_query_snapshot(16, &query, TEST_QUERY_ID, None)
-        .expect("current geometry");
-    assert_eq!(first.timeline.revision, next.timeline.revision);
-    assert_eq!(next.layout_manifest.unwrap()[0].aspect_ratio_milli, [2000]);
-    assert_eq!(next.timeline.buckets[0].aspect_ratio_milli_sum, 2000);
-    assert_eq!(next.snapshot.assets[0].width, 2000);
+    for count in [1, 1103] {
+        let directory = tempdir().expect("temporary catalog");
+        let mut catalog =
+            SqliteCatalog::open(directory.path().join("catalog.sqlite3")).expect("catalog");
+        let ids: Vec<_> = (0..count)
+            .map(|index| format!("location-{index}"))
+            .collect();
+        let locations: Vec<_> = ids.iter().map(|id| (id.as_str(), None, 1)).collect();
+        publish_gallery_fixture(&mut catalog, "initial", "root", "C:\\Fixture", &locations);
+        let query = GalleryQuery {
+            duplicate_mode: GalleryDuplicateMode::Merged,
+            ..Default::default()
+        };
+        let first = catalog
+            .load_query_snapshot(16, &query, TEST_QUERY_ID, None)
+            .expect("initial geometry");
+        catalog
+            .connection
+            .execute("UPDATE asset_locations SET width = 2000, height = 1000", [])
+            .expect("preview dimension recovery");
+        let next = catalog
+            .load_query_snapshot(16, &query, TEST_QUERY_ID, None)
+            .expect("current geometry");
+        assert_eq!(first.timeline.revision, next.timeline.revision);
+        let old_manifest = first.layout_manifest.unwrap();
+        let new_manifest = next.layout_manifest.unwrap();
+        assert_eq!(
+            new_manifest
+                .iter()
+                .map(|chunk| chunk.location_ids.clone())
+                .collect::<Vec<_>>(),
+            old_manifest
+                .iter()
+                .map(|chunk| chunk.location_ids.clone())
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(
+            new_manifest
+                .iter()
+                .flat_map(|chunk| chunk.aspect_ratio_milli.iter().copied())
+                .collect::<Vec<_>>(),
+            vec![2000; count]
+        );
+        assert_eq!(
+            next.timeline.buckets[0].aspect_ratio_milli_sum,
+            2000 * count as u64
+        );
+        assert_eq!(next.snapshot.assets[0].width, 2000);
+    }
 }

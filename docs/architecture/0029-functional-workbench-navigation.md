@@ -197,7 +197,24 @@ across those visits. The collection workspace itself never enters organization m
 Narrow windows may initially hide the
 secondary sidebar; explicitly opening it restores the same panel and its retained state.
 
-`LibraryBrowseWorkspaces` owns the two bounded browsing snapshots and serial destination changes.
+`LibraryBrowseWorkspaces` owns the two bounded browsing contexts and serial query restoration.
+Primary selection and the destination shell publish immediately, before search cleanup, review
+retirement or catalog reads. The latest selection owns the visible destination; an older read
+cannot navigate back when it completes. The outgoing result remains mounted only through its effects
+exit, with pointer, focus and semantics excluded, before the same gallery adopts the latest pending
+or published destination. Pending scopes then use the target heading and existing delayed loading
+feedback without a provisional zero count. Matching published content remains visible.
+`LibraryWorkspaceResultTransition` retains one outgoing widget, not another gallery controller or
+result cache. Flutter's installed `AnimatedSwitcher` keeps outgoing entries beside the incoming
+child; a sequential handoff instead preserves the shared gallery's single scroll attachment.
+The existing `AnimationController` and `AmeMotion.effects` carry both phases from the displayed
+opacity without resetting an interrupted exit. Reduced motion and hidden workspaces settle
+without another animated phase. The outgoing subtree stops layout feedback while it leaves;
+position restoration follows the exit, before the new result becomes visible. Catalog queries and
+primary navigation continue independently. Entry uses the framework's frame callbacks to mount the
+result, render its post-layout geometry, and settle the frame clock before starting effects time.
+New destinations retire that pending entry; no fixed-time delay or second animation clock is used.
+This presentation does not create a second catalog.
 It retains query snapshots with empty ordinary selection and position; an organization-mode departure
 keeps its complete active snapshot. A departing active review session retires before the other
 collection can use the shared gallery. Returning restores the query before reactivating organization
@@ -206,15 +223,18 @@ gallery. Returning from Settings or Duplicates resets an ordinary gallery throug
 transition, while an active organization session remains intact. `LibraryReviewQueryTransition`
 owns the requested target and reload decision. An unchanged query whose first window remains loaded
 can reset its position without another catalog read. A later window, saved review anchor, pending
-window request or query failure retains the existing refresh and admission path. The application's
-query owner still admits changed collection/source queries and rejects stale results.
-A failed query keeps the previous
-destination; the existing query retry
+window request or query failure retains the existing refresh and admission path. Native snapshot
+reads may reuse membership under ADR 0014 while reading current geometry and details. Cancelled query waiters
+settle before their physical reads finish, allowing the latest queued destination to proceed.
+The application's query owner still admits changed collection/source queries and rejects stale results.
+A failed query stays in the selected destination with the existing query retry, which
 replays the whole navigation intent. Album retirement invalidates both saved and in-flight album
 restoration before it can publish a destination. Disposal retires pending publication.
 The shell retains both sidebars and one gallery subtree through the existing visibility/focus
 owners; the unselected Albums destination uses the shared empty-state component. No additional
-gallery controller, database, package or navigation primitive is introduced.
+gallery controller, database, package or navigation primitive is introduced. Leaving the Duplicates
+group list retains its loaded window; only a departure from member review resets nested navigation.
+Catalog publications and analysis completion retain their existing revalidation ownership.
 
 Compose its bounded spatial transition through the shared official Material motion driver and the
 pinned SDK's `AnimationController`, `AnimatedBuilder`,
@@ -324,6 +344,11 @@ publishes only after the visible range is complete, retaining the prior rendered
 This temporarily retains at most two six-batch payload windows; a newer publication or disposal revokes
 the older response authority. Explicit refresh clears the window and exposes loading; failed reads
 remain reported with retry. Late reads cannot clear a newer request or overwrite a saved decision.
+Exact and similar list navigation both use this retained revalidation path when returning from
+members or another review kind. A changed ignored scope or similarity degree invalidates its prior
+payload. The explicit retry path still requests refresh instead of borrowing navigation semantics.
+Catalog publications during member review cancel obsolete group reads while retaining the hidden
+published payload; returning rebuilds its cursor checkpoints through replacement revalidation.
 Group and member windows are separate; neither retains every asset or thumbnail. The
 viewer requests adjacent members through the same bounded window rather than stopping at a batch edge.
 

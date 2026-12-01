@@ -324,3 +324,157 @@ PR-triggered run was still pending at merge and is not recorded as a second pass
 Local `main` was fast-forwarded to the merge, and both local and remote
 `codex/r10a-responsiveness` branches were deleted after verifying ancestry. R10-02 through R10-05
 and the recorded measurement limitations retain their existing scope.
+
+## Workspace query reuse — 2026-12-01
+
+The real-library return from a selected album measured 1,575 ms from navigation dispatch to the
+first frame after query publication, including about 1,480 ms of query work. The earlier Dart
+projection cache in `3a9b3b6a` did not address this path: classification publications repeatedly
+invalidated its revision, and anchored returns still required full native grouping. That cache and
+its dedicated tests were removed. Its isolated read timings do not qualify workspace responsiveness.
+
+The retained native selection now survives committed classification-only changes under
+[ADR 0014](../architecture/0014-query-wide-gallery-layout-manifest.md#deterministic-layout-snapshot).
+The real reproduction included both prediction publication and terminal failure reporting. In two
+observed intervals, a failure count increase coincided with cache invalidation while fingerprints
+and rules remained unchanged. Known classification transactions preserve ordinary gallery
+membership; smart-album queries and unknown revision gaps still invalidate. Current dimensions,
+detail rows, timeline geometry and cursor revisions are read from one current transaction.
+
+Synchronization consumes revisions already covered by the current publication, and exact-analysis
+retirement checks the latest revision through a bounded one-row read before requesting another full
+refresh. Superseded query waiters settle immediately while their physical reads retain ownership.
+Explicit destination navigation keeps the first date row at the start through layout correction;
+user scrolling interrupts that position intent. Existing motion and browse restoration rules are retained.
+
+With 63,173 source images and 47,929 folded entries, the rebuilt Windows Debug client on Flutter
+framework `06f1c24345` measured these navigation-dispatch-to-first-frame intervals:
+
+| Path | Elapsed time |
+| --- | --- |
+| Selected album → Gallery | 422 ms; repeated at 393 ms |
+| Gallery → Albums → Duplicates → Gallery, final return | 525 ms |
+| Settings → Gallery | 64 ms |
+
+These measurements include query publication and the next rendered frame, not completion of every
+thumbnail decode. The operating-system cache was not purged. During the check, terminal classification
+failures increased from 7,679 to 7,680 while fingerprints and rules remained unchanged; no retained
+ordinary-gallery selection was invalidated. Native geometry refresh at that publication took 191 ms.
+The real window restored the expected collection, counts and first date row. Cold or genuinely changed
+queries still perform their normal reads; this check does not establish a universal latency bound.
+
+Focused regressions cover pure classification commits, terminal failures, rollback, missing revision
+edges, stale cursors, current dimensions, exact-fingerprint changes and late completions. The settings
+and recovery selection initially ran concurrently: 103 checks passed and three shared-runtime checks
+reported `classification_runtime_active`. All five runtime checks passed with the repository's
+required `--test-threads=1` setting. This was a local invocation error, not a product workaround.
+
+Primary navigation now publishes the selected workspace before search cleanup or query restoration.
+The live client showed the All images sidebar and heading before the album-return query completed,
+then restored the expected 63,173 / 47,929 counts and first date. Albums-to-Duplicates return retained
+the 12,571-group list without clearing its cards. A controlled page/provider check also covers a real
+catalog publication while the page is hidden: it revalidates while retaining the previous payload,
+then replaces that payload when the read completes. Member-page departure retains its prior behavior.
+
+Navigation checks cover immediate selection during review and search preparation, newer selections,
+failure/retry, album retirement, and a language change made while Settings becomes visible before an
+older query finishes. Query-changing controls wait for their destination context; the primary rail
+remains available. The latest 19 navigation checks pass, along with the retained synchronization and
+duplicate-window checks. Static analysis reports no issues.
+
+An earlier transition check covered an intermediate Albums landing and stable search appearance,
+but its entrance-only motion still removed the departing count and timeline abruptly. The renewed
+check on 2026-12-02 reproduced this on Gallery/Albums returns. Results now finish their shared exit
+before the single mounted gallery adopts the latest destination. Outgoing layout feedback is muted;
+only the latest pending position publishes after exit, before the incoming result becomes visible.
+Queries and primary navigation continue during that exit.
+
+The four focused transition, first-entry, query-navigation and browse-workspace suites pass. The
+transition fixture covers interrupted destinations, one scroll attachment, blocked outgoing actions
+and layout feedback, retained scroll position, and reduced motion while a position is pending.
+The rebuilt Windows client returned between All images and the 12-image album with their respective
+counts and timelines. A captured departure from November retained that scrolled position while its
+images and timeline faded, followed by the album's 2026 result. Desktop captures are point-in-time;
+the controlled fixture supplies the intermediate-frame and rapid-interruption checks. Same-result
+refresh does not restart the transition.
+
+The first native fade-in still lost its low-opacity frames: its initial layout took 70 ms and the
+next opacity samples jumped from 9% to 89%. Deferring only until that first layout also left the
+post-layout geometry/frame-clock handoff inside the entrance. Entry now stages those frame phases
+before starting the unchanged effects spring. The same Debug client's measured opacity samples
+then progressed through 0%, 3%, 9%, 17%, 25% and 34% in both directions. These are controller samples,
+not a general frame-rate guarantee. All 26 focused checks pass, including pending-entry cancellation
+and disposal; temporary logging and frame-collection scripts are excluded from the product.
+
+One gallery-refresh failure notification was observed in the earlier diagnostic client. The underlying
+error was not retained, so its cause remains unclassified. The clean rebuilt client and independently
+launched process did not reproduce it during the subsequent workspace checks. A separate confirmed
+feedback defect is covered: when a later successful query satisfies the pending revision, the old
+refresh-failure notice clears without an unnecessary retry. This does not establish the cause of the
+initial failure.
+
+The affected Dart refresh, exact-publication and synchronization owners have 186, 132 and 143
+production lines, with dedicated tests of 310, 438 and 336 lines. The browse-workspace owner has 234
+production lines and 419 dedicated-test lines; the 2,076-line screen connects its presentation to the
+existing shell and gallery. The updated screen has 2,094 production lines; result transition and
+position handoff have 157 and 34 production lines with 242 dedicated-test lines. The viewport facade
+returns to its prior 1,215 lines. Native
+cache, projection, geometry and snapshot owners have 202, 451, 90 and 426 production lines. The new
+cache and publication-reuse test modules have 173 and 240 lines. There are no new inline test bodies.
+Temporary timing instrumentation and the ineffective Dart cache are excluded from delivery.
+
+## Duplicate review returns — 2026-12-02
+
+The real client reproduced two empty-list intervals: exact members returning to their list and
+similar groups switching to exact groups. Exact navigation cleared its window before reading;
+member-page catalog publications also cleared the hidden payload while retaining its group count.
+Both review controllers now retain that payload through member publications and revalidate with
+fresh checkpoints on return. Scope changes still invalidate, and explicit failure retry refreshes.
+
+The member-publication regression failed before the additional repair and passed afterward.
+The 15 exact/similar review checks pass, including replacement with an empty result and failed-read
+retry; the eight unchanged bounded-window checks retain their passing result. The rebuilt Windows
+Debug client displayed the existing 12,571-group cards immediately after preview → members → list,
+and the similar → exact return retained the loaded cards. Navigation performed no file operations.
+
+The exact controller, similar controller and workspace have 188, 244 and 239 production lines;
+the existing dedicated review suites have 500 and 143 lines. No inline tests or additional result
+caches were introduced.
+
+## First filmstrip selections — 2026-12-02
+
+A controlled first-selection check reproduced an empty viewer frame when a larger preview acquired
+a new path after the visible thumbnail had decoded. The mounted-thumbnail registry now carries its
+existing source identity, allowing that same source's decoded pixels to remain until original-image
+reveal completes. Source replacement and retry retire the retained placeholder.
+
+The expanded existing viewer check selects three distinct originals once each, holds their reads
+independently, and verifies the displayed thumbnail pixels before each original completes. It failed
+before the repair and passes afterward; a changed source generation rejects the earlier thumbnail.
+All 38 focused viewer-image, filmstrip, scrollbar and transition checks pass.
+
+The rebuilt Windows Debug client was started in a new process and opened seven different images
+consecutively through the filmstrip, without revisiting them. The originals range from 2,092 to 4,000
+pixels wide; captured loading states retained the selected image's preview. This exercises first
+original-image loads in the process, not a purged operating-system disk cache. Per-frame continuity
+is established by the controlled check rather than the point-in-time desktop captures.
+
+Both scrollbar buttons now use the matching rounded symbol family. The actual window displays
+left/right arrows; each moves the strip while preserving the selected image and count. No source
+files were changed, and no additional pixel cache or original-image prefetch was introduced.
+
+The thumbnail-registration, viewer-image and image-reveal owners have 329, 305 and 177 production
+lines; the existing viewer-image suite has 758 dedicated-test lines and no inline tests.
+
+## Repeated time-navigation admission — 2026-12-02
+
+The branch's hosted Flutter check exposed a request-sharing regression: a second jump to the same
+time target retired the first query waiter before the time-navigation owner reused its catalog read.
+Matching pending and active targets now share the explicit query completion, including passive-demand
+promotion. Different targets and query replacement retain their supersession behavior.
+
+All 66 checks in the existing controller and time-navigation suites pass, including the unchanged
+successful-result expectation from CI and a queued duplicate added to that same scenario. The
+navigation owner and viewport have 325 and 1,218 production lines; their existing suites have 270
+and 3,587 dedicated-test lines, with no inline tests. The same CI run's Clippy failure was an
+unnecessary cast of an already-`u64` layout bound; the cast was removed without changing the bound.

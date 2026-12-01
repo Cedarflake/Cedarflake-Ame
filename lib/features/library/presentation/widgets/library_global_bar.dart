@@ -15,6 +15,7 @@ import "library_workbench_metrics.dart";
 class LibraryGlobalBar extends StatelessWidget {
   const LibraryGlobalBar({
     required this.isSearchEnabled,
+    this.isSearchSuspended = false,
     required this.searchController,
     required this.sidebarWidth,
     this.onSearchChanged,
@@ -26,6 +27,7 @@ class LibraryGlobalBar extends StatelessWidget {
   });
 
   final bool isSearchEnabled;
+  final bool isSearchSuspended;
   final TextEditingController searchController;
   final double sidebarWidth;
   final ValueChanged<String>? onSearchChanged;
@@ -113,11 +115,17 @@ class LibraryGlobalBar extends StatelessWidget {
                     width: searchWidth,
                     child: Align(
                       key: const Key("library-search-alignment"),
-                      child: LibrarySearchBar(
-                        controller: searchController,
-                        enabled: isSearchEnabled,
-                        discovery: discovery,
-                        onChanged: onSearchChanged,
+                      child: ExcludeFocus(
+                        excluding: isSearchSuspended,
+                        child: AbsorbPointer(
+                          absorbing: isSearchSuspended,
+                          child: LibrarySearchBar(
+                            controller: searchController,
+                            enabled: isSearchEnabled,
+                            discovery: discovery,
+                            onChanged: onSearchChanged,
+                          ),
+                        ),
                       ),
                     ),
                   ),

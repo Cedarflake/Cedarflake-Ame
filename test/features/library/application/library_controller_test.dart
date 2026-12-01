@@ -1908,12 +1908,14 @@ void main() {
 
     final controller = container.read(libraryControllerProvider.notifier);
     final firstJump = controller.jumpToTime(bucket, itemOffset: 20);
+    final queuedDuplicate = controller.jumpToTime(bucket, itemOffset: 20);
     await Future<void>.delayed(Duration.zero);
     final duplicateJump = controller.jumpToTime(bucket, itemOffset: 20);
 
     expect(catalog.anchors.map((anchor) => anchor.itemOffset), [20]);
     response.complete(_snapshot(assets: [_asset(suffix: "target")]));
     expect(await firstJump, isTrue);
+    expect(await queuedDuplicate, isTrue);
     expect(await duplicateJump, isTrue);
     expect(catalog.anchors.map((anchor) => anchor.itemOffset), [20]);
   });

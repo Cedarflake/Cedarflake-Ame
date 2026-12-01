@@ -1,5 +1,8 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../application/library_preview_store.dart";
+import "../../domain/library_models.dart";
+
 typedef LibraryViewerGeometry = ({Rect bounds, Rect visibleBounds});
 
 /// A single visible thumbnail, with no image lease or catalog authority.
@@ -13,6 +16,7 @@ class LibraryViewerOrigin {
     required this.radius,
     this.findTarget,
     this.previewImage,
+    this.previewSource,
     this.previewQuality = FilterQuality.low,
   }) : entryId = entryId ?? locationId;
 
@@ -24,6 +28,7 @@ class LibraryViewerOrigin {
   final double radius;
   final LibraryViewerOrigin? Function(String)? findTarget;
   final ImageProvider<Object>? previewImage;
+  final LibraryPreviewSourceIdentity? previewSource;
   final FilterQuality previewQuality;
 
   LibraryViewerOrigin? resolve() {
@@ -39,6 +44,7 @@ class LibraryViewerOrigin {
             radius: radius,
             findTarget: findTarget,
             previewImage: previewImage,
+            previewSource: previewSource,
             previewQuality: previewQuality,
           );
   }
@@ -71,12 +77,18 @@ class LibraryViewerOrigins {
 
   LibraryViewerOrigin? findPreview(
     String entryId,
-    ImageProvider<Object> image,
-  ) {
+    ImageProvider<Object> image, {
+    LibraryAsset? asset,
+  }) {
     for (final entry in _sources.values) {
       final origin = entry.read(entryId);
       final preview = origin?.previewImage;
       final source = preview is ResizeImage ? preview.imageProvider : preview;
+      final identity = origin?.previewSource;
+      if (asset != null && identity != null) {
+        if (identity.isCompatibleWith(asset)) return origin;
+        continue;
+      }
       if (source == image) return origin;
     }
     return null;
@@ -166,15 +178,18 @@ class _LibraryViewerThumbnailState extends State<LibraryViewerThumbnail> {
   LibraryViewerOrigins? _origins;
   Object? _imageOwner;
   ImageProvider<Object>? _previewImage;
+  LibraryPreviewSourceIdentity? _previewSource;
   FilterQuality _previewQuality = FilterQuality.low;
 
   void _publishImage(
     Object owner,
     ImageProvider<Object> image,
     FilterQuality quality,
+    LibraryPreviewSourceIdentity? source,
   ) {
     _imageOwner = owner;
     _previewImage = image;
+    _previewSource = source;
     _previewQuality = quality;
   }
 
@@ -182,6 +197,7 @@ class _LibraryViewerThumbnailState extends State<LibraryViewerThumbnail> {
     if (!identical(owner, _imageOwner)) return;
     _imageOwner = null;
     _previewImage = null;
+    _previewSource = null;
   }
 
   @override
@@ -248,6 +264,7 @@ class _LibraryViewerThumbnailState extends State<LibraryViewerThumbnail> {
             radius: widget.radius,
             findTarget: _origins?.find,
             previewImage: _previewImage,
+            previewSource: _previewSource,
             previewQuality: _previewQuality,
           );
   }
@@ -275,7 +292,13 @@ class LibraryViewerThumbnailScope extends InheritedWidget {
     super.key,
   });
 
-  final void Function(Object, ImageProvider<Object>, FilterQuality) publish;
+  final void Function(
+    Object,
+    ImageProvider<Object>,
+    FilterQuality,
+    LibraryPreviewSourceIdentity?,
+  )
+  publish;
   final void Function(Object) retire;
 
   static LibraryViewerThumbnailScope? of(BuildContext context) =>

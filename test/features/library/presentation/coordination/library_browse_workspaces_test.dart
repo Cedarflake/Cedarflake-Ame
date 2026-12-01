@@ -1,7 +1,9 @@
 import "dart:async";
 
+import "package:cedarflake_ame/features/library/application/library_browse_admission.dart";
 import "package:cedarflake_ame/features/library/application/library_workbench_controller.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
+import "package:cedarflake_ame/features/library/domain/library_query_activity.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_browse_workspaces.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_organization_mode.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -46,7 +48,7 @@ void main() {
 
   for (final waitingOnBoundary in [true, false]) {
     test(
-      "workspace switching waits for ${waitingOnBoundary ? 'boundary' : 'first queue'} admission",
+      "navigation publishes before ${waitingOnBoundary ? 'boundary' : 'first queue'} admission finishes",
       () async {
         final boundary = Completer<BigInt>();
         final query = Completer<bool>();
@@ -58,7 +60,10 @@ void main() {
         final entering = review.enter();
         await Future<void>.delayed(Duration.zero);
         final switching = navigation.select(LibraryWorkspace.albums);
-        expect(visible, LibraryWorkspace.gallery);
+        expect(visible, LibraryWorkspace.albums);
+        final pending = navigation.presentGallery(surface.library);
+        expect(LibraryBrowseAdmission(pending).canBrowse, isFalse);
+        expect(pending.assets, same(surface.library.assets));
         if (waitingOnBoundary) {
           boundary.complete(BigInt.from(7));
         } else {
@@ -99,7 +104,16 @@ void main() {
       final query = Completer<bool>();
       surface.publishing = () => query.future;
       final switching = navigation.select(LibraryWorkspace.albums);
+      expect(visible, LibraryWorkspace.albums);
       expect(review.busy, isTrue);
+      final pending = navigation.presentGallery(surface.library);
+      expect(
+        pending.query.collection,
+        const LibraryGalleryCollection.album("a"),
+      );
+      expect(pending.assets, isEmpty);
+      expect(pending.isRefreshingQuery, isTrue);
+      expect(surface.library.assets, isNotEmpty);
       await review.enter();
       query.complete(true);
       await switching;
@@ -127,6 +141,31 @@ void main() {
       await navigation.select(LibraryWorkspace.gallery);
       expect(review.isActive, isFalse);
       expect(surface.restored!.isSelecting, isFalse);
+    },
+  );
+
+  test(
+    "search preparation cannot delay or replace the selected page",
+    () async {
+      navigation.dispose();
+      final preparation = Completer<void>();
+      navigation = LibraryBrowseWorkspaces(
+        surface: surface,
+        review: review,
+        readLocaleName: () => localeName,
+        publish: (workspace) => visible = workspace,
+        prepareNavigation: (_) => preparation.future,
+      );
+      final first = navigation.select(LibraryWorkspace.albums);
+      expect(visible, LibraryWorkspace.albums);
+      final last = navigation.select(LibraryWorkspace.duplicates);
+      expect(visible, LibraryWorkspace.duplicates);
+      preparation.complete();
+      await first;
+      await last;
+      expect(visible, LibraryWorkspace.duplicates);
+      expect(surface.queries, isEmpty);
+      expect(surface.restored, isNull);
     },
   );
 
@@ -194,6 +233,28 @@ void main() {
       expect(surface.restored!.selection.isEmpty, isTrue);
     });
   }
+
+  test(
+    "language changes during pending restoration belong to Settings",
+    () async {
+      await visitAlbum();
+      final pending = Completer<bool>();
+      surface.publishing = () => pending.future;
+      final returning = navigation.select(LibraryWorkspace.gallery);
+      final settings = navigation.select(LibraryWorkspace.settings);
+      expect(visible, LibraryWorkspace.settings);
+      localeName = "en";
+      navigation.observeLocale(localeName);
+      pending.complete(true);
+      await returning;
+      await settings;
+      surface.publishing = null;
+      final reads = surface.queries.length;
+      await navigation.select(LibraryWorkspace.gallery);
+      expect(surface.queries.length, reads);
+      expect(visible, LibraryWorkspace.gallery);
+    },
+  );
 
   test(
     "returning to Library restores organization mode scope position and selection",
@@ -273,7 +334,7 @@ void main() {
       await visitAlbum();
       surface.publishing = () async => false;
       await navigation.select(LibraryWorkspace.gallery);
-      expect(visible, LibraryWorkspace.albums);
+      expect(visible, LibraryWorkspace.gallery);
       expect(review.isActive, isFalse);
       surface.publishing = null;
       expect(await navigation.retry(surface.queries.last), isTrue);
@@ -284,18 +345,19 @@ void main() {
     },
   );
 
-  test(
-    "a failed restoration keeps the current destination and allows retry",
-    () async {
-      await visitAlbum();
-      surface.publishing = () async => false;
-      await navigation.select(LibraryWorkspace.gallery);
-      expect(visible, LibraryWorkspace.albums);
-      surface.publishing = null;
-      expect(await navigation.retry(surface.queries.last), isTrue);
-      expect(visible, LibraryWorkspace.gallery);
-    },
-  );
+  test("a failed restoration remains at the target and allows retry", () async {
+    await visitAlbum();
+    surface.publishing = () async => false;
+    await navigation.select(LibraryWorkspace.gallery);
+    expect(visible, LibraryWorkspace.gallery);
+    final failed = navigation.presentGallery(surface.library);
+    expect(failed.query.collection, isA<LibraryAllCollection>());
+    expect(failed.assets, isEmpty);
+    expect(failed.queryActivity, isA<LibraryQueryFailed>());
+    surface.publishing = null;
+    expect(await navigation.retry(surface.queries.last), isTrue);
+    expect(visible, LibraryWorkspace.gallery);
+  });
 
   test(
     "the latest destination wins while a previous restoration finishes",
@@ -304,7 +366,9 @@ void main() {
       final pending = Completer<bool>();
       surface.publishing = () => pending.future;
       final switching = navigation.select(LibraryWorkspace.gallery);
+      expect(visible, LibraryWorkspace.gallery);
       final returning = navigation.select(LibraryWorkspace.albums);
+      expect(visible, LibraryWorkspace.albums);
       pending.complete(true);
       await switching;
       await returning;
@@ -327,8 +391,9 @@ void main() {
       await navigation.retireAlbum("a");
       pending.complete(true);
       await switching;
-      expect(visible, LibraryWorkspace.gallery);
+      expect(visible, LibraryWorkspace.albums);
       expect(surface.library.query.collection, isA<LibraryAllCollection>());
+      expect(navigation.pendingQuery, isNull);
       await navigation.select(LibraryWorkspace.albums);
       expect(surface.library.query.collection, isA<LibraryAllCollection>());
     },
@@ -342,7 +407,7 @@ void main() {
     navigation.dispose();
     pending.complete(true);
     await switching;
-    expect(visible, LibraryWorkspace.albums);
+    expect(visible, LibraryWorkspace.gallery);
   });
 }
 
