@@ -189,6 +189,8 @@ jobs:
             throw "Native fixtures require a local NTFS temporary directory: $parent"
           }
           Write-Host "Native fixture storage: $parent ($($volume.DriveFormat))"
+          "TEMP=$parent" >> $env:GITHUB_ENV
+          "TMP=$parent" >> $env:GITHUB_ENV
           "AME_WINDOWS_SCAN_STORAGE_PARENT=$parent" >> $env:GITHUB_ENV
 
       - name: Run daily component
