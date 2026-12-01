@@ -211,7 +211,10 @@ The existing `AnimationController` and `AmeMotion.effects` carry both phases fro
 opacity without resetting an interrupted exit. Reduced motion and hidden workspaces settle
 without another animated phase. The outgoing subtree stops layout feedback while it leaves;
 position restoration follows the exit, before the new result becomes visible. Catalog queries and
-primary navigation continue independently. This presentation does not create a second catalog.
+primary navigation continue independently. Entry uses the framework's frame callbacks to mount the
+result, render its post-layout geometry, and settle the frame clock before starting effects time.
+New destinations retire that pending entry; no fixed-time delay or second animation clock is used.
+This presentation does not create a second catalog.
 It retains query snapshots with empty ordinary selection and position; an organization-mode departure
 keeps its complete active snapshot. A departing active review session retires before the other
 collection can use the shared gallery. Returning restores the query before reactivating organization

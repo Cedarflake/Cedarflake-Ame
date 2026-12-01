@@ -137,6 +137,12 @@ void main() {
         tester.widget<Text>(find.byKey(const Key('timeline'))).data,
         '2026',
       );
+      expect(opacity.value, 0);
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(opacity.value, 0);
+      await tester.pump();
+      await tester.pump();
+      expect(opacity.value, 0);
       await tester.pump(const Duration(milliseconds: 40));
       expect(opacity.value, greaterThan(0));
       expect(opacity.value, lessThan(1));
@@ -187,7 +193,24 @@ void main() {
       expect(opacity.value, 1);
       expect(tester.widget<Text>(find.byKey(const Key('count'))).data, '63000');
       expect(scroll.positions, hasLength(1));
+
+      reducedMotion = false;
+      destination = LibraryWorkspace.albums;
+      hasResults = false;
+      await render();
+      await tester.pumpAndSettle();
+      hasResults = true;
+      await render();
+      hasResults = false;
+      await render();
+      await tester.pumpAndSettle();
+      expect(opacity.value, 0);
+      expect(find.byKey(const Key('timeline')), findsNothing);
+      hasResults = true;
+      await render();
       await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     },
   );
 }

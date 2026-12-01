@@ -33,6 +33,36 @@ class _LibraryWorkspaceResultTransitionState
   )..addStatusListener(_handleStatus);
   Widget? _displayedChild;
   bool _isExiting = false;
+  Object? _pendingEntry;
+
+  void _scheduleEntry() {
+    final entry = Object();
+    _pendingEntry = entry;
+    bool isCurrent() => mounted && identical(_pendingEntry, entry);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!isCurrent()) return;
+      // Mount, apply post-layout geometry, then let the frame clock catch up.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!isCurrent()) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!isCurrent()) return;
+          _pendingEntry = null;
+          _startEntry();
+        });
+        WidgetsBinding.instance.scheduleFrame();
+      });
+      WidgetsBinding.instance.scheduleFrame();
+    });
+  }
+
+  void _startEntry() {
+    if (!mounted || _isExiting || !widget.hasResults) return;
+    if (_skipMotion) {
+      _opacity.value = 1;
+    } else {
+      AmeMotion.effects.animate(_opacity, forward: true);
+    }
+  }
 
   bool get _skipMotion =>
       MediaQuery.disableAnimationsOf(context) ||
@@ -56,6 +86,7 @@ class _LibraryWorkspaceResultTransitionState
     if (_isExiting) return;
 
     final changedDestination = oldWidget.destination != widget.destination;
+    if (changedDestination || !widget.hasResults) _pendingEntry = null;
     if ((changedDestination || !widget.hasResults) &&
         _opacity.value > 0 &&
         _displayedChild != null) {
@@ -63,7 +94,7 @@ class _LibraryWorkspaceResultTransitionState
       AmeMotion.effects.animate(_opacity, forward: false);
     } else if (widget.hasResults &&
         (!oldWidget.hasResults || changedDestination)) {
-      AmeMotion.effects.animate(_opacity, forward: true);
+      _scheduleEntry();
     } else if (!widget.hasResults) {
       _opacity.value = 0;
     }
@@ -75,7 +106,7 @@ class _LibraryWorkspaceResultTransitionState
     setState(() => _isExiting = false);
     widget.handoff.release();
     if (widget.hasResults) {
-      AmeMotion.effects.animate(_opacity, forward: true);
+      _scheduleEntry();
     }
   }
 
@@ -88,13 +119,14 @@ class _LibraryWorkspaceResultTransitionState
         if (_skipMotion) {
           _opacity.value = 1;
         } else {
-          AmeMotion.effects.animate(_opacity, forward: true);
+          _scheduleEntry();
         }
       }
     });
   }
 
   void _settleWithoutMotion() {
+    _pendingEntry = null;
     _isExiting = false;
     _opacity.value = widget.hasResults && !widget.handoff.isAwaitingExit
         ? 1

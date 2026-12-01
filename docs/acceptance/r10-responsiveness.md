@@ -398,6 +398,14 @@ images and timeline faded, followed by the album's 2026 result. Desktop captures
 the controlled fixture supplies the intermediate-frame and rapid-interruption checks. Same-result
 refresh does not restart the transition.
 
+The first native fade-in still lost its low-opacity frames: its initial layout took 70 ms and the
+next opacity samples jumped from 9% to 89%. Deferring only until that first layout also left the
+post-layout geometry/frame-clock handoff inside the entrance. Entry now stages those frame phases
+before starting the unchanged effects spring. The same Debug client's measured opacity samples
+then progressed through 0%, 3%, 9%, 17%, 25% and 34% in both directions. These are controller samples,
+not a general frame-rate guarantee. All 26 focused checks pass, including pending-entry cancellation
+and disposal; temporary logging and frame-collection scripts are excluded from the product.
+
 One gallery-refresh failure notification was observed in the earlier diagnostic client. The underlying
 error was not retained, so its cause remains unclassified. The clean rebuilt client and independently
 launched process did not reproduce it during the subsequent workspace checks. A separate confirmed
@@ -409,7 +417,7 @@ The affected Dart refresh, exact-publication and synchronization owners have 186
 production lines, with dedicated tests of 310, 438 and 336 lines. The browse-workspace owner has 234
 production lines and 419 dedicated-test lines; the 2,076-line screen connects its presentation to the
 existing shell and gallery. The updated screen has 2,094 production lines; result transition and
-position handoff have 125 and 34 production lines with 219 dedicated-test lines. The viewport facade
+position handoff have 157 and 34 production lines with 242 dedicated-test lines. The viewport facade
 returns to its prior 1,215 lines. Native
 cache, projection, geometry and snapshot owners have 202, 451, 90 and 426 production lines. The new
 cache and publication-reuse test modules have 173 and 240 lines. There are no new inline test bodies.
