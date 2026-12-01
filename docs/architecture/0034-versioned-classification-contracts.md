@@ -47,8 +47,9 @@ classification session, and operation replay retains the existing idempotency co
 Name-only changes retain the active run, encoder and calibration; semantic changes retire live
 classification sessions and reuse compatible image features.
 The catalog retains a separate display publication per content, updated with each admitted prediction.
-Term edits carry that display generation across the reviewed same-encoder transition in the same
-transaction; unrelated run replacements invalidate it. Current compatible results take precedence.
+Term edits and admitted automatic category additions carry that display generation across the
+same-encoder transition in the configuration transaction; unrelated run replacements invalidate it.
+Current compatible results take precedence.
 Gallery, navigation and viewer reads retain admitted results during rematching, including while paused,
 without granting confirmation, work completion or file-organization authority. Current source identity
 and active category membership still apply; a retirement publication floor prevents a removed category

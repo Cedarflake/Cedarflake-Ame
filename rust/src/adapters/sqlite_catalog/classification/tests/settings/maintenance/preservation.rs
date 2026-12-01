@@ -1,8 +1,121 @@
 use std::sync::{Arc, atomic::Ordering};
 
+use crate::domain::classification::ClassificationSubject;
 use crate::ports::exact_duplicates::ExactDuplicateRepository;
 
 use super::*;
+
+fn publish_prediction(
+    catalog: &mut SqliteCatalog,
+    setup: &ClassificationAnalysisSetup,
+    image: &str,
+    prediction_id: &str,
+    winner: &str,
+) -> bool {
+    let observed = prepare(catalog, &[image]);
+    let ClassificationSubject::Exact(content) = &observed.groups[0].target.subject else {
+        panic!("Expected verified fixture content");
+    };
+    let ranking = RankedPrediction::new(
+        setup.primary().revision(),
+        setup.run().model(),
+        setup
+            .primary()
+            .categories()
+            .iter()
+            .map(|definition| CategoryScore {
+                category_id: definition.id().clone(),
+                similarity: if definition.id().as_str() == winner {
+                    0.8
+                } else {
+                    0.2
+                },
+            })
+            .collect(),
+    )
+    .unwrap();
+    let evidence = PredictionEvidence::new(
+        id(prediction_id),
+        setup.run().clone(),
+        content.clone(),
+        ranking,
+        None,
+        ReviewRecommendation::Uncalibrated,
+    )
+    .unwrap();
+    catalog
+        .publish_classification_prediction(&selected(catalog, image), &evidence)
+        .unwrap()
+}
+
+#[test]
+fn category_addition_retains_display_until_rematching_without_old_prediction_authority() {
+    let (directory, mut catalog) = super::super::super::fixture();
+    start(&mut catalog);
+    let initial = catalog
+        .load_classification_setup(&id("start"))
+        .unwrap()
+        .unwrap();
+    for image in ["a", "b"] {
+        assert!(publish_prediction(
+            &mut catalog,
+            &initial,
+            image,
+            &format!("initial-{image}"),
+            "drawing"
+        ));
+    }
+    let old_selection = prepare(&catalog, &["a"]);
+    let plan = plan(&catalog, &evidence(&catalog));
+    catalog
+        .apply_category_expansion(&plan, &Arc::new(AtomicBool::new(false)))
+        .unwrap();
+    drop(catalog);
+    let mut catalog = SqliteCatalog::open(directory.path().join("catalog.sqlite3")).unwrap();
+    let selections = [selected(&catalog, "a"), selected(&catalog, "b")];
+    for item in catalog.classification_items(&selections).unwrap() {
+        assert_eq!(item.category_id.as_deref(), Some("drawing"));
+        assert!(!item.can_confirm);
+    }
+    assert!(
+        prepare(&catalog, &["a"]).groups[0]
+            .compatible_prediction()
+            .is_none()
+    );
+    assert!(
+        catalog
+            .change_classification(
+                &id("stale-confirm"),
+                &old_selection,
+                &ClassificationAction::Confirm
+            )
+            .is_err()
+    );
+    assert!(!publish_prediction(
+        &mut catalog,
+        &initial,
+        "a",
+        "late-old-run",
+        "drawing"
+    ));
+    let replacement = catalog
+        .load_classification_setup(&id("expand"))
+        .unwrap()
+        .unwrap();
+    let added = plan.additions()[0].as_str();
+    assert!(publish_prediction(
+        &mut catalog,
+        &replacement,
+        "a",
+        "current-a",
+        added
+    ));
+    let items = catalog.classification_items(&selections).unwrap();
+    assert_eq!(items[0].category_id.as_deref(), Some(added));
+    assert!(items[0].can_confirm);
+    assert_eq!(items[1].category_id.as_deref(), Some("drawing"));
+    assert!(!items[1].can_confirm);
+}
 
 #[test]
 fn category_addition_preserves_human_choices_and_independent_favorite_changes() {
@@ -46,6 +159,19 @@ fn category_addition_preserves_human_choices_and_independent_favorite_changes() 
 fn cancellation_after_run_insert_rolls_back_the_entire_expansion() {
     let (_directory, mut catalog) = super::super::super::fixture();
     start(&mut catalog);
+    let initial = catalog
+        .load_classification_setup(&id("start"))
+        .unwrap()
+        .unwrap();
+    assert!(publish_prediction(
+        &mut catalog,
+        &initial,
+        "a",
+        "initial-a",
+        "drawing"
+    ));
+    let selection = [selected(&catalog, "a")];
+    let before_items = catalog.classification_items(&selection).unwrap();
     let plan = plan(&catalog, &evidence(&catalog));
     let before = catalog.load_classification_configuration().unwrap();
     let cancelled = Arc::new(AtomicBool::new(false));
@@ -69,6 +195,10 @@ fn cancellation_after_run_insert_rolls_back_the_entire_expansion() {
     );
     assert!(cancelled.load(Ordering::Acquire));
     assert_eq!(catalog.load_classification_configuration().unwrap(), before);
+    assert_eq!(
+        catalog.classification_items(&selection).unwrap(),
+        before_items
+    );
     assert!(
         catalog
             .load_category_expansion_snapshot(plan.additions())

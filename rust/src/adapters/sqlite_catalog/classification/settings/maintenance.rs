@@ -67,7 +67,14 @@ impl CategoryExpansionRepository for SqliteCatalog {
                 identity::validate(&current, plan)?;
                 validate_sources(&transaction, &plan.sources)?;
                 check_cancelled(cancelled)?;
+                let display = super::super::display::RetainedDisplay::capture(
+                    &transaction,
+                    plan.configuration.setup.run(),
+                )?;
                 super::apply(&transaction, &plan.configuration, &digest)?.ok_or_else(changed)?;
+                if let Some(display) = display {
+                    display.retain(&transaction)?;
+                }
                 maintenance::publish(&transaction, plan, &payload)?;
             }
             super::load(&transaction)
