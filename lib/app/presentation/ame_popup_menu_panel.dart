@@ -102,10 +102,10 @@ class AmePopupMenuPanel extends StatelessWidget {
           maximumHeight ?? double.infinity,
           availableHeight,
         );
-        final alignment = Alignment(
-          growsLeft ? 1 : -1,
-          openAboveAnchor ? 1 : -1,
-        );
+        final horizontalOrigin = openAboveAnchor && anchor == null
+            ? 0.0
+            : (growsLeft ? 1.0 : -1.0);
+        final alignment = Alignment(horizontalOrigin, openAboveAnchor ? 1 : -1);
         final phase = 1 / (itemCount + 1.5);
 
         return AnimatedBuilder(
@@ -131,7 +131,7 @@ class AmePopupMenuPanel extends StatelessWidget {
                 verticalEdge: verticalEdge,
                 width: panelWidth,
                 maximumHeight: panelHeight,
-                growsLeft: growsLeft,
+                horizontalOrigin: horizontalOrigin,
                 openAboveAnchor: openAboveAnchor,
               ),
               child: Opacity(
@@ -171,7 +171,7 @@ class _PopupPanelLayout extends SingleChildLayoutDelegate {
     required this.verticalEdge,
     required this.width,
     required this.maximumHeight,
-    required this.growsLeft,
+    required this.horizontalOrigin,
     required this.openAboveAnchor,
   });
 
@@ -180,7 +180,7 @@ class _PopupPanelLayout extends SingleChildLayoutDelegate {
   final double verticalEdge;
   final double width;
   final double maximumHeight;
-  final bool growsLeft;
+  final double horizontalOrigin;
   final bool openAboveAnchor;
 
   @override
@@ -189,7 +189,7 @@ class _PopupPanelLayout extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    final x = growsLeft ? left + width - childSize.width : left;
+    final x = left + (width - childSize.width) * (horizontalOrigin + 1) / 2;
     final y = openAboveAnchor
         ? verticalEdge - childSize.height
         : verticalEdge.clamp(viewport.top, viewport.bottom - childSize.height);
@@ -203,6 +203,6 @@ class _PopupPanelLayout extends SingleChildLayoutDelegate {
       verticalEdge != oldDelegate.verticalEdge ||
       width != oldDelegate.width ||
       maximumHeight != oldDelegate.maximumHeight ||
-      growsLeft != oldDelegate.growsLeft ||
+      horizontalOrigin != oldDelegate.horizontalOrigin ||
       openAboveAnchor != oldDelegate.openAboveAnchor;
 }

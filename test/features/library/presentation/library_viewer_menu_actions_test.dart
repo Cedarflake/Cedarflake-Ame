@@ -68,6 +68,9 @@ void main() {
           ),
         ),
       );
+      final triggerFocus = tester
+          .widget<IconButton>(find.byKey(const Key("more")))
+          .focusNode!;
       for (final action in [
         "copy-image",
         "copy-path",
@@ -89,9 +92,13 @@ void main() {
         await tester.pumpAndSettle();
         expect(invoked.last, action);
         expect(find.byKey(const Key("viewer-copy-submenu")), findsNothing);
+        expect(triggerFocus.hasFocus, isFalse);
       }
       expect(invoked.length, 6);
-      await tester.tap(find.byKey(const Key("more")));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(triggerFocus.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pumpAndSettle();

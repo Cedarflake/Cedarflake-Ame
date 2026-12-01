@@ -74,10 +74,7 @@ class _LibraryViewerMoreMenuState extends State<LibraryViewerMoreMenu> {
       leadingIconWidth: AmeMenuMetrics.iconSize,
       labels: [strings.copy, strings.open, strings.deleteAction],
       onSelected: (action) => actions[action]?.call(),
-      builder: (context, open) => widget.builder(context, () {
-        _focus.requestFocus();
-        open();
-      }, _focus),
+      builder: (context, open) => widget.builder(context, open, _focus),
       items: [
         AmePopupSubmenuItem(
           key: const Key("viewer-copy-submenu"),
