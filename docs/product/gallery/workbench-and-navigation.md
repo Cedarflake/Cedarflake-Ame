@@ -113,6 +113,9 @@ queries existing results. `已忽略` combines exact and similar
 groups with kind labels; similar groups there use the broad degree so choices remain reachable.
 Use `重复图片查找` for the exact list and the selected view name for the other headings. Reserve the
 group-count line during loading; omit a separate scope, description or analysis-status block.
+Returning from members or switching between the exact and similar lists keeps the destination's
+loaded groups visible while revalidating. Changing the ignored scope or similarity degree retires
+the previous scope; initial loading and failed-read retry retain their existing feedback.
 
 Member pages omit the degree menu; viewer and comparison pages omit workspace navigation. The member heading uses the initial
 representative filename, with the complete filename available through its tooltip. `对比图片` and

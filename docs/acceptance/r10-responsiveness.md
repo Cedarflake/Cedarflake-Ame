@@ -405,3 +405,21 @@ lines. The viewport facade returns to its prior 1,215 lines. Native
 cache, projection, geometry and snapshot owners have 202, 451, 90 and 426 production lines. The new
 cache and publication-reuse test modules have 173 and 240 lines. There are no new inline test bodies.
 Temporary timing instrumentation and the ineffective Dart cache are excluded from delivery.
+
+## Duplicate review returns — 2026-12-02
+
+The real client reproduced two empty-list intervals: exact members returning to their list and
+similar groups switching to exact groups. Exact navigation cleared its window before reading;
+member-page catalog publications also cleared the hidden payload while retaining its group count.
+Both review controllers now retain that payload through member publications and revalidate with
+fresh checkpoints on return. Scope changes still invalidate, and explicit failure retry refreshes.
+
+The member-publication regression failed before the additional repair and passed afterward.
+The 15 exact/similar review checks pass, including replacement with an empty result and failed-read
+retry; the eight unchanged bounded-window checks retain their passing result. The rebuilt Windows
+Debug client displayed the existing 12,571-group cards immediately after preview → members → list,
+and the similar → exact return retained the loaded cards. Navigation performed no file operations.
+
+The exact controller, similar controller and workspace have 188, 244 and 239 production lines;
+the existing dedicated review suites have 500 and 143 lines. No inline tests or additional result
+caches were introduced.

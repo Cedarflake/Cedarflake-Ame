@@ -153,7 +153,7 @@ class LibrarySimilarReviewController extends ChangeNotifier {
       return Future.value();
     }
     if (selected == null) return groupWindow.revalidate();
-    groupWindow.invalidate();
+    groupWindow.cancelRead();
     return memberWindow.revalidate();
   }
 

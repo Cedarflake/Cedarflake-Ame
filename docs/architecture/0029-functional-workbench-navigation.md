@@ -332,6 +332,11 @@ publishes only after the visible range is complete, retaining the prior rendered
 This temporarily retains at most two six-batch payload windows; a newer publication or disposal revokes
 the older response authority. Explicit refresh clears the window and exposes loading; failed reads
 remain reported with retry. Late reads cannot clear a newer request or overwrite a saved decision.
+Exact and similar list navigation both use this retained revalidation path when returning from
+members or another review kind. A changed ignored scope or similarity degree invalidates its prior
+payload. The explicit retry path still requests refresh instead of borrowing navigation semantics.
+Catalog publications during member review cancel obsolete group reads while retaining the hidden
+published payload; returning rebuilds its cursor checkpoints through replacement revalidation.
 Group and member windows are separate; neither retains every asset or thumbnail. The
 viewer requests adjacent members through the same bounded window rather than stopping at a batch edge.
 

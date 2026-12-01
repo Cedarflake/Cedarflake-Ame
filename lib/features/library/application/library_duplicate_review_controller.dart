@@ -123,12 +123,12 @@ class LibraryDuplicateReviewController extends ChangeNotifier {
       ignored = ignoredGroups;
       groupWindow.invalidate(clear: true);
     }
-    return groupWindow.refresh();
+    return groupWindow.revalidate();
   }
 
   Future<void> catalogChanged() {
     if (selected == null) return groupWindow.revalidate();
-    groupWindow.invalidate();
+    groupWindow.cancelRead();
     return memberWindow.revalidate();
   }
 
