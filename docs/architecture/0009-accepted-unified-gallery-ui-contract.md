@@ -413,12 +413,19 @@ disposal cannot update a retired overlay. The pinned SDK's animated
 geometry still resolves to content behind that menu. Ame therefore does not retain `MenuAnchor`
 portals for application dropdown or command menus: settings choices, preview-cache budget, source,
 folder, photo, toolbar, notification, and viewer menus all create the same root-navigator
-`PopupMenuRoute` only when requested. The shared route owns one visible Material transition
-contract: 200 milliseconds, ease-out cubic when opening, and ease-in cubic when closing.
-For bottom-toolbar menus, the captured `AmePopupMenuSurface` theme reserves the bounded final
-height and bottom-aligns the native animated surface. Flutter 3.44.9 `showMenu` exposes animation
-timing but fixes its reveal alignment to the top; `SizedBox` and `Align` supply the upward origin
-without replacing the route, menu items, input or semantics. Other menus retain their origin.
+`AmePopupMenuRoute`, built on Flutter `PopupRoute`, only when requested. The shared route owns one
+visible Material transition contract: 200 milliseconds, ease-out cubic when opening, and ease-in
+cubic when closing.
+`AmePopupMenuButton` and `showAmePopupMenu` share that route for both flat and cascading menus.
+The installed `material_ui` 1.11.1 `showMenu` keeps its panel and route private and adds a modal
+barrier per call. Stacking those routes blocks interaction with parent menu items. The common
+route therefore composes Material surfaces and native `PopupMenuEntry` controls in one route;
+`AmePopupSubmenuItem` opens another panel without another barrier. Flutter still owns route
+dismissal, input, traversal and focus nodes. The menu tree owns only the active branch, delayed
+hover, per-level focus return and retiring animations. All panels use `AmePopupMenuPanel`.
+For bottom-toolbar menus, the captured `AmePopupMenuSurface` carries the upward origin and the
+button passes the bounded height. Root and child panels reveal from their fixed bottom edge above
+the toolbar; other menus retain their downward origin. Child panels flip horizontally at the viewport edge.
 This prevents motion from changing with the call site while retaining framework-owned pointer,
 keyboard, focus-return, dismissal, and accessibility behavior. Changing menu motion is a single
 application-wide decision and requires the native accessibility, visual placement, pointer hit-test,

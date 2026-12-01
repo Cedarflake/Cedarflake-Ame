@@ -1,10 +1,10 @@
 import "package:material_ui/material_ui.dart";
 import "package:material_symbols_icons/symbols.dart";
 
-import "../../../../app/presentation/ame_cascading_menu.dart";
+import "../../../../app/presentation/ame_menu.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 
-class LibraryViewerMoreMenu extends StatelessWidget {
+class LibraryViewerMoreMenu extends StatefulWidget {
   const LibraryViewerMoreMenu({
     required this.builder,
     this.onCopyImage,
@@ -25,62 +25,125 @@ class LibraryViewerMoreMenu extends StatelessWidget {
   final VoidCallback? onDelete;
 
   @override
+  State<LibraryViewerMoreMenu> createState() => _LibraryViewerMoreMenuState();
+}
+
+enum _ViewerMenuAction {
+  copyImage,
+  copyPath,
+  reveal,
+  openDefault,
+  chooseApp,
+  delete,
+}
+
+class _LibraryViewerMoreMenuState extends State<LibraryViewerMoreMenu> {
+  final _focus = FocusNode(debugLabel: "Viewer menu trigger");
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final strings = context.l10n;
-    return AmeCascadingMenuButton(
-      builder: builder,
-      entries: [
-        AmeMenuEntry.submenu(
+    final actions = <_ViewerMenuAction, VoidCallback?>{
+      _ViewerMenuAction.copyImage: widget.onCopyImage,
+      _ViewerMenuAction.copyPath: widget.onCopyPath,
+      _ViewerMenuAction.reveal: widget.onRevealFile,
+      _ViewerMenuAction.openDefault: widget.onOpenDefaultApplication,
+      _ViewerMenuAction.chooseApp: widget.onChooseApplication,
+      _ViewerMenuAction.delete: widget.onDelete,
+    };
+    PopupMenuItem<_ViewerMenuAction> item(
+      String key,
+      _ViewerMenuAction action,
+      String label,
+      IconData icon, {
+      String? shortcut,
+    }) => PopupMenuItem(
+      key: Key(key),
+      value: action,
+      enabled: actions[action] != null,
+      child: AmeMenuItemContent(icon: icon, label: label, shortcut: shortcut),
+    );
+    return AmePopupMenuButton<_ViewerMenuAction>(
+      openAboveAnchor: true,
+      leadingIconWidth: AmeMenuMetrics.iconSize,
+      labels: [strings.copy, strings.open, strings.deleteAction],
+      onSelected: (action) => actions[action]?.call(),
+      builder: (context, open) => widget.builder(context, () {
+        _focus.requestFocus();
+        open();
+      }, _focus),
+      items: [
+        AmePopupSubmenuItem(
           key: const Key("viewer-copy-submenu"),
-          label: strings.copy,
-          icon: Symbols.content_copy_rounded,
-          children: [
-            if (onCopyImage != null)
-              AmeMenuEntry.action(
-                key: const Key("viewer-copy-image"),
-                label: strings.copyPhoto,
-                icon: Symbols.content_copy_rounded,
+          labels: [
+            if (widget.onCopyImage != null) strings.copyPhoto,
+            strings.copyPath,
+          ],
+          shortcuts: [if (widget.onCopyImage != null) "Ctrl+C"],
+          items: [
+            if (widget.onCopyImage != null)
+              item(
+                "viewer-copy-image",
+                _ViewerMenuAction.copyImage,
+                strings.copyPhoto,
+                Symbols.content_copy_rounded,
                 shortcut: "Ctrl+C",
-                onSelected: onCopyImage,
               ),
-            AmeMenuEntry.action(
-              key: const Key("viewer-copy-path"),
-              label: strings.copyPath,
-              icon: Symbols.link_rounded,
-              onSelected: onCopyPath,
+            item(
+              "viewer-copy-path",
+              _ViewerMenuAction.copyPath,
+              strings.copyPath,
+              Symbols.link_rounded,
             ),
           ],
+          child: AmeMenuItemContent(
+            label: strings.copy,
+            icon: Symbols.content_copy_rounded,
+          ),
         ),
-        AmeMenuEntry.submenu(
+        AmePopupSubmenuItem(
           key: const Key("viewer-open-submenu"),
-          label: strings.open,
-          icon: Symbols.folder_open_rounded,
-          children: [
-            AmeMenuEntry.action(
-              key: const Key("viewer-reveal-file"),
-              label: strings.openInExplorer,
-              icon: Symbols.folder_open_rounded,
-              onSelected: onRevealFile,
+          labels: [
+            strings.openInExplorer,
+            strings.defaultApplication,
+            strings.chooseAnotherApplication,
+          ],
+          items: [
+            item(
+              "viewer-reveal-file",
+              _ViewerMenuAction.reveal,
+              strings.openInExplorer,
+              Symbols.folder_open_rounded,
             ),
-            AmeMenuEntry.action(
-              key: const Key("viewer-open-default-application"),
-              label: strings.defaultApplication,
-              icon: Symbols.open_in_new_rounded,
-              onSelected: onOpenDefaultApplication,
+            item(
+              "viewer-open-default-application",
+              _ViewerMenuAction.openDefault,
+              strings.defaultApplication,
+              Symbols.open_in_new_rounded,
             ),
-            AmeMenuEntry.action(
-              key: const Key("viewer-choose-application"),
-              label: strings.chooseAnotherApplication,
-              icon: Symbols.apps_rounded,
-              onSelected: onChooseApplication,
+            item(
+              "viewer-choose-application",
+              _ViewerMenuAction.chooseApp,
+              strings.chooseAnotherApplication,
+              Symbols.apps_rounded,
             ),
           ],
+          child: AmeMenuItemContent(
+            label: strings.open,
+            icon: Symbols.folder_open_rounded,
+          ),
         ),
-        AmeMenuEntry.action(
-          key: const Key("viewer-delete-file"),
-          label: strings.deleteAction,
-          icon: Symbols.delete_rounded,
-          onSelected: onDelete,
+        item(
+          "viewer-delete-file",
+          _ViewerMenuAction.delete,
+          strings.deleteAction,
+          Symbols.delete_rounded,
         ),
       ],
     );

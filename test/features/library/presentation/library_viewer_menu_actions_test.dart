@@ -140,7 +140,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key("more")));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key("more")));
+      await tester.tapAt(tester.getCenter(find.byKey(const Key("more"))));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       await tester.tap(find.byKey(const Key("more")));
@@ -213,16 +213,8 @@ void main() {
   );
 }
 
-FocusNode _menuFocus(WidgetTester tester, String key) => tester
-    .widget<MenuItemButton>(
-      find
-          .descendant(
-            of: find.byKey(Key(key)),
-            matching: find.byType(MenuItemButton),
-          )
-          .first,
-    )
-    .focusNode!;
+FocusNode _menuFocus(WidgetTester tester, String key) =>
+    Focus.of(tester.element(find.byKey(Key(key))));
 
 class _PlatformActions extends Fake implements LibraryPlatformActions {
   final opened = <String>[];

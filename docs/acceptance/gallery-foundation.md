@@ -10,24 +10,26 @@ No new retained-library run is authorized by these historical results.
 
 ## Viewer menu component admission
 
-The viewer uses `AmeCascadingMenuButton`, sharing menu content, theme metrics and the 200 ms
-`AmeMenuTransition` with existing popups. Flutter `RawMenuAnchor` owns nested overlays;
-grouped `TapRegion` dismissal, framework focus scopes, traversal and `MenuItemButton` own input.
+The viewer uses the existing `AmePopupMenuButton` with `AmePopupSubmenuItem` entries.
+Flat and cascading menus both use `AmePopupMenuRoute` and `AmePopupMenuPanel`, including the
+200 ms `AmeMenuTransition`. Flutter `PopupRoute` owns dismissal and route focus;
+native `PopupMenuEntry` controls, focus scopes and traversal own item input.
 Each level takes focus on opening and restores its trigger on closing. Submenus open upward
 beside the parent row, aligning their last row with it and staying above the toolbar.
 Menus clamp within the viewport and flip sides only when needed.
 
 The installed `material_ui` 1.11.1 implementation on Flutter revision
-`06f1c24345a29b26fc388ca8072f2b03a36a4d82` has fixed `MenuAnchor` animation timings and
-per-item fades, and flips constrained submenus above their parent. These conflict with Ame's
-existing motion and adjacent-row placement. Flat `showMenu` cannot express a cascade.
-The shared adapter supplies only the missing placement, motion and focus policy over
-[RawMenuAnchor](https://api.flutter.dev/flutter/widgets/RawMenuAnchor-class.html), following
-the [Material menus guidance](https://m3.material.io/components/menus/guidelines).
+`06f1c24345a29b26fc388ca8072f2b03a36a4d82` exposes only flat `showMenu` routes. Each additional
+route blocks its parent with a modal barrier. The common route hosts all visible levels so
+hover can switch groups and Escape can return one level. No menu retains a `MenuAnchor` or
+`RawMenuAnchor` portal. The owning decision is in
+[ADR 0009](../architecture/0009-accepted-unified-gallery-ui-contract.md).
 
 `library_viewer_menu_actions_test.dart` covers all six action routes in Chinese, English and
 Japanese at enlarged text, keyboard navigation without viewer shortcuts, submenu bounds,
 incremental dismissal/focus, serialized opening, stale failures and retry.
+The existing menu, upward-position, scroll-motion, notification and context-menu cases retain
+the flat-menu behavior and action ownership checks.
 `windows_shell_open_test.dart` rejects invalid paths, missing files and directories before
 opening system UI. Client verification additionally opens the same image in its default
 application and invokes the Windows application picker. These shell actions read the original

@@ -1,0 +1,384 @@
+import "dart:async";
+
+import "package:flutter/services.dart";
+import "package:material_ui/material_ui.dart";
+
+import "ame_menu_style.dart";
+import "ame_popup_menu_panel.dart";
+import "ame_popup_submenu.dart";
+
+class AmePopupMenuTree<T> extends StatefulWidget {
+  const AmePopupMenuTree({
+    required this.position,
+    required this.width,
+    required this.maximumHeight,
+    required this.openAboveAnchor,
+    required this.items,
+    required this.initialValue,
+    required this.animation,
+    required this.reduceMotion,
+    super.key,
+  });
+
+  final RelativeRect position;
+  final double width;
+  final double? maximumHeight;
+  final bool openAboveAnchor;
+  final List<PopupMenuEntry<T>> items;
+  final T? initialValue;
+  final Animation<double> animation;
+  final bool reduceMotion;
+
+  @override
+  State<AmePopupMenuTree<T>> createState() => _AmePopupMenuTreeState<T>();
+}
+
+class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
+    with TickerProviderStateMixin {
+  final _active = <_MenuLevel<T>>[];
+  final _retiring = <_MenuLevel<T>>[];
+  final _treeKey = GlobalKey();
+  Timer? _hoverTimer;
+  Size? _viewport;
+
+  @override
+  void initState() {
+    super.initState();
+    final root = _MenuLevel<T>(
+      depth: 0,
+      items: widget.items,
+      width: widget.width,
+      animation: widget.animation,
+    );
+    _active.add(root);
+    widget.animation.addStatusListener(_routeStatusChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.items.any((item) => item is AmePopupSubmenuItem<T>)) {
+        _focusFirst(root);
+      }
+      final initialValue = widget.initialValue;
+      if (initialValue == null) return;
+      final index = widget.items.indexWhere(
+        (item) => item.represents(initialValue),
+      );
+      if (index >= 0) {
+        final itemContext = root.keys[index].currentContext;
+        if (itemContext != null) {
+          unawaited(Scrollable.ensureVisible(itemContext));
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _hoverTimer?.cancel();
+    widget.animation.removeStatusListener(_routeStatusChanged);
+    for (final level in [..._active, ..._retiring]) {
+      level.dispose();
+    }
+    super.dispose();
+  }
+
+  void _routeStatusChanged(AnimationStatus status) {
+    if (status != AnimationStatus.reverse) return;
+    _hoverTimer?.cancel();
+    for (final level in _active.skip(1)) {
+      level.controller?.reverse();
+    }
+    setState(() {});
+  }
+
+  FocusNode? _entryFocus(_MenuLevel<T> level, int index) {
+    for (final node in level.focusNodes[index].descendants) {
+      if (node.canRequestFocus && !node.skipTraversal) return node;
+    }
+    return null;
+  }
+
+  void _focusFirst(_MenuLevel<T> level) {
+    for (var index = 0; index < level.items.length; index += 1) {
+      final focus = _entryFocus(level, index);
+      if (focus != null) {
+        focus.requestFocus();
+        return;
+      }
+    }
+    level.scope.requestFocus();
+  }
+
+  void _hover(_MenuLevel<T> level, int index) {
+    _hoverTimer?.cancel();
+    _entryFocus(level, index)?.requestFocus();
+    if (level.items[index] is AmePopupSubmenuItem<T>) {
+      _hoverTimer = Timer(AmeMenuTransition.duration, () {
+        if (mounted &&
+            _active.contains(level) &&
+            level.focusNodes[index].hasFocus) {
+          _openSubmenu(level, index);
+        }
+      });
+    } else {
+      _closeFrom(level.depth + 1, restoreFocus: false);
+    }
+  }
+
+  void _openFocusedSubmenu(_MenuLevel<T> level) {
+    final index = level.focusNodes.indexWhere((node) => node.hasFocus);
+    if (index >= 0) _openSubmenu(level, index);
+  }
+
+  void _openSubmenu(_MenuLevel<T> parent, int index) {
+    _hoverTimer?.cancel();
+    if (!_active.contains(parent) || !widget.animation.isForwardOrCompleted) {
+      return;
+    }
+    final item = parent.items[index];
+    if (item is! AmePopupSubmenuItem<T> ||
+        !item.enabled ||
+        item.items.isEmpty) {
+      return;
+    }
+    final depth = parent.depth + 1;
+    if (_active.length > depth && _active[depth].parentIndex == index) {
+      _focusFirst(_active[depth]);
+      return;
+    }
+    final anchor = parent.keys[index].currentContext?.findRenderObject();
+    final tree = _treeKey.currentContext?.findRenderObject();
+    if (anchor is! RenderBox || tree is! RenderBox) return;
+    final anchorRect =
+        anchor.localToGlobal(Offset.zero, ancestor: tree) & anchor.size;
+    _closeFrom(depth, restoreFocus: false);
+    final controller = AnimationController(
+      vsync: this,
+      duration: widget.reduceMotion
+          ? Duration.zero
+          : AmeMenuTransition.duration,
+    );
+    final curve = CurvedAnimation(
+      parent: controller,
+      curve: AmeMenuTransition.curve,
+      reverseCurve: AmeMenuTransition.reverseCurve,
+    );
+    final level = _MenuLevel<T>(
+      depth: depth,
+      parentIndex: index,
+      anchor: anchorRect,
+      items: item.items,
+      width:
+          item.menuWidth ??
+          amePopupMenuContentWidth(
+            context: context,
+            labels: item.labels,
+            shortcuts: item.shortcuts,
+            hasContentIcon: item.hasContentIcon,
+            leadingIconWidth: item.leadingIconWidth,
+          ),
+      animation: curve,
+      controller: controller,
+      curve: curve,
+    );
+    setState(() => _active.add(level));
+    controller.forward();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _active.contains(level)) _focusFirst(level);
+    });
+  }
+
+  void _closeFrom(int depth, {bool restoreFocus = true}) {
+    _hoverTimer?.cancel();
+    if (depth == 0) {
+      Navigator.of(context).pop();
+      return;
+    }
+    if (_active.length <= depth) return;
+    final parent = _active[depth - 1];
+    final parentIndex = _active[depth].parentIndex;
+    final removed = _active.sublist(depth);
+    setState(() {
+      _active.removeRange(depth, _active.length);
+      for (final level in removed) {
+        for (final previous
+            in _retiring
+                .where((other) => other.depth == level.depth)
+                .toList()) {
+          _retiring.remove(previous);
+          previous.dispose();
+        }
+        _retiring.add(level);
+        unawaited(_retire(level));
+      }
+    });
+    if (restoreFocus) _entryFocus(parent, parentIndex)?.requestFocus();
+  }
+
+  Future<void> _retire(_MenuLevel<T> level) async {
+    try {
+      await level.controller!.reverse().orCancel;
+    } on TickerCanceled {
+      return;
+    }
+    if (!mounted || !_retiring.contains(level)) return;
+    setState(() => _retiring.remove(level));
+    level.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final size = constraints.biggest;
+      if (_viewport != null && _viewport != size && _active.length > 1) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _closeFrom(1);
+        });
+      }
+      _viewport = size;
+      return Stack(
+        key: _treeKey,
+        children: [
+          for (final level in [..._retiring, ..._active]) _buildLevel(level),
+        ],
+      );
+    },
+  );
+
+  Widget _buildLevel(_MenuLevel<T> level) {
+    final closing =
+        _retiring.contains(level) ||
+        widget.animation.status == AnimationStatus.reverse;
+    return Positioned.fill(
+      key: ObjectKey(level),
+      child: ExcludeSemantics(
+        excluding: closing,
+        child: ExcludeFocus(
+          excluding: closing,
+          child: IgnorePointer(
+            ignoring: closing,
+            child: NotificationListener<ScrollUpdateNotification>(
+              onNotification: (_) {
+                _closeFrom(level.depth + 1);
+                return false;
+              },
+              child: AmePopupMenuPanel(
+                position: widget.position,
+                submenuAnchor: level.anchor,
+                width: level.width,
+                maximumHeight: level.depth == 0 ? widget.maximumHeight : null,
+                openAboveAnchor: widget.openAboveAnchor,
+                animation: level.animation,
+                itemCount: level.items.length,
+                child: CallbackShortcuts(
+                  bindings: {
+                    const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+                        _openFocusedSubmenu(level),
+                    const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+                        _closeFrom(level.depth),
+                    const SingleActivator(LogicalKeyboardKey.escape): () =>
+                        _closeFrom(level.depth),
+                  },
+                  child: FocusScope(
+                    node: level.scope,
+                    autofocus: true,
+                    child: FocusTraversalGroup(
+                      policy: WidgetOrderTraversalPolicy(),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (
+                            var index = 0;
+                            index < level.items.length;
+                            index += 1
+                          )
+                            _buildEntry(level, index),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEntry(_MenuLevel<T> level, int index) {
+    final item = level.items[index];
+    final selected =
+        widget.initialValue != null && item.represents(widget.initialValue);
+    final unit = 1 / (level.items.length + 1.5);
+    final expanded =
+        _active.length > level.depth + 1 &&
+        _active[level.depth + 1].parentIndex == index;
+    return Focus(
+      focusNode: level.focusNodes[index],
+      child: MouseRegion(
+        onEnter: (_) => _hover(level, index),
+        onExit: (_) => _hoverTimer?.cancel(),
+        child: AmePopupSubmenuScope(
+          open: () => _openSubmenu(level, index),
+          expanded: expanded,
+          child: FadeTransition(
+            key: level.keys[index],
+            opacity: level.animation.drive(
+              CurveTween(
+                curve: Interval(
+                  (index + 1) * unit,
+                  ((index + 2.5) * unit).clamp(0, 1),
+                ),
+              ),
+            ),
+            child: selected
+                ? ColoredBox(
+                    color: Theme.of(context).highlightColor,
+                    child: item,
+                  )
+                : item,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MenuLevel<T> {
+  _MenuLevel({
+    required this.depth,
+    required this.items,
+    required this.width,
+    required this.animation,
+    this.anchor,
+    this.parentIndex = 0,
+    this.controller,
+    this.curve,
+  }) : keys = [for (final _ in items) GlobalKey()],
+       focusNodes = [
+         for (final _ in items)
+           FocusNode(skipTraversal: true, canRequestFocus: false),
+       ];
+
+  final int depth;
+  final int parentIndex;
+  final Rect? anchor;
+  final List<PopupMenuEntry<T>> items;
+  final double width;
+  final Animation<double> animation;
+  final AnimationController? controller;
+  final CurvedAnimation? curve;
+  final scope = FocusScopeNode();
+  final List<GlobalKey> keys;
+  final List<FocusNode> focusNodes;
+
+  void dispose() {
+    scope.dispose();
+    for (final node in focusNodes) {
+      node.dispose();
+    }
+    curve?.dispose();
+    controller?.dispose();
+  }
+}
