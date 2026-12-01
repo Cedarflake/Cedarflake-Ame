@@ -115,7 +115,7 @@ try {
     })
     Assert-AmeUiaProbeEvidence ($phaseAssignment.Count -eq 1) "phase roster missing"
     . ([scriptblock]::Create($phaseAssignment[0].Extent.Text))
-    Assert-AmeUiaProbeEvidence ($expectedProbePhases.Count -eq 10) "phase roster weakened"
+    Assert-AmeUiaProbeEvidence ($expectedProbePhases.Count -eq 11) "phase roster weakened"
     $assertion = @($mainAst.FindAll({
         param($node)
         $node -is [Management.Automation.Language.FunctionDefinitionAst] -and

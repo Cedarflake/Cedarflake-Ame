@@ -401,13 +401,21 @@ function Get-AmeWindowsUiaPhaseFailure {
                     @{
                         Name = $copyPathName
                         ControlType = "ControlType.Button"
-                    },
+                    }
+                )
+                Forbidden = @($openInExplorerName)
+            }
+            break
+        }
+        "viewer-open-submenu" {
+            @{
+                Expected = @(
                     @{
                         Name = $openInExplorerName
                         ControlType = "ControlType.Button"
                     }
                 )
-                Forbidden = @()
+                Forbidden = @($copyPathName)
             }
             break
         }

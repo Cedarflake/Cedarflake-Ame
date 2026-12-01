@@ -580,6 +580,14 @@ void main() {
         if (cycle == 0) {
           await nativeUiaProbe.checkpoint(tester, "viewer-menu-open");
         }
+        await tester.tap(find.byKey(const Key("viewer-open-submenu")));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(find.text(testChinese.copyPath), findsNothing);
+        expect(find.text(testChinese.openInExplorer), findsOneWidget);
+        if (cycle == 0) {
+          await nativeUiaProbe.checkpoint(tester, "viewer-open-submenu");
+        }
         final viewerBack = find.byKey(const Key("viewer-back-button"));
         await mouse.moveTo(tester.getCenter(viewerBack));
         await tester.pump(const Duration(milliseconds: 600));

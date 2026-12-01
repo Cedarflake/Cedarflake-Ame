@@ -13,7 +13,7 @@ function Assert-AmeWindowsUiaSessionRequest {
         $Request.phase -cnotin @(
             "runtime-preparation", "native-semantics-ready", "application-ready",
             "source-menu-open", "source-menu-closed", "square-range-loading",
-            "viewer-open", "viewer-menu-open", "viewer-menu-closed",
+            "viewer-open", "viewer-menu-open", "viewer-open-submenu", "viewer-menu-closed",
             "settings-menu-open", "settings-menu-closed"
         )) {
         throw "Windows UIA session request does not match its owned sequence"

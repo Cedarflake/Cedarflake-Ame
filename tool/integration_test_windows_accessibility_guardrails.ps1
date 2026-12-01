@@ -141,6 +141,7 @@ try {
         "square-range-loading"
         "viewer-open"
         "viewer-menu-open"
+        "viewer-open-submenu"
         "viewer-menu-closed"
         "settings-menu-open"
         "settings-menu-closed"
