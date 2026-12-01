@@ -76,12 +76,15 @@ class _AmePopupMenuButtonState<T> extends State<AmePopupMenuButton<T>> {
     }
   }
 
-  ({RelativeRect position, double maximumHeight})? _aboveAnchorPosition() {
+  ({RelativeRect position, double maximumHeight})? _aboveAnchorPosition(
+    double menuWidth,
+  ) {
     final anchorContext = _anchorKey.currentContext;
     if (anchorContext == null) return null;
     return amePopupMenuAboveAnchor(
       context: context,
       anchorContext: anchorContext,
+      menuWidth: menuWidth,
       menuHeight: widget.items.fold<double>(
         AmeMenuMetrics.menuPadding.vertical,
         (height, item) => height + item.height,
@@ -96,7 +99,18 @@ class _AmePopupMenuButtonState<T> extends State<AmePopupMenuButton<T>> {
     if (anchorContext == null) {
       return;
     }
-    final above = widget.openAboveAnchor ? _aboveAnchorPosition() : null;
+    final menuWidth =
+        widget.menuWidth ??
+        amePopupMenuContentWidth(
+          context: menuContext,
+          labels: widget.labels,
+          shortcuts: widget.shortcuts,
+          hasContentIcon: widget.hasContentIcon,
+          leadingIconWidth: widget.leadingIconWidth,
+        );
+    final above = widget.openAboveAnchor
+        ? _aboveAnchorPosition(menuWidth)
+        : null;
     if (widget.openAboveAnchor && above == null) return;
     final position =
         above?.position ??
@@ -119,7 +133,7 @@ class _AmePopupMenuButtonState<T> extends State<AmePopupMenuButton<T>> {
         labels: widget.labels,
         shortcuts: widget.shortcuts,
         items: widget.items,
-        menuWidth: widget.menuWidth,
+        menuWidth: menuWidth,
         hasContentIcon: widget.hasContentIcon,
         maximumHeight: above == null
             ? widget.maximumHeight
