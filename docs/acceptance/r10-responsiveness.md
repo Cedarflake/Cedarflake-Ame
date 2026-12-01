@@ -324,3 +324,28 @@ PR-triggered run was still pending at merge and is not recorded as a second pass
 Local `main` was fast-forwarded to the merge, and both local and remote
 `codex/r10a-responsiveness` branches were deleted after verifying ancestry. R10-02 through R10-05
 and the recorded measurement limitations retain their existing scope.
+
+## Workspace query reuse — 2026-12-01
+
+Returning from an album previously reloaded the complete gallery timeline and layout manifest.
+The query reader now retains two projections within a combined 64 MiB estimated budget, admitting
+reuse only after a fresh first page matches the catalog, query and revision. Anchored reads and
+committed refreshes retain complete snapshot reads. Superseded query waiters settle immediately;
+physical completion remains tracked and cannot publish or clear a newer attempt.
+
+Six alternating gallery/favorites reads against the 63,173-image retained library measured full
+snapshot reads at 346–629 ms, median 465 ms, and retained-projection reads at 38–69 ms, median 53 ms.
+The gallery layout's primitive storage was 4,748,349 bytes. These measurements include native reads,
+bridge transfer and Dart projection construction, not input-to-first-frame latency; operating-system
+caches were not purged. The probe performed catalog reads without source-media mutation.
+
+Sixty focused checks passed across query refresh, projection reuse, snapshot coherence, review
+transitions and browse-workspace coordination. They cover stale and late results, failure/retry,
+first-page freshness, anchor bypass, revision changes and bounded eviction. The Windows Debug build
+passed using the accepted Flutter framework revision `06f1c24345`. Native-window checks exercised
+Gallery → smart album → Gallery, Gallery → smart album → Duplicates → Gallery, and Settings → Gallery
+with the expected destination and contents restored. Existing presentation and motion were retained.
+
+The viewport facade has 1,218 production lines and adds only three lifecycle/read connections.
+The projection cache, snapshot reader and refresh coordinator have 124, 116 and 186 production
+lines respectively, with no inline tests. Dedicated reuse and refresh tests have 450 and 310 lines.

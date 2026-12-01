@@ -127,12 +127,12 @@ class LibraryQueryRefreshCoordinator {
   void invalidate() {
     _generation += 1;
     _userGeneration += 1;
+    _retireActive();
   }
 
   void dispose() {
     _isDisposed = true;
     invalidate();
-    _active = null;
     for (final request in _inFlight) {
       if (!request.completion.isCompleted) {
         request.completion.complete(LibraryQueryUpdateOutcome.superseded);
@@ -147,10 +147,20 @@ class LibraryQueryRefreshCoordinator {
       request.completion.complete(LibraryQueryUpdateOutcome.superseded);
       return request;
     }
+    _retireActive();
     _active = request;
     _inFlight.add(request);
     unawaited(_execute(request, attempt));
     return request;
+  }
+
+  void _retireActive() {
+    final active = _active;
+    _active = null;
+    // The underlying read stays owned by _execute until it settles.
+    if (active != null && !active.completion.isCompleted) {
+      active.completion.complete(LibraryQueryUpdateOutcome.superseded);
+    }
   }
 
   Future<void> _execute(

@@ -206,8 +206,11 @@ gallery. Returning from Settings or Duplicates resets an ordinary gallery throug
 transition, while an active organization session remains intact. `LibraryReviewQueryTransition`
 owns the requested target and reload decision. An unchanged query whose first window remains loaded
 can reset its position without another catalog read. A later window, saved review anchor, pending
-window request or query failure retains the existing refresh and admission path. The application's
-query owner still admits changed collection/source queries and rejects stale results.
+window request or query failure retains the existing refresh and admission path. Unanchored returns
+may reuse one of the application's two bounded layout projections after a fresh page proves the same
+catalog, query and revision; stale evidence requires a complete snapshot. Cancelled query waiters
+settle before their physical reads finish, allowing the latest queued destination to proceed.
+The application's query owner still admits changed collection/source queries and rejects stale results.
 A failed query keeps the previous
 destination; the existing query retry
 replays the whole navigation intent. Album retirement invalidates both saved and in-flight album

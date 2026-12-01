@@ -69,6 +69,94 @@ void main() {
     );
   });
 
+  test("invalidation releases its waiter before the read finishes", () async {
+    final owner = LibraryQueryRefreshCoordinator(
+      LibraryCatalogPublicationCoordinator(),
+    );
+    addTearDown(owner.dispose);
+    final read = Completer<LibraryQueryUpdateOutcome>();
+    LibraryQueryUpdateOutcome? outcome;
+    final result = owner.runUser(() => read.future);
+    unawaited(result.then((value) => outcome = value));
+
+    owner.invalidate();
+    await Future<void>.delayed(Duration.zero);
+    expect(outcome, LibraryQueryUpdateOutcome.superseded);
+    expect(read.isCompleted, isFalse);
+    expect(
+      await owner.runPassive(() async => LibraryQueryUpdateOutcome.applied),
+      LibraryQueryUpdateOutcome.applied,
+    );
+
+    read.completeError(StateError("late retired failure"));
+    await Future<void>.delayed(Duration.zero);
+    expect(await result, LibraryQueryUpdateOutcome.superseded);
+  });
+
+  test("a replacement owns admission while the old read finishes", () async {
+    final owner = LibraryQueryRefreshCoordinator(
+      LibraryCatalogPublicationCoordinator(),
+    );
+    addTearDown(owner.dispose);
+    final oldRead = Completer<LibraryQueryUpdateOutcome>();
+    final newRead = Completer<LibraryQueryUpdateOutcome>();
+    LibraryQueryUpdateOutcome? oldOutcome;
+    final oldResult = owner.runUser(() => oldRead.future);
+    unawaited(oldResult.then((value) => oldOutcome = value));
+    final newResult = owner.runUser(() => newRead.future);
+    await Future<void>.delayed(Duration.zero);
+    expect(oldOutcome, LibraryQueryUpdateOutcome.superseded);
+    expect(oldRead.isCompleted, isFalse);
+
+    oldRead.complete(LibraryQueryUpdateOutcome.applied);
+    await Future<void>.delayed(Duration.zero);
+    expect(await oldResult, LibraryQueryUpdateOutcome.superseded);
+    expect(
+      await owner.runPassive(() async => fail("competing passive read")),
+      LibraryQueryUpdateOutcome.busy,
+    );
+    newRead.complete(LibraryQueryUpdateOutcome.applied);
+    expect(await newResult, LibraryQueryUpdateOutcome.applied);
+  });
+
+  for (final committed in [false, true]) {
+    test(
+      "user replacement ${committed ? 'renews committed' : 'retires current'} refresh without waiting for old I/O",
+      () async {
+        final owner = LibraryQueryRefreshCoordinator(
+          LibraryCatalogPublicationCoordinator(),
+        );
+        addTearDown(owner.dispose);
+        final oldRead = Completer<LibraryQueryUpdateOutcome>();
+        final userRead = Completer<LibraryQueryUpdateOutcome>();
+        var reads = 0;
+        Future<LibraryQueryUpdateOutcome> read() {
+          reads += 1;
+          return reads == 1
+              ? oldRead.future
+              : Future.value(LibraryQueryUpdateOutcome.applied);
+        }
+
+        final refresh = committed
+            ? owner.refreshCommitted(read)
+            : owner.recoverCurrent(read);
+        await Future<void>.delayed(Duration.zero);
+        expect(reads, 1);
+        final user = owner.runUser(() => userRead.future);
+        await Future<void>.delayed(Duration.zero);
+        expect(reads, 1);
+        expect(oldRead.isCompleted, isFalse);
+        userRead.complete(LibraryQueryUpdateOutcome.applied);
+        expect(await user, LibraryQueryUpdateOutcome.applied);
+        expect(await refresh, committed);
+        expect(reads, committed ? 2 : 1);
+        expect(oldRead.isCompleted, isFalse);
+        oldRead.completeError(StateError("late superseded failure"));
+        await Future<void>.delayed(Duration.zero);
+      },
+    );
+  }
+
   test("later position input renews the committed read obligation", () async {
     final projections = LibraryQueryProjections();
     final owner = LibraryQueryRefreshCoordinator(
@@ -136,12 +224,14 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       final publication = publications.reserve()!;
       owner.invalidate();
-      first.complete(LibraryQueryUpdateOutcome.superseded);
       await Future<void>.delayed(Duration.zero);
       expect(reads, 1);
       publications.release(publication);
       expect(await refreshed, isTrue);
       expect(reads, 2);
+      expect(first.isCompleted, isFalse);
+      first.completeError(StateError("late superseded failure"));
+      await Future<void>.delayed(Duration.zero);
     },
   );
 

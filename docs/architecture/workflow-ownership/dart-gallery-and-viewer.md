@@ -118,6 +118,9 @@ additional pixel store or source read.
   proven supersession, not after an arbitrary failure or unchanged busy result. Disposal settles
   every in-flight waiter, including replaced attempts. Catalog revision disagreement remains a
   genuine read failure, and retry cannot repeat the committed source scan.
+  Invalidating or replacing an attempt settles its waiter immediately as superseded. Its physical
+  read remains tracked until completion; late success, failure and cleanup cannot release the newer
+  active attempt. A committed obligation follows the latest query without waiting for retired I/O.
   Explicit date navigation shares user-query admission, so committed refresh waits for its result.
   Paging and prefetch recovery retain the initiating user intent; a newer query or date request
   retires that recovery without retrying it behind the request that is waiting for it to release.
@@ -130,6 +133,13 @@ additional pixel store or source read.
   authority and revalidates it before reading. Expired paging cursors use the same position-aware
   refresh boundary, but retain their original query/publication authority; unlike a committed scan
   obligation, they cannot resume against a later user query or erase its failure.
+- `library_query_projection_cache.dart` retains at most two coherent timeline/layout projections,
+  with a combined 64 MiB estimated budget and no retained asset pages or decoded images. The query
+  snapshot reader can reuse them for unanchored user navigation only after a fresh first-page read
+  matches catalog path, query identity and revision. A mismatch uses the complete coherent snapshot
+  path; anchored and committed refreshes retain their existing reads. New revisions retire older
+  projections, late older reads cannot evict newer evidence, and viewport disposal releases retention.
+  Fresh page data always supplies current assets, preview references and root availability.
 - `library_query_projection.dart` owns the current gallery's optional projection registration.
   A committed application refresh may use that projection to capture a stable visible identity;
   without a mounted gallery it still reads the catalog. Detaching an old registration cannot
