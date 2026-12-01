@@ -27,6 +27,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final invoked = <String>[];
+      var viewerNavigation = 0;
       await tester.pumpWidget(
         LocalizedTestApp(
           locale: locale,
@@ -37,21 +38,30 @@ void main() {
             ).copyWith(textScaler: TextScaler.linear(1.5)),
             child: child!,
           ),
-          home: Scaffold(
-            body: Align(
-              alignment: Alignment.bottomLeft,
-              child: LibraryViewerMoreMenu(
-                onCopyImage: () => invoked.add("copy-image"),
-                onCopyPath: () => invoked.add("copy-path"),
-                onRevealFile: () => invoked.add("reveal-file"),
-                onOpenDefaultApplication: () =>
-                    invoked.add("open-default-application"),
-                onChooseApplication: () => invoked.add("choose-application"),
-                builder: (context, open, focus) => IconButton(
-                  key: const Key("more"),
-                  focusNode: focus,
-                  onPressed: open,
-                  icon: const Icon(Icons.more_horiz),
+          home: CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+                  viewerNavigation += 1,
+              const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+                  viewerNavigation += 1,
+            },
+            child: Scaffold(
+              body: Align(
+                alignment: Alignment.bottomLeft,
+                child: LibraryViewerMoreMenu(
+                  onCopyImage: () => invoked.add("copy-image"),
+                  onCopyPath: () => invoked.add("copy-path"),
+                  onRevealFile: () => invoked.add("reveal-file"),
+                  onOpenDefaultApplication: () =>
+                      invoked.add("open-default-application"),
+                  onChooseApplication: () => invoked.add("choose-application"),
+                  onDelete: () => invoked.add("delete-file"),
+                  builder: (context, open, focus) => IconButton(
+                    key: const Key("more"),
+                    focusNode: focus,
+                    onPressed: open,
+                    icon: const Icon(Icons.more_horiz),
+                  ),
                 ),
               ),
             ),
@@ -64,12 +74,15 @@ void main() {
         "reveal-file",
         "open-default-application",
         "choose-application",
+        "delete-file",
       ]) {
         await tester.tap(find.byKey(const Key("more")));
         await tester.pumpAndSettle();
-        final submenu = action.startsWith("copy") ? "copy" : "open";
-        await tester.tap(find.byKey(Key("viewer-$submenu-submenu")));
-        await tester.pumpAndSettle();
+        if (action != "delete-file") {
+          final submenu = action.startsWith("copy") ? "copy" : "open";
+          await tester.tap(find.byKey(Key("viewer-$submenu-submenu")));
+          await tester.pumpAndSettle();
+        }
         final item = find.byKey(Key("viewer-$action"));
         expect(item.hitTestable(), findsOneWidget);
         await tester.tap(item);
@@ -77,7 +90,36 @@ void main() {
         expect(invoked.last, action);
         expect(find.byKey(const Key("viewer-copy-submenu")), findsNothing);
       }
-      expect(invoked.length, 5);
+      expect(invoked.length, 6);
+      await tester.tap(find.byKey(const Key("more")));
+      await tester.pumpAndSettle();
+      expect(_menuFocus(tester, "viewer-copy-submenu").hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(_menuFocus(tester, "viewer-open-submenu").hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(_menuFocus(tester, "viewer-reveal-file").hasFocus, isTrue);
+      final parent = tester.getRect(
+        find.byKey(const Key("viewer-open-submenu")),
+      );
+      final first = tester.getRect(find.byKey(const Key("viewer-reveal-file")));
+      expect(first.left, greaterThanOrEqualTo(parent.right));
+      expect(first.top, lessThanOrEqualTo(parent.top));
+      final last = tester.getRect(
+        find.byKey(const Key("viewer-choose-application")),
+      );
+      expect(last.bottom, lessThanOrEqualTo(parent.bottom));
+      expect(
+        last.bottom,
+        lessThan(tester.getTopLeft(find.byKey(const Key("more"))).dy),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(invoked.last, "open-default-application");
+      expect(viewerNavigation, 0);
       await tester.tap(find.byKey(const Key("more")));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key("viewer-copy-submenu")));
@@ -85,6 +127,9 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("viewer-copy-image")), findsNothing);
+      expect(find.byKey(const Key("viewer-copy-submenu")), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key("viewer-copy-submenu")), findsNothing);
       expect(
         tester
@@ -93,6 +138,17 @@ void main() {
             .hasFocus,
         isTrue,
       );
+      await tester.tap(find.byKey(const Key("more")));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("more")));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.byKey(const Key("more")));
+      await tester.pumpAndSettle();
+      expect(_menuFocus(tester, "viewer-copy-submenu").hasFocus, isTrue);
+      await tester.tapAt(const Offset(700, 100));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("viewer-copy-submenu")), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
@@ -156,6 +212,17 @@ void main() {
     },
   );
 }
+
+FocusNode _menuFocus(WidgetTester tester, String key) => tester
+    .widget<MenuItemButton>(
+      find
+          .descendant(
+            of: find.byKey(Key(key)),
+            matching: find.byType(MenuItemButton),
+          )
+          .first,
+    )
+    .focusNode!;
 
 class _PlatformActions extends Fake implements LibraryPlatformActions {
   final opened = <String>[];

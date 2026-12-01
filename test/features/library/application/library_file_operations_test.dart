@@ -24,6 +24,7 @@ import "package:cedarflake_ame/features/library/domain/library_organization.dart
 import "package:cedarflake_ame/features/library/domain/library_organization_batch.dart";
 import "package:cedarflake_ame/features/library/domain/library_similar_review.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_file_action_dialog.dart";
+import "package:cedarflake_ame/features/library/presentation/widgets/library_delete_file_action.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_file_history.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_photo_context_menu.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_duplicate_workspace.dart";
@@ -43,6 +44,60 @@ import "../../../support/similar_review_fixtures.dart";
 import "../support/library_organization_fixture.dart";
 
 void main() {
+  testWidgets("shared delete action preserves admission and confirmation", (
+    tester,
+  ) async {
+    final backend = _Backend();
+    final enabled = ValueNotifier(false);
+    addTearDown(enabled.dispose);
+    final target = LibraryOrganizationTarget.fromAsset(reviewAsset("one"));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [libraryFileOperationsProvider.overrideWithValue(backend)],
+        child: LocalizedTestApp(
+          home: Scaffold(
+            body: ValueListenableBuilder(
+              valueListenable: enabled,
+              builder: (context, canDelete, child) => LibraryDeleteFileAction(
+                target: target,
+                enabled: canDelete,
+                builder: (context, onDelete) => TextButton(
+                  key: const Key("delete-current-file"),
+                  onPressed: onDelete,
+                  child: const Text("Delete current file"),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final entry = find.byKey(const Key("delete-current-file"));
+    expect(tester.widget<TextButton>(entry).onPressed, isNull);
+    enabled.value = true;
+    await tester.pump();
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    expect(backend.appendedLocations.single, [target]);
+    expect(backend.commands, isEmpty);
+    expect(
+      tester
+          .widget<Checkbox>(
+            find.byKey(const Key("library-file-permanent-delete")),
+          )
+          .value,
+      isFalse,
+    );
+    await tester.tap(find.text("取消"));
+    await tester.pumpAndSettle();
+    expect(backend.commands, isEmpty);
+    await tester.tap(entry);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, "删除"));
+    await tester.pumpAndSettle();
+    expect(backend.commands.single.action, LibraryFileAction.recycle);
+  });
+
   testWidgets("member tray separates group cleanup from selected files", (
     tester,
   ) async {

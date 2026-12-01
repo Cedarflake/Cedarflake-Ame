@@ -1,11 +1,10 @@
-import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
 import "package:material_symbols_icons/symbols.dart";
 
+import "../../../../app/presentation/ame_cascading_menu.dart";
 import "../../../../app/presentation/ame_localizations.dart";
-import "../../../../app/presentation/ame_menu.dart";
 
-class LibraryViewerMoreMenu extends StatefulWidget {
+class LibraryViewerMoreMenu extends StatelessWidget {
   const LibraryViewerMoreMenu({
     required this.builder,
     this.onCopyImage,
@@ -13,6 +12,7 @@ class LibraryViewerMoreMenu extends StatefulWidget {
     this.onRevealFile,
     this.onOpenDefaultApplication,
     this.onChooseApplication,
+    this.onDelete,
     super.key,
   });
 
@@ -22,93 +22,67 @@ class LibraryViewerMoreMenu extends StatefulWidget {
   final VoidCallback? onRevealFile;
   final VoidCallback? onOpenDefaultApplication;
   final VoidCallback? onChooseApplication;
-
-  @override
-  State<LibraryViewerMoreMenu> createState() => _LibraryViewerMoreMenuState();
-}
-
-class _LibraryViewerMoreMenuState extends State<LibraryViewerMoreMenu> {
-  final _controller = MenuController();
-  final _focus = FocusNode(debugLabel: "viewer-more-menu");
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    super.dispose();
-  }
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
     final strings = context.l10n;
-    final animated = !MediaQuery.disableAnimationsOf(context);
-    return MenuAnchor(
-      controller: _controller,
-      childFocusNode: _focus,
-      useRootOverlay: true,
-      consumeOutsideTap: true,
-      animated: animated,
-      alignmentOffset: const Offset(0, 4),
-      reservedPadding: const EdgeInsets.all(AmeMenuMetrics.viewportPadding),
-      menuChildren: [
-        SubmenuButton(
+    return AmeCascadingMenuButton(
+      builder: builder,
+      entries: [
+        AmeMenuEntry.submenu(
           key: const Key("viewer-copy-submenu"),
-          animated: animated,
-          leadingIcon: const Icon(Symbols.content_copy_rounded),
-          menuChildren: [
-            if (widget.onCopyImage != null)
-              MenuItemButton(
+          label: strings.copy,
+          icon: Symbols.content_copy_rounded,
+          children: [
+            if (onCopyImage != null)
+              AmeMenuEntry.action(
                 key: const Key("viewer-copy-image"),
-                leadingIcon: const Icon(Symbols.content_copy_rounded),
-                shortcut: const SingleActivator(
-                  LogicalKeyboardKey.keyC,
-                  control: true,
-                ),
-                onPressed: widget.onCopyImage,
-                child: Text(strings.copyPhoto),
+                label: strings.copyPhoto,
+                icon: Symbols.content_copy_rounded,
+                shortcut: "Ctrl+C",
+                onSelected: onCopyImage,
               ),
-            MenuItemButton(
+            AmeMenuEntry.action(
               key: const Key("viewer-copy-path"),
-              leadingIcon: const Icon(Symbols.link_rounded),
-              onPressed: widget.onCopyPath,
-              child: Text(strings.copyPath),
+              label: strings.copyPath,
+              icon: Symbols.link_rounded,
+              onSelected: onCopyPath,
             ),
           ],
-          child: Text(strings.copy),
         ),
-        SubmenuButton(
+        AmeMenuEntry.submenu(
           key: const Key("viewer-open-submenu"),
-          animated: animated,
-          leadingIcon: const Icon(Symbols.folder_open_rounded),
-          menuChildren: [
-            MenuItemButton(
+          label: strings.open,
+          icon: Symbols.folder_open_rounded,
+          children: [
+            AmeMenuEntry.action(
               key: const Key("viewer-reveal-file"),
-              leadingIcon: const Icon(Symbols.folder_open_rounded),
-              onPressed: widget.onRevealFile,
-              child: Text(strings.openInExplorer),
+              label: strings.openInExplorer,
+              icon: Symbols.folder_open_rounded,
+              onSelected: onRevealFile,
             ),
-            MenuItemButton(
+            AmeMenuEntry.action(
               key: const Key("viewer-open-default-application"),
-              leadingIcon: const Icon(Symbols.open_in_new_rounded),
-              onPressed: widget.onOpenDefaultApplication,
-              child: Text(strings.defaultApplication),
+              label: strings.defaultApplication,
+              icon: Symbols.open_in_new_rounded,
+              onSelected: onOpenDefaultApplication,
             ),
-            MenuItemButton(
+            AmeMenuEntry.action(
               key: const Key("viewer-choose-application"),
-              leadingIcon: const Icon(Symbols.apps_rounded),
-              onPressed: widget.onChooseApplication,
-              child: Text(strings.chooseAnotherApplication),
+              label: strings.chooseAnotherApplication,
+              icon: Symbols.apps_rounded,
+              onSelected: onChooseApplication,
             ),
           ],
-          child: Text(strings.open),
+        ),
+        AmeMenuEntry.action(
+          key: const Key("viewer-delete-file"),
+          label: strings.deleteAction,
+          icon: Symbols.delete_rounded,
+          onSelected: onDelete,
         ),
       ],
-      builder: (context, controller, child) => widget.builder(context, () {
-        if (controller.isOpen) {
-          controller.close();
-        } else {
-          controller.open();
-        }
-      }, _focus),
     );
   }
 }

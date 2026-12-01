@@ -12,6 +12,7 @@ import "../../../settings/application/ame_preferences.dart";
 import "../../../settings/domain/ame_preferences.dart";
 import "../../application/library_source_read_scheduler.dart";
 import "../../domain/library_models.dart";
+import "../../domain/library_organization.dart";
 import "../library_preview_images.dart";
 import "../coordination/library_viewer_source_state.dart";
 import "../coordination/library_viewer_zoom.dart";
@@ -28,6 +29,7 @@ import "library_viewer_source_scope.dart";
 import "library_viewer_toolbar.dart";
 import "library_viewer_copy_scope.dart";
 import "library_viewer_open_actions.dart";
+import "library_delete_file_action.dart";
 
 class LibraryImageViewer extends ConsumerStatefulWidget {
   const LibraryImageViewer({
@@ -47,6 +49,7 @@ class LibraryImageViewer extends ConsumerStatefulWidget {
     this.onReloadSource,
     this.organizationActions,
     this.operationNotice,
+    this.canDelete = true,
     super.key,
   });
 
@@ -66,6 +69,7 @@ class LibraryImageViewer extends ConsumerStatefulWidget {
   final VoidCallback? onReloadSource;
   final Widget? organizationActions;
   final Widget? operationNotice;
+  final bool canDelete;
 
   @override
   ConsumerState<LibraryImageViewer> createState() => _LibraryImageViewerState();
@@ -131,12 +135,17 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
                 autofocus: true,
                 child: LibraryViewerOpenActions(
                   asset: widget.asset,
-                  builder: (context, open) => _buildCanvas(
-                    context,
-                    isFullscreen,
-                    toggleFullscreen,
-                    goBack,
-                    open,
+                  builder: (context, open) => LibraryDeleteFileAction(
+                    target: LibraryOrganizationTarget.fromAsset(widget.asset),
+                    enabled: widget.canDelete,
+                    builder: (context, onDelete) => _buildCanvas(
+                      context,
+                      isFullscreen,
+                      toggleFullscreen,
+                      goBack,
+                      open,
+                      onDelete,
+                    ),
                   ),
                 ),
               ),
@@ -151,6 +160,7 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
     VoidCallback? toggleFullscreen,
     VoidCallback goBack,
     LibraryViewerOpenData open,
+    VoidCallback? onDelete,
   ) {
     final copy = LibraryViewerCopyScope.of(context);
     final showFilmstrip =
@@ -210,6 +220,7 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
                   onRevealFile: widget.onRevealFile,
                   onOpenDefaultApplication: open.openDefaultApplication,
                   onChooseApplication: open.chooseApplication,
+                  onDelete: onDelete,
                   isFilmstripVisible: showFilmstrip,
                   onToggleFilmstrip: widget.filmstrip == null
                       ? null

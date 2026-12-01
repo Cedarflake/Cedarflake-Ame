@@ -117,6 +117,7 @@ class _LibraryDuplicateReviewViewerState
           isActive: !_closing,
           child: LibraryImageViewer(
             asset: asset,
+            canDelete: !_navigating && !_closing,
             onBack: _back,
             onPrevious: !_navigating && _index > 0
                 ? () => unawaited(_navigate(_index - 1))

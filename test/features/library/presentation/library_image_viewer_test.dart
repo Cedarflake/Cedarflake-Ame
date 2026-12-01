@@ -1035,8 +1035,7 @@ Future<void> _revealViewerFile(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key("viewer-open-submenu")));
   await tester.pumpAndSettle();
   await tester.tap(find.text(testChinese.openInExplorer));
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 500));
+  await tester.pumpAndSettle();
 }
 
 Future<LibraryAsset> _assetWithImage(

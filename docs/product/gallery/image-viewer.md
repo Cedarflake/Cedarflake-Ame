@@ -7,11 +7,13 @@ shared principles; the roadmap owns current delivery order and acceptance status
 
 ## Single-image loading and zoom
 
-The single-image viewer's More menu contains Copy and Open submenus. Copy offers the
+The single-image viewer's More menu contains Copy and Open submenus and a Delete action. Copy offers the
 decoded image and its path; Open offers File Explorer, the default application and the Windows
 application picker. Selecting another application opens the original file without changing its
 default association. Cancelling the picker returns normally. These actions are shared by gallery
-and duplicate-review previews.
+and duplicate-review previews. Delete uses the existing file-operation confirmation and is
+not repeated in the top toolbar. Menu input takes focus; arrows navigate menu levels rather
+than images, Escape returns one level, and dismissal restores the More button.
 
 In the single-image viewer, `Ctrl+C` and Copy > `复制图片` copy the current
 decoded image to the Windows clipboard. Copy includes the viewing rotation, keeps the full
@@ -92,7 +94,8 @@ The bottom toolbar groups the thumbnail-strip toggle, information button and mor
 first on the left, followed by compact file type/dimensions/size and the current image count.
 The count includes the image unit and is separated from file metadata by a thin vertical divider.
 The bottom More menu opens upward from its fixed lower edge above the button and closes toward
-that same edge. Its placement and animation leave the triggering button unobscured.
+that same edge. Submenus also reveal upward beside their parent row, with their lower edge
+kept above the toolbar. Placement and animation leave the toolbar unobscured.
 The top bar retains the filename, back action and window controls. Favorite, album and organization
 actions form one icon-only group on the right, separated from the window controls by a short vertical
 divider. The current image's classification appears in both ordinary viewing and organization mode.

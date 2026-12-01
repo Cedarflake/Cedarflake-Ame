@@ -18,7 +18,6 @@ import "library_organization_feedback.dart";
 import "library_review_actions.dart";
 import "library_review_mode_notice.dart";
 import "library_viewer_classification.dart";
-import "library_delete_file_button.dart";
 import "library_file_feedback.dart";
 import "library_viewer_copy_scope.dart";
 import "library_viewer_open_actions.dart";
@@ -61,11 +60,6 @@ class LibraryViewerOrganizationControls extends ConsumerWidget {
         else if (entry != null && entry.target == target)
           LibraryReviewActions(mode: mode, entry: entry),
         LibraryViewerClassification(target: target),
-        LibraryDeleteFileButton(
-          target: target,
-          enabled: !mode.busy,
-          buttonKey: const Key("viewer-delete-file"),
-        ),
         if (needsRetry)
           AmeTooltip(
             message: retryLabel,

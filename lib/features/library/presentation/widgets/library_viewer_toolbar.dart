@@ -19,6 +19,7 @@ class LibraryViewerToolbar extends StatelessWidget {
     this.onRevealFile,
     this.onOpenDefaultApplication,
     this.onChooseApplication,
+    this.onDelete,
     this.onRotate,
     required this.isActualSize,
     required this.onToggleZoomMode,
@@ -45,6 +46,7 @@ class LibraryViewerToolbar extends StatelessWidget {
   final VoidCallback? onRevealFile;
   final VoidCallback? onOpenDefaultApplication;
   final VoidCallback? onChooseApplication;
+  final VoidCallback? onDelete;
   final VoidCallback? onRotate;
   final String? positionLabel;
   final Widget? leading;
@@ -99,6 +101,7 @@ class LibraryViewerToolbar extends StatelessWidget {
                     onRevealFile: onRevealFile,
                     onOpenDefaultApplication: onOpenDefaultApplication,
                     onChooseApplication: onChooseApplication,
+                    onDelete: onDelete,
                     builder: (context, openMenu, focusNode) =>
                         LibraryViewerToolbarButton(
                           id: "viewer-more-menu",
