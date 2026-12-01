@@ -12,7 +12,7 @@ fn stable_selection_survives_reopen_and_does_not_replace_analysis_evidence() {
         ClassificationConfigurationAction::Enable,
     );
     let rules = change.setup.primary().clone();
-    let model = crate::application::classification_label_stability::tests::model();
+    let model = crate::domain::classification::label_stability::tests::model();
     change.setup = ClassificationAnalysisSetup::new(
         ClassificationRun::new(id("start"), model, rules.revision(), None).unwrap(),
         rules,

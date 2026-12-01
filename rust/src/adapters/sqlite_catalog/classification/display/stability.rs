@@ -1,8 +1,7 @@
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::application::classification_label_stability;
 use crate::domain::ScanError;
-use crate::domain::classification::{PredictionEvidence, Taxonomy};
+use crate::domain::classification::{PredictionEvidence, Taxonomy, label_stability};
 
 use super::super::{codec, configuration, database_error};
 
@@ -34,7 +33,7 @@ pub(super) fn retain_previous(
     }
     let rules =
         configuration::load_rules(connection, &codec::revision(previous.run().primary_rules()))?;
-    Ok(classification_label_stability::retain_label(
+    Ok(label_stability::retain_label(
         &previous, next, &rules, taxonomy,
     ))
 }

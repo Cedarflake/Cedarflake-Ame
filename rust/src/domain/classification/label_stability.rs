@@ -2,7 +2,7 @@ use std::sync::OnceLock;
 
 use serde::Deserialize;
 
-use crate::domain::classification::{CategoryId, ModelCompatibility, PredictionEvidence, Taxonomy};
+use super::{CategoryId, ModelCompatibility, PredictionEvidence, Taxonomy};
 
 const SWITCH_SEPARATION: f32 = 0.005;
 
@@ -21,10 +21,8 @@ struct SupportedModel {
 fn supports(model: ModelCompatibility) -> bool {
     static PROFILE: OnceLock<ModelProfile> = OnceLock::new();
     let profile = PROFILE.get_or_init(|| {
-        serde_json::from_str(include_str!(
-            "classification_candidate/initial_screening.json"
-        ))
-        .expect("the bundled classification model profile is valid")
+        serde_json::from_str(include_str!("initial_screening.json"))
+            .expect("the bundled classification model profile is valid")
     });
     model.text_identity().embedding_space.bytes() == &profile.model.embedding_space
         && model.text_identity().pipeline.bytes() == &profile.model.text_pipeline

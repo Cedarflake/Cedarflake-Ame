@@ -5,10 +5,8 @@ use crate::domain::classification::{
 };
 
 pub(crate) fn model() -> ModelCompatibility {
-    let profile: ModelProfile = serde_json::from_str(include_str!(
-        "../classification_candidate/initial_screening.json"
-    ))
-    .unwrap();
+    let profile: ModelProfile =
+        serde_json::from_str(include_str!("../initial_screening.json")).unwrap();
     ModelCompatibility::new(
         ClassificationRevision::from_bytes(profile.model.embedding_space),
         ClassificationRevision::from_bytes([7; 32]),

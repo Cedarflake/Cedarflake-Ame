@@ -3,6 +3,7 @@ mod decisions;
 pub mod discovery;
 mod evidence;
 pub mod installation;
+pub(crate) mod label_stability;
 pub mod maintenance;
 mod ranking;
 mod screening;

@@ -38,7 +38,7 @@ fn candidate() -> &'static Candidate {
     static CANDIDATE: OnceLock<Candidate> = OnceLock::new();
     CANDIDATE.get_or_init(|| {
         serde_json::from_str(include_str!(
-            "classification_candidate/initial_screening.json"
+            "../domain/classification/initial_screening.json"
         ))
         .expect("the bundled screening candidate is valid")
     })
