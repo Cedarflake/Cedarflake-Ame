@@ -21,6 +21,7 @@ import "library_viewer_classification.dart";
 import "library_delete_file_button.dart";
 import "library_file_feedback.dart";
 import "library_viewer_copy_scope.dart";
+import "library_viewer_open_actions.dart";
 
 class LibraryViewerOrganizationControls extends ConsumerWidget {
   const LibraryViewerOrganizationControls({
@@ -99,7 +100,14 @@ class LibraryViewerOrganizationNotice extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final copy = LibraryViewerCopyScope.maybeOf(context);
+    final open = LibraryViewerOpenActions.maybeOf(context);
     ref.listen(libraryViewerOperationNoticeProvider, (_, next) {
+      final failedAt = open?.failedAt;
+      if (next != null &&
+          failedAt != null &&
+          !next.occurredAt.isBefore(failedAt)) {
+        open!.dismissFailure();
+      }
       final previousCopy = copy?.notification;
       if (next != null &&
           previousCopy != null &&
@@ -111,6 +119,7 @@ class LibraryViewerOrganizationNotice extends ConsumerWidget {
       _,
       busy,
     ) {
+      if (busy) open?.dismissFailure();
       final notification = copy?.notification;
       if (busy && notification != null) {
         copy!.dismiss(notification.id);
@@ -126,6 +135,10 @@ class LibraryViewerOrganizationNotice extends ConsumerWidget {
       return LibraryReviewModeNotice(mode: mode, enabled: !saving);
     }
     final latest = latestLibraryOperationNotice(notice, copy?.notification);
+    if (open?.notice != null &&
+        (latest == null || !open!.failedAt!.isBefore(latest.occurredAt))) {
+      return open!.notice!;
+    }
     if (copy?.notice != null && identical(latest, copy?.notification)) {
       return copy!.notice!;
     }

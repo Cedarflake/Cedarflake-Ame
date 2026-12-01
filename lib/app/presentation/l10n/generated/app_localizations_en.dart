@@ -3084,6 +3084,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyPhoto => 'Copy photo';
 
   @override
+  String get defaultApplication => 'Default app';
+
+  @override
+  String get chooseAnotherApplication => 'Choose another app';
+
+  @override
+  String get openPhotoInApplicationFailed =>
+      'Couldn\'t open the photo in another app';
+
+  @override
   String get rotateClockwise => 'Rotate clockwise 90°';
 
   @override

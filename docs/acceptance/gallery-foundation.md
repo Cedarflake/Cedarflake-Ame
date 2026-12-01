@@ -8,6 +8,24 @@ This contract owns preview/geometry checks and the retained interaction comparis
 [ADR 0014](../architecture/0014-query-wide-gallery-layout-manifest.md) own storage and layout decisions.
 No new retained-library run is authorized by these historical results.
 
+## Viewer menu component admission
+
+The viewer's Copy/Open hierarchy uses Material `MenuAnchor`, `SubmenuButton` and
+`MenuItemButton`. The installed `material_ui` 1.11.1 implementation on Flutter revision
+`06f1c24345a29b26fc388ca8072f2b03a36a4d82` supports cascading menus, keyboard focus,
+viewport-aware placement and upward opening from the lower anchor. The existing flat popup
+cannot express this hierarchy; custom overlay routing adds no required capability.
+The shared menu theme remains the appearance owner, with reduced motion supplied through
+the framework's animation option. See the [Material menus guidance](https://m3.material.io/components/menus/guidelines)
+and [MenuAnchor API](https://api.flutter.dev/flutter/material/MenuAnchor-class.html).
+
+`library_viewer_menu_actions_test.dart` covers all five action routes in Chinese, English and
+Japanese at enlarged text, dismissal/focus, serialized opening, stale failures and retry.
+`windows_shell_open_test.dart` rejects invalid paths, missing files and directories before
+opening system UI. Client verification additionally opens the same image in its default
+application and invokes the Windows application picker. These shell actions read the original
+file; clipboard rotation retains its separate viewer behavior.
+
 ## Preview and geometry regression contract
 
 R2b owns two deliberately separate lifecycles:

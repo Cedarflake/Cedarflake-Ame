@@ -99,6 +99,8 @@ void main() {
       clipboard.completed = Completer();
       await tester.tap(find.byKey(const Key("viewer-more-menu")));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("viewer-copy-submenu")));
+      await tester.pumpAndSettle();
       expect(find.text("Ctrl+C"), findsOneWidget);
       await tester.runAsync(() async {
         clipboard.received = Completer();
@@ -407,17 +409,10 @@ void main() {
       closeTo(992, 0.01),
     );
     await tester.tap(find.byKey(const Key("viewer-more-menu")));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
-    final copyPathItem = find.ancestor(
-      of: find.text("复制路径"),
-      matching: find.byWidgetPredicate((widget) => widget is PopupMenuItem),
-    );
-    final copyPathItemRect = tester.getRect(copyPathItem);
-    expect(copyPathItemRect.width, lessThan(280));
-    expect(copyPathItemRect.right, lessThanOrEqualTo(984));
+    await tester.pumpAndSettle();
+    final copyGroup = find.byKey(const Key("viewer-copy-submenu"));
     final popupSurface = find
-        .ancestor(of: copyPathItem, matching: find.byType(Material))
+        .ancestor(of: copyGroup, matching: find.byType(Material))
         .first;
     expect(
       tester.getRect(popupSurface).bottom,
@@ -429,9 +424,8 @@ void main() {
       find.byKey(const Key("viewer-more-menu")),
     );
     await tester.tapAt(moreButtonCenter);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text("复制路径"), findsNothing);
+    await tester.pumpAndSettle();
+    expect(copyGroup, findsNothing);
 
     expect(find.text("25%"), findsOneWidget);
 
@@ -1038,6 +1032,8 @@ Future<void> _revealViewerFile(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key("viewer-more-menu")));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
+  await tester.tap(find.byKey(const Key("viewer-open-submenu")));
+  await tester.pumpAndSettle();
   await tester.tap(find.text(testChinese.openInExplorer));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));

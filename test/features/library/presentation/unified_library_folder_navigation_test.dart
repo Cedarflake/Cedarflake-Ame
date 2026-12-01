@@ -275,6 +275,12 @@ class _RecordingPlatformActions implements LibraryPlatformActions {
       [];
 
   @override
+  Future<void> openFileWithDefaultApplication(String path) async {}
+
+  @override
+  Future<void> chooseApplicationForFile(String path) async {}
+
+  @override
   Future<void> copyText(String value) async {}
 
   @override

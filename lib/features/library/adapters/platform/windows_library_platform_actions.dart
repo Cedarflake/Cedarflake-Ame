@@ -4,6 +4,7 @@ import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 
 import "../../application/ports/library_platform_actions.dart";
+import "windows_shell_open.dart";
 import "windows_shell_reveal.dart";
 
 class WindowsLibraryPlatformActions implements LibraryPlatformActions {
@@ -39,6 +40,16 @@ class WindowsLibraryPlatformActions implements LibraryPlatformActions {
   @override
   Future<void> revealFile(String path) async {
     await _revealPath(path);
+  }
+
+  @override
+  Future<void> openFileWithDefaultApplication(String path) {
+    return openWindowsFileWithDefaultApplication(_explorerCompatiblePath(path));
+  }
+
+  @override
+  Future<void> chooseApplicationForFile(String path) {
+    return chooseWindowsApplicationForFile(_explorerCompatiblePath(path));
   }
 
   Future<void> _revealPath(String path) {

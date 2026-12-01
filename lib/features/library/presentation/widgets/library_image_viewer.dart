@@ -27,6 +27,7 @@ import "library_viewer_source_notice.dart";
 import "library_viewer_source_scope.dart";
 import "library_viewer_toolbar.dart";
 import "library_viewer_copy_scope.dart";
+import "library_viewer_open_actions.dart";
 
 class LibraryImageViewer extends ConsumerStatefulWidget {
   const LibraryImageViewer({
@@ -128,11 +129,15 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
               child: Focus(
                 focusNode: _viewerFocusNode,
                 autofocus: true,
-                child: _buildCanvas(
-                  context,
-                  isFullscreen,
-                  toggleFullscreen,
-                  goBack,
+                child: LibraryViewerOpenActions(
+                  asset: widget.asset,
+                  builder: (context, open) => _buildCanvas(
+                    context,
+                    isFullscreen,
+                    toggleFullscreen,
+                    goBack,
+                    open,
+                  ),
                 ),
               ),
             ),
@@ -145,6 +150,7 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
     bool isFullscreen,
     VoidCallback? toggleFullscreen,
     VoidCallback goBack,
+    LibraryViewerOpenData open,
   ) {
     final copy = LibraryViewerCopyScope.of(context);
     final showFilmstrip =
@@ -173,7 +179,7 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
                   fit: StackFit.expand,
                   clipBehavior: Clip.none,
                   children: [
-                    _buildImageViewport(goBack, copy),
+                    _buildImageViewport(goBack, copy, open.notice),
                     if (widget.filmstrip case final filmstrip?)
                       Positioned(
                         left: 0,
@@ -193,9 +199,17 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
                 child: LibraryViewerToolbar(
                   asset: widget.asset,
                   positionLabel: _positionLabel,
-                  onCopyPath: widget.onCopyPath,
-                  onCopyImage: copy.copy,
+                  onCopyPath: () {
+                    open.dismissFailure();
+                    widget.onCopyPath();
+                  },
+                  onCopyImage: () {
+                    open.dismissFailure();
+                    copy.copy();
+                  },
                   onRevealFile: widget.onRevealFile,
+                  onOpenDefaultApplication: open.openDefaultApplication,
+                  onChooseApplication: open.chooseApplication,
                   isFilmstripVisible: showFilmstrip,
                   onToggleFilmstrip: widget.filmstrip == null
                       ? null
@@ -223,7 +237,11 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
     );
   }
 
-  Widget _buildImageViewport(VoidCallback goBack, LibraryViewerCopyData copy) {
+  Widget _buildImageViewport(
+    VoidCallback goBack,
+    LibraryViewerCopyData copy,
+    Widget? openNotice,
+  ) {
     return Stack(
       fit: StackFit.expand,
       clipBehavior: Clip.none,
@@ -238,7 +256,7 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
           quarterTurns: _zoom.quarterTurns,
           imageBuilder: _buildTransformedImage,
           clipboard: copy.clipboard,
-          operationNotice: widget.operationNotice ?? copy.notice,
+          operationNotice: widget.operationNotice ?? openNotice ?? copy.notice,
           notice: switch (widget.sourceNotice) {
             null => null,
             final notice => LibraryViewerSourceNoticeBanner(

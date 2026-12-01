@@ -2,11 +2,11 @@ import "package:material_ui/material_ui.dart";
 import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
-import "../../../../app/presentation/ame_menu.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../../../app/presentation/ame_workbench_surfaces.dart";
 import "../../domain/library_models.dart";
 import "../library_asset_summary.dart";
+import "library_viewer_more_menu.dart";
 
 class LibraryViewerToolbar extends StatelessWidget {
   const LibraryViewerToolbar({
@@ -17,6 +17,8 @@ class LibraryViewerToolbar extends StatelessWidget {
     this.onCopyPath,
     this.onCopyImage,
     this.onRevealFile,
+    this.onOpenDefaultApplication,
+    this.onChooseApplication,
     this.onRotate,
     required this.isActualSize,
     required this.onToggleZoomMode,
@@ -41,6 +43,8 @@ class LibraryViewerToolbar extends StatelessWidget {
   final VoidCallback? onCopyPath;
   final VoidCallback? onCopyImage;
   final VoidCallback? onRevealFile;
+  final VoidCallback? onOpenDefaultApplication;
+  final VoidCallback? onChooseApplication;
   final VoidCallback? onRotate;
   final String? positionLabel;
   final Widget? leading;
@@ -89,55 +93,20 @@ class LibraryViewerToolbar extends StatelessWidget {
                     icon: Symbols.info_rounded,
                     onPressed: onInformation,
                   ),
-                  AmePopupMenuButton<_ViewerMenuAction>(
-                    openAboveAnchor: true,
-                    labels: [
-                      if (onCopyImage != null) context.l10n.copyPhoto,
-                      context.l10n.copyPath,
-                      context.l10n.openInExplorer,
-                    ],
-                    shortcuts: [if (onCopyImage != null) "Ctrl+C"],
-                    items: [
-                      if (onCopyImage != null)
-                        PopupMenuItem(
-                          value: _ViewerMenuAction.copyImage,
-                          child: AmeMenuItemContent(
-                            icon: Symbols.content_copy_rounded,
-                            label: context.l10n.copyPhoto,
-                            shortcut: "Ctrl+C",
-                          ),
+                  LibraryViewerMoreMenu(
+                    onCopyImage: onCopyImage,
+                    onCopyPath: onCopyPath,
+                    onRevealFile: onRevealFile,
+                    onOpenDefaultApplication: onOpenDefaultApplication,
+                    onChooseApplication: onChooseApplication,
+                    builder: (context, openMenu, focusNode) =>
+                        LibraryViewerToolbarButton(
+                          id: "viewer-more-menu",
+                          label: context.l10n.more,
+                          icon: Symbols.more_horiz_rounded,
+                          onPressed: openMenu,
+                          focusNode: focusNode,
                         ),
-                      PopupMenuItem(
-                        value: _ViewerMenuAction.copyPath,
-                        child: AmeMenuItemContent(
-                          icon: Symbols.content_copy_rounded,
-                          label: context.l10n.copyPath,
-                        ),
-                      ),
-                      PopupMenuItem(
-                        value: _ViewerMenuAction.openInExplorer,
-                        child: AmeMenuItemContent(
-                          icon: Symbols.folder_open_rounded,
-                          label: context.l10n.openInExplorer,
-                        ),
-                      ),
-                    ],
-                    onSelected: (action) {
-                      switch (action) {
-                        case _ViewerMenuAction.copyImage:
-                          onCopyImage?.call();
-                        case _ViewerMenuAction.copyPath:
-                          onCopyPath?.call();
-                        case _ViewerMenuAction.openInExplorer:
-                          onRevealFile?.call();
-                      }
-                    },
-                    builder: (context, openMenu) => LibraryViewerToolbarButton(
-                      id: "viewer-more-menu",
-                      label: context.l10n.more,
-                      icon: Symbols.more_horiz_rounded,
-                      onPressed: openMenu,
-                    ),
                   ),
                   const SizedBox(width: 8),
                   Flexible(
@@ -265,6 +234,7 @@ class LibraryViewerToolbarButton extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     this.selected,
+    this.focusNode,
     super.key,
   });
 
@@ -273,6 +243,7 @@ class LibraryViewerToolbarButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback? onPressed;
   final bool? selected;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) => AmeTooltip(
@@ -280,6 +251,7 @@ class LibraryViewerToolbarButton extends StatelessWidget {
     child: IconButton(
       key: Key(id),
       isSelected: selected,
+      focusNode: focusNode,
       onPressed: onPressed,
       icon: Icon(
         icon,
@@ -291,5 +263,3 @@ class LibraryViewerToolbarButton extends StatelessWidget {
     ),
   );
 }
-
-enum _ViewerMenuAction { copyImage, copyPath, openInExplorer }

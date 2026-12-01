@@ -2817,6 +2817,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get copyPhoto => '写真をコピー';
 
   @override
+  String get defaultApplication => '既定のアプリ';
+
+  @override
+  String get chooseAnotherApplication => '別のアプリを選択';
+
+  @override
+  String get openPhotoInApplicationFailed => '別のアプリで写真を開けませんでした';
+
+  @override
   String get rotateClockwise => '右に 90° 回転';
 
   @override

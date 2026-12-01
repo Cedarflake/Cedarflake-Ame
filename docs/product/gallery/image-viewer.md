@@ -7,7 +7,13 @@ shared principles; the roadmap owns current delivery order and acceptance status
 
 ## Single-image loading and zoom
 
-In the single-image viewer, `Ctrl+C` and the More menu's `复制图片` copy the current
+The single-image viewer's More menu contains Copy and Open submenus. Copy offers the
+decoded image and its path; Open offers File Explorer, the default application and the Windows
+application picker. Selecting another application opens the original file without changing its
+default association. Cancelling the picker returns normally. These actions are shared by gallery
+and duplicate-review previews.
+
+In the single-image viewer, `Ctrl+C` and Copy > `复制图片` copy the current
 decoded image to the Windows clipboard. Copy includes the viewing rotation, keeps the full
 image rather than the zoomed viewport, and takes one frame for animated images. Text inputs
 retain their normal text-copy shortcut. This action is separate from copying files to a folder.

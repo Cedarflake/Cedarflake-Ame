@@ -4827,6 +4827,24 @@ abstract class AppLocalizations {
   /// **'复制图片'**
   String get copyPhoto;
 
+  /// No description provided for @defaultApplication.
+  ///
+  /// In zh, this message translates to:
+  /// **'默认应用'**
+  String get defaultApplication;
+
+  /// No description provided for @chooseAnotherApplication.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择其他应用'**
+  String get chooseAnotherApplication;
+
+  /// No description provided for @openPhotoInApplicationFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法使用其他应用打开图片'**
+  String get openPhotoInApplicationFailed;
+
   /// No description provided for @rotateClockwise.
   ///
   /// In zh, this message translates to:

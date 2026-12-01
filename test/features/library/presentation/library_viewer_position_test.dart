@@ -1371,6 +1371,8 @@ Future<void> _revealCurrentViewerFile(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key("viewer-more-menu")));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
+  await tester.tap(find.byKey(const Key("viewer-open-submenu")));
+  await tester.pumpAndSettle();
   await tester.tap(find.text(testChinese.openInExplorer));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
@@ -2103,6 +2105,18 @@ LibraryTimeline _timelineFromSnapshot(LibrarySnapshot snapshot) {
 
 class _RecordingPlatformActions implements LibraryPlatformActions {
   final List<String> revealedFiles = [];
+  final List<String> filesOpenedWithDefaultApplication = [];
+  final List<String> filesOpenedWithChosenApplication = [];
+
+  @override
+  Future<void> openFileWithDefaultApplication(String path) async {
+    filesOpenedWithDefaultApplication.add(path);
+  }
+
+  @override
+  Future<void> chooseApplicationForFile(String path) async {
+    filesOpenedWithChosenApplication.add(path);
+  }
 
   @override
   Future<void> copyText(String value) async {}

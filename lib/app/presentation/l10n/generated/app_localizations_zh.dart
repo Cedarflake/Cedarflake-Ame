@@ -2770,6 +2770,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyPhoto => '复制图片';
 
   @override
+  String get defaultApplication => '默认应用';
+
+  @override
+  String get chooseAnotherApplication => '选择其他应用';
+
+  @override
+  String get openPhotoInApplicationFailed => '无法使用其他应用打开图片';
+
+  @override
   String get rotateClockwise => '顺时针旋转 90°';
 
   @override
