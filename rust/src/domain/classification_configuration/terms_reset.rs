@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 
 use crate::domain::ScanError;
 use crate::domain::classification::{CategoryDefinition, CategoryId, ClassificationAnalysisSetup};
+use crate::domain::organization::OrganizationAlbumIcon;
 
 use super::terms::configuration_for_categories;
 use super::{ClassificationConfigurationChange, ClassificationConfigurationSnapshot};
@@ -9,6 +10,7 @@ use super::{ClassificationConfigurationChange, ClassificationConfigurationSnapsh
 pub struct ClassificationTermsReset {
     baseline: ClassificationAnalysisSetup,
     definitions: BTreeMap<CategoryId, (CategoryDefinition, CategoryDefinition)>,
+    expected_icons: BTreeMap<CategoryId, OrganizationAlbumIcon>,
 }
 
 impl ClassificationTermsReset {
@@ -35,7 +37,23 @@ impl ClassificationTermsReset {
         Ok(Self {
             baseline,
             definitions,
+            expected_icons: BTreeMap::new(),
         })
+    }
+
+    pub fn with_expected_icons(
+        mut self,
+        icons: BTreeMap<CategoryId, OrganizationAlbumIcon>,
+    ) -> Result<Self, ScanError> {
+        if icons.keys().any(|id| !self.definitions.contains_key(id)) {
+            return Err(invalid());
+        }
+        self.expected_icons = icons;
+        Ok(self)
+    }
+
+    pub fn expected_icons(&self) -> &BTreeMap<CategoryId, OrganizationAlbumIcon> {
+        &self.expected_icons
     }
 
     pub fn baseline(&self) -> &ClassificationAnalysisSetup {
@@ -66,7 +84,9 @@ impl ClassificationTermsReset {
                 .categories()
                 .iter()
                 .find(|category| category.id() == expected.id());
-            if actual != Some(expected) {
+            if actual != Some(expected)
+                || current.icons.get(expected.id()) != self.expected_icons.get(expected.id())
+            {
                 return Err(changed());
             }
         }

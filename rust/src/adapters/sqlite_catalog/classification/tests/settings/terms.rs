@@ -5,6 +5,7 @@ use super::*;
 
 mod activation;
 mod display;
+mod icons;
 mod reset_all;
 
 fn edit(
@@ -16,6 +17,8 @@ fn edit(
     ClassificationTermChange {
         expected,
         replacement,
+        expected_icon: None,
+        replacement_icon: None,
         bundled_default: None,
         baseline: request(
             catalog,

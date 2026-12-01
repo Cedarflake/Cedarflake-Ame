@@ -3693,6 +3693,114 @@ abstract class AppLocalizations {
   /// **'纪念'**
   String get albumIconMemories;
 
+  /// No description provided for @albumIconCamera.
+  ///
+  /// In zh, this message translates to:
+  /// **'相机'**
+  String get albumIconCamera;
+
+  /// No description provided for @albumIconBook.
+  ///
+  /// In zh, this message translates to:
+  /// **'书籍'**
+  String get albumIconBook;
+
+  /// No description provided for @albumIconMood.
+  ///
+  /// In zh, this message translates to:
+  /// **'表情'**
+  String get albumIconMood;
+
+  /// No description provided for @albumIconScreenshot.
+  ///
+  /// In zh, this message translates to:
+  /// **'截图'**
+  String get albumIconScreenshot;
+
+  /// No description provided for @albumIconCode.
+  ///
+  /// In zh, this message translates to:
+  /// **'代码'**
+  String get albumIconCode;
+
+  /// No description provided for @albumIconChat.
+  ///
+  /// In zh, this message translates to:
+  /// **'聊天'**
+  String get albumIconChat;
+
+  /// No description provided for @albumIconLandscape.
+  ///
+  /// In zh, this message translates to:
+  /// **'山景'**
+  String get albumIconLandscape;
+
+  /// No description provided for @albumIconBeach.
+  ///
+  /// In zh, this message translates to:
+  /// **'海滩'**
+  String get albumIconBeach;
+
+  /// No description provided for @albumIconFlowers.
+  ///
+  /// In zh, this message translates to:
+  /// **'花卉'**
+  String get albumIconFlowers;
+
+  /// No description provided for @albumIconCity.
+  ///
+  /// In zh, this message translates to:
+  /// **'城市'**
+  String get albumIconCity;
+
+  /// No description provided for @albumIconHome.
+  ///
+  /// In zh, this message translates to:
+  /// **'家居'**
+  String get albumIconHome;
+
+  /// No description provided for @albumIconCar.
+  ///
+  /// In zh, this message translates to:
+  /// **'车辆'**
+  String get albumIconCar;
+
+  /// No description provided for @albumIconSports.
+  ///
+  /// In zh, this message translates to:
+  /// **'运动'**
+  String get albumIconSports;
+
+  /// No description provided for @albumIconShopping.
+  ///
+  /// In zh, this message translates to:
+  /// **'购物'**
+  String get albumIconShopping;
+
+  /// No description provided for @albumIconDocuments.
+  ///
+  /// In zh, this message translates to:
+  /// **'文档'**
+  String get albumIconDocuments;
+
+  /// No description provided for @albumIconMap.
+  ///
+  /// In zh, this message translates to:
+  /// **'地图'**
+  String get albumIconMap;
+
+  /// No description provided for @albumIconStar.
+  ///
+  /// In zh, this message translates to:
+  /// **'星星'**
+  String get albumIconStar;
+
+  /// No description provided for @albumIconHeart.
+  ///
+  /// In zh, this message translates to:
+  /// **'爱心'**
+  String get albumIconHeart;
+
   /// No description provided for @confirmDeleteAlbums.
   ///
   /// In zh, this message translates to:
@@ -6288,7 +6396,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreAllSmartAlbumTermsImpact.
   ///
   /// In zh, this message translates to:
-  /// **'将所有内置词条的名称和特征描述恢复为默认内容。自定义词条和启用状态保持不变。'**
+  /// **'将所有内置词条的名称、图标和特征描述恢复为默认内容。自定义词条和启用状态保持不变。'**
   String get restoreAllSmartAlbumTermsImpact;
 
   /// No description provided for @smartAlbumTermsChanged.

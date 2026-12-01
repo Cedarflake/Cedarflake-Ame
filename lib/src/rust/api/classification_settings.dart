@@ -7,6 +7,7 @@ import '../domain.dart';
 import '../domain/classification/work.dart';
 import '../domain/classification_acceleration.dart';
 import '../domain/classification_configuration.dart';
+import '../domain/organization.dart';
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 

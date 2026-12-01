@@ -81,3 +81,78 @@ fn configured_definitions_override_defaults_without_configuring_the_remaining_di
     );
     assert_eq!(catalog.load_classification_configuration().unwrap(), before);
 }
+
+#[test]
+fn directory_keeps_a_retired_builtin_icon_separate_from_its_bundled_default() {
+    let directory = tempfile::tempdir().unwrap();
+    let storage = storage(directory.path());
+    super::super::super::save_with_storage(
+        &storage,
+        &initial_change(ClassificationConfigurationAction::Save),
+    )
+    .unwrap();
+    let photo = defaults::categories()
+        .unwrap()
+        .get(&CategoryId::new("photo".into()).unwrap())
+        .unwrap()
+        .clone();
+    let mut icon = change(
+        "photo-icon".into(),
+        Some(photo.clone()),
+        Some(photo.clone()),
+    )
+    .unwrap();
+    icon.replacement_icon = Some(OrganizationAlbumIcon::Camera);
+    let saved = save_with_storage(&storage, &icon).unwrap();
+    assert_eq!(
+        saved
+            .categories
+            .iter()
+            .find(|category| category.id == "photo")
+            .unwrap()
+            .icon,
+        Some(OrganizationAlbumIcon::Camera)
+    );
+    let mut catalog = open_catalog(&storage.catalog_path, LibraryChangeLane::Recovery).unwrap();
+    let current = catalog.load_classification_configuration().unwrap();
+    let categories = current
+        .catalog
+        .taxonomy
+        .unwrap()
+        .categories()
+        .iter()
+        .filter(|category| category.id() != photo.id())
+        .cloned()
+        .collect();
+    let mut retire = initial_change(ClassificationConfigurationAction::Save);
+    retire.operation_id = ClassificationRecordId::new("retire-photo".into()).unwrap();
+    retire.expected_catalog_revision = current.catalog.revision;
+    retire.expected_dispatch_revision = current.dispatch.revision;
+    retire.setup = classification_candidate::prepare(
+        retire.operation_id.clone(),
+        Taxonomy::new(categories).unwrap(),
+        model_package().compatibility(),
+    )
+    .unwrap();
+    catalog.save_classification_configuration(&retire).unwrap();
+    let terms = load_with_storage(&storage).unwrap();
+    let dormant = terms
+        .iter()
+        .find(|term| term.category.id == "photo")
+        .unwrap();
+    assert!(!dormant.is_configured);
+    assert_eq!(dormant.category.icon, Some(OrganizationAlbumIcon::Camera));
+    assert_eq!(dormant.default_category.as_ref().unwrap().icon, None);
+    let mut activate = change("restore-photo".into(), None, Some(photo)).unwrap();
+    activate.replacement_icon = dormant.category.icon;
+    let restored = save_with_storage(&storage, &activate).unwrap();
+    assert_eq!(
+        restored
+            .categories
+            .iter()
+            .find(|category| category.id == "photo")
+            .unwrap()
+            .icon,
+        Some(OrganizationAlbumIcon::Camera)
+    );
+}

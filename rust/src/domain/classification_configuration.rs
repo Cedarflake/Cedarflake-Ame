@@ -1,8 +1,9 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::classification::work::{ClassificationDispatchMode, ClassificationDispatchState};
 use super::classification::{CategoryId, ClassificationAnalysisSetup, ClassificationRecordId};
 use super::classification_catalog::ClassificationCatalogState;
+use super::organization::OrganizationAlbumIcon;
 
 mod terms;
 pub use terms::ClassificationTermChange;
@@ -28,6 +29,7 @@ pub struct ClassificationCategoryInput {
     pub id: String,
     pub label: String,
     pub descriptions: Vec<String>,
+    pub icon: Option<OrganizationAlbumIcon>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -36,6 +38,7 @@ pub struct ClassificationCategory {
     pub label: String,
     pub descriptions: Vec<String>,
     pub default_label: Option<String>,
+    pub icon: Option<OrganizationAlbumIcon>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -60,6 +63,7 @@ pub struct ClassificationSettings {
 pub struct ClassificationConfigurationSnapshot {
     pub catalog: ClassificationCatalogState,
     pub dispatch: ClassificationDispatchState,
+    pub icons: BTreeMap<CategoryId, OrganizationAlbumIcon>,
 }
 
 pub struct ClassificationNavigationSnapshot {

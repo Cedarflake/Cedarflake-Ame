@@ -406,6 +406,7 @@ fn schema_upgrade_backfills_only_current_admitted_results_before_term_edit() {
         "photo"
     ));
     let snapshot = catalog.load_classification_configuration().unwrap();
+    crate::adapters::sqlite_catalog::migrations::restore_legacy_icon_schema(&catalog.connection);
     catalog
         .connection
         .execute_batch(

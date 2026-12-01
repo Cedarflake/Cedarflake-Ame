@@ -81,6 +81,9 @@ pub(super) fn validate_in_snapshot(
     if schema_version >= 84 {
         super::classification_display::validate_rows(connection)?;
     }
+    if schema_version >= 86 {
+        super::classification_icons::validate_rows(connection)?;
+    }
     super::similar_images::validate_rows(connection)?;
     super::album_icons::validate_rows(connection)?;
     super::file_operations::validate_rows(connection)?;
@@ -162,7 +165,12 @@ pub(super) fn validate_schema_structure(
     }
     super::classification_maintenance::validate(connection)?;
     super::similar_images::validate(connection)?;
-    super::album_icons::validate(connection)?;
+    if schema_version >= 86 {
+        super::classification_icons::validate(connection)?;
+        super::album_icons::validate(connection)?;
+    } else {
+        super::album_icons::validate_legacy(connection)?;
+    }
     super::file_operations::validate(connection)?;
     super::file_operation_notifications::validate(connection)?;
     super::file_operation_exports::validate(connection, schema_version)?;

@@ -33,7 +33,10 @@ The edit action opens the shared album-style bottom tray. It lists the complete 
 and all configured terms, including empty categories, with their names, a one-line description and
 Built-in or Custom origin. Mutually exclusive All, Built-in and Custom chips filter this directory.
 The internal `other` purpose remains hidden. Clicking a row opens a separate dialog with a name and
-one to eight feature descriptions.
+one to eight feature descriptions. An icon button beside the name expands the same icon selector
+used by manual albums. The saved icon appears in the directory and sidebar; the existing category
+icon remains the default. Icon changes are appearance metadata, independent of matching definitions,
+and do not restart analysis.
 The tray places Add term beside its title and uses normal outside-click or Escape dismissal,
 without a separate Close button, selection checkboxes or second Apply action. Saving
 returns to the same list position and updates the affected row. Cancelling preserves the stored term.
@@ -53,7 +56,7 @@ affected classification change, not ordinary browsing. Name-only edits retain th
 semantic changes reuse compatible features and preserve usable results during matching.
 
 The tray's More menu offers Restore all built-in terms with confirmation. It restores names and
-descriptions together, preserves every custom term and the configured category IDs, and does not
+descriptions and default icons together, preserves every custom term and the configured category IDs, and does not
 activate dormant definitions. The action covers modified configured built-ins across all filters;
 it is disabled when none need restoration. A conflicting target rejects the complete batch while
 unrelated changes remain preserved. Closing the confirmation reloads the current definitions.

@@ -6,6 +6,7 @@ import "../../domain/library_classification_configuration.dart";
 import "../../domain/library_classification_term.dart";
 import "library_classification_failure.dart";
 import "rust_library_classification_configuration.dart";
+import "rust_library_album.dart";
 
 class RustLibraryClassificationTerms
     implements LibraryClassificationTermsService {
@@ -23,6 +24,9 @@ class RustLibraryClassificationTerms
             label: category.label,
             descriptions: List.unmodifiable(category.descriptions),
             defaultLabel: defaults?.label,
+            icon: term.category.icon == null
+                ? null
+                : libraryAlbumIconFromRust(term.category.icon!),
           ),
           defaultCategory: defaults == null
               ? null
@@ -94,5 +98,6 @@ class RustLibraryClassificationTerms
     id: category.id,
     label: category.label,
     descriptions: category.descriptions,
+    icon: category.icon == null ? null : nativeAlbumIcon(category.icon!),
   );
 }

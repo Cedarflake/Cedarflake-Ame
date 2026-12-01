@@ -5,6 +5,7 @@ import "package:cedarflake_ame/app/presentation/ame_theme.dart";
 import "package:cedarflake_ame/features/library/application/library_classification_terms.dart";
 import "package:cedarflake_ame/features/library/domain/library_classification_configuration.dart";
 import "package:cedarflake_ame/features/library/domain/library_classification_term.dart";
+import "package:cedarflake_ame/features/library/domain/library_organization.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_classification_term_editor.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_classification_terms_sheet.dart";
 import "package:flutter/gestures.dart";
@@ -100,6 +101,55 @@ void main() {
   }
 
   testWidgets(
+    "icon selection saves with the term, cancels safely and resets without retiring analysis",
+    (tester) async {
+      final fixture = ClassificationTermsFixture();
+      await open(tester, fixture);
+      await click(tester, "classification-term-photo");
+      await click(tester, "classification-term-choose-icon");
+      await click(tester, "album-icon-flowers");
+      final editor = find.byType(LibraryClassificationTermEditor);
+      Navigator.of(tester.element(editor)).pop();
+      await tester.pumpAndSettle();
+      expect(fixture.terms.single.category.icon, isNull);
+      expect(fixture.saves, 0);
+
+      await click(tester, "classification-term-photo");
+      await click(tester, "classification-term-choose-icon");
+      await click(tester, "album-icon-flowers");
+      await click(tester, "classification-term-save");
+      expect(fixture.terms.single.category.icon, LibraryAlbumIcon.flowers);
+      expect(fixture.terms.single.canRestoreDefaults, isTrue);
+      expect(fixture.retired, 0);
+
+      await click(tester, "classification-term-photo");
+      await click(tester, "classification-term-choose-icon");
+      expect(
+        tester
+            .widget<IconButton>(find.byKey(const Key("album-icon-flowers")))
+            .isSelected,
+        isTrue,
+      );
+      await click(tester, "classification-term-reset");
+      expect(fixture.terms.single.category.icon, isNull);
+      expect(fixture.terms.single.canRestoreDefaults, isFalse);
+      expect(fixture.retired, 0);
+
+      await click(tester, "classification-term-photo");
+      await click(tester, "classification-term-choose-icon");
+      await click(tester, "album-icon-chat");
+      await click(tester, "classification-term-save");
+      await fixture.editor.resetAll(
+        operationId: "reset-icons",
+        originals: fixture.terms,
+      );
+      expect(fixture.lastResetIds, ["photo"]);
+      expect(fixture.terms.single.category.icon, isNull);
+      expect(fixture.retired, 0);
+    },
+  );
+
+  testWidgets(
     "create, reopen, edit descriptions, reset and delete persist at each action",
     (tester) async {
       final fixture = ClassificationTermsFixture();
@@ -110,9 +160,12 @@ void main() {
         "My cats",
       );
       await tester.enterText(find.byType(TextFormField).last, "a sleeping cat");
+      await click(tester, "classification-term-choose-icon");
+      await click(tester, "album-icon-pets");
       await click(tester, "classification-term-save");
       final created = fixture.terms.last;
       expect(created.category.id, startsWith("custom-"));
+      expect(created.category.icon, LibraryAlbumIcon.pets);
       expect(fixture.retired, 1);
       await click(tester, "classification-term-${created.category.id}");
       await tester.enterText(

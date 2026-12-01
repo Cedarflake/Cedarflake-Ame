@@ -14,6 +14,8 @@ import "../../domain/library_classification_configuration.dart";
 import "../../domain/library_gallery_collection.dart";
 import "../library_category_label.dart";
 import "library_model_setup.dart";
+import "library_album_icon.dart";
+import "library_classification_icon.dart";
 import "library_classification_terms_sheet.dart";
 import "library_sidebar_section_header.dart";
 import "library_sidebar_section_toggle.dart";
@@ -212,14 +214,10 @@ class _SmartAlbumRow extends StatelessWidget {
       horizontalTitleGap: 12,
       leading: SizedBox(
         width: 24,
-        child: Icon(switch (category.id) {
-          "photo" => Symbols.photo_camera_rounded,
-          "illustration" => Symbols.palette_rounded,
-          "comic" => Symbols.menu_book_rounded,
-          "meme" => Symbols.mood_rounded,
-          "screenshot" => Symbols.desktop_windows_rounded,
-          _ => Symbols.photo_album_rounded,
-        }, size: 24),
+        child: Icon(
+          libraryAlbumIcon(libraryClassificationIcon(category)),
+          size: 24,
+        ),
       ),
       title: Text(
         libraryCategoryLabel(context.l10n, category),

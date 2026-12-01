@@ -12,6 +12,7 @@ mod change_lane_contract;
 mod classification;
 mod classification_availability;
 mod classification_display;
+mod classification_icons;
 mod classification_maintenance;
 mod classification_merge;
 mod classification_projection;
@@ -101,3 +102,6 @@ pub(super) fn initialize_schema(connection: &mut Connection) -> Result<(), ScanE
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+pub(super) use classification_icons::tests::restore_legacy_icon_schema;

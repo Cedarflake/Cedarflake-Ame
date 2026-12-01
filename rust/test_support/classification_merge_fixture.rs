@@ -44,6 +44,7 @@ pub(crate) fn fixture() -> (CategoryMergeSnapshot, CategoryCoverageSummary, Cate
     .unwrap();
     let run = ClassificationRun::new(id("run"), model, taxonomy.revision(), None).unwrap();
     let configuration = ClassificationConfigurationSnapshot {
+        icons: Default::default(),
         catalog: ClassificationCatalogState {
             revision: 4,
             taxonomy: Some(taxonomy),

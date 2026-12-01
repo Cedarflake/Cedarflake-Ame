@@ -135,6 +135,7 @@ fn settings(
                     default_label: defaults
                         .get(category.id())
                         .map(|default| default.label().into()),
+                    icon: snapshot.icons.get(category.id()).copied(),
                 })
                 .collect()
         })
@@ -159,6 +160,7 @@ fn category_inputs(taxonomy: &Taxonomy) -> Vec<ClassificationCategoryInput> {
             id: category.id().as_str().into(),
             label: category.label().into(),
             descriptions: category.descriptions().to_vec(),
+            icon: None,
         })
         .collect()
 }

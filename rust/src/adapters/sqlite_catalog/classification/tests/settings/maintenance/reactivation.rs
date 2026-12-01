@@ -87,6 +87,8 @@ fn manual_term_reactivation_protects_the_retained_origin_after_reset() {
         .unwrap()
         .clone();
     let activation = ClassificationTermChange {
+        expected_icon: None,
+        replacement_icon: None,
         expected: None,
         replacement: Some(default.clone()),
         bundled_default: Some(default.clone()),
@@ -105,6 +107,8 @@ fn manual_term_reactivation_protects_the_retained_origin_after_reset() {
     );
     assert!(origin(&catalog, &identity).protected);
     let reset = ClassificationTermChange {
+        expected_icon: None,
+        replacement_icon: None,
         expected: Some(default.clone()),
         replacement: Some(default.clone()),
         bundled_default: Some(default.clone()),

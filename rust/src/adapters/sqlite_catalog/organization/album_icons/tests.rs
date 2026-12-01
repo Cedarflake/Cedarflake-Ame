@@ -25,13 +25,13 @@ fn album_icons_persist_without_entering_or_invalidating_organization_history() {
     );
     let history = catalog.load_organization_history().unwrap();
     let changed = catalog
-        .change_organization_album_icon(&created.album_id, OrganizationAlbumIcon::Travel)
+        .change_organization_album_icon(&created.album_id, OrganizationAlbumIcon::Camera)
         .unwrap();
-    assert_eq!(changed.icon, OrganizationAlbumIcon::Travel);
+    assert_eq!(changed.icon, OrganizationAlbumIcon::Camera);
     assert_eq!(catalog.load_organization_history().unwrap(), history);
     assert_eq!(
         catalog
-            .change_organization_album_icon(&created.album_id, OrganizationAlbumIcon::Travel)
+            .change_organization_album_icon(&created.album_id, OrganizationAlbumIcon::Camera)
             .unwrap(),
         changed
     );
@@ -59,7 +59,7 @@ fn album_icons_persist_without_entering_or_invalidating_organization_history() {
         .unwrap()
         .unwrap();
     assert_eq!(album.name, "旅行");
-    assert_eq!(album.icon, OrganizationAlbumIcon::Travel);
+    assert_eq!(album.icon, OrganizationAlbumIcon::Camera);
     assert_eq!(
         catalog.load_organization_albums(None).unwrap().albums,
         vec![album]

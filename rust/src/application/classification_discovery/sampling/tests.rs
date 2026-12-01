@@ -78,6 +78,7 @@ fn fixture(count: usize) -> (Catalog, Cache, Arc<AtomicBool>) {
             snapshot: CategoryCoverageSnapshot {
                 catalog_revision: 1,
                 configuration: ClassificationConfigurationSnapshot {
+                    icons: Default::default(),
                     catalog: ClassificationCatalogState {
                         revision: 1,
                         taxonomy: Some(taxonomy),

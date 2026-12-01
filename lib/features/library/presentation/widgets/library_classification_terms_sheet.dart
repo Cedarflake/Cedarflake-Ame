@@ -11,6 +11,8 @@ import "../../../../app/presentation/ame_tray.dart";
 import "../../application/library_classification_terms.dart";
 import "../../domain/library_classification_term.dart";
 import "../library_category_label.dart";
+import "library_album_icon.dart";
+import "library_classification_icon.dart";
 import "library_classification_term_editor.dart";
 import "library_classification_terms_reset_dialog.dart";
 
@@ -172,6 +174,9 @@ class _LibraryClassificationTermsSheetState
               borderRadius: BorderRadius.circular(12),
             ),
             title: Text(libraryCategoryLabel(context.l10n, term.category)),
+            leading: Icon(
+              libraryAlbumIcon(libraryClassificationIcon(term.category)),
+            ),
             subtitle: Text(
               term.category.descriptions.first,
               maxLines: 1,

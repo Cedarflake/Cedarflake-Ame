@@ -2043,6 +2043,60 @@ class AppLocalizationsZh extends AppLocalizations {
   String get albumIconMemories => '纪念';
 
   @override
+  String get albumIconCamera => '相机';
+
+  @override
+  String get albumIconBook => '书籍';
+
+  @override
+  String get albumIconMood => '表情';
+
+  @override
+  String get albumIconScreenshot => '截图';
+
+  @override
+  String get albumIconCode => '代码';
+
+  @override
+  String get albumIconChat => '聊天';
+
+  @override
+  String get albumIconLandscape => '山景';
+
+  @override
+  String get albumIconBeach => '海滩';
+
+  @override
+  String get albumIconFlowers => '花卉';
+
+  @override
+  String get albumIconCity => '城市';
+
+  @override
+  String get albumIconHome => '家居';
+
+  @override
+  String get albumIconCar => '车辆';
+
+  @override
+  String get albumIconSports => '运动';
+
+  @override
+  String get albumIconShopping => '购物';
+
+  @override
+  String get albumIconDocuments => '文档';
+
+  @override
+  String get albumIconMap => '地图';
+
+  @override
+  String get albumIconStar => '星星';
+
+  @override
+  String get albumIconHeart => '爱心';
+
+  @override
   String confirmDeleteAlbums(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -3675,7 +3729,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get restoreAllSmartAlbumTermsImpact =>
-      '将所有内置词条的名称和特征描述恢复为默认内容。自定义词条和启用状态保持不变。';
+      '将所有内置词条的名称、图标和特征描述恢复为默认内容。自定义词条和启用状态保持不变。';
 
   @override
   String get smartAlbumTermsChanged => '部分词条已更新，请关闭此弹窗后重试。';

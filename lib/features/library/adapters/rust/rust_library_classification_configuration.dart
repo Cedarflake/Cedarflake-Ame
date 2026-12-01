@@ -7,6 +7,7 @@ import "../../../../src/rust/domain/classification_configuration.dart"
 import "../../application/ports/library_classification_configuration.dart";
 import "../../domain/library_classification_configuration.dart";
 import "library_classification_failure.dart";
+import "rust_library_album.dart";
 
 class RustLibraryClassificationConfiguration
     implements LibraryClassificationConfigurationService {
@@ -75,6 +76,9 @@ class RustLibraryClassificationConfiguration
                 id: category.id,
                 label: category.label,
                 descriptions: category.descriptions,
+                icon: category.icon == null
+                    ? null
+                    : nativeAlbumIcon(category.icon!),
               ),
             )
             .toList(growable: false),
@@ -117,6 +121,7 @@ LibraryClassificationCategory classificationInputFromRust(
   id: category.id,
   label: category.label,
   descriptions: List.unmodifiable(category.descriptions),
+  icon: category.icon == null ? null : libraryAlbumIconFromRust(category.icon!),
 );
 
 LibraryClassificationSettings classificationSettingsFromRust(
@@ -140,6 +145,9 @@ LibraryClassificationSettings classificationSettingsFromRust(
         label: category.label,
         descriptions: List.unmodifiable(category.descriptions),
         defaultLabel: category.defaultLabel,
+        icon: category.icon == null
+            ? null
+            : libraryAlbumIconFromRust(category.icon!),
       ),
     ),
   ),

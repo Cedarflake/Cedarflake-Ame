@@ -104,6 +104,7 @@ fn fixture() -> MemoryCoverage {
         snapshot: CategoryCoverageSnapshot {
             catalog_revision: 5,
             configuration: ClassificationConfigurationSnapshot {
+                icons: Default::default(),
                 catalog: ClassificationCatalogState {
                     revision: 1,
                     taxonomy: Some(taxonomy),

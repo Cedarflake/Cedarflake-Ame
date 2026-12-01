@@ -7726,11 +7726,14 @@ impl SseDecode for crate::domain::classification_configuration::ClassificationCa
         let mut var_label = <String>::sse_decode(deserializer);
         let mut var_descriptions = <Vec<String>>::sse_decode(deserializer);
         let mut var_defaultLabel = <Option<String>>::sse_decode(deserializer);
+        let mut var_icon =
+            <Option<crate::domain::organization::OrganizationAlbumIcon>>::sse_decode(deserializer);
         return crate::domain::classification_configuration::ClassificationCategory {
             id: var_id,
             label: var_label,
             descriptions: var_descriptions,
             default_label: var_defaultLabel,
+            icon: var_icon,
         };
     }
 }
@@ -7741,10 +7744,13 @@ impl SseDecode for crate::domain::classification_configuration::ClassificationCa
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_label = <String>::sse_decode(deserializer);
         let mut var_descriptions = <Vec<String>>::sse_decode(deserializer);
+        let mut var_icon =
+            <Option<crate::domain::organization::OrganizationAlbumIcon>>::sse_decode(deserializer);
         return crate::domain::classification_configuration::ClassificationCategoryInput {
             id: var_id,
             label: var_label,
             descriptions: var_descriptions,
+            icon: var_icon,
         };
     }
 }
@@ -10581,6 +10587,19 @@ impl SseDecode for Option<crate::domain::organization::OrganizationAlbum> {
     }
 }
 
+impl SseDecode for Option<crate::domain::organization::OrganizationAlbumIcon> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(
+                <crate::domain::organization::OrganizationAlbumIcon>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::domain::organization_queue::OrganizationCounts> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -10793,6 +10812,24 @@ impl SseDecode for crate::domain::organization::OrganizationAlbumIcon {
             9 => crate::domain::organization::OrganizationAlbumIcon::Games,
             10 => crate::domain::organization::OrganizationAlbumIcon::Music,
             11 => crate::domain::organization::OrganizationAlbumIcon::Memories,
+            12 => crate::domain::organization::OrganizationAlbumIcon::Camera,
+            13 => crate::domain::organization::OrganizationAlbumIcon::Book,
+            14 => crate::domain::organization::OrganizationAlbumIcon::Mood,
+            15 => crate::domain::organization::OrganizationAlbumIcon::Screenshot,
+            16 => crate::domain::organization::OrganizationAlbumIcon::Code,
+            17 => crate::domain::organization::OrganizationAlbumIcon::Chat,
+            18 => crate::domain::organization::OrganizationAlbumIcon::Landscape,
+            19 => crate::domain::organization::OrganizationAlbumIcon::Beach,
+            20 => crate::domain::organization::OrganizationAlbumIcon::Flowers,
+            21 => crate::domain::organization::OrganizationAlbumIcon::City,
+            22 => crate::domain::organization::OrganizationAlbumIcon::Home,
+            23 => crate::domain::organization::OrganizationAlbumIcon::Car,
+            24 => crate::domain::organization::OrganizationAlbumIcon::Sports,
+            25 => crate::domain::organization::OrganizationAlbumIcon::Shopping,
+            26 => crate::domain::organization::OrganizationAlbumIcon::Documents,
+            27 => crate::domain::organization::OrganizationAlbumIcon::Map,
+            28 => crate::domain::organization::OrganizationAlbumIcon::Star,
+            29 => crate::domain::organization::OrganizationAlbumIcon::Heart,
             _ => unreachable!("Invalid variant for OrganizationAlbumIcon: {}", inner),
         };
     }
@@ -13472,6 +13509,7 @@ impl flutter_rust_bridge::IntoDart
             self.label.into_into_dart().into_dart(),
             self.descriptions.into_into_dart().into_dart(),
             self.default_label.into_into_dart().into_dart(),
+            self.icon.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -13498,6 +13536,7 @@ impl flutter_rust_bridge::IntoDart
             self.id.into_into_dart().into_dart(),
             self.label.into_into_dart().into_dart(),
             self.descriptions.into_into_dart().into_dart(),
+            self.icon.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -16208,6 +16247,24 @@ impl flutter_rust_bridge::IntoDart for crate::domain::organization::Organization
             Self::Games => 9.into_dart(),
             Self::Music => 10.into_dart(),
             Self::Memories => 11.into_dart(),
+            Self::Camera => 12.into_dart(),
+            Self::Book => 13.into_dart(),
+            Self::Mood => 14.into_dart(),
+            Self::Screenshot => 15.into_dart(),
+            Self::Code => 16.into_dart(),
+            Self::Chat => 17.into_dart(),
+            Self::Landscape => 18.into_dart(),
+            Self::Beach => 19.into_dart(),
+            Self::Flowers => 20.into_dart(),
+            Self::City => 21.into_dart(),
+            Self::Home => 22.into_dart(),
+            Self::Car => 23.into_dart(),
+            Self::Sports => 24.into_dart(),
+            Self::Shopping => 25.into_dart(),
+            Self::Documents => 26.into_dart(),
+            Self::Map => 27.into_dart(),
+            Self::Star => 28.into_dart(),
+            Self::Heart => 29.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -19114,6 +19171,9 @@ impl SseEncode for crate::domain::classification_configuration::ClassificationCa
         <String>::sse_encode(self.label, serializer);
         <Vec<String>>::sse_encode(self.descriptions, serializer);
         <Option<String>>::sse_encode(self.default_label, serializer);
+        <Option<crate::domain::organization::OrganizationAlbumIcon>>::sse_encode(
+            self.icon, serializer,
+        );
     }
 }
 
@@ -19123,6 +19183,9 @@ impl SseEncode for crate::domain::classification_configuration::ClassificationCa
         <String>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.label, serializer);
         <Vec<String>>::sse_encode(self.descriptions, serializer);
+        <Option<crate::domain::organization::OrganizationAlbumIcon>>::sse_encode(
+            self.icon, serializer,
+        );
     }
 }
 
@@ -21411,6 +21474,16 @@ impl SseEncode for Option<crate::domain::organization::OrganizationAlbum> {
     }
 }
 
+impl SseEncode for Option<crate::domain::organization::OrganizationAlbumIcon> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::domain::organization::OrganizationAlbumIcon>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::domain::organization_queue::OrganizationCounts> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -21587,6 +21660,24 @@ impl SseEncode for crate::domain::organization::OrganizationAlbumIcon {
                 crate::domain::organization::OrganizationAlbumIcon::Games => 9,
                 crate::domain::organization::OrganizationAlbumIcon::Music => 10,
                 crate::domain::organization::OrganizationAlbumIcon::Memories => 11,
+                crate::domain::organization::OrganizationAlbumIcon::Camera => 12,
+                crate::domain::organization::OrganizationAlbumIcon::Book => 13,
+                crate::domain::organization::OrganizationAlbumIcon::Mood => 14,
+                crate::domain::organization::OrganizationAlbumIcon::Screenshot => 15,
+                crate::domain::organization::OrganizationAlbumIcon::Code => 16,
+                crate::domain::organization::OrganizationAlbumIcon::Chat => 17,
+                crate::domain::organization::OrganizationAlbumIcon::Landscape => 18,
+                crate::domain::organization::OrganizationAlbumIcon::Beach => 19,
+                crate::domain::organization::OrganizationAlbumIcon::Flowers => 20,
+                crate::domain::organization::OrganizationAlbumIcon::City => 21,
+                crate::domain::organization::OrganizationAlbumIcon::Home => 22,
+                crate::domain::organization::OrganizationAlbumIcon::Car => 23,
+                crate::domain::organization::OrganizationAlbumIcon::Sports => 24,
+                crate::domain::organization::OrganizationAlbumIcon::Shopping => 25,
+                crate::domain::organization::OrganizationAlbumIcon::Documents => 26,
+                crate::domain::organization::OrganizationAlbumIcon::Map => 27,
+                crate::domain::organization::OrganizationAlbumIcon::Star => 28,
+                crate::domain::organization::OrganizationAlbumIcon::Heart => 29,
                 _ => {
                     unimplemented!("");
                 }

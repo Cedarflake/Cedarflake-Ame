@@ -2088,6 +2088,60 @@ class AppLocalizationsJa extends AppLocalizations {
   String get albumIconMemories => '思い出';
 
   @override
+  String get albumIconCamera => 'カメラ';
+
+  @override
+  String get albumIconBook => '本';
+
+  @override
+  String get albumIconMood => '表情';
+
+  @override
+  String get albumIconScreenshot => 'スクリーンショット';
+
+  @override
+  String get albumIconCode => 'コード';
+
+  @override
+  String get albumIconChat => 'チャット';
+
+  @override
+  String get albumIconLandscape => '山';
+
+  @override
+  String get albumIconBeach => 'ビーチ';
+
+  @override
+  String get albumIconFlowers => '花';
+
+  @override
+  String get albumIconCity => '街';
+
+  @override
+  String get albumIconHome => '住まい';
+
+  @override
+  String get albumIconCar => '車';
+
+  @override
+  String get albumIconSports => 'スポーツ';
+
+  @override
+  String get albumIconShopping => '買い物';
+
+  @override
+  String get albumIconDocuments => '書類';
+
+  @override
+  String get albumIconMap => '地図';
+
+  @override
+  String get albumIconStar => '星';
+
+  @override
+  String get albumIconHeart => 'ハート';
+
+  @override
   String confirmDeleteAlbums(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -3734,7 +3788,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get restoreAllSmartAlbumTermsImpact =>
-      '組み込み項目の名前と特徴の説明を既定に戻します。カスタム項目と各項目の有効・無効は変更されません。';
+      '組み込み項目の名前、アイコン、特徴の説明を既定に戻します。カスタム項目と各項目の有効・無効は変更されません。';
 
   @override
   String get smartAlbumTermsChanged => '一部の項目が更新されました。このダイアログを閉じて、もう一度お試しください。';

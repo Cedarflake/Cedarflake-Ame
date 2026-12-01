@@ -1,3 +1,5 @@
+import "library_organization.dart";
+
 enum LibraryClassificationMode { disabled, automatic, paused, stopped }
 
 enum LibraryClassificationConfigurationAction { save, enable }
@@ -19,11 +21,13 @@ class LibraryClassificationCategory {
     required this.label,
     required this.descriptions,
     this.defaultLabel,
+    this.icon,
   });
   final String id;
   final String label;
   final List<String> descriptions;
   final String? defaultLabel;
+  final LibraryAlbumIcon? icon;
 }
 
 class LibraryClassificationSettings {

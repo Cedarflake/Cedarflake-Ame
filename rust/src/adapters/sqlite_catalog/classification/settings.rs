@@ -15,6 +15,7 @@ use super::{changed, codec, configuration, operations, setup, work::control};
 mod authority;
 mod catalog_reconciliation;
 mod coverage;
+mod icons;
 mod maintenance;
 mod merging;
 mod navigation;
@@ -57,6 +58,7 @@ fn load(connection: &Connection) -> Result<ClassificationConfigurationSnapshot, 
     Ok(ClassificationConfigurationSnapshot {
         catalog: configuration::load(connection)?,
         dispatch: control::load(connection)?.state,
+        icons: icons::load(connection)?,
     })
 }
 

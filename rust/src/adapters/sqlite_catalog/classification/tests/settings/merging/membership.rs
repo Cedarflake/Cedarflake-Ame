@@ -115,6 +115,8 @@ fn purpose_membership_survives_renames_but_requires_both_admitted_meanings() {
             .setup;
             catalog
                 .save_classification_term(&ClassificationTermChange {
+                    expected_icon: None,
+                    replacement_icon: None,
                     expected: Some(original),
                     replacement: Some(replacement),
                     bundled_default: None,

@@ -7,10 +7,13 @@ use crate::domain::classification::{
     CategoryDefinition, ClassificationAnalysisSetup, ClassificationRun, RefinementIdentity,
     Taxonomy,
 };
+use crate::domain::organization::OrganizationAlbumIcon;
 
 pub struct ClassificationTermChange {
     pub expected: Option<CategoryDefinition>,
     pub replacement: Option<CategoryDefinition>,
+    pub expected_icon: Option<OrganizationAlbumIcon>,
+    pub replacement_icon: Option<OrganizationAlbumIcon>,
     pub bundled_default: Option<CategoryDefinition>,
     pub baseline: ClassificationAnalysisSetup,
 }
@@ -27,6 +30,11 @@ impl ClassificationTermChange {
             .or(self.replacement.as_ref())
             .ok_or_else(invalid)?;
         if selected.id().as_str() == "other" {
+            return Err(invalid());
+        }
+        if (self.expected.is_none() && self.expected_icon.is_some())
+            || (self.replacement.is_none() && self.replacement_icon.is_some())
+        {
             return Err(invalid());
         }
         if self
@@ -56,7 +64,9 @@ impl ClassificationTermChange {
             .into_iter()
             .flat_map(Taxonomy::categories)
             .find(|category| category.id() == selected.id());
-        if actual != self.expected.as_ref() {
+        if actual != self.expected.as_ref()
+            || current.icons.get(selected.id()).copied() != self.expected_icon
+        {
             return Err(ScanError::new(
                 "classification_term_changed",
                 "The selected category changed; reload its current definition",

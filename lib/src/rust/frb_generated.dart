@@ -8315,6 +8315,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  OrganizationAlbumIcon dco_decode_box_autoadd_organization_album_icon(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_organization_album_icon(raw);
+  }
+
+  @protected
   OrganizationArchiveInspection
   dco_decode_box_autoadd_organization_archive_inspection(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -8712,13 +8720,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ClassificationCategory dco_decode_classification_category(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return ClassificationCategory(
       id: dco_decode_String(arr[0]),
       label: dco_decode_String(arr[1]),
       descriptions: dco_decode_list_String(arr[2]),
       defaultLabel: dco_decode_opt_String(arr[3]),
+      icon: dco_decode_opt_box_autoadd_organization_album_icon(arr[4]),
     );
   }
 
@@ -8728,12 +8737,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return ClassificationCategoryInput(
       id: dco_decode_String(arr[0]),
       label: dco_decode_String(arr[1]),
       descriptions: dco_decode_list_String(arr[2]),
+      icon: dco_decode_opt_box_autoadd_organization_album_icon(arr[3]),
     );
   }
 
@@ -10690,6 +10700,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_organization_album(raw);
+  }
+
+  @protected
+  OrganizationAlbumIcon? dco_decode_opt_box_autoadd_organization_album_icon(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_organization_album_icon(raw);
   }
 
   @protected
@@ -13064,6 +13084,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  OrganizationAlbumIcon sse_decode_box_autoadd_organization_album_icon(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_organization_album_icon(deserializer));
+  }
+
+  @protected
   OrganizationArchiveInspection
   sse_decode_box_autoadd_organization_archive_inspection(
     SseDeserializer deserializer,
@@ -13549,11 +13577,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_label = sse_decode_String(deserializer);
     var var_descriptions = sse_decode_list_String(deserializer);
     var var_defaultLabel = sse_decode_opt_String(deserializer);
+    var var_icon = sse_decode_opt_box_autoadd_organization_album_icon(
+      deserializer,
+    );
     return ClassificationCategory(
       id: var_id,
       label: var_label,
       descriptions: var_descriptions,
       defaultLabel: var_defaultLabel,
+      icon: var_icon,
     );
   }
 
@@ -13565,10 +13597,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_id = sse_decode_String(deserializer);
     var var_label = sse_decode_String(deserializer);
     var var_descriptions = sse_decode_list_String(deserializer);
+    var var_icon = sse_decode_opt_box_autoadd_organization_album_icon(
+      deserializer,
+    );
     return ClassificationCategoryInput(
       id: var_id,
       label: var_label,
       descriptions: var_descriptions,
+      icon: var_icon,
     );
   }
 
@@ -16141,6 +16177,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_organization_album(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  OrganizationAlbumIcon? sse_decode_opt_box_autoadd_organization_album_icon(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_organization_album_icon(deserializer));
     } else {
       return null;
     }
@@ -18926,6 +18975,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_organization_album_icon(
+    OrganizationAlbumIcon self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_organization_album_icon(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_organization_archive_inspection(
     OrganizationArchiveInspection self,
     SseSerializer serializer,
@@ -19387,6 +19445,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.label, serializer);
     sse_encode_list_String(self.descriptions, serializer);
     sse_encode_opt_String(self.defaultLabel, serializer);
+    sse_encode_opt_box_autoadd_organization_album_icon(self.icon, serializer);
   }
 
   @protected
@@ -19398,6 +19457,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.id, serializer);
     sse_encode_String(self.label, serializer);
     sse_encode_list_String(self.descriptions, serializer);
+    sse_encode_opt_box_autoadd_organization_album_icon(self.icon, serializer);
   }
 
   @protected
@@ -21560,6 +21620,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_organization_album(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_organization_album_icon(
+    OrganizationAlbumIcon? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_organization_album_icon(self, serializer);
     }
   }
 

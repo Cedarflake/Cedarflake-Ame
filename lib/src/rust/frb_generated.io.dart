@@ -596,6 +596,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OrganizationAlbum dco_decode_box_autoadd_organization_album(dynamic raw);
 
   @protected
+  OrganizationAlbumIcon dco_decode_box_autoadd_organization_album_icon(
+    dynamic raw,
+  );
+
+  @protected
   OrganizationArchiveInspection
   dco_decode_box_autoadd_organization_archive_inspection(dynamic raw);
 
@@ -1436,6 +1441,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OrganizationAlbum? dco_decode_opt_box_autoadd_organization_album(dynamic raw);
+
+  @protected
+  OrganizationAlbumIcon? dco_decode_opt_box_autoadd_organization_album_icon(
+    dynamic raw,
+  );
 
   @protected
   OrganizationCounts? dco_decode_opt_box_autoadd_organization_counts(
@@ -2301,6 +2311,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OrganizationAlbum sse_decode_box_autoadd_organization_album(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  OrganizationAlbumIcon sse_decode_box_autoadd_organization_album_icon(
     SseDeserializer deserializer,
   );
 
@@ -3377,6 +3392,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  OrganizationAlbumIcon? sse_decode_opt_box_autoadd_organization_album_icon(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   OrganizationCounts? sse_decode_opt_box_autoadd_organization_counts(
     SseDeserializer deserializer,
   );
@@ -4433,6 +4453,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_organization_album(
     OrganizationAlbum self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_organization_album_icon(
+    OrganizationAlbumIcon self,
     SseSerializer serializer,
   );
 
@@ -5742,6 +5768,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_organization_album(
     OrganizationAlbum? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_organization_album_icon(
+    OrganizationAlbumIcon? self,
     SseSerializer serializer,
   );
 

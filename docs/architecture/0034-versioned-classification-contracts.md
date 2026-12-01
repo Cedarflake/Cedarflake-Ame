@@ -2,7 +2,7 @@
 
 - Status: Accepted for implementation
 - Date: 2026-10-30
-- Last amended: 2026-11-03
+- Last amended: 2026-12-01
 
 ## Context
 
@@ -46,6 +46,12 @@ activates a dormant definition; an empty batch is read-only. One semantic batch 
 classification session, and operation replay retains the existing idempotency contract.
 Name-only changes retain the active run, encoder and calibration; semantic changes retire live
 classification sessions and reuse compatible image features.
+Optional category icons are separate catalog metadata using the shared album icon vocabulary.
+Term commands compare and save the selected definition and icon atomically. Icon-only edits retain
+the analysis run, taxonomy, dispatch state and cached results. Individual and batch built-in resets
+clear the corresponding icon overrides alongside restoring definitions; custom icons survive
+batch restoration. Schema 86 adds these overrides and expands manual-album icon choices while
+preserving existing choices. No source media or analysis records change during this migration.
 The catalog retains a separate display publication per content, considered with each admitted prediction.
 Term edits and admitted automatic category additions carry that display generation across the
 same-encoder transition in the configuration transaction; unrelated run replacements invalidate it.

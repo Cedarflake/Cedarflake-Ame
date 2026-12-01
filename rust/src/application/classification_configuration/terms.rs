@@ -7,6 +7,7 @@ use crate::domain::classification_configuration::{
     ClassificationCategoryInput, ClassificationSettings, ClassificationTerm,
     ClassificationTermChange, ClassificationTermsReset,
 };
+use crate::domain::organization::OrganizationAlbumIcon;
 use crate::domain::{LibraryChangeLane, ScanError};
 use crate::ports::classification_configuration::{
     ClassificationConfigurationRepository, ClassificationTermRepository,
@@ -38,11 +39,20 @@ fn load_with_storage(storage: &StoragePaths) -> Result<Vec<ClassificationTerm>, 
                 .map(|category| (category.id(), (category, true))),
         );
     }
+    let icons = catalog.load_classification_term_icons(
+        &categories
+            .keys()
+            .map(|id| (*id).clone())
+            .collect::<Vec<_>>(),
+    )?;
     Ok(categories
         .into_values()
         .filter(|(category, _)| category.id().as_str() != "other")
         .map(|(category, is_configured)| ClassificationTerm {
-            category: input(category),
+            category: ClassificationCategoryInput {
+                icon: icons.get(category.id()).copied(),
+                ..input(category)
+            },
             default_category: defaults.get(category.id()).map(input),
             is_custom: category.id().as_str().starts_with("custom-"),
             is_configured,
@@ -55,10 +65,14 @@ pub(crate) fn save(
     expected: Option<ClassificationCategoryInput>,
     replacement: ClassificationCategoryInput,
 ) -> Result<ClassificationSettings, ScanError> {
+    let expected_icon = expected.as_ref().and_then(|category| category.icon);
+    let replacement_icon = replacement.icon;
     execute(
         operation_id,
         expected.map(definition).transpose()?,
         Some(definition(replacement)?),
+        expected_icon,
+        replacement_icon,
     )
 }
 
@@ -66,13 +80,21 @@ pub(crate) fn remove(
     operation_id: String,
     expected: ClassificationCategoryInput,
 ) -> Result<ClassificationSettings, ScanError> {
-    execute(operation_id, Some(definition(expected)?), None)
+    let expected_icon = expected.icon;
+    execute(
+        operation_id,
+        Some(definition(expected)?),
+        None,
+        expected_icon,
+        None,
+    )
 }
 
 pub(crate) fn reset(
     operation_id: String,
     expected: ClassificationCategoryInput,
 ) -> Result<ClassificationSettings, ScanError> {
+    let expected_icon = expected.icon;
     let expected = definition(expected)?;
     let replacement = defaults::categories()?
         .get(expected.id())
@@ -83,7 +105,13 @@ pub(crate) fn reset(
                 "This category has no bundled default",
             )
         })?;
-    execute(operation_id, Some(expected), Some(replacement))
+    execute(
+        operation_id,
+        Some(expected),
+        Some(replacement),
+        expected_icon,
+        None,
+    )
 }
 
 pub(crate) fn reset_all(
@@ -110,6 +138,16 @@ fn reset_change(
             "Too many categories to restore",
         ));
     }
+    let icons = expected
+        .iter()
+        .filter_map(|category| {
+            category.icon.map(|icon| {
+                CategoryId::new(category.id.clone())
+                    .map(|id| (id, icon))
+                    .map_err(invalid)
+            })
+        })
+        .collect::<Result<BTreeMap<_, _>, _>>()?;
     ClassificationTermsReset::new(
         baseline(operation_id)?,
         expected
@@ -117,7 +155,8 @@ fn reset_change(
             .map(definition)
             .collect::<Result<_, _>>()?,
         defaults,
-    )
+    )?
+    .with_expected_icons(icons)
 }
 
 fn reset_with_storage(
@@ -132,8 +171,12 @@ fn execute(
     operation_id: String,
     expected: Option<CategoryDefinition>,
     replacement: Option<CategoryDefinition>,
+    expected_icon: Option<OrganizationAlbumIcon>,
+    replacement_icon: Option<OrganizationAlbumIcon>,
 ) -> Result<ClassificationSettings, ScanError> {
-    let change = change(operation_id, expected, replacement)?;
+    let mut change = change(operation_id, expected, replacement)?;
+    change.expected_icon = expected_icon;
+    change.replacement_icon = replacement_icon;
     let storage = storage_paths()?;
     if change.changes_matching() {
         while_retired(|| save_with_storage(&storage, &change))
@@ -155,6 +198,8 @@ fn change(
     Ok(ClassificationTermChange {
         expected,
         replacement,
+        expected_icon: None,
+        replacement_icon: None,
         bundled_default,
         baseline,
     })
@@ -191,6 +236,7 @@ fn input(category: &CategoryDefinition) -> ClassificationCategoryInput {
         id: category.id().as_str().into(),
         label: category.label().into(),
         descriptions: category.descriptions().to_vec(),
+        icon: None,
     }
 }
 

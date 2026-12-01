@@ -68,8 +68,8 @@ pub(super) fn upgrade(connection: &mut Connection) -> Result<(), ScanError> {
           (SELECT user_version FROM pragma_user_version), (SELECT application_id FROM pragma_application_id)",
         [], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
     ).map_err(database_error)?;
-    if markers == (85, 85, SQLITE_APPLICATION_ID) {
-        super::current_schema::validate_in_snapshot(&transaction, 85)?;
+    if markers == (85, 85, SQLITE_APPLICATION_ID) || markers == (86, 86, SQLITE_APPLICATION_ID) {
+        super::current_schema::validate_in_snapshot(&transaction, markers.0)?;
         return transaction.commit().map_err(database_error);
     }
     if markers != (84, 84, SQLITE_APPLICATION_ID) {

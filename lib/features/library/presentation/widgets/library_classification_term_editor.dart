@@ -9,7 +9,10 @@ import "../../application/library_classification_terms.dart";
 import "../../domain/library_classification_configuration.dart";
 import "../../domain/library_classification_review.dart";
 import "../../domain/library_classification_term.dart";
+import "../../domain/library_organization.dart";
 import "../library_category_label.dart";
+import "library_classification_icon.dart";
+import "library_classification_term_identity.dart";
 
 class LibraryClassificationTermEditor extends ConsumerStatefulWidget {
   const LibraryClassificationTermEditor({this.original, super.key});
@@ -34,6 +37,7 @@ class _LibraryClassificationTermEditorState
   String? _initialName;
   String? _errorCode;
   bool _saving = false;
+  late LibraryAlbumIcon? _icon = widget.original?.category.icon;
 
   @override
   void didChangeDependencies() {
@@ -61,6 +65,7 @@ class _LibraryClassificationTermEditorState
           ? original.category.label
           : name,
       descriptions: _descriptions.map((field) => field.text.trim()).toList(),
+      icon: _icon,
     );
     await _submit(
       (editor) => editor.save(
@@ -78,6 +83,7 @@ class _LibraryClassificationTermEditorState
       final previous = _descriptions.toList();
       setState(() {
         _name.text = libraryCategoryLabel(context.l10n, defaults);
+        _icon = defaults.icon;
         _descriptions
           ..clear()
           ..addAll(
@@ -194,17 +200,20 @@ class _LibraryClassificationTermEditorState
             key: _form,
             child: AmeDialogBody(
               children: [
-                TextFormField(
-                  key: const Key("classification-term-name"),
-                  controller: _name,
-                  autofocus: true,
+                LibraryClassificationTermIdentity(
+                  name: _name,
+                  icon: _icon ?? libraryClassificationDefaultIcon(_id),
                   enabled: !_saving,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.smartAlbumTermName,
-                    filled: true,
-                  ),
+                  onIconChanged: (icon) {
+                    setState(() {
+                      _icon = icon == libraryClassificationDefaultIcon(_id)
+                          ? null
+                          : icon;
+                    });
+                    _changed();
+                  },
                   validator: (value) => _validate(value, 80),
-                  onChanged: (_) => _changed(),
+                  onNameChanged: (_) => _changed(),
                 ),
                 Column(
                   mainAxisSize: MainAxisSize.min,

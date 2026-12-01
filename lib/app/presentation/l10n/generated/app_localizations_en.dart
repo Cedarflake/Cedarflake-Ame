@@ -2268,6 +2268,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String get albumIconMemories => 'Memories';
 
   @override
+  String get albumIconCamera => 'Camera';
+
+  @override
+  String get albumIconBook => 'Books';
+
+  @override
+  String get albumIconMood => 'Expressions';
+
+  @override
+  String get albumIconScreenshot => 'Screenshots';
+
+  @override
+  String get albumIconCode => 'Code';
+
+  @override
+  String get albumIconChat => 'Chats';
+
+  @override
+  String get albumIconLandscape => 'Mountains';
+
+  @override
+  String get albumIconBeach => 'Beach';
+
+  @override
+  String get albumIconFlowers => 'Flowers';
+
+  @override
+  String get albumIconCity => 'City';
+
+  @override
+  String get albumIconHome => 'Home';
+
+  @override
+  String get albumIconCar => 'Vehicles';
+
+  @override
+  String get albumIconSports => 'Sports';
+
+  @override
+  String get albumIconShopping => 'Shopping';
+
+  @override
+  String get albumIconDocuments => 'Documents';
+
+  @override
+  String get albumIconMap => 'Maps';
+
+  @override
+  String get albumIconStar => 'Star';
+
+  @override
+  String get albumIconHeart => 'Heart';
+
+  @override
   String confirmDeleteAlbums(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -4090,7 +4144,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreAllSmartAlbumTermsImpact =>
-      'Restore the default names and feature descriptions of all built-in terms. Custom terms and which terms are enabled will stay the same.';
+      'Restore the default names, icons and feature descriptions of all built-in terms. Custom terms and which terms are enabled will stay the same.';
 
   @override
   String get smartAlbumTermsChanged =>

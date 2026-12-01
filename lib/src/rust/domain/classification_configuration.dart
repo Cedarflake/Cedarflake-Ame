@@ -5,6 +5,7 @@
 
 import '../frb_generated.dart';
 import 'classification/work.dart';
+import 'organization.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 class ClassificationCategory {
@@ -12,12 +13,14 @@ class ClassificationCategory {
   final String label;
   final List<String> descriptions;
   final String? defaultLabel;
+  final OrganizationAlbumIcon? icon;
 
   const ClassificationCategory({
     required this.id,
     required this.label,
     required this.descriptions,
     this.defaultLabel,
+    this.icon,
   });
 
   @override
@@ -25,7 +28,8 @@ class ClassificationCategory {
       id.hashCode ^
       label.hashCode ^
       descriptions.hashCode ^
-      defaultLabel.hashCode;
+      defaultLabel.hashCode ^
+      icon.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -35,22 +39,26 @@ class ClassificationCategory {
           id == other.id &&
           label == other.label &&
           descriptions == other.descriptions &&
-          defaultLabel == other.defaultLabel;
+          defaultLabel == other.defaultLabel &&
+          icon == other.icon;
 }
 
 class ClassificationCategoryInput {
   final String id;
   final String label;
   final List<String> descriptions;
+  final OrganizationAlbumIcon? icon;
 
   const ClassificationCategoryInput({
     required this.id,
     required this.label,
     required this.descriptions,
+    this.icon,
   });
 
   @override
-  int get hashCode => id.hashCode ^ label.hashCode ^ descriptions.hashCode;
+  int get hashCode =>
+      id.hashCode ^ label.hashCode ^ descriptions.hashCode ^ icon.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -59,7 +67,8 @@ class ClassificationCategoryInput {
           runtimeType == other.runtimeType &&
           id == other.id &&
           label == other.label &&
-          descriptions == other.descriptions;
+          descriptions == other.descriptions &&
+          icon == other.icon;
 }
 
 enum ClassificationConfigurationAction { save, enable }

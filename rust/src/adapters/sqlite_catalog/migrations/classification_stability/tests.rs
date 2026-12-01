@@ -39,6 +39,7 @@ fn upgrade_preserves_the_latest_visible_prediction_over_a_different_retained_poi
         predict(&mut catalog, &run, "a", "earlier-current", "drawing");
         predict(&mut catalog, &run, "a", "latest-current", "photo");
         let connection = &mut catalog.connection;
+        super::super::restore_legacy_icon_schema(connection);
         let records = prediction_records(connection);
         assert_eq!(records.len(), 3);
         let retained_publication = records[0].0;

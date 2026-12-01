@@ -1,8 +1,12 @@
+use std::collections::BTreeMap;
+
 use crate::domain::ScanError;
+use crate::domain::classification::CategoryId;
 use crate::domain::classification_configuration::{
     ClassificationConfigurationChange, ClassificationConfigurationSnapshot,
     ClassificationNavigationSnapshot, ClassificationTermChange, ClassificationTermsReset,
 };
+use crate::domain::organization::OrganizationAlbumIcon;
 
 mod maintenance;
 pub use maintenance::{
@@ -27,6 +31,11 @@ pub trait ClassificationNavigationRepository {
 }
 
 pub trait ClassificationTermRepository {
+    fn load_classification_term_icons(
+        &self,
+        categories: &[CategoryId],
+    ) -> Result<BTreeMap<CategoryId, OrganizationAlbumIcon>, ScanError>;
+
     fn save_classification_term(
         &mut self,
         change: &ClassificationTermChange,

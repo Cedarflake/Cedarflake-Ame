@@ -146,6 +146,8 @@ fn term_resets_retain_manual_protection_from_automatic_maintenance() {
         .clone();
     let renamed = original.renamed("My architecture".into()).unwrap();
     let edit = ClassificationTermChange {
+        expected_icon: None,
+        replacement_icon: None,
         expected: Some(original.clone()),
         replacement: Some(renamed.clone()),
         bundled_default: Some(original.clone()),
@@ -160,6 +162,8 @@ fn term_resets_retain_manual_protection_from_automatic_maintenance() {
     catalog.save_classification_term(&edit).unwrap();
     assert!(origin(&catalog, &identity).protected);
     let reset = ClassificationTermChange {
+        expected_icon: None,
+        replacement_icon: None,
         expected: Some(renamed),
         replacement: Some(original.clone()),
         bundled_default: Some(original.clone()),
@@ -177,6 +181,8 @@ fn term_resets_retain_manual_protection_from_automatic_maintenance() {
     assert!(protected.protects(&original));
     let renamed_again = original.renamed("My restored architecture".into()).unwrap();
     let edit_again = ClassificationTermChange {
+        expected_icon: None,
+        replacement_icon: None,
         expected: Some(original.clone()),
         replacement: Some(renamed_again.clone()),
         bundled_default: Some(original.clone()),
