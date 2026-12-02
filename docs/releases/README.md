@@ -3,16 +3,45 @@
 This directory owns the user-facing changes shown on GitHub Releases.
 
 Create one UTF-8 Markdown file named exactly after its release tag, such as
-`v0.1.0-alpha.2.md`. Describe only changes since the previous version, grouped by Conventional
+`v0.1.0-alpha.2.md`. Describe changes since the previous version, grouped by Conventional
 Commit type: `feat` → Added, `fix` → Fixed, `refactor` → Changed, `perf` → Improved or Changed,
 `revert` → Changed or Removed, `docs` → Documentation, `security` → Security, and `chore` →
-Maintenance. Omit empty sections and routine `style` or `test` changes. Keep download instructions,
-investigation reports, unresolved observations, CI results and audit records out of release notes.
+Maintenance. Omit empty sections and routine `style` or `test` changes. Keep routine download
+instructions, investigation reports, unverified observations, CI results and audit records out of
+release notes.
+
+## Additional version context and notices
+
+Ordinary releases need only the categorized changes. Add concise user-facing context when the
+release has a milestone or consequences that affect installation, upgrading or use:
+
+- First Beta, release candidate, stable release or major version: explain the milestone, main
+  changes and intended audience. Avoid repeating unchanged release-stage descriptions each time.
+- Special upgrade requirements: describe affected versions, data-format or compatibility changes,
+  required actions and any downgrade restrictions.
+- Confirmed known issues: state the affected behavior, triggering conditions where known, and an
+  available workaround. An unresolved cause does not exclude a confirmed user-facing issue; omit
+  speculative causes and investigation details.
+- Defective or withdrawn releases: identify the affected version and recommend a replacement or
+  another concrete recovery action.
+- Security, platform-support or distribution changes: explain the user impact and any required
+  action.
+
+Place a short milestone introduction before the change list. Put essential upgrade or defect
+notices where users can see them before installing, using an appropriate GitHub `IMPORTANT` or
+`WARNING` Alert under the [documentation standard](../development/documentation.md). Include only
+applicable notices, without duplicating the change list or turning it into an acceptance report.
+Carry relevant notices into localized Store notes in plain text, following the
+[Store release procedure](../acceptance/quality/store-release.md#subsequent-submissions).
+
+## Publication
 
 Commit the notes to `main` before dispatching the release workflow. The publisher reads the
 matching file from that dispatch's immutable workflow commit and uses its contents as the release
 body. Missing, empty or invalid notes stop publication. Rerunning publication synchronizes the
 body while retaining already verified package attachments. There is no generated-notes fallback.
+
+## Versions
 
 - [v0.1.0-beta.4](v0.1.0-beta.4.md)
 - [v0.1.0-beta.3](v0.1.0-beta.3.md)
