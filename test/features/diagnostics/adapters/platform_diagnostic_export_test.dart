@@ -13,15 +13,14 @@ void main() {
     final root = await Directory.systemTemp.createTemp(
       "ame-diagnostics-startup-",
     );
+    PlatformDiagnosticJournal? current;
     try {
       final previous = PlatformDiagnosticJournal(directory: () async => root);
       await previous.initialize();
       previous.record(_snapshot().events.single);
       await previous.close();
       final directory = Completer<Directory>();
-      final current = PlatformDiagnosticJournal(
-        directory: () => directory.future,
-      );
+      current = PlatformDiagnosticJournal(directory: () => directory.future);
       final initializing = current.initialize();
       expect(current.available, isFalse);
       current.record(
@@ -34,14 +33,14 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 300));
       directory.complete(root);
       await initializing;
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await current.close();
       final file = File("${root.path}${Platform.pathSeparator}events.json");
       final saved = jsonDecode(await file.readAsString()) as List<Object?>;
       expect(saved.length, 2);
       expect(current.snapshot().first.code, "catalog_database_error");
       expect(current.snapshot().last.phase, "starting");
-      await current.close();
     } finally {
+      await current?.close();
       await root.delete(recursive: true);
     }
   });
