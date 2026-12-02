@@ -51,7 +51,9 @@ plain-text files. The manifest's `releaseTag` must match the admitted MSIX recei
 maps each existing Store listing language to a text filename without the `.txt` extension. English
 (`en`, `en-us`) and Japanese (`ja`, `ja-jp`) share their respective translations; `zh-hans` has its own.
 Each text must contain 1–1500 characters. Use paragraphs or plain bullet characters rather than
-Markdown formatting. These files belong to the immutable workflow checkout and are selected by the
+Markdown formatting. Translate category headings as well as entries into each listing language,
+preserving the release-note categories defined in the [release-note standard](../../releases/README.md).
+These files belong to the immutable workflow checkout and are selected by the
 package's release tag, independently of the checkout's current application version. Do not copy the
 complete GitHub release announcement into this field.
 
