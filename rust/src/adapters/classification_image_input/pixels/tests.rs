@@ -4,6 +4,8 @@ use image::{ExtendedColorType, ImageEncoder, ImageFormat, Rgb, RgbImage, Rgba, R
 
 use super::*;
 
+mod reference;
+
 fn encoded(image: DynamicImage, format: ImageFormat) -> Vec<u8> {
     let mut output = Cursor::new(Vec::new());
     image.write_to(&mut output, format).unwrap();

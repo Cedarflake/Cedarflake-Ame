@@ -11,20 +11,32 @@ use crate::ports::semantic_features::SemanticFeatureRepository;
 mod tests;
 
 #[derive(Clone, Copy)]
-pub(crate) enum SemanticRelevance {
+pub(crate) enum SemanticRelevance<'a> {
     Description,
-    Reference,
+    Reference { content: Option<&'a Embedding> },
 }
 
-impl SemanticRelevance {
+impl SemanticRelevance<'_> {
     fn accepts(self, score: f32) -> bool {
         let minimum = match self {
             Self::Description => 0.09_f32,
-            Self::Reference => 0.65_f32,
+            Self::Reference { .. } => 0.65_f32,
         };
         // Scope selects candidates, not their relevance threshold. A stronger match
         // in another folder must not disqualify already matching images.
         score >= minimum
+    }
+
+    fn ranking_score(self, whole: f32, candidate: &Embedding) -> Result<f32, ScanError> {
+        match self {
+            Self::Reference {
+                content: Some(content),
+            } => content
+                .cosine(candidate)
+                .map(|score| whole.max(score))
+                .map_err(|error| ScanError::new("semantic_features_invalid", error.to_string())),
+            _ => Ok(whole),
+        }
     }
 }
 
@@ -34,7 +46,7 @@ pub(crate) struct SemanticRetrievalQuery<'a> {
     pub embedding: &'a Embedding,
     pub identity: AnalysisRevision,
     pub exclude: Option<&'a OrganizationSelection>,
-    pub relevance: SemanticRelevance,
+    pub relevance: SemanticRelevance<'a>,
 }
 
 pub(crate) fn retrieve(
@@ -50,6 +62,16 @@ pub(crate) fn retrieve(
         return Err(ScanError::new(
             "semantic_query_invalid",
             "Search requires an unranked library scope",
+        ));
+    }
+    if let SemanticRelevance::Reference {
+        content: Some(content),
+    } = query.relevance
+        && content.values().len() != query.model.dimensions()
+    {
+        return Err(ScanError::new(
+            "semantic_query_invalid",
+            "The reference content uses incompatible dimensions",
         ));
     }
     let storage = features.storage()?;
@@ -93,6 +115,7 @@ pub(crate) fn retrieve(
                     })?;
                 indexed_items += 1;
                 if query.relevance.accepts(score) {
+                    let score = query.relevance.ranking_score(score, &feature.embedding)?;
                     ranked.push((score, source));
                 }
             }

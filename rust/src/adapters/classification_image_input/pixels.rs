@@ -2,9 +2,12 @@ use std::io::{self, BufReader, Read, Seek, SeekFrom};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use image::imageops::FilterType;
-use image::{DynamicImage, ImageDecoder, ImageReader, Limits};
+use image::{DynamicImage, GenericImageView, ImageDecoder, ImageReader, Limits, Rgb};
 
 use crate::domain::ScanError;
+use crate::ports::classification_analysis::ReferenceImagePixels;
+
+mod frame;
 
 const EDGE: u32 = 224;
 const MAX_DIMENSION: u32 = 16_384;
@@ -12,9 +15,38 @@ const MAX_PIXELS: u64 = 16 * 1024 * 1024;
 const MAX_DECODER_BYTES: u64 = 128 * 1024 * 1024;
 
 pub(super) fn prepare(
-    mut source: impl Read + Seek,
+    source: impl Read + Seek,
     cancelled: &AtomicBool,
 ) -> Result<Vec<f32>, ScanError> {
+    let image = decode(source, cancelled)?;
+    // Convert before resizing to match the admitted RGB input, including transparent source colors.
+    tensor(&image.into_rgb8(), cancelled)
+}
+
+pub(super) fn prepare_reference(
+    source: impl Read + Seek,
+    cancelled: &AtomicBool,
+) -> Result<ReferenceImagePixels, ScanError> {
+    let image = decode(source, cancelled)?;
+    let permits_content = frame::supports_content_view(&image, cancelled)?;
+    let rgb = image.into_rgb8();
+    let region = if permits_content {
+        frame::content_region(&rgb, cancelled)?
+    } else {
+        None
+    };
+    let whole = tensor(&rgb, cancelled)?;
+    let content = region
+        .map(|region| {
+            let view =
+                image::imageops::crop_imm(&rgb, region.x, region.y, region.width, region.height);
+            tensor(&*view, cancelled)
+        })
+        .transpose()?;
+    Ok(ReferenceImagePixels { whole, content })
+}
+
+fn decode(mut source: impl Read + Seek, cancelled: &AtomicBool) -> Result<DynamicImage, ScanError> {
     check_cancelled(cancelled)?;
     source.seek(SeekFrom::Start(0)).map_err(read_error)?;
     let guarded = CancellableReader { source, cancelled };
@@ -38,18 +70,28 @@ pub(super) fn prepare(
     let mut image = DynamicImage::from_decoder(decoder).map_err(decode_error)?;
     check_cancelled(cancelled)?;
     image.apply_orientation(orientation);
-    // Convert before resizing to match the admitted RGB input, including transparent source colors.
-    let rgb = image.into_rgb8();
+    Ok(image)
+}
+
+fn tensor(
+    image: &impl GenericImageView<Pixel = Rgb<u8>>,
+    cancelled: &AtomicBool,
+) -> Result<Vec<f32>, ScanError> {
     check_cancelled(cancelled)?;
-    let resized = image::imageops::resize(&rgb, EDGE, EDGE, FilterType::Triangle);
+    let resized = image::imageops::resize(image, EDGE, EDGE, FilterType::Triangle);
     check_cancelled(cancelled)?;
     let plane = (EDGE * EDGE) as usize;
     let mut tensor = vec![0.0; 3 * plane];
-    for (index, pixel) in resized.pixels().enumerate() {
-        for channel in 0..3 {
-            tensor[channel * plane + index] = (f32::from(pixel[channel]) / 255.0 - 0.5) / 0.5;
+    for (y, row) in resized.rows().enumerate() {
+        check_cancelled(cancelled)?;
+        for (x, pixel) in row.enumerate() {
+            let index = y * EDGE as usize + x;
+            for channel in 0..3 {
+                tensor[channel * plane + index] = (f32::from(pixel[channel]) / 255.0 - 0.5) / 0.5;
+            }
         }
     }
+    check_cancelled(cancelled)?;
     Ok(tensor)
 }
 

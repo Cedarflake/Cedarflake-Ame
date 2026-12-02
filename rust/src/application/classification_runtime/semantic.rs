@@ -57,7 +57,7 @@ impl SemanticExecution {
                 let embedding = prepared.feature.embedding.clone();
                 reference = Some(prepared);
                 let identity = AnalysisRevision::derive(
-                    "ame.semantic.reference.v1",
+                    "ame.semantic.reference.v2",
                     [
                         source.asset_id.as_bytes(),
                         source.location_id.as_bytes(),
@@ -79,7 +79,11 @@ impl SemanticExecution {
                 exclude,
                 relevance: match request.input {
                     SemanticSearchInput::Text { .. } => SemanticRelevance::Description,
-                    SemanticSearchInput::Image { .. } => SemanticRelevance::Reference,
+                    SemanticSearchInput::Image { .. } => SemanticRelevance::Reference {
+                        content: reference
+                            .as_ref()
+                            .and_then(|image| image.content_embedding.as_ref()),
+                    },
                 },
             },
             &request.cancelled,

@@ -3,7 +3,7 @@ use std::sync::atomic::AtomicBool;
 use crate::domain::ScanError;
 use crate::domain::classification::{ClassificationContent, ClassificationRecordId};
 use crate::domain::exact_duplicates::FingerprintCandidate;
-use crate::domain::image_features::ImageFeature;
+use crate::domain::image_features::{Embedding, ImageFeature};
 use crate::domain::organization::OrganizationSelection;
 use crate::ports::classification_analysis::{ClassificationImageLease, ClassificationImageReader};
 use crate::ports::classification_features::ClassificationFeatureRepository;
@@ -15,9 +15,12 @@ use super::semantic_retrieval::check_cancelled;
 
 mod verification;
 pub(crate) use verification::SemanticVerification;
+#[cfg(test)]
+mod tests;
 
 pub(crate) struct PreparedSemanticImage {
     pub feature: ImageFeature,
+    pub content_embedding: Option<Embedding>,
     source: OrganizationSelection,
     candidate: FingerprintCandidate,
     lease: Box<dyn ClassificationImageLease>,
@@ -94,16 +97,12 @@ where
         };
         let mut lease = self.image_reader.open(&candidate, &content, cancelled)?;
         let model = self.residency.compatibility();
-        let feature = match self.features.load_image_feature(model, &content)? {
-            Some(feature) => feature,
-            None => {
-                let pixels = lease.prepare_pixels(cancelled)?;
-                self.residency.encode_prepared_image(&pixels, cancelled)?
-            }
-        };
+        let cached = self.features.load_image_feature(model, &content)?;
+        let features = reference_features(&mut lease, self.residency, cached, cancelled)?;
         check_cancelled(cancelled)?;
         let prepared = PreparedSemanticImage {
-            feature,
+            feature: features.whole,
+            content_embedding: features.content,
             source: source.clone(),
             candidate,
             lease: Box::new(lease),
@@ -116,6 +115,37 @@ where
         }
         Ok(prepared)
     }
+}
+
+struct ReferenceFeatures {
+    whole: ImageFeature,
+    content: Option<Embedding>,
+}
+
+fn reference_features(
+    lease: &mut impl ClassificationImageLease,
+    encoder: &mut impl ImageFeatureEncoding,
+    cached: Option<ImageFeature>,
+    cancelled: &AtomicBool,
+) -> Result<ReferenceFeatures, ScanError> {
+    check_cancelled(cancelled)?;
+    let pixels = lease.prepare_reference_pixels(cancelled)?;
+    check_cancelled(cancelled)?;
+    let whole = match cached {
+        Some(feature) => feature,
+        None => encoder.encode_prepared_image(&pixels.whole, cancelled)?,
+    };
+    check_cancelled(cancelled)?;
+    let content = pixels
+        .content
+        .map(|pixels| {
+            encoder
+                .encode_prepared_image(&pixels, cancelled)
+                .map(|feature| feature.embedding)
+        })
+        .transpose()?;
+    check_cancelled(cancelled)?;
+    Ok(ReferenceFeatures { whole, content })
 }
 
 fn changed() -> ScanError {

@@ -80,6 +80,23 @@ The former best-candidate gap (0.025 for descriptions, 0.08 for references) is r
 match in a broader scope raised the cutoff and removed otherwise matching images. Fixed admission
 preserves scope consistency, with relevance ordering keeping stronger matches first.
 
+Reference-image queries may use one additional content view for an exact opaque black or white
+frame. The frame must have equal padding on all four sides, at least two pixels thick, no more
+than one fifth of the short edge, and retain at least 40% of the image. Transparent, blank,
+asymmetric and unsupported pixel representations keep only the whole-image view. Decode once
+under the existing guarded source lease and limits; detect the frame before discarding alpha.
+The candidate must still pass the whole-image `0.65` threshold. Only then may the larger of its
+whole/content similarities improve its rank. This preserves matching membership and scope
+consistency while reducing frame-driven ordering errors.
+
+The extra embedding is request-local and never replaces the whole-image feature in either cache.
+Reference queries version this policy independently of the image pipeline; existing library
+vectors remain reusable. A cache hit now needs one bounded reference decode, with at most one
+additional image inference when a frame qualifies. Candidate windows, cancellation, reference
+revalidation and indexed-coverage accounting remain unchanged. The
+[retrieval comparison](../acceptance/semantic-retrieval-quality.md) records the measured benefit
+and the ambiguity between padding and a genuine flat canvas.
+
 These are initial relevance heuristics checked against the retained bilingual corpus, not confidence
 percentages or a guarantee of semantic correctness. Text and image similarities have different
 distributions. Model/pipeline replacement requires recalibration; do not silently reuse these values.

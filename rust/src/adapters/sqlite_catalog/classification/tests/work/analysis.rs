@@ -16,7 +16,9 @@ use crate::domain::classification::{ClassificationContent, Embedding, ImageFeatu
 use crate::domain::exact_duplicates::FingerprintCandidate;
 use crate::domain::{GalleryDuplicateMode, GalleryQuery};
 use crate::ports::GalleryQueryRepository;
-use crate::ports::classification_analysis::{ClassificationImageLease, ClassificationImageReader};
+use crate::ports::classification_analysis::{
+    ClassificationImageLease, ClassificationImageReader, ReferenceImagePixels,
+};
 use crate::ports::classification_encoder::{
     ClassificationEncoder, ClassificationEncoderFactory, ClassificationEncoderKind,
 };
@@ -78,6 +80,16 @@ impl ClassificationImageLease for Source {
             cancelled.store(true, Ordering::Release);
         }
         Ok(vec![1.0, 0.0])
+    }
+
+    fn prepare_reference_pixels(
+        &mut self,
+        cancelled: &AtomicBool,
+    ) -> Result<ReferenceImagePixels, ScanError> {
+        Ok(ReferenceImagePixels {
+            whole: self.prepare_pixels(cancelled)?,
+            content: None,
+        })
     }
 
     fn revalidate(&self) -> Result<(), ScanError> {

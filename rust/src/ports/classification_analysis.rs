@@ -42,7 +42,17 @@ pub(crate) trait ClassificationImageReader {
     ) -> Result<Self::Lease, ScanError>;
 }
 
+#[derive(Debug)]
+pub(crate) struct ReferenceImagePixels {
+    pub whole: Vec<f32>,
+    pub content: Option<Vec<f32>>,
+}
+
 pub(crate) trait ClassificationImageLease {
     fn prepare_pixels(&mut self, cancelled: &AtomicBool) -> Result<Vec<f32>, ScanError>;
+    fn prepare_reference_pixels(
+        &mut self,
+        cancelled: &AtomicBool,
+    ) -> Result<ReferenceImagePixels, ScanError>;
     fn revalidate(&self) -> Result<(), ScanError>;
 }

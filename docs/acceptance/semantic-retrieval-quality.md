@@ -1,0 +1,56 @@
+# Semantic retrieval quality
+
+This record supports the query policy in [ADR 0040](../architecture/0040-durable-discovery-features.md).
+It records target retrieval, not precision labels for every returned image. Private media, queries,
+catalog extracts and temporary experiments remain outside Git.
+
+## Reference frames
+
+On 2026-12-02, 24 retained reference images were compared with a 368-image collection using four
+views: full image, central 75% crop, white frame and black frame. The pinned SigLIP 2 model and
+corrected native text runtime were unchanged; image-only measurements do not use text features.
+The stored 368-vector collection has SHA-256
+`b6f59e210c7c24eba8278b0ea1802cce309b56d39771244b6c7a78e372692213`.
+
+| Comparison | Target ranked first | Target in first five | Changed result membership |
+| --- | ---: | ---: | ---: |
+| Whole-image ranking | 95/96 | 96/96 | Baseline |
+| Strict-frame content reranking | 96/96 | 96/96 | 0/96 |
+
+The changed case is a code/chat screenshot with a black frame: its original content moves from
+third to first, ahead of two different code screenshots. The strict detector recognizes 31 of the
+48 added frames and leaves the remaining 17 alone. All 24 full-image and 24 crop views remain
+unchanged. These reused previews and vectors are regression diagnostics, not an independent
+large-library accuracy estimate.
+
+A separate current native-pixel comparison encoded the reference and its two known competitors
+with the guarded runtime. The black-framed target scores 0.90932912, behind 0.91688353 and
+0.91106325; auxiliary content scores 0.99991924 and restores first place. This native ranking
+comparison is restricted to those three competitors. It performs no source-media or catalog writes.
+The final product-pixel probe reproduces that ordering with six native encodes, retains identical
+whole-image features for all three competitors, and leaves both the full and white-framed target
+first. The unmodified night photograph and both transparent-frame controls produce no auxiliary
+view. Focused adapter, source-lease, preparation, cancellation and retrieval checks pass 23 tests.
+
+Unrestricted maximum-score admission was rejected because it added 283 candidate/query matches
+across the diagnostic trials. The admitted policy uses the auxiliary view only after the original
+whole-image threshold passes, leaving the selected set intact. The unchanged night-photo control
+and transparent-frame controls receive no auxiliary view. One untouched black-canvas reaction image
+also meets the strict geometry rule: pixels cannot establish whether that canvas was added later.
+Keeping whole-image admission limits this ambiguity to ordering; semantic precision remains bounded
+by the model and requires separately labeled examples.
+
+## Text queries
+
+The [lowercase correction](r5-calibration.md#lowercase-text-correction) owns the reproduced English
+case-normalization defect and native comparison. On the retained 24 descriptions per language,
+case normalization changes English target-first retrieval from 19 to 21, top-five from 23 to 22,
+and mean reciprocal rank from 0.8573 to 0.9074. All 24 English targets remain admitted. Chinese
+results remain 15 first, 20 in the first five and 23 admitted. The isolated top-five regression
+remains part of this comparison; stronger aggregate ordering does not mean every query improves.
+A generic photo-caption prefix was also compared
+on 24 retained Chinese descriptions: target top-five retrieval fell from 20 to 16, so it was rejected.
+No automatic caption prefix, scope-relative threshold, translation dictionary or lower global
+admission threshold follows from these experiments. Chinese queries retain their existing encoding
+and relevance threshold; the English normalization correction does not establish an improvement in
+Chinese-language accuracy.

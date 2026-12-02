@@ -93,10 +93,11 @@ fn original_and_namespace_remain_read_only_until_the_analysis_lease_drops() {
         )
         .is_err()
     );
-    assert_eq!(
-        lease.prepare_pixels(&cancelled).unwrap().len(),
-        3 * 224 * 224
-    );
+    let whole = lease.prepare_pixels(&cancelled).unwrap();
+    assert_eq!(whole.len(), 3 * 224 * 224);
+    let reference = lease.prepare_reference_pixels(&cancelled).unwrap();
+    assert_eq!(reference.whole, whole);
+    assert!(reference.content.is_none());
     lease.revalidate().unwrap();
     drop(lease);
     assert_eq!(fs::read(path).unwrap(), original);

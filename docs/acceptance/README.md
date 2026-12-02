@@ -32,6 +32,7 @@ Measurements identify their revision, environment and limitations; reuse them wi
 | --- | --- |
 | [Model comparison](r5-model-evaluation.md) | Encoder selection and provisional-label limitations |
 | [Screening calibration](r5-calibration.md) | Separated calibration/holdout method and threshold provenance |
+| [Semantic retrieval quality](semantic-retrieval-quality.md) | Query normalization and bounded reference-image ranking evidence |
 | [Inference runtime](r5-runtime-admission.md) | Pinned artifacts, input compatibility and isolated-worker measurements |
 | [GPU analysis](gpu-analysis-acceleration.md) | Precision agreement, resource cost and device-switching evidence |
 | [Similarity engine](r6-engine-evaluation.md) | Hash parameters, sampled quality, bounded indexing and replacement tradeoffs |

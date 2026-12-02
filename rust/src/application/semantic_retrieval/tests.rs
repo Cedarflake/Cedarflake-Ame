@@ -39,10 +39,19 @@ fn descriptions_exclude_weak_results_without_padding_the_gallery() {
 #[test]
 fn reference_images_use_their_own_relevance_scale() {
     assert_eq!(
-        selected(SemanticRelevance::Reference, &[0.83, 0.80, 0.74, 0.60]),
+        selected(
+            SemanticRelevance::Reference { content: None },
+            &[0.83, 0.80, 0.74, 0.60]
+        ),
         ["location-0", "location-1", "location-2"]
     );
-    assert!(selected(SemanticRelevance::Reference, &[0.60, 0.55]).is_empty());
+    assert!(
+        selected(
+            SemanticRelevance::Reference { content: None },
+            &[0.60, 0.55]
+        )
+        .is_empty()
+    );
 }
 
 #[test]
@@ -54,7 +63,7 @@ fn expanding_scope_with_a_stronger_match_keeps_existing_matches() {
             vec![0.30, 0.12, 0.11, 0.08],
         ),
         (
-            SemanticRelevance::Reference,
+            SemanticRelevance::Reference { content: None },
             vec![0.72, 0.70, 0.60],
             vec![0.95, 0.72, 0.70, 0.60],
         ),
@@ -91,7 +100,9 @@ fn retrieval_retains_all_matches_across_candidate_windows() {
             )
             .unwrap();
     }
-    let catalog = CandidateCatalog { matching, weak };
+    let mut contents = vec![matching; 769];
+    contents.push(weak);
+    let catalog = CandidateCatalog { contents };
     let query = GalleryQuery::default();
     let embedding = Embedding::normalized(vec![1.0, 0.0]).unwrap();
     let manifest = retrieve(
@@ -115,9 +126,100 @@ fn retrieval_retains_all_matches_across_candidate_windows() {
     assert_eq!(manifest.items[768].location_id, "location-0768");
 }
 
+#[test]
+fn reference_content_reranks_matches_without_admitting_content_only_neighbors() {
+    use crate::adapters::SqliteSemanticFeatureStore;
+    use crate::domain::image_features::ImageFeature;
+    use crate::domain::semantic_discovery::ImageContentIdentity;
+
+    let directory = tempfile::tempdir().unwrap();
+    let mut features = SqliteSemanticFeatureStore::open(directory.path()).unwrap();
+    let revision = AnalysisRevision::from_bytes([1; 32]);
+    let model = ModelCompatibility::new(revision, revision, revision, 3).unwrap();
+    let whole = Embedding::normalized(vec![1.0, 0.0, 0.0]).unwrap();
+    let content = Embedding::normalized(vec![0.70, (1.0_f32 - 0.70 * 0.70).sqrt(), 0.0]).unwrap();
+    let strongest_whole = vec![0.95, -(1.0_f32 - 0.95 * 0.95).sqrt(), 0.0];
+    let mut contents = Vec::new();
+    for (index, vector) in [
+        strongest_whole.clone(),
+        content.values().to_vec(),
+        vec![0.0, 1.0, 0.0],
+        vec![0.65, (1.0_f32 - 0.65 * 0.65).sqrt(), 0.0],
+        strongest_whole,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let identity =
+            ImageContentIdentity::new("fixture".to_owned(), [index as u8; 32], 1).unwrap();
+        features
+            .publish_image(
+                model,
+                &identity,
+                &ImageFeature {
+                    identity: model.image_identity(),
+                    embedding: Embedding::normalized(vector).unwrap(),
+                },
+            )
+            .unwrap();
+        contents.push(identity);
+    }
+    let catalog = CandidateCatalog { contents };
+    let scope = GalleryQuery::default();
+    let search = |auxiliary| {
+        retrieve(
+            &catalog,
+            &features,
+            SemanticRetrievalQuery {
+                scope: &scope,
+                model,
+                embedding: &whole,
+                identity: revision,
+                exclude: None,
+                relevance: SemanticRelevance::Reference { content: auxiliary },
+            },
+            &AtomicBool::new(false),
+        )
+    };
+    let before = search(None).unwrap();
+    let after = search(Some(&content)).unwrap();
+    let ids = |manifest: &SemanticResultManifest| {
+        manifest
+            .items
+            .iter()
+            .map(|item| item.location_id.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        ids(&before),
+        [
+            "location-0000",
+            "location-0004",
+            "location-0001",
+            "location-0003"
+        ]
+    );
+    assert_eq!(
+        ids(&after),
+        [
+            "location-0001",
+            "location-0003",
+            "location-0000",
+            "location-0004"
+        ]
+    );
+    assert_eq!(after.eligible_items, 5);
+    assert_eq!(after.indexed_items, 5);
+    assert_eq!(before.feature_generation, after.feature_generation);
+    let incompatible = Embedding::normalized(vec![1.0, 0.0]).unwrap();
+    assert_eq!(
+        search(Some(&incompatible)).unwrap_err().code,
+        "semantic_query_invalid"
+    );
+}
+
 struct CandidateCatalog {
-    matching: crate::domain::semantic_discovery::ImageContentIdentity,
-    weak: crate::domain::semantic_discovery::ImageContentIdentity,
+    contents: Vec<crate::domain::semantic_discovery::ImageContentIdentity>,
 }
 
 impl crate::ports::semantic_catalog::SemanticCatalogSnapshot for &CandidateCatalog {
@@ -136,8 +238,8 @@ impl crate::ports::semantic_catalog::SemanticCatalogSnapshot for &CandidateCatal
             Vec<crate::ports::semantic_catalog::SemanticCandidate>,
         ) -> Result<(), ScanError>,
     ) -> Result<u64, ScanError> {
-        for start in (0..770).step_by(SEMANTIC_CANDIDATE_WINDOW) {
-            let end = (start + SEMANTIC_CANDIDATE_WINDOW).min(770);
+        for start in (0..self.contents.len()).step_by(SEMANTIC_CANDIDATE_WINDOW) {
+            let end = (start + SEMANTIC_CANDIDATE_WINDOW).min(self.contents.len());
             consume(
                 (start..end)
                     .map(|index| crate::ports::semantic_catalog::SemanticCandidate {
@@ -146,11 +248,7 @@ impl crate::ports::semantic_catalog::SemanticCatalogSnapshot for &CandidateCatal
                             location_id: format!("location-{index:04}"),
                             source_generation: index as u64 + 1,
                         },
-                        content: Some(if index == 769 {
-                            self.weak.clone()
-                        } else {
-                            self.matching.clone()
-                        }),
+                        content: Some(self.contents[index].clone()),
                     })
                     .collect(),
             )?;

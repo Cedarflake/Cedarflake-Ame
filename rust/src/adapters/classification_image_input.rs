@@ -3,7 +3,9 @@ use std::sync::atomic::AtomicBool;
 use crate::domain::ScanError;
 use crate::domain::classification::ClassificationContent;
 use crate::domain::exact_duplicates::FingerprintCandidate;
-use crate::ports::classification_analysis::{ClassificationImageLease, ClassificationImageReader};
+use crate::ports::classification_analysis::{
+    ClassificationImageLease, ClassificationImageReader, ReferenceImagePixels,
+};
 
 use super::analysis_source::{AnalysisContent, AnalysisSourceFailure, GuardedAnalysisSource};
 
@@ -41,6 +43,13 @@ impl ClassificationImageReader for GuardedClassificationImageReader {
 impl ClassificationImageLease for GuardedClassificationImage {
     fn prepare_pixels(&mut self, cancelled: &AtomicBool) -> Result<Vec<f32>, ScanError> {
         pixels::prepare(self.source.reader(), cancelled)
+    }
+
+    fn prepare_reference_pixels(
+        &mut self,
+        cancelled: &AtomicBool,
+    ) -> Result<ReferenceImagePixels, ScanError> {
+        pixels::prepare_reference(self.source.reader(), cancelled)
     }
 
     fn revalidate(&self) -> Result<(), ScanError> {
