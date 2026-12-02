@@ -17,8 +17,7 @@ Translate category headings to match the language of the release notes. Chinese 
 Include concise download and upgrade guidance after the change list: Store and GitHub package
 options, architecture selection, installation or extraction steps, and applicable in-app updates.
 Explain update-only assets when they appear alongside user-installable packages. State relevant
-signing information. Keep Store submission and review status in delivery records, outside release
-notes.
+signing information and distinguish Store availability from GitHub publication when necessary.
 
 End with a full-changelog link comparing the previous published release tag with this release tag.
 Use the actual release baseline, not the latest development commit. For an initial release with no
