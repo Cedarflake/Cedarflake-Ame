@@ -4,7 +4,8 @@ use crate::domain::ScanError;
 use crate::domain::classification::CategoryId;
 use crate::domain::classification_configuration::{
     ClassificationConfigurationChange, ClassificationConfigurationSnapshot,
-    ClassificationNavigationSnapshot, ClassificationTermChange, ClassificationTermsReset,
+    ClassificationDefaultsRefresh, ClassificationNavigationSnapshot, ClassificationTermChange,
+    ClassificationTermsReset,
 };
 use crate::domain::organization::OrganizationAlbumIcon;
 
@@ -28,6 +29,13 @@ pub trait ClassificationConfigurationRepository {
 pub trait ClassificationNavigationRepository {
     fn load_classification_navigation(&self)
     -> Result<ClassificationNavigationSnapshot, ScanError>;
+}
+
+pub trait ClassificationDefaultsRepository {
+    fn refresh_classification_defaults(
+        &mut self,
+        change: &ClassificationDefaultsRefresh,
+    ) -> Result<ClassificationConfigurationSnapshot, ScanError>;
 }
 
 pub trait ClassificationTermRepository {

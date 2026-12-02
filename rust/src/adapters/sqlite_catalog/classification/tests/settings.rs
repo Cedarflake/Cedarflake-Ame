@@ -13,6 +13,7 @@ use super::*;
 
 mod catalog_reconciliation;
 mod coverage;
+mod default_refresh;
 mod maintenance;
 mod merging;
 mod retirement;

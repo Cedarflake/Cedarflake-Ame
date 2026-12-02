@@ -22,6 +22,7 @@ use super::classification_model_installation::production::{
 use super::classification_runtime::while_retired;
 use super::storage::{StoragePaths, storage_paths};
 
+pub(crate) mod default_refresh;
 mod defaults;
 mod navigation;
 pub(crate) mod terms;

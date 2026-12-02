@@ -5,7 +5,9 @@ use super::classification::{CategoryId, ClassificationAnalysisSetup, Classificat
 use super::classification_catalog::ClassificationCatalogState;
 use super::organization::OrganizationAlbumIcon;
 
+mod default_refresh;
 mod terms;
+pub use default_refresh::ClassificationDefaultsRefresh;
 pub use terms::ClassificationTermChange;
 mod terms_reset;
 pub use terms_reset::ClassificationTermsReset;

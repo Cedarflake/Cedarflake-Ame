@@ -15,6 +15,7 @@ use super::{changed, codec, configuration, operations, setup, work::control};
 mod authority;
 mod catalog_reconciliation;
 mod coverage;
+mod default_refresh;
 mod icons;
 mod maintenance;
 mod merging;

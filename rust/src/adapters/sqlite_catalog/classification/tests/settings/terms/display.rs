@@ -27,7 +27,7 @@ fn current_setup(catalog: &SqliteCatalog) -> ClassificationAnalysisSetup {
         .unwrap()
 }
 
-fn publish_prediction(
+pub(in crate::adapters::sqlite_catalog::classification::tests::settings) fn publish_prediction(
     catalog: &mut SqliteCatalog,
     setup: &ClassificationAnalysisSetup,
     image: &str,

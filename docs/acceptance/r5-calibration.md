@@ -39,6 +39,45 @@ read-only; no source mutation or cloud-placeholder hydration occurred. Existing 
 human decisions remain stored; automatic display follows the existing run-replacement lifecycle
 while cached image features are rematched with corrected text.
 
+## Photograph and other-content descriptions
+
+The next candidate separates the bundled photograph and other-content prompts into eight concrete
+descriptions each. It retains their broad meanings, category IDs, model, maximum-cosine matching,
+numerical screening cutoffs and refinement descriptions. The former prompts combined several
+unrelated alternatives in each sentence. User-authored descriptions are outside this update.
+
+Comparison uses the corrected native text worker and F64 cosine accumulation followed by F32
+conversion, matching the Rust embedding owner. The ten-category comparison includes the four
+currently configured managed topics; their predictions are mapped to broad purpose for evaluation.
+It does not establish correctness of those finer distinctions.
+
+| Provisional definite references | Ten-category baseline | Candidate | Six-category screening baseline | Candidate |
+| --- | ---: | ---: | ---: | ---: |
+| Reused calibration, 188 | 166 | 168 | 162 | 160 |
+| Reused historical holdout, 103 | 88 | 90 | 83 | 85 |
+| Earlier development sample, 82 | 69 | 72 | 61 | 64 |
+| New frozen holdout, 56 | 43 | 44 | 42 | 44 |
+| Total, 429 | 366 | 374 | 348 | 353 |
+
+The six-category calibration subset regresses by two. Its definite errors outside optional review
+increase from eight to nine, while the other three subsets change from 13/17/10 to 13/15/9.
+Retaining these cutoffs does not establish a confidence guarantee. The independent ten-category gain
+is one design asset formerly classified as a screenshot, with no new errors in that subset.
+
+The candidate was frozen before drawing and labeling the new 64-image local-primary holdout.
+All 64 passed native preparation; 56 have definite provisional visual references and eight remain
+ambiguous. Prior exact content, recognized series and close visual hashes were excluded; unknown
+semantic overlap can remain. The source pass read 68 files, totaling 79,488,810 bytes, without
+mutation or placeholder hydration. Inference used the existing guarded native pixel preparation
+and pinned model. No cutoff or description was fitted to this final holdout.
+
+Candidate SHA-256: `24039a26891edd8a113ad964558514227bc1a0689c077b5999f9b45baad75e04`.
+Frozen-label SHA-256: `848b49f98b77e0f125a12d437f66c7070c7104ad2024868baade241ed435293d`.
+Frozen-manifest SHA-256: `31b7e800c45be195e063af18e4549b1001bdf25fd09f1afe06ccc19d63b21081`.
+The full screening revalidation record, used as the new calibration revision, has SHA-256
+`6768cf7dab794bcf50a0b306aed471a02b894d2d596a4c7532e9cca649b7b8ec`.
+Private inputs and temporary experiments remain outside Git.
+
 ## Label-switching stability
 
 On 2026-12-01, a bounded read-only sample of 512 recent local-primary predictions was compared with

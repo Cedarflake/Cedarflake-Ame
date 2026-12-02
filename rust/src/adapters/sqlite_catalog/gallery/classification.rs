@@ -76,7 +76,7 @@ pub(super) fn push_filter(
         conditions.push(format!(
             "category_id IN (SELECT ? UNION ALL
              SELECT category_id FROM ({}) AS parents WHERE parent_category_id = ?)",
-            category_parents::QUERY
+            category_parents::query()
         ));
         parameters.push(Value::Text(category.clone()));
         parameters.push(Value::Text(category.clone()));

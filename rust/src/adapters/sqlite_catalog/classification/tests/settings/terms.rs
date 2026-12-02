@@ -4,11 +4,11 @@ use crate::ports::classification_configuration::ClassificationTermRepository;
 use super::*;
 
 mod activation;
-mod display;
+pub(super) mod display;
 mod icons;
 mod reset_all;
 
-fn edit(
+pub(super) fn edit(
     catalog: &SqliteCatalog,
     operation: &str,
     expected: Option<CategoryDefinition>,

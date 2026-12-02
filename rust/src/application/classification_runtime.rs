@@ -84,6 +84,11 @@ impl NativeClassificationRuntime {
                 factory.compatibility(),
                 &session,
             )?;
+            setup = super::classification_configuration::default_refresh::refresh(
+                &mut catalog,
+                setup,
+                &session,
+            )?;
         }
         let control = ClassificationRuntimeControl::new(
             paths.database.clone(),
