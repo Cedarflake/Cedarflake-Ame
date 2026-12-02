@@ -2,6 +2,43 @@
 
 Status: scoped calibration evidence; stage disposition belongs to the roadmap.
 
+## Lowercase text correction
+
+On 2026-12-02, the pinned SigLIP 2 tokenizer was found to omit the model's lowercase normalization.
+The [upstream issue](https://github.com/huggingface/transformers/issues/49139) documents the same
+failure. Native-worker comparison of 12 words in lowercase, title case and uppercase reproduced it:
+`Lion`/`Hippo` cosine was 0.99744248, versus 0.89606696 for their lowercase forms. After correction,
+all 36 inputs matched their case-equivalent embeddings exactly. In the retained 368-preview search
+collection, `Cat` and `CAT` previously ranked a text reaction image first; both now return the same
+cat image and four admitted results as `cat`. This fixes input consistency, without establishing
+general search accuracy. Chinese query inputs and image encoding are unchanged.
+
+The corrected x64 CPU profile retains the existing numerical screening cutoffs after a separate
+comparison. Original calibration tensors give 162/188 agreement for both old and corrected text;
+the historical 103-label holdout gives 82/103 and 83/103. These reused samples are regression evidence.
+A separately fitted candidate reached 165/188 on calibration but was rejected: on the new sample
+below it preserved agreement while increasing definite errors outside optional review from 17 to 19.
+
+The new local-primary sample was frozen with 96 images and provisional visual labels before
+inference. Preparation excluded prior exact content, recognized series and close visual hashes;
+unknown semantic overlap can remain. Native decoding rejected one image at the existing pixel
+limit, and collapsing two within-sample visual clusters left 92 groups, including 82 definite and
+10 ambiguous labels. The unchanged Rust pixel owner prepared the actual native input. Both the old
+profile and corrected text with the original cutoffs agree on 61/82 definite labels, request 16
+optional checks, and leave 17 definite errors outside review. No broad-purpose accuracy improvement
+is claimed. The new profile keeps screening available without reusing the old calibration identity.
+
+The revalidation record SHA-256, stored as the new calibration revision, is
+`45d234ec7dd94a64b6cf975705c9310c724e3c19af67b9e35c223508535ca00d`.
+The pre-inference label SHA-256 is
+`f55dc22cc546fd48a5f5d1cefb48e7db92ab6756fd4f66e688fb083bf11657ce`.
+The native image-feature SHA-256 is
+`81c32f63e8ec8dbcd41b4bf224cffcfe9af43e16c3a5bfa3d655c6802b983cb0`.
+Private labels, media and diagnostic scripts remain outside Git. Source reads were guarded and
+read-only; no source mutation or cloud-placeholder hydration occurred. Existing predictions and
+human decisions remain stored; automatic display follows the existing run-replacement lifecycle
+while cached image features are rematched with corrected text.
+
 ## Label-switching stability
 
 On 2026-12-01, a bounded read-only sample of 512 recent local-primary predictions was compared with

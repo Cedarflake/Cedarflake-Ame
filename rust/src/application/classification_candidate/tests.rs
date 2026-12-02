@@ -128,14 +128,18 @@ fn custom_categories_are_usable_without_borrowed_calibration() {
 
 #[cfg(all(windows, feature = "classification-worker"))]
 #[test]
-fn only_the_measured_x64_cpu_pipeline_uses_the_frozen_screening_profile() {
+fn corrected_text_pipeline_uses_its_revalidated_screening_profile() {
+    assert!(
+        crate::adapters::classification_runtime::LocalClassificationEncoderFactory::default()
+            .recognizes_model(model())
+    );
     let native = crate::adapters::classification_runtime::selected_model_compatibility();
     let setup = prepare(id(), initial_categories().unwrap(), native).unwrap();
-    if cfg!(target_arch = "aarch64") {
-        assert_ne!(native, model());
-        assert!(setup.refinement().is_none());
-    } else {
+    if cfg!(target_arch = "x86_64") {
         assert_eq!(native, model());
         assert!(setup.refinement().is_some());
+    } else {
+        assert_ne!(native, model());
+        assert!(setup.refinement().is_none());
     }
 }

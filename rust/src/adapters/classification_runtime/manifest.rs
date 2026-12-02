@@ -39,6 +39,25 @@ pub(super) fn pipeline(
     binaries: &RuntimeBinaries,
     backend: super::EncoderBackend,
 ) -> ModelCompatibility {
+    let previous = legacy_pipeline(binaries, backend);
+    let text = ClassificationRevision::derive(
+        "ame.classification.lowercase-text-pipeline.v1",
+        [previous.text_identity().pipeline.bytes().as_slice()],
+    );
+    ModelCompatibility::new(
+        previous.image_identity().embedding_space,
+        previous.image_identity().pipeline,
+        text,
+        previous.dimensions(),
+    )
+    .expect("text normalization preserves the admitted image feature contract")
+}
+
+// Retain the published contract for recognition and upgrade of existing runs.
+pub(super) fn legacy_pipeline(
+    binaries: &RuntimeBinaries,
+    backend: super::EncoderBackend,
+) -> ModelCompatibility {
     let space = ClassificationRevision::derive(
         "ame.classification.embedding-space.v1",
         [IMAGE.digest.as_bytes(), TEXT.digest.as_bytes()],

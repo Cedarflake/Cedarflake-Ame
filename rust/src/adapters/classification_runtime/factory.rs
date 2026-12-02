@@ -32,9 +32,15 @@ impl LocalClassificationEncoderFactory {
         [&*binaries::X64, &*binaries::ARM64]
             .into_iter()
             .any(|runtime| {
-                model == manifest::pipeline(runtime, EncoderBackend::Cpu)
-                    || model
-                        == manifest::pipeline(runtime, EncoderBackend::DirectMl { device_id: 0 })
+                [
+                    EncoderBackend::Cpu,
+                    EncoderBackend::DirectMl { device_id: 0 },
+                ]
+                .into_iter()
+                .any(|backend| {
+                    model == manifest::pipeline(runtime, backend)
+                        || model == manifest::legacy_pipeline(runtime, backend)
+                })
             })
     }
 

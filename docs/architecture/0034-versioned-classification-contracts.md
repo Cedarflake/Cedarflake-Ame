@@ -762,9 +762,21 @@ spinning and one image or description per batch. Encode descriptions individuall
 unrelated description must not change another description's quantization context.
 
 The image contract is oriented RGB, first frame, whole-image bilinear resize to 224 × 224, F32 NCHW
-input and normalization by mean/standard deviation 0.5. Text uses the pinned tokenizer, EOS and
+input and normalization by mean/standard deviation 0.5. Text applies Unicode lowercase normalization
+before the pinned tokenizer's existing normalization, then uses EOS and
 64-token padding/truncation policy. Both return 768 values. These are adapter details, included in
 pipeline revisions rather than hard-coded in the general taxonomy/matching domain.
+
+The lowercase correction follows the upstream SigLIP 2 tokenizer and versions the text pipeline
+independently. Recognize the published case-sensitive CPU/GPU contracts on both architectures only
+for transition into the corrected pipeline. Reuse image features; recompute text features and match
+retained images against the saved category definitions. Preserve custom terms, pause state, human
+decisions and historical runs. The corrected x64 CPU pipeline has a separately revalidated screening
+profile with the existing numerical cutoffs; its evidence is recorded in the
+[calibration comparison](../acceptance/r5-calibration.md#lowercase-text-correction).
+The existing x64 label-switching band applies between corrected-pipeline predictions;
+cross-pipeline scores never retain a previous winner. This stability policy is separate from the
+screening calibration and does not establish confidence or classification accuracy.
 
 The native source-input adapter uses the existing `image` 0.25.10 Rust codecs, detects format from
 bytes, applies EXIF orientation, converts to RGB8 before Triangle resampling and builds the admitted

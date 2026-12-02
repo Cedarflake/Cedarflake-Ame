@@ -1,5 +1,6 @@
 use ort::session::{Session, builder::GraphOptimizationLevel};
 use ort::value::Tensor;
+use tokenizers::normalizers::{Lowercase, Sequence};
 use tokenizers::processors::template::TemplateProcessing;
 use tokenizers::{PaddingParams, PaddingStrategy, Tokenizer, TruncationParams};
 
@@ -150,28 +151,37 @@ fn extract_embedding(output: &ort::value::DynValue) -> Result<Embedding, Runtime
 }
 
 fn load_tokenizer(path: &std::path::Path) -> Result<Tokenizer, RuntimeError> {
-    let load = || -> tokenizers::Result<Tokenizer> {
-        let mut tokenizer = Tokenizer::from_file(path)?;
-        let eos = tokenizer.token_to_id("<eos>").ok_or("Missing EOS token")?;
-        let pad = tokenizer
-            .token_to_id("<pad>")
-            .ok_or("Missing padding token")?;
-        let processor = TemplateProcessing::builder()
-            .try_single("$A <eos>")?
-            .special_tokens(vec![("<eos>", eos)])
-            .build()?;
-        tokenizer.with_post_processor(Some(processor));
-        tokenizer.with_truncation(Some(TruncationParams {
-            max_length: TOKENS,
-            ..Default::default()
-        }))?;
-        tokenizer.with_padding(Some(PaddingParams {
-            strategy: PaddingStrategy::Fixed(TOKENS),
-            pad_id: pad,
-            pad_token: "<pad>".into(),
-            ..Default::default()
-        }));
-        Ok(tokenizer)
-    };
+    let load = || configure_tokenizer(Tokenizer::from_file(path)?);
     load().map_err(|_| RuntimeError::RuntimeUnavailable)
 }
+
+fn configure_tokenizer(mut tokenizer: Tokenizer) -> tokenizers::Result<Tokenizer> {
+    let normalizer = tokenizer
+        .get_normalizer()
+        .cloned()
+        .ok_or("Missing normalizer")?;
+    tokenizer.with_normalizer(Some(Sequence::new(vec![Lowercase.into(), normalizer])))?;
+    let eos = tokenizer.token_to_id("<eos>").ok_or("Missing EOS token")?;
+    let pad = tokenizer
+        .token_to_id("<pad>")
+        .ok_or("Missing padding token")?;
+    let processor = TemplateProcessing::builder()
+        .try_single("$A <eos>")?
+        .special_tokens(vec![("<eos>", eos)])
+        .build()?;
+    tokenizer.with_post_processor(Some(processor));
+    tokenizer.with_truncation(Some(TruncationParams {
+        max_length: TOKENS,
+        ..Default::default()
+    }))?;
+    tokenizer.with_padding(Some(PaddingParams {
+        strategy: PaddingStrategy::Fixed(TOKENS),
+        pad_id: pad,
+        pad_token: "<pad>".into(),
+        ..Default::default()
+    }));
+    Ok(tokenizer)
+}
+
+#[cfg(test)]
+mod tests;
