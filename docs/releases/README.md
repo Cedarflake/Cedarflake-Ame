@@ -9,6 +9,9 @@ Commit type: `feat` → Added, `fix` → Fixed, `refactor` → Changed, `perf` �
 Maintenance. Omit empty sections and routine `style` or `test` changes. Keep investigation reports,
 unverified observations, CI results and audit records out of release notes.
 
+Translate category headings to match the language of the release notes. Chinese notes use 新增,
+修复, 调整, 优化, 移除, 文档, 安全更新 and 工程维护 for the corresponding categories above.
+
 ## Downloads and version comparison
 
 Include concise download and upgrade guidance after the change list: Store and GitHub package
