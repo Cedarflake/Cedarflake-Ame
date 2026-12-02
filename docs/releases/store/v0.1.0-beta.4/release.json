@@ -1,0 +1,10 @@
+{
+  "releaseTag": "v0.1.0-beta.4",
+  "languages": {
+    "en": "en-us",
+    "en-us": "en-us",
+    "ja": "ja-jp",
+    "ja-jp": "ja-jp",
+    "zh-hans": "zh-hans"
+  }
+}

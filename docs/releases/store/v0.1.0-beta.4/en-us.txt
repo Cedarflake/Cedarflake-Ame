@@ -1,0 +1,10 @@
+Smoother navigation and image previews, more album icons, and more stable smart-album labels.
+
+• Grouped Copy and Open actions in the viewer menu, with options to open images in the default app or another app. Improved submenu positioning, mouse input, and keyboard navigation.
+• Choose icons for smart albums and from more options for regular albums. Changing an icon does not reanalyze images.
+• Reduce repeated label changes during classification. Images in a specific category remain available in their broader category, and the viewer shows both labels.
+• Improve transitions between the library, albums, and duplicate review. Reuse loaded duplicate groups when returning to the list or switching from similar groups.
+• Keep the available preview visible while the original image loads when switching through thumbnails. Correct the thumbnail strip's scroll arrows.
+• Clear outdated library-refresh error messages after a successful query.
+
+The library database upgrades automatically on first launch. Once upgraded, it cannot be opened with Beta 3 or earlier versions.

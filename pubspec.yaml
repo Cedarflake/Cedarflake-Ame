@@ -3,7 +3,7 @@ description: >-
   A local-first Windows photo library for everyday browsing, intelligent search,
   automatic classification, and duplicate cleanup.
 publish_to: "none"
-version: 0.1.0-beta.3+6
+version: 0.1.0-beta.4+7
 
 environment:
   sdk: ^3.12.2
