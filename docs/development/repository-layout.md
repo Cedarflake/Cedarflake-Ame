@@ -168,8 +168,14 @@ owners retain their accepted architecture and canonical entrypoints.
 Quality and acceptance scripts stay directly under `tool` because their paths are public repository
 commands indexed by `AGENTS.md` and defined in the
 [quality command reference](../acceptance/quality/commands.md#repository-command-reference).
-Internal helpers may move into a
-support directory when more than one helper exists, but entrypoint paths must remain stable.
+Internal helpers live under `tool/quality`, `tool/release`, `tool/integration`,
+`tool/performance` and `tool/acceptance`. Private test cases invoked by a suite live in that
+category's `tests` directory; documented test commands remain at their stable entrypoints.
+`tool/development` contains optional demonstration-media utilities. Keep these separate from
+build and release workflows. PowerShell syntax checks include the complete tool tree.
+
+The R2c reliability source-audit modules remain beside their entrypoints: their security boundary
+admits only same-directory leaf imports. Directory organization must preserve that boundary.
 
 Script names begin with an ownership category so related commands sort together:
 

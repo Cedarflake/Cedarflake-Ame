@@ -7,9 +7,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot 'release_installer_toolchain.ps1')
-. (Join-Path $PSScriptRoot 'release_installer_database.ps1')
-. (Join-Path $PSScriptRoot 'release_installer_policy.ps1')
+. (Join-Path $PSScriptRoot 'release/release_installer_toolchain.ps1')
+. (Join-Path $PSScriptRoot 'release/release_installer_database.ps1')
+. (Join-Path $PSScriptRoot 'release/release_installer_policy.ps1')
 . (Join-Path $PSScriptRoot 'release_test_installer_policy.ps1')
 
 $null = Get-AmeInstallerWixTool -PackagePath $WixSdkPackagePath -SdkDirectory $WixSdkDirectory

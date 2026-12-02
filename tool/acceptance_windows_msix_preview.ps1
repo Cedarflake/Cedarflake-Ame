@@ -5,7 +5,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'release_store_identity.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_identity.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
 if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or
     (Get-CimInstance Win32_OperatingSystem).ProductType -ne 1) {

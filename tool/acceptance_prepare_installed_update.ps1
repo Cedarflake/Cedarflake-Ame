@@ -12,7 +12,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'quality_windows_pe_image.ps1')
+. (Join-Path $PSScriptRoot 'quality/quality_windows_pe_image.ps1')
 $output = Assert-AmeAcceptanceScratchPath $OutputDirectory
 if (-not $output.StartsWith((Join-Path (Get-AmeRepositoryRoot) 'build/test/fixtures') + '\', [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Reusable update fixtures must remain beneath build/test/fixtures'
@@ -36,10 +36,10 @@ $files = [ordered]@{
     'parent.exe' = $ParentPath
     'helper.exe' = $HelperPath
     'volume.ps1' = $VolumePreparationPath
-    'guest.ps1' = Join-Path $PSScriptRoot 'acceptance_installed_update_guest.ps1'
-    'worker.ps1' = Join-Path $PSScriptRoot 'acceptance_installed_update_worker.ps1'
-    'user.ps1' = Join-Path $PSScriptRoot 'acceptance_guest_user.ps1'
-    'desktop.ps1' = Join-Path $PSScriptRoot 'acceptance_guest_desktop.ps1'
+    'guest.ps1' = Join-Path $PSScriptRoot 'acceptance/acceptance_installed_update_guest.ps1'
+    'worker.ps1' = Join-Path $PSScriptRoot 'acceptance/acceptance_installed_update_worker.ps1'
+    'user.ps1' = Join-Path $PSScriptRoot 'acceptance/acceptance_guest_user.ps1'
+    'desktop.ps1' = Join-Path $PSScriptRoot 'acceptance/acceptance_guest_desktop.ps1'
 }
 $lock = Enter-AmeRepositoryToolLock
 try {

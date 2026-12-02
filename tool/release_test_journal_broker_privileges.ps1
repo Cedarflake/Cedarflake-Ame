@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "release_journal_broker_privileges.ps1")
+. (Join-Path $PSScriptRoot "release/release_journal_broker_privileges.ps1")
 
 Assert-AmeBrokerRequiredPrivileges @("SeManageVolumePrivilege", "SeImpersonatePrivilege")
 Assert-AmeBrokerRequiredPrivileges @("SeImpersonatePrivilege", "SeManageVolumePrivilege")

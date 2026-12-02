@@ -283,7 +283,7 @@ jobs:
           $packageSuffix = if ($env:AME_ARCHITECTURE -ceq 'arm64') { '-arm64' } else { '' }
           $fullPackage = Join-Path (Split-Path $env:AME_PORTABLE_ARCHIVE) "CedarflakeAme-$($env:AME_RELEASE_TAG.Substring(1))$packageSuffix-full.nupkg"
           Copy-Item -LiteralPath $fullPackage -Destination $staging
-          . ./tool/release_update_manifest.ps1
+          . ./tool/release/release_update_manifest.ps1
           $metadata = Write-AmeUpdateManifest -Tag $env:AME_RELEASE_TAG -Architecture $env:AME_ARCHITECTURE `
             -PubspecPath build/release-source/pubspec.yaml -CargoManifestPath build/release-source/rust/Cargo.toml `
             -InstallerPath (Join-Path $staging $name) `

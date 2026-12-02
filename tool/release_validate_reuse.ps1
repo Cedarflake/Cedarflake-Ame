@@ -7,8 +7,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-. (Join-Path $PSScriptRoot 'release_reuse_policy.ps1')
-. (Join-Path $PSScriptRoot 'release_reuse_github.ps1')
+. (Join-Path $PSScriptRoot 'release/release_reuse_policy.ps1')
+. (Join-Path $PSScriptRoot 'release/release_reuse_github.ps1')
 $plan = Get-Content -LiteralPath $PlanPath -Raw -Encoding utf8 | ConvertFrom-Json
 $buildPrefix = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../build')) + [IO.Path]::DirectorySeparatorChar
 $artifactPath = [IO.Path]::GetFullPath($ArtifactDirectory)

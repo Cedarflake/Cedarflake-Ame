@@ -12,9 +12,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "quality_common.ps1")
-. (Join-Path $PSScriptRoot "integration_windows_accessibility_process.ps1")
-. (Join-Path $PSScriptRoot "integration_windows_accessibility_evidence.ps1")
-. (Join-Path $PSScriptRoot "integration_windows_accessibility_session.ps1")
+. (Join-Path $PSScriptRoot "integration/integration_windows_accessibility_process.ps1")
+. (Join-Path $PSScriptRoot "integration/integration_windows_accessibility_evidence.ps1")
+. (Join-Path $PSScriptRoot "integration/integration_windows_accessibility_session.ps1")
 
 $expectedProbePhases = @(
     "native-semantics-ready"

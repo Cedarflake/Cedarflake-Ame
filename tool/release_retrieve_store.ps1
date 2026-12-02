@@ -10,9 +10,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'release_store_identity.ps1')
-. (Join-Path $PSScriptRoot 'release_store_api.ps1')
-. (Join-Path $PSScriptRoot 'release_store_artifacts.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_identity.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_api.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_artifacts.ps1')
 
 if (-not $IsWindows) { throw 'Store package retrieval requires Windows with an authenticated WinGet account' }
 $repository = 'Cedarflake/Cedarflake-Ame'

@@ -1,16 +1,16 @@
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "quality_common.ps1")
-. (Join-Path $PSScriptRoot "integration_windows_accessibility_process.ps1")
-. (Join-Path $PSScriptRoot "integration_windows_accessibility_evidence.ps1")
+. (Join-Path $PSScriptRoot "integration/integration_windows_accessibility_process.ps1")
+. (Join-Path $PSScriptRoot "integration/integration_windows_accessibility_evidence.ps1")
 
-& (Join-Path $PSScriptRoot "integration_test_windows_accessibility_cleanup.ps1")
-& (Join-Path $PSScriptRoot "integration_test_windows_accessibility_output.ps1")
-& (Join-Path $PSScriptRoot "integration_test_windows_accessibility_cache_scope.ps1")
-& (Join-Path $PSScriptRoot "integration_test_windows_accessibility_probe_evidence.ps1")
-& (Join-Path $PSScriptRoot "integration_test_windows_accessibility_timing.ps1")
-& (Join-Path $PSScriptRoot "integration_test_windows_accessibility_assembly_progress.ps1")
-& (Join-Path $PSScriptRoot "integration_test_windows_accessibility_preparation.ps1")
-& (Join-Path $PSScriptRoot "integration_test_windows_accessibility_session.ps1")
+& (Join-Path $PSScriptRoot "integration/tests/integration_test_windows_accessibility_cleanup.ps1")
+& (Join-Path $PSScriptRoot "integration/tests/integration_test_windows_accessibility_output.ps1")
+& (Join-Path $PSScriptRoot "integration/tests/integration_test_windows_accessibility_cache_scope.ps1")
+& (Join-Path $PSScriptRoot "integration/tests/integration_test_windows_accessibility_probe_evidence.ps1")
+& (Join-Path $PSScriptRoot "integration/tests/integration_test_windows_accessibility_timing.ps1")
+& (Join-Path $PSScriptRoot "integration/tests/integration_test_windows_accessibility_assembly_progress.ps1")
+& (Join-Path $PSScriptRoot "integration/tests/integration_test_windows_accessibility_preparation.ps1")
+& (Join-Path $PSScriptRoot "integration/tests/integration_test_windows_accessibility_session.ps1")
 
 $repositoryRoot = Get-AmeRepositoryRoot
 $buildRoot = [System.IO.Path]::GetFullPath((Join-Path $repositoryRoot "build"))
@@ -95,10 +95,10 @@ function Assert-AmeAccessibilityFailureEvidence {
 }
 
 try {
-    & (Join-Path $PSScriptRoot "integration_test_windows_accessibility_assemblies.ps1")
+    & (Join-Path $PSScriptRoot "integration/tests/integration_test_windows_accessibility_assemblies.ps1")
     New-Item -ItemType Directory -Path $scratchRoot -Force | Out-Null
     $activationTypeBeforeImport = "AmeWindowsAccessibilityActivation" -as [type]
-    . (Join-Path $PSScriptRoot "integration_windows_accessibility_activation.ps1")
+    . (Join-Path $PSScriptRoot "integration/integration_windows_accessibility_activation.ps1")
     if (("AmeWindowsAccessibilityActivation" -as [type]) -ne $activationTypeBeforeImport) {
         throw "Importing accessibility activation compiled native interop eagerly"
     }
@@ -283,10 +283,10 @@ try {
 
     $canarySource = [System.IO.File]::ReadAllText($canary)
     $probeSource = [System.IO.File]::ReadAllText(
-        (Join-Path $PSScriptRoot "integration_windows_accessibility_probe.ps1")
+        (Join-Path $PSScriptRoot "integration/integration_windows_accessibility_probe.ps1")
     )
     $processSource = [System.IO.File]::ReadAllText(
-        (Join-Path $PSScriptRoot "integration_windows_accessibility_process.ps1")
+        (Join-Path $PSScriptRoot "integration/integration_windows_accessibility_process.ps1")
     )
     if ($probeSource -match 'AddSeconds\(8\)' -or $probeSource -match '\$deadline') {
         throw "The native probe introduced a second deadline owner"
@@ -388,7 +388,7 @@ if ($Phase -ceq "blocked-fixture") {
 '@
     $probeFixtureSource = $probeFixtureSource.Replace(
         "__AME_PROBE_EVIDENCE__",
-        (Join-Path $PSScriptRoot "integration_windows_accessibility_evidence.ps1").Replace("'", "''")
+        (Join-Path $PSScriptRoot "integration/integration_windows_accessibility_evidence.ps1").Replace("'", "''")
     )
     [System.IO.File]::WriteAllText($probeFixture, $probeFixtureSource, $utf8)
     $successfulProbe = @(Invoke-AmeWindowsAccessibilityProbe `

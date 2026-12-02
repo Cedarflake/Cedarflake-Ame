@@ -19,8 +19,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "release_journal_broker_common.ps1")
-. (Join-Path $PSScriptRoot "acceptance_windows_journal_broker_common.ps1")
+. (Join-Path $PSScriptRoot "release/release_journal_broker_common.ps1")
+. (Join-Path $PSScriptRoot "acceptance/acceptance_windows_journal_broker_common.ps1")
 
 function Invoke-AmeBrokerLimitedAcceptanceClient {
     param(

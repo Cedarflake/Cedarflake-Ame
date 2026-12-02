@@ -10,11 +10,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'release_store_identity.ps1')
-. (Join-Path $PSScriptRoot 'release_store_api.ps1')
-. (Join-Path $PSScriptRoot 'release_store_batch.ps1')
-. (Join-Path $PSScriptRoot 'release_store_conflict.ps1')
-. (Join-Path $PSScriptRoot 'release_store_release_notes.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_identity.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_api.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_batch.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_conflict.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_release_notes.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
 $batch = Open-AmeStoreSubmissionBatch -PackageDirectory $PackageDirectory -Architecture $Architecture `
     -CompanionPackageDirectory $CompanionPackageDirectory

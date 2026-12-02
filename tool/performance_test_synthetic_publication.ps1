@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "performance_synthetic_common.ps1")
+. (Join-Path $PSScriptRoot "performance/performance_synthetic_common.ps1")
 
 function Get-AmeSyntheticPublicationProtocolFixture {
     return "AME_PUBLICATION_BENCHMARK identities=50000 staged=50000 published=50000 publication_calls=1 commits=1 polls=25 overlapping_polls=24 partial_observations=0 p0_pending=1 source_entries=0 fixture_ms=10000 publication_ms=500 catalog_bytes=12345678"

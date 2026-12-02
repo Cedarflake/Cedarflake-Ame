@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
-$scripts = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' -File | Select-Object -ExpandProperty FullName)
+$scripts = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' -File -Recurse | Select-Object -ExpandProperty FullName)
 Invoke-AmePowerShellSyntaxCheck $scripts
 foreach ($check in @(
     'quality_test_ci_policy', 'release_test_version_validation', 'release_test_update_manifest',

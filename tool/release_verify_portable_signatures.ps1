@@ -13,8 +13,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "quality_common.ps1")
-. (Join-Path $PSScriptRoot "release_journal_broker_common.ps1")
-. (Join-Path $PSScriptRoot "quality_windows_pe_image.ps1")
+. (Join-Path $PSScriptRoot "release/release_journal_broker_common.ps1")
+. (Join-Path $PSScriptRoot "quality/quality_windows_pe_image.ps1")
 
 if ([string]::IsNullOrWhiteSpace($ExpectedBrokerPublisher)) {
     throw "Portable signature verification requires the exact expected publisher"

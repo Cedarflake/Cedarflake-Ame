@@ -1,8 +1,8 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'release_msix_manifest.ps1')
-. (Join-Path $PSScriptRoot 'release_msix_payload.ps1')
+. (Join-Path $PSScriptRoot 'release/release_msix_manifest.ps1')
+. (Join-Path $PSScriptRoot 'release/release_msix_payload.ps1')
 
 function Assert-MsixRejected {
     param([Parameter(Mandatory)][scriptblock]$Action)

@@ -9,7 +9,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
-. (Join-Path $PSScriptRoot 'release_portable_payload.ps1')
+. (Join-Path $PSScriptRoot 'release/release_portable_payload.ps1')
 & (Join-Path $PSScriptRoot 'release_validate_version.ps1') -Tag $Tag `
     -PubspecPath $PubspecPath -CargoManifestPath $CargoManifestPath
 $path = [IO.Path]::GetFullPath($ArchivePath)

@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "quality_bridge_contracts.ps1")
+. (Join-Path $PSScriptRoot "quality/quality_bridge_contracts.ps1")
 
 $contract = [AmeAsyncBridgeContract]::new("catalog", "load", "load", "crateLoad", "String", "")
 $fixture = @{

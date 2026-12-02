@@ -7,7 +7,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
-. (Join-Path $PSScriptRoot 'quality_unsigned_windows_payload.ps1')
+. (Join-Path $PSScriptRoot 'quality/quality_unsigned_windows_payload.ps1')
 
 if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -ine $Architecture -or
     [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString() -ine $Architecture -or

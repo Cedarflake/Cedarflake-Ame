@@ -9,7 +9,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "quality_common.ps1")
-. (Join-Path $PSScriptRoot "integration_windows_scan_run.ps1")
+. (Join-Path $PSScriptRoot "integration/integration_windows_scan_run.ps1")
 $repositoryRoot = Get-AmeRepositoryRoot
 $toolchain = Get-AmeToolchain
 $environment = @{}

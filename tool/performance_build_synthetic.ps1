@@ -7,8 +7,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "performance_synthetic_build.ps1")
-. (Join-Path $PSScriptRoot "performance_synthetic_artifact.ps1")
+. (Join-Path $PSScriptRoot "performance/performance_synthetic_build.ps1")
+. (Join-Path $PSScriptRoot "performance/performance_synthetic_artifact.ps1")
 if (-not (Test-AmeSyntheticPlatform -Platform ([Environment]::OSVersion.Platform) `
     -Architecture ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture) -Is64BitProcess ([Environment]::Is64BitProcess))) {
     throw "Synthetic compilation requires Windows x64"

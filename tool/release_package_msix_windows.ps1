@@ -16,11 +16,11 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'release_installer_source.ps1')
-. (Join-Path $PSScriptRoot 'release_installer_payload.ps1')
-. (Join-Path $PSScriptRoot 'release_msix_manifest.ps1')
-. (Join-Path $PSScriptRoot 'release_msix_assets.ps1')
-. (Join-Path $PSScriptRoot 'release_msix_payload.ps1')
+. (Join-Path $PSScriptRoot 'release/release_installer_source.ps1')
+. (Join-Path $PSScriptRoot 'release/release_installer_payload.ps1')
+. (Join-Path $PSScriptRoot 'release/release_msix_manifest.ps1')
+. (Join-Path $PSScriptRoot 'release/release_msix_assets.ps1')
+. (Join-Path $PSScriptRoot 'release/release_msix_payload.ps1')
 
 $repository = Get-AmeRepositoryRoot
 if (-not $PubspecPath) { $PubspecPath = Join-Path $repository 'pubspec.yaml' }

@@ -99,8 +99,8 @@ jobs:
           AME_COMPANION_RUN: ${{ inputs.companion_artifact_run }}
           AME_COMPANION_ARTIFACT: ${{ inputs.companion_artifact_id }}
         run: |
-          . ./tool/release_store_artifacts.ps1
-          . ./tool/release_store_identity.ps1
+          . ./tool/release/release_store_artifacts.ps1
+          . ./tool/release/release_store_identity.ps1
           $primaryArchitecture = $env:AME_ARCHITECTURE
           if ($env:AME_ARCHITECTURE -eq 'all') {
             if (-not $env:AME_COMPANION_RUN -or -not $env:AME_COMPANION_ARTIFACT) {

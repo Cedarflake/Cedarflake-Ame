@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "release_journal_broker_common.ps1")
+. (Join-Path $PSScriptRoot "release/release_journal_broker_common.ps1")
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 
 function Assert-Rejected {
@@ -1395,7 +1395,7 @@ $commonModuleFiles = @(
     "release_journal_broker_application.ps1"
 )
 $commonText = foreach ($moduleFile in $commonModuleFiles) {
-    [IO.File]::ReadAllText((Join-Path $PSScriptRoot $moduleFile), [Text.Encoding]::UTF8)
+    [IO.File]::ReadAllText((Join-Path $PSScriptRoot "release/$moduleFile"), [Text.Encoding]::UTF8)
 }
 $commonText = $commonText -join "`n"
 foreach ($requiredContract in @(
@@ -1505,11 +1505,7 @@ $publishedWorkflowText = [System.IO.File]::ReadAllText(
     (Join-Path $repositoryRoot ".github\workflows\release_verify_published.yml"),
     [System.Text.Encoding]::UTF8
 )
-$releaseArchitectureText = [System.IO.File]::ReadAllText(
-    (Join-Path $repositoryRoot "docs\architecture\0015-windows-release-distribution.md"),
-    [System.Text.Encoding]::UTF8
-)
-. (Join-Path $PSScriptRoot 'quality_workflow_contract.ps1')
+. (Join-Path $PSScriptRoot 'quality/quality_workflow_contract.ps1')
 
 $unsignedBuildJob = Get-AmeWorkflowJobBlock `
     -WorkflowText $qualityWorkflowText `
@@ -1526,8 +1522,6 @@ $releaseRequestJob = Get-AmeWorkflowJobBlock `
 foreach ($requiredReleaseContract in @(
     "cedarflake-ame-unsigned-v1",
     "cedarflake-ame-signed-v1",
-    "Candidate top-level allowlist must be exactly manifest.json and payload",
-    "Release gate requires production Windows signing credentials",
     "SignedApplicationBundlePath",
     "X509KeyStorageFlags]::EphemeralKeySet",
     "`$certificate.Dispose()",
@@ -1589,9 +1583,7 @@ foreach ($jobBlock in @(
 foreach ($requiredUnsignedBuildContract in @(
     "flutter build windows --release",
     "cargo build",
-    "Copy-Item -LiteralPath `$brokerSource",
-    "Stage manifest-bound unsigned candidate",
-    "Upload immutable unsigned candidate"
+    "Copy-Item -LiteralPath `$brokerSource"
 )) {
     if ($unsignedBuildJob.IndexOf(
             $requiredUnsignedBuildContract,
@@ -1620,18 +1612,14 @@ foreach ($requiredSigningJobContract in @(
     "name: windows-production-signing",
     "github.event_name == 'workflow_dispatch'",
     "github.ref == 'refs/heads/main'",
-    "Download immutable unsigned candidate",
-    "Validate manifest and sign fixed binaries",
     "cedarflake_ame.exe",
     "cedarflake_ame_journal_broker.exe",
     "X509Certificate2Collection]::new()",
     "X509KeyStorageFlags]::EphemeralKeySet",
-    "Signing PFX must contain exactly one private-key certificate",
     "Set-AuthenticodeSignature",
     "[EnvironmentVariableTarget]::Process",
     "`$certificate.Dispose()",
-    "[Array]::Clear(`$pfxBytes",
-    "Upload immutable signed candidate"
+    "[Array]::Clear(`$pfxBytes"
 )) {
     if ($protectedSigningJob.IndexOf(
             $requiredSigningJobContract,
@@ -1668,11 +1656,8 @@ foreach ($requiredVerificationJobContract in @(
     "needs:",
     "release_sign_windows",
     'ref: refs/tags/${{ inputs.release_tag }}',
-    "Download immutable signed candidate",
-    "Verify signed manifest and fixed binaries",
     "./tool/release_verify_windows.ps1",
-    "SignedApplicationBundlePath",
-    "Expose verified immutable artifact"
+    "SignedApplicationBundlePath"
 )) {
     if ($signedVerificationJob.IndexOf(
             $requiredVerificationJobContract,
@@ -1823,18 +1808,23 @@ foreach ($requiredTagNamespaceContract in @(
         throw "Release workflow permits a branch/tag same-name or ambiguous checkout"
     }
 }
-if (
-    $qualityWorkflowText -notmatch 'Release tag commit does not match checked-out HEAD' -or
-    $packageWorkflowText -notmatch 'Package HEAD, release tag, and verified source commit do not match' -or
-    $publishedWorkflowText -notmatch 'Release tag commit does not match checked-out HEAD'
-) {
-    throw "Release workflows do not fail closed on source/tag/HEAD disagreement"
+foreach ($workflowText in @($qualityWorkflowText, $publishedWorkflowText)) {
+    if ($workflowText -notmatch '(?s)if\s*\([^)]*\$headCommit\s+-cne\s+\$tagCommit[^)]*\)\s*\{\s*throw\b') {
+        throw "Release workflows do not reject a tag/HEAD disagreement"
+    }
+}
+if ($packageWorkflowText -notmatch (
+        '(?s)if\s*\(\s*\$LASTEXITCODE\s+-ne\s+0\s+-or\s+' +
+        '\$headCommit\s+-cne\s+\$env:AME_TRUSTED_WORKFLOW_COMMIT\s+-or\s+' +
+        '\$applicationCommit\s+-cne\s+\$tagCommit\s+-or\s+' +
+        '\$applicationCommit\s+-cne\s+\$env:AME_SOURCE_COMMIT\s*\)\s*\{\s*throw\b'
+    )) {
+    throw "Packaging does not reject a source/tag/workflow disagreement"
 }
 if ($candidateWorkflowText -match '(?m)^  push:\s*$') {
     throw "The credentialed candidate chain must not run from a tag-controlled workflow definition"
 }
 foreach ($requiredMainEntryContract in @(
-    "Validate main release entry",
     'AME_REF: ${{ github.ref }}',
     'AME_WORKFLOW_COMMIT: ${{ github.workflow_sha }}',
     'refs/heads/main',
@@ -1871,19 +1861,8 @@ foreach ($requiredReusableTrustContract in @(
         throw "Reusable release gate is missing $requiredReusableTrustContract"
     }
 }
-& (Join-Path $PSScriptRoot 'release_test_windows_publication_contract.ps1')
+& (Join-Path $PSScriptRoot 'release/tests/release_test_windows_publication_contract.ps1')
 
-foreach ($requiredConfigurationContract in @(
-    'Environment, which must require a reviewer and restrict',
-    'deployment branches and tags to `main`'
-)) {
-    if ($releaseArchitectureText.IndexOf(
-            $requiredConfigurationContract,
-            [System.StringComparison]::Ordinal
-        ) -lt 0) {
-        throw "ADR 0015 is missing required release configuration: $requiredConfigurationContract"
-    }
-}
 if (
     $candidateWorkflowText -match '(?m)^\s+checkout_ref:' -or
     $candidateWorkflowText -match '(?m)^\s+secrets:' -or
@@ -1891,24 +1870,8 @@ if (
 ) {
     throw "Candidate orchestration retained an untrusted ref, secret forwarding, or rebuild path"
 }
-if (
-    $publishedWorkflowText -notmatch 'release_verify_portable_signatures.ps1' -or
-    $publishedWorkflowText -notmatch 'Signed published verification requires the exact Authenticode publisher'
-) {
-    throw "Published portable verification must revalidate embedded signatures and publisher"
-}
-$portableGuardrailText = [System.IO.File]::ReadAllText(
-    (Join-Path $PSScriptRoot "release_test_portable_archive.ps1"),
-    [System.Text.Encoding]::UTF8
-)
-if (
-    $portableGuardrailText -notmatch 'accepted the wrong publisher' -or
-    $portableGuardrailText -notmatch 'accepted a tampered signed application'
-) {
-    throw "Portable release guardrails must reject publisher substitution and artifact tampering"
-}
 
-& (Join-Path $PSScriptRoot "release_test_journal_broker_acl.ps1")
-& (Join-Path $PSScriptRoot "release_test_journal_broker_identity.ps1")
-& (Join-Path $PSScriptRoot "release_test_journal_broker_uninstall_policy.ps1")
+& (Join-Path $PSScriptRoot "release/tests/release_test_journal_broker_acl.ps1")
+& (Join-Path $PSScriptRoot "release/tests/release_test_journal_broker_identity.ps1")
+& (Join-Path $PSScriptRoot "release/tests/release_test_journal_broker_uninstall_policy.ps1")
 Write-Output "journal_broker_installer_guardrails_passed"

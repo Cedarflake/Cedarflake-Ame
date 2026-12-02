@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "release_installer_payload.ps1")
+. (Join-Path $PSScriptRoot "release/release_installer_payload.ps1")
 
 function Assert-InstallerRejected {
     param([scriptblock]$Action)

@@ -5,8 +5,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "quality_ci_policy.ps1")
-. (Join-Path $PSScriptRoot 'release_reuse_github.ps1')
+. (Join-Path $PSScriptRoot "quality/quality_ci_policy.ps1")
+. (Join-Path $PSScriptRoot 'release/release_reuse_github.ps1')
 
 $paths = @()
 if ($Requested -eq "auto") {

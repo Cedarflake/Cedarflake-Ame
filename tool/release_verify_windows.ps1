@@ -11,7 +11,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "quality_common.ps1")
-. (Join-Path $PSScriptRoot "release_journal_broker_common.ps1")
+. (Join-Path $PSScriptRoot "release/release_journal_broker_common.ps1")
 
 $repositoryRoot = Get-AmeRepositoryRoot
 $toolchain = Get-AmeToolchain

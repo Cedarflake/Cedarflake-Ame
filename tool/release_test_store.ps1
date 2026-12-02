@@ -1,11 +1,11 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'release_store_identity.ps1')
-. (Join-Path $PSScriptRoot 'release_store_api.ps1')
-. (Join-Path $PSScriptRoot 'release_store_batch.ps1')
-. (Join-Path $PSScriptRoot 'release_store_artifacts.ps1')
-. (Join-Path $PSScriptRoot 'release_store_release_notes.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_identity.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_api.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_batch.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_artifacts.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_release_notes.ps1')
 
 function New-StoreTestReleaseNotes {
     param([string]$Root)
@@ -341,6 +341,6 @@ foreach ($storeCase in @(
         }
     }
 }
-. (Join-Path $PSScriptRoot 'release_test_store_batch.ps1')
-. (Join-Path $PSScriptRoot 'release_test_store_release_notes.ps1')
+. (Join-Path $PSScriptRoot 'release/tests/release_test_store_batch.ps1')
+. (Join-Path $PSScriptRoot 'release/tests/release_test_store_release_notes.ps1')
 Write-Host 'Store provenance, payload, submission and immutable attachment contracts passed'

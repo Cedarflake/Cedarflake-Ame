@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "quality_common.ps1")
 
 $nativeTypeBefore = "AmeWindowsAccessibilityProcessJob" -as [type]
-. (Join-Path $PSScriptRoot "integration_windows_scan_run.ps1")
+. (Join-Path $PSScriptRoot "integration/integration_windows_scan_run.ps1")
 if (("AmeWindowsAccessibilityProcessJob" -as [type]) -ne $nativeTypeBefore) {
     throw "Importing Windows scan lifecycle helpers compiled native code"
 }
@@ -292,8 +292,8 @@ Assert-AmeWindowsScanDirectoryChain (Get-AmeRepositoryRoot)
 
 $paths = @(
     (Join-Path $PSScriptRoot "integration_test_windows.ps1")
-    (Join-Path $PSScriptRoot "integration_windows_scan_run.ps1")
-    (Join-Path $PSScriptRoot "integration_windows_scan_progress.ps1")
+    (Join-Path $PSScriptRoot "integration/integration_windows_scan_run.ps1")
+    (Join-Path $PSScriptRoot "integration/integration_windows_scan_progress.ps1")
 )
 Invoke-AmePowerShellSyntaxCheck $paths
 $commands = @(

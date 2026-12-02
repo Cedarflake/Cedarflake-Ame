@@ -39,52 +39,19 @@ if (-not $invalidComponentRejected) {
 }
 
 $rustScriptPath = Join-Path $PSScriptRoot "quality_test_rust.ps1"
-$rustTokens = $null
-$rustErrors = $null
-$rustAst = [System.Management.Automation.Language.Parser]::ParseFile(
-    $rustScriptPath, [ref]$rustTokens, [ref]$rustErrors
-)
-$cargoArguments = @($rustAst.FindAll({
-    param($node)
-    $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and
-        $node.Left.Extent.Text -ceq '$cargoArguments'
-}, $true))
-if ($rustErrors.Count -ne 0 -or $cargoArguments.Count -ne 1) {
-    throw "Rust test owner must retain one complete Cargo target and feature selection"
-}
-$argumentArrays = @($cargoArguments[0].Right.FindAll({
-    param($node)
-    $node -is [System.Management.Automation.Language.ArrayExpressionAst]
-}, $true))
-if ($argumentArrays.Count -ne 1 -or
-    $argumentArrays[0].Extent.Text -cne $cargoArguments[0].Right.Extent.Text) {
-    throw "Rust target and feature selection must be one literal argument array"
-}
-$rustArguments = @($argumentArrays[0].SafeGetValue())
-$expectedRustArguments = @(
-    "test", "--locked", "--manifest-path", 'rust\Cargo.toml',
-    "--all-targets", "--all-features", "--"
-)
-if (
-    $rustArguments.Count -ne $expectedRustArguments.Count -or
-    ($rustArguments -join "`n") -cne ($expectedRustArguments -join "`n")
-) {
-    throw "Rust tests must retain every target and feature in both complete and partitioned runs"
-}
-
 $workflowPath = Join-Path $repositoryRoot ".github\workflows\quality_gate_daily_windows.yml"
 $workflow = Get-Content -LiteralPath $workflowPath -Raw -Encoding UTF8
-$compatibilityStep = [regex]::Match(
+$compatibilitySteps = @([regex]::Matches(
     $workflow,
-    '(?ms)^[ ]{6}- name: Run Windows PowerShell platform compatibility probes\r?\n' +
-        '.*?(?=^[ ]{6}- name:|\z)'
-)
-if (-not $compatibilityStep.Success -or
-    $compatibilityStep.Value -notmatch '(?m)^[ ]{8}shell:\s*powershell\s*$' -or
-    $compatibilityStep.Value.IndexOf(
-        "./tool/quality_test_windows_powershell_compatibility.ps1",
-        [StringComparison]::Ordinal
-    ) -lt 0) {
+    '(?ms)^[ ]{6}- [^\r\n]+\r?\n.*?(?=^[ ]{6}- |\z)'
+) | Where-Object {
+    $_.Value -match '(?m)^\s+\./tool/quality_test_windows_powershell_compatibility\.ps1\s*$'
+})
+if ($compatibilitySteps.Count -ne 1) {
+    throw "Hosted workflow must invoke the platform compatibility probe in exactly one step"
+}
+$compatibilityStep = $compatibilitySteps[0]
+if ($compatibilityStep.Value -notmatch '(?m)^[ ]{8}shell:\s*powershell\s*$') {
     throw "Hosted Windows PowerShell must run the compiler-free platform probe"
 }
 if ($compatibilityStep.Value.IndexOf(

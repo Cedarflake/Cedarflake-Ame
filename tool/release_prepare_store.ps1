@@ -7,7 +7,7 @@ param(
     [string]$Repository = 'Cedarflake/Cedarflake-Ame'
 )
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'release_store_artifacts.ps1')
+. (Join-Path $PSScriptRoot 'release/release_store_artifacts.ps1')
 if ($Tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$') { throw 'Invalid Store release tag' }
 $candidate = Receive-AmeStoreArtifact $Repository $CandidateRun $CandidateArtifact Candidate $Tag 'build/store-candidate' -Architecture $Architecture
 $manifest = Get-Content -LiteralPath (Join-Path $candidate 'manifest.json') -Raw -Encoding utf8 | ConvertFrom-Json

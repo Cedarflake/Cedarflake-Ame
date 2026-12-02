@@ -3,8 +3,8 @@ param([Parameter(Mandatory)][string]$OutputDirectory)
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
-. (Join-Path $PSScriptRoot 'quality_unsigned_windows_payload.ps1')
-. (Join-Path $PSScriptRoot 'release_installer_toolchain.ps1')
+. (Join-Path $PSScriptRoot 'quality/quality_unsigned_windows_payload.ps1')
+. (Join-Path $PSScriptRoot 'release/release_installer_toolchain.ps1')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $output = [IO.Path]::GetFullPath($OutputDirectory).TrimEnd('\', '/')

@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'release_reuse_native.ps1')
+. (Join-Path $PSScriptRoot 'release/release_reuse_native.ps1')
 if (-not $BuildOnly -or $Repository -cnotmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$' -or
     $Tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$' -or
     $SourceCommit -cnotmatch '^[0-9a-f]{40}$' -or $WorkflowCommit -cnotmatch '^[0-9a-f]{40}$') {

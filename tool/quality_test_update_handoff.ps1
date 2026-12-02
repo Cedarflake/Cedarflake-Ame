@@ -4,7 +4,7 @@ param([string]$CMakePath, [ValidateSet('x64', 'arm64')][string]$Architecture = '
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'integration_windows_runner_lifecycle.ps1')
+. (Join-Path $PSScriptRoot 'integration/integration_windows_runner_lifecycle.ps1')
 
 $repository = Get-AmeRepositoryRoot
 if (-not $CMakePath) {

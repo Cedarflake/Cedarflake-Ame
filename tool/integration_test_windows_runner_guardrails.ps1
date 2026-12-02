@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "quality_common.ps1")
-. (Join-Path $PSScriptRoot "integration_windows_runner_lifecycle.ps1")
+. (Join-Path $PSScriptRoot "integration/integration_windows_runner_lifecycle.ps1")
 
 function Assert-RunnerRejection {
     param([scriptblock]$Action, [string]$Reason)
@@ -134,7 +134,7 @@ try {
 
 $repositoryRoot = Get-AmeRepositoryRoot
 $entry = Get-Content -LiteralPath (Join-Path $PSScriptRoot "integration_test_windows_runner.ps1") -Raw -Encoding UTF8
-$internal = Get-Content -LiteralPath (Join-Path $PSScriptRoot "integration_windows_runner_lifecycle.ps1") -Raw -Encoding UTF8
+$internal = Get-Content -LiteralPath (Join-Path $PSScriptRoot "integration/integration_windows_runner_lifecycle.ps1") -Raw -Encoding UTF8
 foreach ($command in @("Enter-AmeRepositoryToolLock", "Exit-AmeRepositoryToolLock", "Invoke-AmeWindowsRunnerLifecycle", "Invoke-AmeWindowsEngineRetirement")) {
     if ([regex]::Matches($entry, [regex]::Escape($command)).Count -ne 1) {
         throw "The public runner entry must own exactly one lock lifetime and invocation"
@@ -238,5 +238,5 @@ if ($release -lt 0 -or $native -le $release -or $engine -le $native -or $broker 
     $unsigned.Contains('integration_test_windows_runner.ps1')) {
     throw "Unsigned verification must run the internal lifecycle gate after the pinned Release build"
 }
-& (Join-Path $PSScriptRoot "integration_test_windows_engine_guardrails.ps1")
+& (Join-Path $PSScriptRoot "integration/tests/integration_test_windows_engine_guardrails.ps1")
 Write-Output "Windows runner lifecycle result, command, and lock ownership guardrails passed"

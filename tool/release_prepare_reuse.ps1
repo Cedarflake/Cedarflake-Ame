@@ -12,8 +12,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-. (Join-Path $PSScriptRoot 'release_reuse_policy.ps1')
-. (Join-Path $PSScriptRoot 'release_reuse_github.ps1')
+. (Join-Path $PSScriptRoot 'release/release_reuse_policy.ps1')
+. (Join-Path $PSScriptRoot 'release/release_reuse_github.ps1')
 
 if ($Repository -cnotmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$' -or
     $WorkflowCommit -cnotmatch '^[0-9a-f]{40}$' -or

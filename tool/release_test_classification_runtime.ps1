@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "release_classification_runtime.ps1")
+. (Join-Path $PSScriptRoot "release/release_classification_runtime.ps1")
 
 function Assert-RuntimeRejected {
     param([scriptblock]$Action, [string]$Expected)

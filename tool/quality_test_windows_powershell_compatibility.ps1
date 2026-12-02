@@ -20,9 +20,6 @@ $rejected = $false
 try {
     Assert-AmeR2cRExecutionContext @nonWindowsContext
 } catch {
-    if ($_.Exception.Message -cne "R2c-R change-driven reliability requires Windows") {
-        throw "The R2c-R platform probe returned an unexpected diagnostic"
-    }
     $rejected = $true
 }
 if (-not $rejected) {

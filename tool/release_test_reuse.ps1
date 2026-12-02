@@ -2,8 +2,8 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'release_reuse_policy.ps1')
-. (Join-Path $PSScriptRoot 'release_reuse_github.ps1')
+. (Join-Path $PSScriptRoot 'release/release_reuse_policy.ps1')
+. (Join-Path $PSScriptRoot 'release/release_reuse_github.ps1')
 
 function Assert-ReuseRejected([scriptblock]$Action, [string]$Reason) {
     $rejectionObserved = $false
@@ -17,9 +17,9 @@ foreach ($case in @(
     @{ paths = @('tool/release_package_installer_windows.ps1'); stage = 'candidate' },
     @{ paths = @('windows/installer/package.wxs'); stage = 'candidate' },
     @{ paths = @('tool/release_prepare_update_engine.ps1', 'tool/patches/velopack-1.2.161-directory-rollback.patch'); stage = 'candidate' },
-    @{ paths = @('tool/release_portable_payload.ps1', 'tool/release_verify_portable_unsigned.ps1'); stage = 'candidate' },
+    @{ paths = @('tool/release/release_portable_payload.ps1', 'tool/release_verify_portable_unsigned.ps1'); stage = 'candidate' },
     @{ paths = @('tool/release_verify_windows_candidate.ps1'); stage = 'fresh' },
-    @{ paths = @('tool/release_msvc_runtime.ps1'); stage = 'fresh' },
+    @{ paths = @('tool/release/release_msvc_runtime.ps1'); stage = 'fresh' },
     @{ paths = @('windows/cmake/msvc_runtime.cmake'); stage = 'fresh' },
     @{ paths = @('tool/quality_common.ps1'); stage = 'fresh' },
     @{ paths = @('unknown/owner.ps1'); stage = 'fresh' }
@@ -136,7 +136,7 @@ Invoke-AmeAcceptanceScratch -Name 'release-reuse' -Action {
     Assert-ReuseRejected { Assert-AmeReusedPackageFiles $pair $script:receipt } 'a changed MSI'
 }
 # Restore the real transport/parser after the API-selection fixtures.
-. (Join-Path $PSScriptRoot 'release_reuse_github.ps1')
+. (Join-Path $PSScriptRoot 'release/release_reuse_github.ps1')
 Invoke-AmeAcceptanceScratch -Name 'release-reuse-transport' -Action {
     param($directory)
     Add-Type -AssemblyName System.IO.Compression

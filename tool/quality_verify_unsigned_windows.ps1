@@ -3,10 +3,10 @@ param()
 
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "quality_common.ps1")
-. (Join-Path $PSScriptRoot "quality_unsigned_windows_payload.ps1")
-. (Join-Path $PSScriptRoot "quality_update_helper.ps1")
-. (Join-Path $PSScriptRoot "integration_windows_runner_lifecycle.ps1")
-. (Join-Path $PSScriptRoot "integration_windows_engine_retirement.ps1")
+. (Join-Path $PSScriptRoot "quality/quality_unsigned_windows_payload.ps1")
+. (Join-Path $PSScriptRoot "quality/quality_update_helper.ps1")
+. (Join-Path $PSScriptRoot "integration/integration_windows_runner_lifecycle.ps1")
+. (Join-Path $PSScriptRoot "integration/integration_windows_engine_retirement.ps1")
 
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT -or
     [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne 'X64' -or

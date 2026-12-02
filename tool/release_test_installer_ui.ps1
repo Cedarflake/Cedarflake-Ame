@@ -5,8 +5,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot 'release_installer_database.ps1')
-. (Join-Path $PSScriptRoot 'release_installer_ui.ps1')
+. (Join-Path $PSScriptRoot 'release/release_installer_database.ps1')
+. (Join-Path $PSScriptRoot 'release/release_installer_ui.ps1')
 $model = Read-AmeInstallerDatabase $PackagePath $DtfAssemblyPath
 Assert-AmeInstallerUi $model
 $previousUi = [WixToolset.Dtf.WindowsInstaller.Installer]::SetInternalUI(

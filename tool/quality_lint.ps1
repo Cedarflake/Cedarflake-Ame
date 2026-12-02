@@ -23,7 +23,7 @@ try {
         Invoke-AmeChecked $toolchain.Dart @("analyze", "--fatal-infos", "--fatal-warnings")
         return
     }
-    $powerShellFiles = @(Get-ChildItem -LiteralPath "tool" -Filter "*.ps1" -File)
+    $powerShellFiles = @(Get-ChildItem -LiteralPath "tool" -Filter "*.ps1" -File -Recurse)
     Assert-AmeToolScriptNames (
         $powerShellFiles | Select-Object -ExpandProperty Name
     )

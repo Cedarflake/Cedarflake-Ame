@@ -5,7 +5,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "release_classification_vocabulary.ps1")
+. (Join-Path $PSScriptRoot "release/release_classification_vocabulary.ps1")
 
 $output = [IO.Path]::GetFullPath($OutputDirectory).TrimEnd('\', '/')
 $build = [IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $PSScriptRoot) "build"))
@@ -18,7 +18,7 @@ if (Test-Path -LiteralPath $output) {
 }
 
 $arguments = @(
-    (Join-Path $PSScriptRoot "release_classification_vocabulary.py"), "--destination", $output
+    (Join-Path $PSScriptRoot "release/release_classification_vocabulary.py"), "--destination", $output
 )
 if ([string]::IsNullOrWhiteSpace($SourceDirectory)) {
     $SourceDirectory = Join-Path $build "classification-vocabulary-sources"

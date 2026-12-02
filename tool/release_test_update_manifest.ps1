@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'release_update_manifest.ps1')
+. (Join-Path $PSScriptRoot 'release/release_update_manifest.ps1')
 
 Invoke-AmeAcceptanceScratch -Name 'update-manifest' -Action {
     param($directory)

@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'release_classification_models.ps1')
+. (Join-Path $PSScriptRoot 'release/release_classification_models.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
 
 function Assert-ModelPackageRejected {

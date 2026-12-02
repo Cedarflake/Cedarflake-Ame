@@ -13,8 +13,8 @@ trap {
     Write-Host "${PSCommandPath}: error AME_CLASSIFICATION_RUNTIME: $message"
     throw
 }
-. (Join-Path $PSScriptRoot "release_classification_runtime.ps1")
-. (Join-Path $PSScriptRoot "release_download_classification_runtime.ps1")
+. (Join-Path $PSScriptRoot "release/release_classification_runtime.ps1")
+. (Join-Path $PSScriptRoot "release/release_download_classification_runtime.ps1")
 
 $manifest = Get-AmeClassificationRuntimeManifest -Accelerator:$Accelerator -Architecture $Architecture
 $output = [IO.Path]::GetFullPath($OutputDirectory).TrimEnd('\', '/')

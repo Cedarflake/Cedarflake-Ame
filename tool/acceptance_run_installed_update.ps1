@@ -7,12 +7,12 @@ param(
     [Parameter(ParameterSetName = 'Resume')][switch]$Retire
 )
 
-. (Join-Path $PSScriptRoot 'acceptance_update_sandbox_owner.ps1')
+. (Join-Path $PSScriptRoot 'acceptance/acceptance_update_sandbox_owner.ps1')
 if ($Resume) {
     Resume-AmeInstalledUpdateSandbox -OutputDirectory $OutputDirectory -UiVerified:$UiVerified -Retire:$Retire
     return
 }
-. (Join-Path $PSScriptRoot 'acceptance_update_sandbox.ps1')
+. (Join-Path $PSScriptRoot 'acceptance/acceptance_update_sandbox.ps1')
 $report = Invoke-AmeUpdateSandbox -FixtureDirectory $FixtureDirectory -OutputDirectory $OutputDirectory `
     -FixtureFormat 'ame-installed-update-fixture-v1' -ResultFormat 'ame-installed-update-acceptance-v1' `
     -FileNames @('baseline.msi', 'target.msi', 'vc_redist.exe', 'parent.exe', 'helper.exe',

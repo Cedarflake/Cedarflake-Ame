@@ -27,14 +27,14 @@ param(
 
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "quality_common.ps1")
-. (Join-Path $PSScriptRoot "quality_unsigned_windows_payload.ps1")
-. (Join-Path $PSScriptRoot "release_installer_payload.ps1")
-. (Join-Path $PSScriptRoot "release_installer_source.ps1")
-. (Join-Path $PSScriptRoot "release_installer_toolchain.ps1")
-. (Join-Path $PSScriptRoot "release_installer_database.ps1")
-. (Join-Path $PSScriptRoot "release_installer_policy.ps1")
+. (Join-Path $PSScriptRoot "quality/quality_unsigned_windows_payload.ps1")
+. (Join-Path $PSScriptRoot "release/release_installer_payload.ps1")
+. (Join-Path $PSScriptRoot "release/release_installer_source.ps1")
+. (Join-Path $PSScriptRoot "release/release_installer_toolchain.ps1")
+. (Join-Path $PSScriptRoot "release/release_installer_database.ps1")
+. (Join-Path $PSScriptRoot "release/release_installer_policy.ps1")
 . (Join-Path $PSScriptRoot "release_test_installer_policy.ps1")
-. (Join-Path $PSScriptRoot "release_installer_bundle.ps1")
+. (Join-Path $PSScriptRoot "release/release_installer_bundle.ps1")
 
 if (-not $AcceptWixBinaryEula) {
     throw "Read WiX 7 OSMFEULA.txt and explicitly pass -AcceptWixBinaryEula before using its binary toolchain"

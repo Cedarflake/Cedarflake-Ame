@@ -1,4 +1,4 @@
-. (Join-Path $PSScriptRoot "performance_test_synthetic_protocol.ps1")
+. (Join-Path $PSScriptRoot "performance/tests/performance_test_synthetic_protocol.ps1")
 
 $repository = Get-AmeRepositoryRoot
 $directory = New-AmeSyntheticEvidenceDirectory -RepositoryRoot $repository -Category "performance_synthetic_guardrails"
@@ -36,7 +36,7 @@ $fast = Invoke-AmeSyntheticOwnedProcess -Executable (Join-Path $env:SystemRoot "
     -Arguments @("/q", "cmd.exe") -RepositoryRoot $repository -Directory $directory `
     -Name "fast-exit" -Seconds 5 -MaximumBytes 536870912
 if ($fast.Evidence.finalPeakWorkingSetBytes -le 0) { throw "Fast exit lost its final kernel memory peak" }
-. (Join-Path $PSScriptRoot "performance_synthetic_memory.ps1")
+. (Join-Path $PSScriptRoot "performance/performance_synthetic_memory.ps1")
 Initialize-AmeSyntheticMemoryQuery
 Assert-Refused { [AmeSyntheticMemoryQuery]::ReadPeakWorkingSet([IntPtr]::Zero) } "retained child process handle"
 Assert-Refused { [AmeSyntheticMemoryQuery]::ReadPeakWorkingSet([IntPtr]::new(1234)) } "Child memory query failed"

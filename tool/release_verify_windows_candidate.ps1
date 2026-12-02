@@ -9,10 +9,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "release_journal_broker_common.ps1")
-. (Join-Path $PSScriptRoot "release_classification_runtime.ps1")
-. (Join-Path $PSScriptRoot "release_msvc_runtime.ps1")
-. (Join-Path $PSScriptRoot "quality_windows_pe_image.ps1")
+. (Join-Path $PSScriptRoot "release/release_journal_broker_common.ps1")
+. (Join-Path $PSScriptRoot "release/release_classification_runtime.ps1")
+. (Join-Path $PSScriptRoot "release/release_msvc_runtime.ps1")
+. (Join-Path $PSScriptRoot "quality/quality_windows_pe_image.ps1")
 
 if (($SigningMode -ceq 'signed' -and [string]::IsNullOrWhiteSpace($ExpectedBrokerPublisher)) -or
     ($SigningMode -ceq 'unsigned' -and -not [string]::IsNullOrWhiteSpace($ExpectedBrokerPublisher))) {

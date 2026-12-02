@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'performance_synthetic_build.ps1')
+. (Join-Path $PSScriptRoot 'performance/performance_synthetic_build.ps1')
 
 $script:syntheticSourceRejections = 0
 function Assert-SyntheticSourceRejected {

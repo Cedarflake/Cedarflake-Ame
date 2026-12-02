@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "quality_rust_test_partitions.ps1")
+. (Join-Path $PSScriptRoot "quality/quality_rust_test_partitions.ps1")
 
 $inventory = @(
     "adapters::sqlite_catalog::migrations::tests::upgrade: test",

@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'release_reuse_native.ps1')
+. (Join-Path $PSScriptRoot 'release/release_reuse_native.ps1')
 
 function Assert-NativeReuseRejected {
     param([scriptblock]$Action, [string]$Reason)
@@ -14,8 +14,8 @@ Assert-AmeNativeReuseInputs @('tool/acceptance_windows_msix_preview.ps1', 'docs/
 Assert-AmeNativeReuseInputs @('tool/release_prepare_update_engine.ps1', '.github/workflows/release_package_windows.yml')
 foreach ($changed in @(
     '.github/workflows/release_native_arm64.yml', 'tool/quality_windows_preview.ps1',
-    'tool/quality_common.ps1', 'tool/release_msvc_runtime.ps1',
-    'tool/release_verify_windows_candidate.ps1', 'tool/release_installer_source.ps1',
+    'tool/quality_common.ps1', 'tool/release/release_msvc_runtime.ps1',
+    'tool/release_verify_windows_candidate.ps1', 'tool/release/release_installer_source.ps1',
     'rust/src/adapters/classification_runtime/distribution.arm64.json', 'rust/Cargo.lock',
     'windows/CMakeLists.txt', '.gitattributes', 'tool/unknown_dependency.ps1'
 )) {

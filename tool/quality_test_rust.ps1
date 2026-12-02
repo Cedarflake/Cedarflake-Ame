@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "quality_common.ps1")
-. (Join-Path $PSScriptRoot "quality_rust_test_partitions.ps1")
+. (Join-Path $PSScriptRoot "quality/quality_rust_test_partitions.ps1")
 
 $repositoryRoot = Get-AmeRepositoryRoot
 $toolchain = Get-AmeToolchain

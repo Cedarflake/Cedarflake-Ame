@@ -3,7 +3,7 @@ param()
 
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
-. (Join-Path $PSScriptRoot 'quality_unsigned_windows_payload.ps1')
+. (Join-Path $PSScriptRoot 'quality/quality_unsigned_windows_payload.ps1')
 
 function Assert-AmeUnsignedFixtureRejected {
     param([scriptblock]$Action, [string]$Expected)

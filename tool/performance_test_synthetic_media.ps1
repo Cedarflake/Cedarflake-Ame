@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "performance_synthetic_common.ps1")
+. (Join-Path $PSScriptRoot "performance/performance_synthetic_common.ps1")
 
 function Get-AmeSyntheticMediaProtocolFixture {
     $lines = @()

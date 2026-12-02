@@ -9,7 +9,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'release_installer_source.ps1')
+. (Join-Path $PSScriptRoot 'release/release_installer_source.ps1')
 $source = Get-AmeInstallerSource -BundlePath $BundlePath -UnsignedEvidencePath $EvidencePath -Architecture $Architecture
 if ($source.SourceCommit -cne $SourceCommit -or $source.DirtyWorktree -ne $false) {
     throw 'Native candidate must come from the clean, verified release source'

@@ -5,7 +5,7 @@ param([Parameter(Mandatory)][string]$OutputDirectory,
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'release_update_engine.ps1')
+. (Join-Path $PSScriptRoot 'release/release_update_engine.ps1')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $repository = Get-AmeRepositoryRoot

@@ -19,12 +19,12 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'release_installer_source.ps1')
-. (Join-Path $PSScriptRoot 'release_installer_payload.ps1')
-. (Join-Path $PSScriptRoot 'release_journal_broker_common.ps1')
-. (Join-Path $PSScriptRoot 'release_update_toolchain.ps1')
-. (Join-Path $PSScriptRoot 'release_update_manifest.ps1')
-. (Join-Path $PSScriptRoot 'release_portable_engine.ps1')
+. (Join-Path $PSScriptRoot 'release/release_installer_source.ps1')
+. (Join-Path $PSScriptRoot 'release/release_installer_payload.ps1')
+. (Join-Path $PSScriptRoot 'release/release_journal_broker_common.ps1')
+. (Join-Path $PSScriptRoot 'release/release_update_toolchain.ps1')
+. (Join-Path $PSScriptRoot 'release/release_update_manifest.ps1')
+. (Join-Path $PSScriptRoot 'release/release_portable_engine.ps1')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $repository = Get-AmeRepositoryRoot

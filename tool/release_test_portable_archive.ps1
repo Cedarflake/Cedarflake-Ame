@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'release_portable_payload.ps1')
+. (Join-Path $PSScriptRoot 'release/release_portable_payload.ps1')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 function Assert-PortableRejection {

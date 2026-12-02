@@ -2,7 +2,7 @@
 param()
 
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "release_journal_broker_common.ps1")
+. (Join-Path $PSScriptRoot "release/release_journal_broker_common.ps1")
 
 Assert-AmeBrokerPlatform
 Assert-AmeBrokerAdministrator

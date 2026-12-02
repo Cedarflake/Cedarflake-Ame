@@ -3,8 +3,8 @@ param([string]$CMakePath = "")
 
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "quality_common.ps1")
-. (Join-Path $PSScriptRoot "integration_windows_runner_lifecycle.ps1")
-. (Join-Path $PSScriptRoot "integration_windows_engine_retirement.ps1")
+. (Join-Path $PSScriptRoot "integration/integration_windows_runner_lifecycle.ps1")
+. (Join-Path $PSScriptRoot "integration/integration_windows_engine_retirement.ps1")
 
 $toolLock = Enter-AmeRepositoryToolLock
 $failure = $null

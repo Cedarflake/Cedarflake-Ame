@@ -12,8 +12,8 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
 . (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
-. (Join-Path $PSScriptRoot 'release_update_toolchain.ps1')
-. (Join-Path $PSScriptRoot 'release_portable_engine.ps1')
+. (Join-Path $PSScriptRoot 'release/release_update_toolchain.ps1')
+. (Join-Path $PSScriptRoot 'release/release_portable_engine.ps1')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $output = Assert-AmeAcceptanceScratchPath $OutputDirectory
 if (-not $output.StartsWith((Join-Path (Get-AmeRepositoryRoot) 'build/test/fixtures') + '\', [StringComparison]::OrdinalIgnoreCase)) {
@@ -66,9 +66,9 @@ try {
         [void][IO.Directory]::CreateDirectory($output)
         Copy-Item -LiteralPath $products['1.2.3'].Zip -Destination (Join-Path $output 'A.zip')
         Copy-Item -LiteralPath $products['1.2.4'].Package -Destination (Join-Path $output 'B.nupkg')
-        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'acceptance_portable_update_guest.ps1') -Destination (Join-Path $output 'guest.ps1')
-        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'acceptance_guest_desktop.ps1') -Destination (Join-Path $output 'desktop.ps1')
-        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'acceptance_guest_user.ps1') -Destination (Join-Path $output 'user.ps1')
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'acceptance/acceptance_portable_update_guest.ps1') -Destination (Join-Path $output 'guest.ps1')
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'acceptance/acceptance_guest_desktop.ps1') -Destination (Join-Path $output 'desktop.ps1')
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'acceptance/acceptance_guest_user.ps1') -Destination (Join-Path $output 'user.ps1')
         $inputs = @(Get-ChildItem -LiteralPath $output -File | ForEach-Object {
             [pscustomobject]@{ name = $_.Name; length = $_.Length
                 sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }

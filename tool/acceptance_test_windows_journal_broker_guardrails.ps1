@@ -1,8 +1,8 @@
 $ErrorActionPreference = "Stop"
 
 $runner = Join-Path $PSScriptRoot "acceptance_run_windows_journal_broker.ps1"
-$common = Join-Path $PSScriptRoot "acceptance_windows_journal_broker_common.ps1"
-$releaseCommon = Join-Path $PSScriptRoot "release_journal_broker_common.ps1"
+$common = Join-Path $PSScriptRoot "acceptance/acceptance_windows_journal_broker_common.ps1"
+$releaseCommon = Join-Path $PSScriptRoot "release/release_journal_broker_common.ps1"
 $integration = Join-Path $PSScriptRoot "integration_test_windows_journal_broker.ps1"
 $client = Join-Path `
     (Split-Path -Parent $PSScriptRoot) `

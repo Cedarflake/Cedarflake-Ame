@@ -2,7 +2,7 @@
 param()
 
 $ErrorActionPreference = "Stop"
-. (Join-Path $PSScriptRoot "quality_bridge_contracts.ps1")
+. (Join-Path $PSScriptRoot "quality/quality_bridge_contracts.ps1")
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
 $utf8 = [System.Text.Encoding]::UTF8
 $rust = [IO.File]::ReadAllText((Join-Path $repositoryRoot "rust/src/frb_generated.rs"), $utf8)
