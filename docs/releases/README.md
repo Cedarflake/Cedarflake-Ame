@@ -6,14 +6,26 @@ Create one UTF-8 Markdown file named exactly after its release tag, such as
 `v0.1.0-alpha.2.md`. Describe changes since the previous version, grouped by Conventional
 Commit type: `feat` → Added, `fix` → Fixed, `refactor` → Changed, `perf` → Improved or Changed,
 `revert` → Changed or Removed, `docs` → Documentation, `security` → Security, and `chore` →
-Maintenance. Omit empty sections and routine `style` or `test` changes. Keep routine download
-instructions, investigation reports, unverified observations, CI results and audit records out of
-release notes.
+Maintenance. Omit empty sections and routine `style` or `test` changes. Keep investigation reports,
+unverified observations, CI results and audit records out of release notes.
+
+## Downloads and version comparison
+
+Include concise download and upgrade guidance after the change list: Store and GitHub package
+options, architecture selection, installation or extraction steps, and applicable in-app updates.
+Explain update-only assets when they appear alongside user-installable packages. State relevant
+signing information and distinguish Store availability from GitHub publication when necessary.
+
+End with a full-changelog link comparing the previous published release tag with this release tag.
+Use the actual release baseline, not the latest development commit. For an initial release with no
+previous tag, omit the comparison. Store release-note fields retain localized changes and relevant
+notices; download instructions and GitHub comparison links belong to the GitHub release body.
 
 ## Additional version context and notices
 
-Ordinary releases need only the categorized changes. Add concise user-facing context when the
-release has a milestone or consequences that affect installation, upgrading or use:
+Ordinary releases use the categorized changes, download guidance and version comparison above.
+Add concise user-facing context when the release has a milestone or consequences that affect
+installation, upgrading or use:
 
 - First Beta, release candidate, stable release or major version: explain the milestone, main
   changes and intended audience. Avoid repeating unchanged release-stage descriptions each time.
