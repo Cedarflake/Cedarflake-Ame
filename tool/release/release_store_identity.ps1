@@ -109,7 +109,7 @@ function Assert-AmeMicrosoftStoreSignature {
         $cms = [Security.Cryptography.Pkcs.SignedCms]::new()
         $cms.Decode([byte[]]$bytes[4..($bytes.Length - 1)])
         if ($cms.SignerInfos.Count -ne 1 -or
-            $cms.SignerInfos[0].Certificate.Issuer -notmatch '(^|,\s*)CN=Microsoft Windows Store PCA(?: [0-9]+)?(,|$)') {
+            $cms.SignerInfos[0].Certificate.Issuer -notmatch '(^|,\s*)CN=Microsoft (?:Windows Store PCA(?: [0-9]+)?|Marketplace CA G [0-9]{3})(,|$)') {
             throw 'Package was not signed by the Microsoft Windows Store authority'
         }
     } finally { $archive.Dispose() }

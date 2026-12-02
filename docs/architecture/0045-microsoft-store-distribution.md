@@ -144,19 +144,19 @@ after update, before upload and before commit. Submit retries, including publish
 require the original text and never rewrite a bound draft. Status remains read-only without local
 release notes, including for historical submissions without this binding.
 
-The supported signed-package download adapter is WinGet on Windows with an authenticated Entra
-user session. `--skip-license` omits the offline license, but package discovery still uses Windows
-Web Account Manager authentication. Submission client credentials do not authenticate this download;
-fresh GitHub hosted runners cannot complete it unattended. Do not add an unofficial download service
-or assume that WinGet's generic version flag selects a historical Store package.
+The optional local download adapter resolves the exact candidate through Microsoft's Store catalog
+and content-delivery endpoints. These endpoints replace the authenticated WinGet download path;
+Store submission credentials are not needed. Endpoint availability and response formats remain an
+adapter dependency, and missing or ambiguous product, version or architecture data stops retrieval.
+Do not add a third-party download service. No hosted retrieval or automatic attachment is enabled.
 
-After the exact submission reaches `Published`, validate the downloaded package's Windows signature,
+When the exact candidate is available in the Store catalog, validate its delivery digest, Windows signature,
 Store signing authority, reserved identity, architecture and package version. Compare every admitted
 application payload file with the unsigned candidate, including the executable and AOT data. Retain
 the actual MSIX/AppX or bundle format and signed bytes. An explicit publish operation appends the
 asset to the already published matching GitHub Release; identical remote digests are retained and
-conflicting attachments are never replaced. First-package deployment and offline-license behavior
-remain an isolated validation step before enabling routine attachment publication.
+conflicting attachments are never replaced. Retrieval does not install or launch the package and
+does not include an offline license or framework dependencies.
 Download and attachment naming follow the admitted architecture. Keep each architecture's package
 and submission receipt for its independent Store round trip; preparing or submitting one package
 does not remove the other architecture's published package.

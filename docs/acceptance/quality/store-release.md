@@ -96,45 +96,33 @@ Use Status for historical submissions without a release-notes binding. `PendingP
 
 ## Retrieve the Store-signed package
 
-Use PowerShell 7, GitHub CLI, WinGet and Windows SDK 10.0.26100 in a Windows user session with an
-eligible Entra account already authenticated through Windows Web Account Manager. Store submission
-credentials and WinGet authentication are separate. `--skip-license` skips license retrieval only;
-an empty hosted Windows runner cannot use the submission secret as a WinGet login. This repository
-does not register a self-hosted runner or silently open an interactive login.
-
-Configure the same three Store API credentials in the process environment and authenticate `gh`
-for repository artifact access. Run with the admitted package run, its artifact and exact submission ID:
+The optional local command requires PowerShell 7, authenticated GitHub CLI access to candidate
+artifacts, and Windows SDK 10.0.26100 for signature validation. It reads Microsoft's Store catalog
+and delivery endpoints without Store submission credentials or a WinGet sign-in.
 
 ```powershell
 ./tool/release_retrieve_store.ps1 `
   -PackageRun '<package run ID>' -PackageArtifact '<store-msix artifact ID>' `
-  -Architecture arm64 `
-  -SubmissionId '<Store submission ID>' -OutputDirectory build/store-signed/first `
-  -WaitMinutes 30
+  -Architecture arm64 -OutputDirectory build/store-signed/first
 ```
 
-Use `-Architecture x64` for the x64 package (the default). Retrieval selects that architecture in
-WinGet and the attached asset name. Retain each architecture's exact package-run and submission IDs.
-Packages submitted together share one submission ID; retrieve each using its own immutable package
-artifact and per-package digest marker. The retrieval command and receipt format are unchanged.
+Use `-Architecture x64` for x64, the default. To retrieve both architectures, use `-Architecture all`,
+provide x64 through `-PackageRun` and `-PackageArtifact`, and ARM64 through `-CompanionPackageRun`
+and `-CompanionPackageArtifact`. Both candidates must have the same release tag, source commit,
+application build and Store version.
 
-The command waits at most the requested interval (0–45 minutes). Pending publication saves status
-without downloading or uploading. Use a new output directory on retry. A published submission is
-downloaded through WinGet with silent authentication, without dependencies or an offline license.
-The downloaded version must match the candidate exactly; a previous CDN version or a newer Store
-version stops publication. WinGet does not guarantee historical Store version selection.
+The exact candidate version and architecture must be available in the Store catalog. The command
+checks the delivery digest, Windows signature, Store signing authority, package identity and every
+application payload file against the candidate. Output must remain beneath `build`, outside disposable
+scratch storage. Reuse the same output directory to resume partial downloads and reuse verified
+candidate archives and signed packages. A corrupted completed cache is rejected without replacement.
 
-The output contains the unchanged signed package and a digest receipt. Before publishing the first
-package, verify install, launch and applicable offline-license behavior in an isolated guest,
-including any Windows framework dependencies. A valid signature alone does not establish that a
-license-free offline installation is supported for this product.
-
-After that acceptance, repeat with a new output directory and `-Publish` to download, validate and
-append the package to the existing matching GitHub Release. The command checks the tag's source
-commit and the remote asset digest. It never creates a release, changes a tag, replaces an asset
-or re-signs the package. A repeated same-digest upload is a no-op. MSI and portable assets remain
-untouched. Keep the original preparation artifact until the Store round trip is complete; hosted
-retention is 90 days.
+The output contains the unchanged signed package and a per-architecture digest receipt. Downloads
+do not include an offline license or framework dependencies. This command does not install or launch
+the package. GitHub Release attachment is optional and requires explicit authorization: `-Publish`
+appends to the matching existing release, retains identical remote assets and rejects conflicts.
+It never creates a release, changes a tag, replaces an asset or re-signs a package. Keep the original
+preparation artifact available; hosted retention is 90 days.
 
 ## Evidence boundary
 
@@ -151,7 +139,7 @@ Submission entrypoint checks use a controlled HTTP transport; they do not contac
 Partner Center. `release_test_store.ps1` belongs to both the release-tooling and Static gates.
 
 The [Store acceptance record](../store-msix.md) owns live submission and publication results.
-WAM download and signed Ame deployment remain separate verification steps; fixture results do not
+Store retrieval and signed Ame deployment remain separate verification steps; fixture results do not
 establish Store certification or deployment.
 
 References: [submission API](https://learn.microsoft.com/en-us/windows/uwp/monetize/manage-app-submissions),
