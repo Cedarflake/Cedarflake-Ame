@@ -254,6 +254,22 @@ authentication, including with `--skip-license`; the submission service principa
 session. No local or self-hosted runner substitutes for the requested hosted flow. The
 [distribution plan](../plans/store-msix.md#store-signed-github-release-asset) owns resumption.
 
+## Beta 4 Store submission — 2026-12-02
+
+Beta 4 uses source `9a7abc873857e780dc28bcc8fe646e89ff7b5895`, application `0.1.0-beta.4+7`
+and Store version `1.1.7.0`. The x64 package is artifact `15560262292` from successful
+[preparation run 46786818438](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46786818438).
+The ARM64 package is artifact `15558576899` from successful
+[candidate run 46779202859](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46779202859),
+including its native MSIX lifecycle checks.
+
+[Submission run 46787153226](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/46787153226)
+at tooling `8ab0c7018ed901ca8cff0633404de9d5a030b015` admitted both packages, wrote the versioned
+English, Simplified Chinese and Japanese release notes, uploaded the batch and committed submission
+`1152921505702567962`. Microsoft returned `CommitStarted`. Artifact `15558638982` retains the batch
+and per-architecture receipts. Existing listing fields and screenshots were preserved. Store
+processing and publication remain pending; the GitHub release is already published.
+
 ## ARM64 Store distribution — 2026-11-29
 
 Tooling `fe6b498b` extends package preparation, submission and signed-package retrieval to ARM64.

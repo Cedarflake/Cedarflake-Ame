@@ -2,12 +2,12 @@
 
 Status: canonical active delivery plan
 
-Last planning update: 2026-11-30
+Last planning update: 2026-12-02
 
 Ame is a local-first Windows photo library for everyday browsing, intelligent search,
 automatic classification, and duplicate cleanup.
-The current release, `v0.1.0-beta.3`, improves search, file-operation recovery and background
-library updates, with x64/ARM64 distribution. Product boundaries belong to the
+The current release, `v0.1.0-beta.4`, improves navigation, viewer interactions and classification
+labels, with x64/ARM64 distribution. Product boundaries belong to the
 [workbench contract](product/workbench.md) and [organization workflows](product/organization-workflows.md).
 
 ## Delivery sequence
@@ -49,9 +49,9 @@ candidate gates and downloaded packages passed their owning checks. The
 
 MSIX packaging and Store-managed updates are implemented; see the
 [distribution plan](plans/store-msix.md) and [acceptance](acceptance/store-msix.md).
-Beta 2 is published. Beta 3 x64 and ARM64 packages have been uploaded and submitted through CI;
-Microsoft is processing the submission. See
-[submission evidence](acceptance/store-msix.md#beta-3-store-submission--2026-11-30).
+Beta 4 x64 and ARM64 packages have been uploaded and submitted through CI; Microsoft is processing
+the submission. See
+[submission evidence](acceptance/store-msix.md#beta-4-store-submission--2026-12-02).
 Verify the published packages after Store processing completes.
 
 The remaining [Store-signed Release asset workflow](plans/store-msix.md#store-signed-github-release-asset)
