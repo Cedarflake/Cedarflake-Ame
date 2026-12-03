@@ -178,10 +178,18 @@ class LibraryViewerToolbar extends StatelessWidget {
               ),
               SizedBox(
                 width: compact ? 72 : 132,
+                height: 48,
                 child: SliderTheme(
                   data: SliderTheme.of(context).copyWith(
-                    thumbShape: const RoundSliderThumbShape(
-                      enabledThumbRadius: 7,
+                    // ignore: deprecated_member_use
+                    year2023: false,
+                    trackHeight: 4,
+                    trackGap: 3,
+                    thumbSize: WidgetStateProperty.resolveWith(
+                      (states) => Size(
+                        states.contains(WidgetState.pressed) ? 2 : 4,
+                        24,
+                      ),
                     ),
                   ),
                   child: Slider(
