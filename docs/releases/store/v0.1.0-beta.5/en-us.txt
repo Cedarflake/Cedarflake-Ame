@@ -1,0 +1,8 @@
+Fixed
+• English search terms and classification descriptions now produce consistent results regardless of capitalization.
+• Refined the built-in Photography and Other descriptions while preserving edited entries, saved names, icons and manual choices.
+• Improved image-search ranking for reference images with uniform black or white borders, reducing the influence of borders on content matching.
+• The image viewer and comparison view now use a slim Material 3 zoom slider with the full interaction area preserved.
+
+Upgrade notice
+Smart classification will reuse existing image features to refresh matches. Some automatic labels may temporarily disappear during this process. Custom entries and manual choices are preserved. Paused analysis remains paused; resume it to update classifications.
