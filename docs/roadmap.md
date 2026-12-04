@@ -2,12 +2,12 @@
 
 Status: canonical active delivery plan
 
-Last planning update: 2026-12-02
+Last planning update: 2026-12-04
 
 Ame is a local-first Windows photo library for everyday browsing, intelligent search,
 automatic classification, and duplicate cleanup.
-The current release, `v0.1.0-beta.4`, improves navigation, viewer interactions and classification
-labels, with x64/ARM64 distribution. Product boundaries belong to the
+The current release is [v0.1.0-beta.5](releases/v0.1.0-beta.5.md), with x64/ARM64 distribution.
+Product boundaries belong to the
 [workbench contract](product/workbench.md) and [organization workflows](product/organization-workflows.md).
 
 ## Delivery sequence

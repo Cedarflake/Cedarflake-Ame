@@ -431,6 +431,36 @@ and update metadata for each architecture. The final public body was synchronize
 notes at `8ab0c701`, including Chinese headings, download guidance and the Beta 3 comparison link.
 The [Store acceptance record](store-msix.md) owns MSIX submission and publication status.
 
+## Beta 5 release qualification — 2026-12-04
+
+[Beta 5](https://github.com/Cedarflake/Cedarflake-Ame/releases/tag/v0.1.0-beta.5) was published by
+[release run 47252729551](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/47252729551)
+from source and workflow commit `45c483efc4ee022b266c493926491115445166dc`.
+Application `0.1.0-beta.5+8` maps to MSI `0.1.8` and Store `1.1.8.0`;
+the qualified Flutter SDK remains `06f1c243`.
+
+[Quality / CI run 47252715051](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/47252715051)
+and the release workflow passed without retries. Both native builds, all Daily components,
+runtime and synthetic-workload checks, packaging, and published-download verification passed.
+ARM64 installation, update handoff and MSIX lifecycle checks also passed.
+
+The public prerelease contains eight assets. Its body matches
+[the versioned notes](../releases/v0.1.0-beta.5.md) at the source commit after line-ending
+normalization. GitHub reports each attachment as uploaded with the SHA-256 below; the published
+verification jobs independently downloaded and admitted the corresponding packages.
+Localized Store notes are prepared; this release run did not submit a Store update.
+
+| Published asset | SHA-256 |
+| --- | --- |
+| `ame-update-windows-arm64.json` | `75919cc2457179d5694e4408cac7be9b2d43749ba31d5c68332531dbc61473cd` |
+| `ame-update-windows-x64.json` | `aeebea8602dd5a02201dae5e6f984dece4b845a29b66039587a23ce80b3a17a6` |
+| `Cedarflake-Ame-v0.1.0-beta.5-windows-arm64-portable.zip` | `8a9e58c891e2227e7e7a55f1f8e72babb5c512e47483a6cf0f63c17ee3908794` |
+| `Cedarflake-Ame-v0.1.0-beta.5-windows-arm64.msi` | `f991fe364200ca160d7fd7702a3496348dabfa3a169ffad00343645b0f5ac5d1` |
+| `Cedarflake-Ame-v0.1.0-beta.5-windows-x64-portable.zip` | `59078c5c6d1bad1a1cf09bc6a6b5162bcee587978eeffeb586b288d458d8f1e1` |
+| `Cedarflake-Ame-v0.1.0-beta.5-windows-x64.msi` | `8983c6c71805d81936f9feee7707662174e19ad1cdf7d1c2adf06a791cb53816` |
+| `CedarflakeAme-0.1.0-beta.5-arm64-full.nupkg` | `0f10d7bc8347616fd8875916672896b68f1127fea8f47dc0e76278071b5ff037` |
+| `CedarflakeAme-0.1.0-beta.5-full.nupkg` | `1d372b8c9bd3724fbc1fe8057d804670ae58146e35db4be6235aa68923f9f801` |
+
 ## ARM64 release qualification — 2026-11-29
 
 The ARM64 distribution change retains immutable Beta 1 source
