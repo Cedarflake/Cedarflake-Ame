@@ -270,6 +270,24 @@ English, Simplified Chinese and Japanese release notes, uploaded the batch and c
 and per-architecture receipts. Existing listing fields and screenshots were preserved. Store
 processing and publication remain pending; the GitHub release is already published.
 
+## Beta 5 Store submission — 2026-12-04
+
+Beta 5 uses source `45c483efc4ee022b266c493926491115445166dc`, application `0.1.0-beta.5+8`
+and Store version `1.1.8.0`. The x64 package is artifact `15807675498` from successful
+[preparation run 47261151027](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/47261151027).
+The ARM64 package is artifact `15804087705` from successful
+[candidate run 47252729551](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/47252729551),
+including native MSIX lifecycle verification.
+
+[Submission run 47261385020](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/47261385020)
+at tooling `e7c072515b34934cf78223a77101239e3477bba1` admitted both packages, verified the versioned
+English, Simplified Chinese and Japanese release notes, uploaded the batch and committed submission
+`1152921505702591296`. Microsoft returned `CommitStarted`. Receipt artifact `15807346172` binds
+x64 package SHA-256 `3c501a5fab7fa3a0421cc863f5abbc044459bc4e046570340438e7ec6ea781cf` and
+ARM64 package SHA-256 `4e441a902c7e4effe859de56512c9450718ad058610cff34e63e3ac8695491b7`.
+Existing listing fields and screenshots were preserved. Certification and Store publication remain
+pending; the corresponding GitHub release is published.
+
 ## ARM64 Store distribution — 2026-11-29
 
 Tooling `fe6b498b` extends package preparation, submission and signed-package retrieval to ARM64.

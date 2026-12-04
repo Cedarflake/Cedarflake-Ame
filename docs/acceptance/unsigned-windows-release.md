@@ -448,7 +448,8 @@ The public prerelease contains eight assets. Its body matches
 [the versioned notes](../releases/v0.1.0-beta.5.md) at the source commit after line-ending
 normalization. GitHub reports each attachment as uploaded with the SHA-256 below; the published
 verification jobs independently downloaded and admitted the corresponding packages.
-Localized Store notes are prepared; this release run did not submit a Store update.
+The [Store submission record](store-msix.md#beta-5-store-submission--2026-12-04) owns the
+separate CI submission of both architectures and the localized release notes.
 
 | Published asset | SHA-256 |
 | --- | --- |
