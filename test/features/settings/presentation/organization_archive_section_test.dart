@@ -207,6 +207,58 @@ void main() {
     },
   );
 
+  for (final failure in [
+    (
+      "organization_archive_space_insufficient",
+      testChinese.archiveTemporarySpaceInsufficient,
+    ),
+    (
+      "organization_archive_space_unavailable",
+      testChinese.archiveTemporarySpaceUnavailable,
+    ),
+  ]) {
+    testWidgets("${failure.$1} blocks restore and allows a new inspection", (
+      tester,
+    ) async {
+      await host(tester);
+      await tester.tap(find.byKey(const Key("settings-archive-inspect")));
+      await tester.pump();
+      service.tasks.last.events.addError(
+        LibraryArchiveFailure(failure.$1, "capacity"),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        container.read(libraryArchiveControllerProvider),
+        isA<LibraryArchiveFailed>(),
+      );
+      expect(find.text(failure.$2), findsOneWidget);
+      expect(
+        find.byKey(const Key("organization-archive-confirmation")),
+        findsNothing,
+      );
+      expect(service.tasks.where((task) => task.kind == "restore"), isEmpty);
+      await tester.tap(find.byKey(const Key("settings-archive-retry")));
+      await tester.pump();
+      expect(service.tasks, hasLength(2));
+      expect(service.tasks.last.kind, "inspect");
+      service.tasks.last.events.add(
+        LibraryArchiveInspected(archiveInspection()),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        container.read(libraryArchiveControllerProvider),
+        isA<LibraryArchiveReady>(),
+      );
+      expect(find.text(failure.$2), findsNothing);
+      expect(
+        find.byKey(const Key("organization-archive-confirmation")),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(testChinese.cancel).last);
+      await tester.pumpAndSettle();
+    });
+  }
+
   testWidgets("stale confirmation offers reinspection before another restore", (
     tester,
   ) async {

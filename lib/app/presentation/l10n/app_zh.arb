@@ -1608,6 +1608,8 @@
   "archiveAlreadyRunning": "上一项备份操作尚未结束，请稍后重试。",
   "archiveUnreadable": "无法读取这份备份，请确认文件在本机可用。",
   "archiveIoFailed": "无法读写备份文件，请检查所选文件和保存位置后重试。",
+  "archiveTemporarySpaceInsufficient": "处理备份所需的临时空间不足。请释放图库数据所在磁盘的空间后重试。",
+  "archiveTemporarySpaceUnavailable": "无法检查用于备份临时文件的图库数据磁盘可用空间。请确认该磁盘可用后重试。",
   "archiveConflictsWithCurrent": "这份备份与当前记录有冲突，当前记录已保留。请选择其他备份。",
   "archiveResultUnknown": "尚未确认操作结果，请重试。",
   "settingsSaveRetry": "设置未能保存，请重试。",

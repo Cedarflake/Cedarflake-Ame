@@ -5091,6 +5091,18 @@ abstract class AppLocalizations {
   /// **'无法读写备份文件，请检查所选文件和保存位置后重试。'**
   String get archiveIoFailed;
 
+  /// No description provided for @archiveTemporarySpaceInsufficient.
+  ///
+  /// In zh, this message translates to:
+  /// **'处理备份所需的临时空间不足。请释放图库数据所在磁盘的空间后重试。'**
+  String get archiveTemporarySpaceInsufficient;
+
+  /// No description provided for @archiveTemporarySpaceUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法检查用于备份临时文件的图库数据磁盘可用空间。请确认该磁盘可用后重试。'**
+  String get archiveTemporarySpaceUnavailable;
+
   /// No description provided for @archiveConflictsWithCurrent.
   ///
   /// In zh, this message translates to:

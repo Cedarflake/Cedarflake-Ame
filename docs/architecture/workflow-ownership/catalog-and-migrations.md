@@ -141,6 +141,12 @@ shared principles; the roadmap owns current delivery order and acceptance status
   Independent invalidation takes precedence over retention. Checkpointing remains outside structural
   invalidation. The reclamation facade selects
   these contracts rather than maintaining a second active-scan flag or invalidation protocol.
+- `sqlite_catalog/session_open.rs` owns admitted writable connection opening, including the identity
+  guard, connection configuration and post-open proof. Archive restoration selects its named VFS
+  through this same admission; ordinary opening retains the default platform VFS.
+  `organization_archive/temporary_storage` owns the operation's VFS registration, native file
+  lifetimes, aggregate growth allowance and temporary directory under
+  [ADR 0031](../0031-portable-organization-archives.md#vfs-safety-boundary).
 - `sqlite_catalog/reusable_connection.rs` owns retained-connection proof. Object/session identity,
   write-admission ownership, autocommit, active statements and pending publication are checked before
   reuse. Typed schema observations remain separate from fresh namespace identity. A retained

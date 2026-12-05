@@ -87,6 +87,63 @@ fn state(catalog: &SqliteCatalog) -> (i64, i64, i64, i64, i64) {
 }
 
 #[test]
+fn organization_archive_restore_space_failure_rolls_back_and_allows_retry() {
+    use crate::ports::catalog_capacity::CatalogCapacity;
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    struct Capacity(Cell<u64>);
+    impl CatalogCapacity for Capacity {
+        fn available_for(&self, _: &Path) -> Result<u64, ScanError> {
+            Ok(self.0.get())
+        }
+    }
+    let (directory, path, mut target) = exported();
+    let request = proposal(&target, &path, "restore-after-capacity");
+    target
+        .connection
+        .execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")
+        .unwrap();
+    let before = state(&target);
+    let input = fs::read(&path).unwrap();
+    let capacity = Rc::new(Capacity(Cell::new(64 * 1024 * 1024)));
+    let stage =
+        staging::read_with_capacity(&path, directory.path(), capacity.clone(), &mut |_| true)
+            .unwrap();
+    let mut reached_write = false;
+    let failure = stage
+        .storage()
+        .result(write_staged(
+            &target,
+            &stage,
+            &request,
+            &admission::digest(&request),
+            &mut |progress| {
+                if progress.phase == OrganizationArchivePhase::Restoring
+                    && progress.completed_units >= 2
+                {
+                    reached_write = true;
+                    capacity.0.set(0);
+                }
+                true
+            },
+        ))
+        .unwrap_err();
+    assert!(reached_write);
+    assert_eq!(failure.code, "organization_archive_space_insufficient");
+    assert_eq!(state(&target), before);
+    assert_eq!(fs::read(&path).unwrap(), input);
+    drop(stage);
+    assert_no_scratch(directory.path());
+    capacity.0.set(64 * 1024 * 1024);
+    target
+        .restore_organization_archive(&path, &request, &mut |_| true)
+        .unwrap();
+    assert_eq!(state(&target), (1, 4, 1, 2, 1));
+    assert_no_scratch(directory.path());
+}
+
+#[test]
 fn organization_archive_restore_commits_reopens_and_replays_without_reapplying_decisions() {
     let (directory, path, mut target) = exported();
     let request = proposal(&target, &path, "apply-backup");

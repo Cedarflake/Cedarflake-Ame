@@ -2954,6 +2954,14 @@ class AppLocalizationsJa extends AppLocalizations {
       'バックアップにアクセスできませんでした。選択したファイルと保存先を確認してもう一度お試しください。';
 
   @override
+  String get archiveTemporarySpaceInsufficient =>
+      'バックアップの処理に必要な一時領域が不足しています。ライブラリデータがあるディスクの空き容量を増やしてから、もう一度お試しください。';
+
+  @override
+  String get archiveTemporarySpaceUnavailable =>
+      'バックアップの一時ファイルに使用するライブラリデータのディスク空き容量を確認できませんでした。ディスクが使用できることを確認してから、もう一度お試しください。';
+
+  @override
   String get archiveConflictsWithCurrent =>
       'バックアップの内容が現在の記録と競合しています。現在の記録を保持しました。別のバックアップを選んでください。';
 

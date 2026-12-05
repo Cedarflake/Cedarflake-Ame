@@ -3228,6 +3228,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t access the backup. Check the selected file and destination, then try again.';
 
   @override
+  String get archiveTemporarySpaceInsufficient =>
+      'There\'s not enough temporary space to process this backup. Free space on the disk containing your library data, then try again.';
+
+  @override
+  String get archiveTemporarySpaceUnavailable =>
+      'Couldn\'t check free space on the library-data disk used for temporary backup files. Make sure that disk is available, then try again.';
+
+  @override
   String get archiveConflictsWithCurrent =>
       'This backup conflicts with existing records. Your current records were kept. Choose another backup.';
 

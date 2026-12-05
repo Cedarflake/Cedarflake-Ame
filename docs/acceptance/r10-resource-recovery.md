@@ -509,3 +509,99 @@ including all four Rust groups, Flutter tests, Windows scan, accessibility, stat
 production Windows build. Beta 2's tagged source `3ad8601e` adds only documentation formatting to
 that application revision; package qualification is recorded in the
 [Windows release record](unsigned-windows-release.md).
+
+## Organization archive resource admission — 2026-12-06
+
+The archive staging change is based on `32361aa7a770c4002fb5e7737a4195edee32b9a1`.
+Its capacity policy is owned by
+[ADR 0031](../architecture/0031-portable-organization-archives.md#restoration-admission).
+Export, input handling, record framing and version compatibility match that baseline; no cumulative
+archive-size or record-count limit was added. Page counts use SQLite-compatible unsigned 32-bit
+reads with wider arithmetic, without changing dependencies or the persistent schema.
+
+The staging-only baseline `2adc59e5068180ec2fde06327984eb43f4f1779e` passed all 76 selected native
+archive cases with zero ignored cases in 108.22 seconds. They cover
+streamed export, legacy conversion, corruption, inspection, restoration, atomic rollback, cancellation,
+unchanged input and catalog state, and removal of staging files. The initial 75-case run passed 74:
+the window-growth fixture only reached its initial page ceiling and failed the assertion requiring
+growth beyond it. Increasing the fixture payload preserved that assertion. The final run includes
+the additional no-growth completion case and the retained-headroom policy.
+
+The new capacity cases exercise these outcomes with real SQLite files and simulated available space:
+
+| Boundary | Observed result |
+| --- | --- |
+| Small valid archive with 8 MiB available | Inspection completes and staging is removed on retirement. |
+| Capacity falls to zero, then returns | Inspection stops without changing input or live catalog; the same archive succeeds after capacity is restored. |
+| Initial 2 MiB budget followed by more free space | One hundred 32 KiB evidence records commit beyond the initial page ceiling. |
+| Buffered pages on an 8 MiB simulated volume | Fifteen 400 KiB records commit; twenty are rejected. Repeated refreshes preserve 1 MiB of headroom; the page ceiling and physical file stay within 7 MiB. |
+| No capacity for additional pages | Validation and commit finish at the admitted page ceiling while preserving the 256 KiB operation reserve. |
+| Rolling window and bulk validation | Streaming advances beyond the initial window; a bulk update can exceed the streaming ceiling within actual capacity. |
+| Capacity probe failure | A distinct unavailable-space error is returned. |
+
+All seven archive-section widget tests passed, including both capacity errors, absence of restore
+confirmation after failure, and successful reinspection through the existing Retry action.
+Localization verification passed for 1,068 messages across Simplified Chinese, English and Japanese.
+The repository format check, Dart analysis and all-targets/all-features Rust Clippy check passed
+without changes or diagnostics; Clippy denied warnings.
+
+Native tests ran serially with all features and a leased scratch directory for temporary files.
+The root test crate used the command-scoped `profile.test.package.rust_lib_cedarflake_ame.debug=0`
+override; debug assertions remained enabled. These results cover synthetic fixtures and component
+interactions, not a multi-gigabyte backup, packaged application interaction or a complete hosted run.
+No production catalog or original media was used, and no physical volume was filled for testing.
+
+Affected production files contain 219 lines in staging, 213 in storage budgeting, 242 in
+classification validation, 136 in general validation and 59 in archive message mapping, with no
+inline test cases. Dedicated staging, storage-budget and widget test files contain 709, 301 and
+329 lines respectively.
+
+### SQLite temporary-file admission
+
+The operation-owned VFS extends the baseline policy to sorter files, materialized results, temporary
+tables, restore WAL and shared-memory growth. Anonymous files use a private directory beside the
+catalog. Existing native locking, synchronization, catalog identity proof and transaction admission
+remain in place; ordinary catalog connections and export retain their earlier storage behavior.
+There is no schema, dependency or backup-format change.
+
+The combined implementation passed 83 archive cases in 104.46 seconds and 19 retained-connection
+cases in 23.90 seconds, with zero failures or ignored cases. After narrowing the archive connection
+wrapper to shared SQL access and borrowed transactions, all nine restore-write cases passed again
+in 18.71 seconds. The retained-connection cases preserve identity replacement
+rejection, write admission, transaction/statement checks and opening diagnostic order after extracting
+the shared session-opening owner.
+The final absolute-volume-path correction passed all six storage cases again in 0.88 seconds.
+
+| Boundary | Observed result |
+| --- | --- |
+| Real external sort of 4,096 records with 4 KiB payloads | SQLite writes a disk sorter exceeding 1 MiB in the private directory. The input remains byte-identical; closing the final connection removes the directory and named VFS without changing the default VFS. |
+| Same sort with 4 MiB of simulated free capacity | Growth stops with the insufficient-space error while retaining at least 512 KiB. Freeing capacity permits the same database to complete the sort. |
+| Two temporary tables competing for 3 MiB | The first table fits and the second is rejected against their shared capacity. All temporary files retire; a failed capacity probe retains its distinct error. |
+| Cancellation after observed sorter spill | SQLite interrupts the query, the private directory is removed and the input remains byte-identical. |
+| Preallocation and direct file extension | Advisory size/chunk hints allocate nothing. An admitted 512 KiB extension is exact; further growth at zero capacity fails while overwrite and truncation still succeed. |
+| Native write reports a full disk after admission | The failure retains the insufficient-space error even when the previous capacity probe succeeded or the write only overwrites existing bytes. |
+| Space disappears during restoration | The write transaction rolls back revisions, decisions and restore receipts. The input is unchanged, staging retires and retry restores successfully. |
+
+The initial volume-model fixture used directory-entry lengths, which Windows cached while sorter
+files were still open. It understated occupied space and violated the reserve assertion. Measuring
+through fresh file handles fixes that fixture without weakening its reserve. The restore failure
+fixture checkpoints and truncates its reusable WAL before injection so the tested commit must
+allocate new space; cached write allowances are refreshed at connection admission and before commit.
+
+All seven existing archive-section widget cases passed with the regenerated messages, covering
+capacity failure, blocked restoration and successful reinspection through Retry. Localization
+validation covered 1,068 messages in Simplified Chinese, English and Japanese; the source-localization
+check, Dart analysis and repository format check passed with no diagnostics or formatting changes.
+The final all-targets/all-features Clippy check passed with warnings denied.
+
+These checks use actual SQLite files with simulated capacity, not a filled physical volume. They do
+not establish multi-gigabyte backup throughput or packaged-application acceptance. The focused native
+commands retain all features, serial execution, debug assertions and the root-crate-only debug-symbol
+override described above. Temporary fixtures use the repository's leased scratch owner.
+
+The catalog facade contains 2,888 lines including existing test instrumentation; the extracted
+session-opening owner contains 69. Temporary-storage composition, volume allocation, budget, native
+file callbacks and VFS registration contain 122, 40, 123, 350 and 150 lines respectively. Staging,
+page budgeting, association and restore writing contain 245, 217, 88 and 104 lines. These production
+owners have no inline test cases. Dedicated spill, restoration and staging fixtures contain 356,
+362 and 709 lines; the reused connection fixtures contain 267, 351 and 132 lines.
