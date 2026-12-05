@@ -519,7 +519,8 @@ Export, input handling, record framing and version compatibility match that base
 archive-size or record-count limit was added. Page counts use SQLite-compatible unsigned 32-bit
 reads with wider arithmetic, without changing dependencies or the persistent schema.
 
-All 76 selected native archive cases passed with zero ignored cases in 108.22 seconds. They cover
+The staging-only baseline `2adc59e5068180ec2fde06327984eb43f4f1779e` passed all 76 selected native
+archive cases with zero ignored cases in 108.22 seconds. They cover
 streamed export, legacy conversion, corruption, inspection, restoration, atomic rollback, cancellation,
 unchanged input and catalog state, and removal of staging files. The initial 75-case run passed 74:
 the window-growth fixture only reached its initial page ceiling and failed the assertion requiring
@@ -554,3 +555,53 @@ Affected production files contain 219 lines in staging, 213 in storage budgeting
 classification validation, 136 in general validation and 59 in archive message mapping, with no
 inline test cases. Dedicated staging, storage-budget and widget test files contain 709, 301 and
 329 lines respectively.
+
+### SQLite temporary-file admission
+
+The operation-owned VFS extends the baseline policy to sorter files, materialized results, temporary
+tables, restore WAL and shared-memory growth. Anonymous files use a private directory beside the
+catalog. Existing native locking, synchronization, catalog identity proof and transaction admission
+remain in place; ordinary catalog connections and export retain their earlier storage behavior.
+There is no schema, dependency or backup-format change.
+
+The combined implementation passed 83 archive cases in 104.46 seconds and 19 retained-connection
+cases in 23.90 seconds, with zero failures or ignored cases. After narrowing the archive connection
+wrapper to shared SQL access and borrowed transactions, all nine restore-write cases passed again
+in 18.71 seconds. The retained-connection cases preserve identity replacement
+rejection, write admission, transaction/statement checks and opening diagnostic order after extracting
+the shared session-opening owner.
+The final absolute-volume-path correction passed all six storage cases again in 0.88 seconds.
+
+| Boundary | Observed result |
+| --- | --- |
+| Real external sort of 4,096 records with 4 KiB payloads | SQLite writes a disk sorter exceeding 1 MiB in the private directory. The input remains byte-identical; closing the final connection removes the directory and named VFS without changing the default VFS. |
+| Same sort with 4 MiB of simulated free capacity | Growth stops with the insufficient-space error while retaining at least 512 KiB. Freeing capacity permits the same database to complete the sort. |
+| Two temporary tables competing for 3 MiB | The first table fits and the second is rejected against their shared capacity. All temporary files retire; a failed capacity probe retains its distinct error. |
+| Cancellation after observed sorter spill | SQLite interrupts the query, the private directory is removed and the input remains byte-identical. |
+| Preallocation and direct file extension | Advisory size/chunk hints allocate nothing. An admitted 512 KiB extension is exact; further growth at zero capacity fails while overwrite and truncation still succeed. |
+| Native write reports a full disk after admission | The failure retains the insufficient-space error even when the previous capacity probe succeeded or the write only overwrites existing bytes. |
+| Space disappears during restoration | The write transaction rolls back revisions, decisions and restore receipts. The input is unchanged, staging retires and retry restores successfully. |
+
+The initial volume-model fixture used directory-entry lengths, which Windows cached while sorter
+files were still open. It understated occupied space and violated the reserve assertion. Measuring
+through fresh file handles fixes that fixture without weakening its reserve. The restore failure
+fixture checkpoints and truncates its reusable WAL before injection so the tested commit must
+allocate new space; cached write allowances are refreshed at connection admission and before commit.
+
+All seven existing archive-section widget cases passed with the regenerated messages, covering
+capacity failure, blocked restoration and successful reinspection through Retry. Localization
+validation covered 1,068 messages in Simplified Chinese, English and Japanese; the source-localization
+check, Dart analysis and repository format check passed with no diagnostics or formatting changes.
+The final all-targets/all-features Clippy check passed with warnings denied.
+
+These checks use actual SQLite files with simulated capacity, not a filled physical volume. They do
+not establish multi-gigabyte backup throughput or packaged-application acceptance. The focused native
+commands retain all features, serial execution, debug assertions and the root-crate-only debug-symbol
+override described above. Temporary fixtures use the repository's leased scratch owner.
+
+The catalog facade contains 2,888 lines including existing test instrumentation; the extracted
+session-opening owner contains 69. Temporary-storage composition, volume allocation, budget, native
+file callbacks and VFS registration contain 122, 40, 123, 350 and 150 lines respectively. Staging,
+page budgeting, association and restore writing contain 245, 217, 88 and 104 lines. These production
+owners have no inline test cases. Dedicated spill, restoration and staging fixtures contain 356,
+362 and 709 lines; the reused connection fixtures contain 267, 351 and 132 lines.

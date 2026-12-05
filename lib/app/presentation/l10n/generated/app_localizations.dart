@@ -5094,7 +5094,7 @@ abstract class AppLocalizations {
   /// No description provided for @archiveTemporarySpaceInsufficient.
   ///
   /// In zh, this message translates to:
-  /// **'用于检查备份的图库数据磁盘或系统临时文件磁盘空间不足。请释放相应磁盘空间后重试。'**
+  /// **'处理备份所需的临时空间不足。请释放图库数据所在磁盘的空间后重试。'**
   String get archiveTemporarySpaceInsufficient;
 
   /// No description provided for @archiveTemporarySpaceUnavailable.

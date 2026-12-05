@@ -2955,7 +2955,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get archiveTemporarySpaceInsufficient =>
-      'バックアップの確認に使用するライブラリデータまたはシステム一時ファイルのディスクに空き容量がありません。空き容量を増やしてから、もう一度お試しください。';
+      'バックアップの処理に必要な一時領域が不足しています。ライブラリデータがあるディスクの空き容量を増やしてから、もう一度お試しください。';
 
   @override
   String get archiveTemporarySpaceUnavailable =>

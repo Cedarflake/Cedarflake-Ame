@@ -1,5 +1,6 @@
 use std::io::BufReader;
 use std::path::Path;
+use std::rc::Rc;
 
 use rusqlite::types::{ToSqlOutput, ValueRef};
 use rusqlite::{Connection, OpenFlags, ToSql, params_from_iter};
@@ -12,6 +13,7 @@ use crate::domain::organization_archive::{
 };
 use crate::ports::catalog_capacity::CatalogCapacity;
 
+use super::temporary_storage::{ArchiveConnection, TemporaryStorage};
 use super::{codec, error, io_error, records, report};
 
 mod classification;
@@ -23,7 +25,7 @@ mod storage_budget;
 mod validation;
 
 pub(super) struct StagedArchive {
-    connection: Connection,
+    connection: ArchiveConnection,
     _file: NamedTempFile,
     verified: codec::VerifiedArchive,
 }
@@ -36,15 +38,30 @@ pub(super) fn read(
     read_with_capacity(
         archive,
         scratch_directory,
-        &storage_budget::StagingCapacity,
+        Rc::new(storage_budget::StagingCapacity),
         progress,
     )
 }
 
-fn read_with_capacity(
+pub(super) fn read_with_capacity(
     archive: &Path,
     scratch_directory: &Path,
-    capacity: &impl CatalogCapacity,
+    capacity: Rc<dyn CatalogCapacity>,
+    progress: &mut dyn FnMut(OrganizationArchiveProgress) -> bool,
+) -> Result<StagedArchive, ScanError> {
+    let storage = TemporaryStorage::new(scratch_directory, capacity)?;
+    storage.result(read_with_storage(
+        archive,
+        scratch_directory,
+        &storage,
+        progress,
+    ))
+}
+
+fn read_with_storage(
+    archive: &Path,
+    scratch_directory: &Path,
+    storage: &TemporaryStorage,
     progress: &mut dyn FnMut(OrganizationArchiveProgress) -> bool,
 ) -> Result<StagedArchive, ScanError> {
     report(progress, OrganizationArchivePhase::Verifying, 0)?;
@@ -53,8 +70,7 @@ fn read_with_capacity(
         .prefix(".ame-restore-stage-")
         .tempfile_in(scratch_directory)
         .map_err(io_error)?;
-    let connection = Connection::open_with_flags(file.path(), OpenFlags::SQLITE_OPEN_READ_WRITE)
-        .map_err(database_error)?;
+    let connection = storage.open(file.path(), OpenFlags::SQLITE_OPEN_READ_WRITE)?;
     // This database is private scratch. It is never usable after interruption, and its writes
     // must not hold a live-catalog transaction or require one durable flush per input record.
     connection
@@ -66,9 +82,10 @@ fn read_with_capacity(
     let mut storage_budget = storage_budget::StorageBudget::start(
         &connection,
         file.path(),
-        capacity,
+        storage.capacity(),
         storage_budget::DEFAULT_POLICY,
     )?;
+    storage.reserve_headroom(storage_budget.headroom_bytes());
     connection
         .execute_batch(schema::SQL)
         .map_err(database_error)?;
@@ -81,12 +98,14 @@ fn read_with_capacity(
     let verified = codec::read_records(
         BufReader::new(input),
         &mut |index, values| {
-            storage_budget.before_record(&transaction, capacity)?;
+            storage_budget.before_record(&transaction, storage.capacity())?;
+            storage.reserve_headroom(storage_budget.headroom_bytes());
             insert(&transaction, index, values)
         },
         &mut |count| report(progress, OrganizationArchivePhase::Verifying, count),
     )?;
-    storage_budget.before_validation(&transaction, capacity)?;
+    storage_budget.before_validation(&transaction, storage.capacity())?;
+    storage.reserve_headroom(storage_budget.headroom_bytes());
     if verified.header.version == 1 {
         transaction
             .execute_batch(
@@ -102,7 +121,8 @@ fn read_with_capacity(
             )
             .map_err(database_error)?;
     }
-    storage_budget.before_validation(&transaction, capacity)?;
+    storage_budget.before_validation(&transaction, storage.capacity())?;
+    storage.reserve_headroom(storage_budget.headroom_bytes());
     validation::validate(
         &transaction,
         verified.header.organization_revision,
@@ -114,7 +134,8 @@ fn read_with_capacity(
             )
         },
     )?;
-    storage_budget.before_validation(&transaction, capacity)?;
+    storage_budget.before_validation(&transaction, storage.capacity())?;
+    storage.reserve_headroom(storage_budget.headroom_bytes());
     classification::validate(&transaction, &mut || {
         report(
             progress,
@@ -122,6 +143,7 @@ fn read_with_capacity(
             verified.record_count,
         )
     })?;
+    storage.refresh_before_growth();
     transaction.commit().map_err(database_error)?;
     Ok(StagedArchive {
         connection,
@@ -175,6 +197,10 @@ impl ToSql for codec::Cell {
 }
 
 impl StagedArchive {
+    pub(super) fn storage(&self) -> &TemporaryStorage {
+        self.connection.storage()
+    }
+
     pub(super) fn verified(&self) -> &codec::VerifiedArchive {
         &self.verified
     }
@@ -187,7 +213,7 @@ impl StagedArchive {
         &self,
         associations: OrganizationArchiveAssociations,
     ) -> Result<OrganizationArchiveInspection, ScanError> {
-        let counts: (i64, i64, i64, i64, i64, bool) = self.connection.query_row(
+        let counts: (i64, i64, i64, i64, i64, bool) = self.storage().result(self.connection.query_row(
             "SELECT
                (SELECT COUNT(*) FROM archive_album AS album
                   WHERE NOT EXISTS(SELECT 1 FROM archive_retired_album AS retired WHERE retired.album_id = album.album_id)),
@@ -198,7 +224,7 @@ impl StagedArchive {
                (SELECT COUNT(*) FROM archive_duplicate_decision),
                EXISTS(SELECT 1 FROM archive_bookmark)", [],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?)),
-        ).map_err(database_error)?;
+        ).map_err(database_error))?;
         Ok(OrganizationArchiveInspection {
             archive_id: self.verified.header.archive_id.clone(),
             checksum: self.verified.checksum.clone(),

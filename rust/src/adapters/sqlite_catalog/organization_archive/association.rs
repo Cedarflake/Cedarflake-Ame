@@ -18,8 +18,16 @@ pub(super) fn inspect(
     stage: &StagedArchive,
     progress: &mut dyn FnMut(OrganizationArchiveProgress) -> bool,
 ) -> Result<OrganizationArchiveAssociations, ScanError> {
-    let connection = Connection::open_with_flags(catalog, OpenFlags::SQLITE_OPEN_READ_ONLY)
-        .map_err(database_error)?;
+    let storage = stage.storage();
+    let connection = storage.open(catalog, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    storage.result(inspect_connection(&connection, stage, progress))
+}
+
+fn inspect_connection(
+    connection: &Connection,
+    stage: &StagedArchive,
+    progress: &mut dyn FnMut(OrganizationArchiveProgress) -> bool,
+) -> Result<OrganizationArchiveAssociations, ScanError> {
     connection
         .execute_batch("PRAGMA temp_store = FILE; PRAGMA cache_size = -2048;")
         .map_err(database_error)?;

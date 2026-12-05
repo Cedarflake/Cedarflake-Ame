@@ -64,8 +64,8 @@ fn organization_archive_staging_accepts_a_small_archive_on_a_small_volume() {
     catalog
         .export_organization_archive(&archive, &mut |_| true)
         .unwrap();
-    let capacity = SimulatedCapacity::new([], 8 * 1024 * 1024);
-    let staged = read_with_capacity(&archive, directory.path(), &capacity, &mut |_| true).unwrap();
+    let capacity = Rc::new(SimulatedCapacity::new([], 8 * 1024 * 1024));
+    let staged = read_with_capacity(&archive, directory.path(), capacity, &mut |_| true).unwrap();
     assert!(staged.verified.record_count > 0);
     drop(staged);
     assert_no_scratch(directory.path());
@@ -80,8 +80,8 @@ fn organization_archive_staging_stops_when_space_falls_and_succeeds_after_space_
         .unwrap();
     let before = fs::read(&archive).unwrap();
     let changes = catalog.connection.total_changes();
-    let capacity = SimulatedCapacity::new([64 * 1024 * 1024, 0], 0);
-    let failure = read_with_capacity(&archive, directory.path(), &capacity, &mut |_| true)
+    let capacity = Rc::new(SimulatedCapacity::new([64 * 1024 * 1024, 0], 0));
+    let failure = read_with_capacity(&archive, directory.path(), capacity.clone(), &mut |_| true)
         .err()
         .unwrap();
     assert_eq!(failure.code, "organization_archive_space_insufficient");
@@ -90,7 +90,7 @@ fn organization_archive_staging_stops_when_space_falls_and_succeeds_after_space_
     assert_no_scratch(directory.path());
 
     capacity.replace([], 8 * 1024 * 1024);
-    let staged = read_with_capacity(&archive, directory.path(), &capacity, &mut |_| true).unwrap();
+    let staged = read_with_capacity(&archive, directory.path(), capacity, &mut |_| true).unwrap();
     assert!(staged.verified.record_count > 0);
     drop(staged);
     assert_no_scratch(directory.path());

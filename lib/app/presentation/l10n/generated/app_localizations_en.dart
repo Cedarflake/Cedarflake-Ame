@@ -3229,7 +3229,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archiveTemporarySpaceInsufficient =>
-      'There\'s not enough free space on the library-data or system temporary-file disk used to check this backup. Free space there, then try again.';
+      'There\'s not enough temporary space to process this backup. Free space on the disk containing your library data, then try again.';
 
   @override
   String get archiveTemporarySpaceUnavailable =>

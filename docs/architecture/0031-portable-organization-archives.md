@@ -29,7 +29,8 @@ Never accept SQL, scripts or serialized engine objects from an archive.
 
 Archive generation, streaming read-back verification and versions 1 through 9 retain their original
 paths without a cumulative byte or record quota. Inspection and restore apply the catalog-volume
-capacity policy under [restoration admission](#restoration-admission) to their private staging database.
+capacity policy under [restoration admission](#restoration-admission) to their private staging database
+and SQLite temporary files.
 
 Version 3 appends the chosen sort to review scopes and the generic ordering boundary to bookmarks.
 Versions 1 and 2 remain readable and expand to library-admission descending with their saved
@@ -142,8 +143,49 @@ current capacity without the 32 MiB streaming window: a legacy conversion can gr
 statement. Capacity queries and SQLite page-limit failures stop staging before live-catalog mutation;
 failure or cancellation discards the staging file, and freeing space permits another attempt using
 the same backup. The page ceiling is not an exclusive reservation against concurrent volume writers.
-SQLite's separate disk-backed temporary files also remain outside this main-database ceiling; the
-existing bounded cache, spill behavior and cleanup remain in force.
+SQLite's separate temporary tables, materializations and sort files use an operation-owned VFS
+shim during inspection, association and restoration. Anonymous/delete-on-close files are placed in
+an exclusively owned directory on the catalog volume. The shim checks aggregate file growth against
+current volume capacity before forwarding writes or extension, retaining the operation's headroom.
+Capacity is rechecked when the shared allowance of at most 4 MiB is exhausted, when opening another
+connection, and before commit. A larger individual extension requires a fresh capacity check for its
+complete size. Windows growth accounting rounds to the catalog volume's allocation unit and retains
+at least one allocation unit of headroom. The volume query receives an absolute directory path;
+[`GetVolumePathNameW`](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumepathnamew)
+follows junctions but maps unqualified relative paths to the boot volume. Main database and WAL
+growth on these connections uses the same check, so buffered pages cannot consume space already
+used by temporary files. Ordinary catalog
+connections keep their existing VFS and storage policy.
+
+The shim delegates native reads, writes, locking, synchronization and WAL shared-memory behavior to
+the existing SQLite platform VFS. It disables optional preallocation and memory-mapped reads on its
+connections; advisory allocation cannot bypass growth admission. SQL remains disk-backed with its
+existing bounded caches. A single operation owns the named registration, directory, error state and
+connection lifetimes; no process-wide temporary-directory setting or default VFS changes.
+
+#### VFS safety boundary
+
+The adapter's `unsafe` code covers the synchronous Windows volume-allocation query and SQLite's
+[VFS callbacks](https://sqlite.org/c3ref/vfs.html) and
+[file-method callbacks](https://sqlite.org/c3ref/io_methods.html). SQLite allocates the wrapper header;
+the underlying native file uses SQLite's allocator and is closed before being freed. A generated
+temporary filename uses SQLite's filename allocator and remains alive until native close. Every
+connection and open file retains the registration, which is unregistered only after its final owner
+retires. Raw callback pointers never cross the adapter. Rust callback failures cannot unwind through
+C, and archive connections disable SQLite auxiliary sorter threads; these operation-local owners
+cannot be sent or shared between Rust threads. Their wrappers expose shared SQL access and borrowed
+admitted transactions, never mutable access that could move the underlying connection out. Native
+WAL locking, writer admission, catalog identity proof and transactional rollback retain their
+existing owners.
+
+Page pragmas alone do not cover sorter files. Moving spills entirely into memory would replace disk
+pressure with unbounded memory pressure. SQLite's
+[example quota shim](https://sqlite.org/src/doc/trunk/src/test_quota.c) only covers named main/WAL files,
+and the existing indirect in-memory VFS helper does not provide native file delegation; neither covers
+this boundary unchanged. The narrow shim uses the already pinned `rusqlite` FFI and adds no dependency.
+Rollback removes the shim and restores the earlier main-database-only protection; no schema migration
+or backup-format change is involved. Verification must force real disk sorting, temporary-table
+growth, shared allowance exhaustion, cancellation, failed restoration rollback and successful retry.
 
 Completion requires both framing/digest verification and relational validation: referenced records,
 direct canonical groups, paired undo targets, retirement constraints, conflict state, bookmark scope

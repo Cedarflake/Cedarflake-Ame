@@ -83,6 +83,7 @@ mod root_inventory_retirement;
 mod root_location_recovery;
 mod root_unregistration;
 mod root_views;
+mod session_open;
 use root_views::load_root_views;
 mod scan_admission;
 mod scan_change_capture;
@@ -393,33 +394,6 @@ impl SqliteCatalogSession {
             write_admission: sqlite_write_admission(&admission_path),
             gallery_projections: Arc::default(),
             semantic_candidates: Arc::default(),
-        })
-    }
-
-    pub(super) fn open_in_lane_with_read_stage(
-        &self,
-        _lane: LibraryChangeLane,
-        mut before_stage: impl FnMut(SqliteCatalogReadStage) -> Result<(), ScanError>,
-    ) -> Result<SqliteCatalog, ScanError> {
-        let identity_guard = open_catalog_database_identity_guard(&self.path)?;
-        let before_identity = &identity_guard.identity;
-        if before_identity != &self.database_identity {
-            return Err(stale_catalog_session_error());
-        }
-        before_stage(SqliteCatalogReadStage::Open)?;
-        let connection = Connection::open(&self.path).map_err(database_error)?;
-        configure_catalog_connection(&connection)?;
-        before_stage(SqliteCatalogReadStage::Validation)?;
-        self.validate_connection_proof(&connection, before_identity, &identity_guard)?;
-        Ok(SqliteCatalog {
-            path: self.path.clone(),
-            connection,
-            identity_guard,
-            session: self.clone(),
-            write_admission: Arc::clone(&self.write_admission),
-            pending_locations: Vec::with_capacity(LOCATION_STAGE_BATCH),
-            pending_authoritative_retry_paths: Vec::new(),
-            metadata_recheck_admission: Default::default(),
         })
     }
 

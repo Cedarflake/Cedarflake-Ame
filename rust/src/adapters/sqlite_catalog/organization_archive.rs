@@ -21,6 +21,7 @@ mod records;
 mod restoration;
 mod snapshot;
 mod staging;
+mod temporary_storage;
 
 impl OrganizationArchiveRepository for SqliteCatalog {
     fn restore_organization_archive(

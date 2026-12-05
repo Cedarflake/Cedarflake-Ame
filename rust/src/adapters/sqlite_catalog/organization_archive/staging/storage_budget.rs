@@ -57,10 +57,14 @@ pub(super) struct StorageBudget {
 }
 
 impl StorageBudget {
+    pub(super) fn headroom_bytes(&self) -> u64 {
+        self.headroom_bytes
+    }
+
     pub(super) fn start(
         connection: &Connection,
         staging_path: &Path,
-        capacity: &impl CatalogCapacity,
+        capacity: &(impl CatalogCapacity + ?Sized),
         policy: BudgetPolicy,
     ) -> Result<Self, ScanError> {
         let page_size = pragma_value(connection, "page_size")?;
@@ -86,7 +90,7 @@ impl StorageBudget {
     pub(super) fn before_record(
         &mut self,
         connection: &Connection,
-        capacity: &impl CatalogCapacity,
+        capacity: &(impl CatalogCapacity + ?Sized),
     ) -> Result<(), ScanError> {
         let page_count = pragma_value(connection, "page_count")?;
         let growth = page_count
@@ -112,7 +116,7 @@ impl StorageBudget {
     pub(super) fn before_validation(
         &mut self,
         connection: &Connection,
-        capacity: &impl CatalogCapacity,
+        capacity: &(impl CatalogCapacity + ?Sized),
     ) -> Result<(), ScanError> {
         // Legacy conversion can grow many rows in one statement; retain the volume budget.
         self.refresh(connection, capacity, MAX_SQLITE_PAGES)
@@ -121,7 +125,7 @@ impl StorageBudget {
     fn refresh(
         &mut self,
         connection: &Connection,
-        capacity: &impl CatalogCapacity,
+        capacity: &(impl CatalogCapacity + ?Sized),
         max_growth_pages: u64,
     ) -> Result<(), ScanError> {
         let page_count = pragma_value(connection, "page_count")?;
@@ -131,7 +135,7 @@ impl StorageBudget {
     fn refresh_from_page_count(
         &mut self,
         connection: &Connection,
-        capacity: &impl CatalogCapacity,
+        capacity: &(impl CatalogCapacity + ?Sized),
         page_count: u64,
         max_growth_pages: u64,
     ) -> Result<(), ScanError> {
