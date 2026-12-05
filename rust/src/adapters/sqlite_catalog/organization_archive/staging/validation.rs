@@ -5,7 +5,8 @@ use crate::domain::organization::{
     OrganizationAlbumIcon, normalize_album_name, validate_identifier,
 };
 
-use super::super::{codec::Cell, database_error, error};
+use super::super::{codec::Cell, error};
+use super::database_error;
 
 pub(super) fn record(kind: &str, values: &[Cell]) -> Result<(), ScanError> {
     if kind.starts_with("classification_") {

@@ -833,6 +833,8 @@
   "archiveAlreadyRunning": "Another backup operation is running. Try again later.",
   "archiveUnreadable": "Couldn't read this backup. Check that the file is available on this device.",
   "archiveIoFailed": "Couldn't access the backup. Check the selected file and destination, then try again.",
+  "archiveTemporarySpaceInsufficient": "There's not enough free space on the library-data or system temporary-file disk used to check this backup. Free space there, then try again.",
+  "archiveTemporarySpaceUnavailable": "Couldn't check free space on the library-data disk used for temporary backup files. Make sure that disk is available, then try again.",
   "archiveConflictsWithCurrent": "This backup conflicts with existing records. Your current records were kept. Choose another backup.",
   "archiveResultUnknown": "Couldn't confirm the result. Try again.",
   "settingsSaveRetry": "Couldn't save settings. Try again.",

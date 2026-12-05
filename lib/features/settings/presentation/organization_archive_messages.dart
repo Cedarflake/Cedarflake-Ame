@@ -43,7 +43,12 @@ String archiveFailureMessage(
   "organization_archive_input_changed" => strings.archiveChanged,
   "organization_archive_busy" => strings.archiveAlreadyRunning,
   "organization_archive_input_not_local" => strings.archiveUnreadable,
-  "organization_archive_io" => strings.archiveIoFailed,
+  "organization_archive_space_insufficient" =>
+    strings.archiveTemporarySpaceInsufficient,
+  "organization_archive_space_unavailable" =>
+    strings.archiveTemporarySpaceUnavailable,
+  "organization_archive_io" ||
+  "organization_archive_staging_limit" => strings.archiveIoFailed,
   "organization_archive_identity_conflict" ||
   "organization_archive_history_conflict" ||
   "organization_archive_operation_conflict" =>

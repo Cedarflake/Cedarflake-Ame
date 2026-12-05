@@ -1,11 +1,44 @@
+use std::cell::{Cell, RefCell};
+use std::collections::VecDeque;
 use std::fs;
 
 use serde_json::{Value, json};
 
+use crate::domain::ScanError;
+use crate::ports::catalog_capacity::CatalogCapacity;
 use crate::ports::organization_archive::OrganizationArchiveRepository;
 
 use super::super::tests::{assert_no_scratch, fixture};
 use super::*;
+
+struct SimulatedCapacity {
+    available: RefCell<VecDeque<u64>>,
+    fallback: Cell<u64>,
+}
+
+impl SimulatedCapacity {
+    fn new(values: impl IntoIterator<Item = u64>, fallback: u64) -> Self {
+        Self {
+            available: RefCell::new(values.into_iter().collect()),
+            fallback: Cell::new(fallback),
+        }
+    }
+
+    fn replace(&self, values: impl IntoIterator<Item = u64>, fallback: u64) {
+        *self.available.borrow_mut() = values.into_iter().collect();
+        self.fallback.set(fallback);
+    }
+}
+
+impl CatalogCapacity for SimulatedCapacity {
+    fn available_for(&self, _: &Path) -> Result<u64, ScanError> {
+        Ok(self
+            .available
+            .borrow_mut()
+            .pop_front()
+            .unwrap_or_else(|| self.fallback.get()))
+    }
+}
 
 #[test]
 fn organization_archive_inspection_distinguishes_storage_failure_from_invalid_records() {
@@ -13,7 +46,7 @@ fn organization_archive_inspection_distinguishes_storage_failure_from_invalid_re
         "album",
         rusqlite::Error::SqliteFailure(rusqlite::ffi::Error::new(rusqlite::ffi::SQLITE_FULL), None),
     );
-    assert_ne!(storage.code, "organization_archive_records_invalid");
+    assert_eq!(storage.code, "organization_archive_space_insufficient");
     let invalid = write_error(
         "album",
         rusqlite::Error::SqliteFailure(
@@ -22,6 +55,45 @@ fn organization_archive_inspection_distinguishes_storage_failure_from_invalid_re
         ),
     );
     assert_eq!(invalid.code, "organization_archive_records_invalid");
+}
+
+#[test]
+fn organization_archive_staging_accepts_a_small_archive_on_a_small_volume() {
+    let (directory, catalog) = fixture();
+    let archive = directory.path().join("small.ame-backup");
+    catalog
+        .export_organization_archive(&archive, &mut |_| true)
+        .unwrap();
+    let capacity = SimulatedCapacity::new([], 8 * 1024 * 1024);
+    let staged = read_with_capacity(&archive, directory.path(), &capacity, &mut |_| true).unwrap();
+    assert!(staged.verified.record_count > 0);
+    drop(staged);
+    assert_no_scratch(directory.path());
+}
+
+#[test]
+fn organization_archive_staging_stops_when_space_falls_and_succeeds_after_space_is_freed() {
+    let (directory, catalog) = fixture();
+    let archive = directory.path().join("capacity-change.ame-backup");
+    catalog
+        .export_organization_archive(&archive, &mut |_| true)
+        .unwrap();
+    let before = fs::read(&archive).unwrap();
+    let changes = catalog.connection.total_changes();
+    let capacity = SimulatedCapacity::new([64 * 1024 * 1024, 0], 0);
+    let failure = read_with_capacity(&archive, directory.path(), &capacity, &mut |_| true)
+        .err()
+        .unwrap();
+    assert_eq!(failure.code, "organization_archive_space_insufficient");
+    assert_eq!(catalog.connection.total_changes(), changes);
+    assert_eq!(fs::read(&archive).unwrap(), before);
+    assert_no_scratch(directory.path());
+
+    capacity.replace([], 8 * 1024 * 1024);
+    let staged = read_with_capacity(&archive, directory.path(), &capacity, &mut |_| true).unwrap();
+    assert!(staged.verified.record_count > 0);
+    drop(staged);
+    assert_no_scratch(directory.path());
 }
 
 fn entries(path: &Path) -> Vec<Value> {

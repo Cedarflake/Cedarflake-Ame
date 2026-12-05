@@ -10,14 +10,16 @@ use crate::domain::organization_archive::{
     OrganizationArchiveAssociations, OrganizationArchiveInspection, OrganizationArchivePhase,
     OrganizationArchiveProgress,
 };
+use crate::ports::catalog_capacity::CatalogCapacity;
 
-use super::{codec, database_error, error, io_error, records, report};
+use super::{codec, error, io_error, records, report};
 
 mod classification;
 mod classification_schema;
 mod input;
 mod metadata_filter;
 mod schema;
+mod storage_budget;
 mod validation;
 
 pub(super) struct StagedArchive {
@@ -29,6 +31,20 @@ pub(super) struct StagedArchive {
 pub(super) fn read(
     archive: &Path,
     scratch_directory: &Path,
+    progress: &mut dyn FnMut(OrganizationArchiveProgress) -> bool,
+) -> Result<StagedArchive, ScanError> {
+    read_with_capacity(
+        archive,
+        scratch_directory,
+        &storage_budget::StagingCapacity,
+        progress,
+    )
+}
+
+fn read_with_capacity(
+    archive: &Path,
+    scratch_directory: &Path,
+    capacity: &impl CatalogCapacity,
     progress: &mut dyn FnMut(OrganizationArchiveProgress) -> bool,
 ) -> Result<StagedArchive, ScanError> {
     report(progress, OrganizationArchivePhase::Verifying, 0)?;
@@ -47,6 +63,12 @@ pub(super) fn read(
         PRAGMA temp_store = FILE; PRAGMA cache_size = -2048; PRAGMA foreign_keys = OFF;",
         )
         .map_err(database_error)?;
+    let mut storage_budget = storage_budget::StorageBudget::start(
+        &connection,
+        file.path(),
+        capacity,
+        storage_budget::DEFAULT_POLICY,
+    )?;
     connection
         .execute_batch(schema::SQL)
         .map_err(database_error)?;
@@ -58,9 +80,13 @@ pub(super) fn read(
     let transaction = connection.unchecked_transaction().map_err(database_error)?;
     let verified = codec::read_records(
         BufReader::new(input),
-        &mut |index, values| insert(&transaction, index, values),
+        &mut |index, values| {
+            storage_budget.before_record(&transaction, capacity)?;
+            insert(&transaction, index, values)
+        },
         &mut |count| report(progress, OrganizationArchivePhase::Verifying, count),
     )?;
+    storage_budget.before_validation(&transaction, capacity)?;
     if verified.header.version == 1 {
         transaction
             .execute_batch(
@@ -76,6 +102,7 @@ pub(super) fn read(
             )
             .map_err(database_error)?;
     }
+    storage_budget.before_validation(&transaction, capacity)?;
     validation::validate(
         &transaction,
         verified.header.organization_revision,
@@ -87,6 +114,7 @@ pub(super) fn read(
             )
         },
     )?;
+    storage_budget.before_validation(&transaction, capacity)?;
     classification::validate(&transaction, &mut || {
         report(
             progress,
@@ -122,6 +150,18 @@ fn write_error(kind: &str, cause: rusqlite::Error) -> ScanError {
         return error("records_invalid", format!("Invalid {kind} record: {cause}"));
     }
     database_error(cause)
+}
+
+fn database_error(cause: rusqlite::Error) -> ScanError {
+    if let rusqlite::Error::SqliteFailure(failure, _) = &cause
+        && failure.code == rusqlite::ErrorCode::DiskFull
+    {
+        return error(
+            "space_insufficient",
+            "Organization archive temporary storage does not have enough free space",
+        );
+    }
+    super::database_error(cause)
 }
 
 impl ToSql for codec::Cell {

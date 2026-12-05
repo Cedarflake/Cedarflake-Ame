@@ -509,3 +509,48 @@ including all four Rust groups, Flutter tests, Windows scan, accessibility, stat
 production Windows build. Beta 2's tagged source `3ad8601e` adds only documentation formatting to
 that application revision; package qualification is recorded in the
 [Windows release record](unsigned-windows-release.md).
+
+## Organization archive resource admission — 2026-12-06
+
+The archive staging change is based on `32361aa7a770c4002fb5e7737a4195edee32b9a1`.
+Its capacity policy is owned by
+[ADR 0031](../architecture/0031-portable-organization-archives.md#restoration-admission).
+Export, input handling, record framing and version compatibility match that baseline; no cumulative
+archive-size or record-count limit was added. Page counts use SQLite-compatible unsigned 32-bit
+reads with wider arithmetic, without changing dependencies or the persistent schema.
+
+All 76 selected native archive cases passed with zero ignored cases in 108.22 seconds. They cover
+streamed export, legacy conversion, corruption, inspection, restoration, atomic rollback, cancellation,
+unchanged input and catalog state, and removal of staging files. The initial 75-case run passed 74:
+the window-growth fixture only reached its initial page ceiling and failed the assertion requiring
+growth beyond it. Increasing the fixture payload preserved that assertion. The final run includes
+the additional no-growth completion case and the retained-headroom policy.
+
+The new capacity cases exercise these outcomes with real SQLite files and simulated available space:
+
+| Boundary | Observed result |
+| --- | --- |
+| Small valid archive with 8 MiB available | Inspection completes and staging is removed on retirement. |
+| Capacity falls to zero, then returns | Inspection stops without changing input or live catalog; the same archive succeeds after capacity is restored. |
+| Initial 2 MiB budget followed by more free space | One hundred 32 KiB evidence records commit beyond the initial page ceiling. |
+| Buffered pages on an 8 MiB simulated volume | Fifteen 400 KiB records commit; twenty are rejected. Repeated refreshes preserve 1 MiB of headroom; the page ceiling and physical file stay within 7 MiB. |
+| No capacity for additional pages | Validation and commit finish at the admitted page ceiling while preserving the 256 KiB operation reserve. |
+| Rolling window and bulk validation | Streaming advances beyond the initial window; a bulk update can exceed the streaming ceiling within actual capacity. |
+| Capacity probe failure | A distinct unavailable-space error is returned. |
+
+All seven archive-section widget tests passed, including both capacity errors, absence of restore
+confirmation after failure, and successful reinspection through the existing Retry action.
+Localization verification passed for 1,068 messages across Simplified Chinese, English and Japanese.
+The repository format check, Dart analysis and all-targets/all-features Rust Clippy check passed
+without changes or diagnostics; Clippy denied warnings.
+
+Native tests ran serially with all features and a leased scratch directory for temporary files.
+The root test crate used the command-scoped `profile.test.package.rust_lib_cedarflake_ame.debug=0`
+override; debug assertions remained enabled. These results cover synthetic fixtures and component
+interactions, not a multi-gigabyte backup, packaged application interaction or a complete hosted run.
+No production catalog or original media was used, and no physical volume was filled for testing.
+
+Affected production files contain 219 lines in staging, 213 in storage budgeting, 242 in
+classification validation, 136 in general validation and 59 in archive message mapping, with no
+inline test cases. Dedicated staging, storage-budget and widget test files contain 709, 301 and
+329 lines respectively.

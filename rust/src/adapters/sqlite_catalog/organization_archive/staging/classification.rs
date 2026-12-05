@@ -5,7 +5,8 @@ use crate::domain::classification::{CategoryId, ClassificationRecordId, Taxonomy
 use crate::domain::organization::validate_identifier;
 
 use super::super::super::classification::validation::{category_version, choice_rules};
-use super::super::{codec::Cell, database_error, error};
+use super::super::{codec::Cell, error};
+use super::database_error;
 
 pub(super) fn record(kind: &str, values: &[Cell]) -> Result<(), ScanError> {
     let ids: &[usize] = match kind {
