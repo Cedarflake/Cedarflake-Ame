@@ -81,6 +81,12 @@ flutter run -d windows
 
 詳しくは[ロードマップ](docs/roadmap.md)、[開発ガイド](docs/development/repository-layout.md)、[ビルドとテストのコマンド](docs/acceptance/quality-gates.md)、[アーキテクチャの解説](docs/architecture/README.md)を参照してください。
 
+## 謝辞
+
+[![Codex for Open Source](https://img.shields.io/badge/OpenAI-Codex%20for%20Open%20Source-000000)](https://developers.openai.com/community/codex-for-oss)
+
+[Codex for Open Source](https://developers.openai.com/community/codex-for-oss) プログラムを通じて、Ame の開発と保守を支援してくださった OpenAI に感謝します。
+
 ## ライセンス
 
 Copyright 2026 Cedarflake Ame contributors.
