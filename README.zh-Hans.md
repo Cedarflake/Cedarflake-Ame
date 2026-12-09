@@ -81,6 +81,12 @@ flutter run -d windows
 
 更多信息见[路线图](docs/roadmap.md)、[开发指南](docs/development/repository-layout.md)、[构建与测试命令](docs/acceptance/quality-gates.md)和[架构说明](docs/architecture/README.md)。
 
+## 致谢
+
+[![Codex for Open Source](https://img.shields.io/badge/OpenAI-Codex%20for%20Open%20Source-000000)](https://developers.openai.com/community/codex-for-oss)
+
+感谢 OpenAI 通过 [Codex for Open Source](https://developers.openai.com/community/codex-for-oss) 计划为 Ame 的开发与维护提供支持。
+
 ## 许可证
 
 版权所有 © 2026 Cedarflake Ame 贡献者。
