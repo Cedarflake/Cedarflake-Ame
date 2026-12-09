@@ -118,6 +118,13 @@ For more detail, see the [roadmap](docs/roadmap.md),
 [build and test commands](docs/acceptance/quality-gates.md), or the
 [architecture notes](docs/architecture/README.md).
 
+## Acknowledgements
+
+[![Codex for Open Source](https://img.shields.io/badge/OpenAI-Codex%20for%20Open%20Source-000000)](https://developers.openai.com/community/codex-for-oss)
+
+Thanks to OpenAI for supporting the development and maintenance of Ame through the
+[Codex for Open Source](https://developers.openai.com/community/codex-for-oss) program.
+
 ## License
 
 Copyright 2026 Cedarflake Ame contributors.
