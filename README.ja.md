@@ -83,8 +83,6 @@ flutter run -d windows
 
 ## 謝辞
 
-[![Codex for Open Source](https://img.shields.io/badge/OpenAI-Codex%20for%20Open%20Source-000000)](https://developers.openai.com/community/codex-for-oss)
-
 [Codex for Open Source](https://developers.openai.com/community/codex-for-oss) プログラムを通じて、Ame の開発と保守を支援してくださった OpenAI に感謝します。
 
 ## ライセンス
