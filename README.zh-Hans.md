@@ -83,8 +83,6 @@ flutter run -d windows
 
 ## 致谢
 
-[![Codex for Open Source](https://img.shields.io/badge/OpenAI-Codex%20for%20Open%20Source-000000)](https://developers.openai.com/community/codex-for-oss)
-
 感谢 OpenAI 通过 [Codex for Open Source](https://developers.openai.com/community/codex-for-oss) 计划为 Ame 的开发与维护提供支持。
 
 ## 许可证
