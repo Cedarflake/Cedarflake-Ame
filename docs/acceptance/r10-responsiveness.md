@@ -478,3 +478,21 @@ successful-result expectation from CI and a queued duplicate added to that same 
 navigation owner and viewport have 325 and 1,218 production lines; their existing suites have 270
 and 3,587 dedicated-test lines, with no inline tests. The same CI run's Clippy failure was an
 unnecessary cast of an already-`u64` layout bound; the cast was removed without changing the bound.
+
+## Concurrent gallery reads — 2026-12-14
+
+When the startup timeline was newer than the first page, its recovery and a synchronization
+refresh both requested the same page. With shared query admission, only the position-aware recovery
+reads while the refresh waits. The retained-window case kept offset 52,500. Clearing input before
+submission restored the interrupted timeline, and the old read's late failure left it intact.
+
+A controlled check covered 768 combinations of revision bursts, publication, completion and
+disposal. Repeated status messages at the same revision preserved manual retry and the 250 ms
+busy delay. A disposed search could no longer dismiss its successor's retry or resume polling.
+The Windows x64 Debug client passed 18 interactions with controlled catalog responses, including
+window reactivation, search replacement, workspace switching and notification retry. These
+measurements cover query coordination and exclude disk throughput and model accuracy.
+
+The viewport, refresh coordinator and search owner have 1,203, 121 and 374 production lines.
+The modified snapshot, time-prefetch, refresh, search and viewer-position suites have 401, 407,
+377, 446 and 2,144 dedicated test lines respectively. There are no inline tests.

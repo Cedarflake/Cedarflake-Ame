@@ -91,12 +91,21 @@ void main() {
       );
       addTearDown(controller.dispose);
       controller.seed(state);
-      final read = controller.reloadFirstCatalogPage(
-        projectionRead: controller.queryProjections.beginRead(),
+      controller.queryProjections.attach(
+        const FixedQueryProjection(
+          LibraryQueryAnchor(
+            requestedLocationId: "old-position",
+            fallbackGlobalItemIndex: 12,
+          ),
+        ),
       );
+      final read = controller.refreshFromSynchronization(
+        catalogRevision: BigInt.two,
+      );
+      expect(catalog.requests.single?.requestedLocationId, "old-position");
       controller.queryProjections.invalidatePosition();
       pending.complete(_querySnapshot(2));
-      expect(await read, isFalse);
+      expect(await read, LibraryQueryUpdateOutcome.superseded);
       expect(state.catalogRevision, BigInt.one);
     },
   );
@@ -155,7 +164,7 @@ void main() {
       );
       addTearDown(controller.dispose);
       controller.seed(state);
-      expect(await controller.reloadFirstCatalogPage(), isTrue);
+      expect(await controller.refreshCurrentQuery(), isTrue);
       expect(state.catalogRevision, BigInt.from(9));
       expect(state.timeline?.revision, BigInt.from(9));
       expect(catalog.separateReads, 0);
@@ -198,16 +207,16 @@ void main() {
     );
     addTearDown(controller.dispose);
     controller.seed(state);
-    expect(
-      await controller.reloadFirstCatalogPage(
-        anchor: const LibraryQueryAnchor(
+    controller.queryProjections.attach(
+      const FixedQueryProjection(
+        LibraryQueryAnchor(
           requestedLocationId: "kept",
           assetId: "asset",
           fallbackGlobalItemIndex: 724,
         ),
       ),
-      isTrue,
     );
+    expect(await controller.refreshCurrentQuery(), isTrue);
     expect(state.windowStartItemOffset, 1000);
     expect(state.queryAnchorResolution, same(resolution));
     expect(state.timeline?.totalItems, 2000);

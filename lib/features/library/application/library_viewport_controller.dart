@@ -112,11 +112,17 @@ class LibraryViewportController {
     final hadQueryTransition = _queryTransition.retire();
     _publicationGeneration += 1;
     _supersedeQueryWindowRequests();
-    if (!_cannotPublish && (_state.isRefreshingQuery || hadQueryTransition)) {
-      _state = _state.copyWith(
-        queryActivity: _state.isRefreshingQuery
+    if (_cannotPublish) return;
+    final current = _state;
+    final loadingInitialTimeline =
+        current.isLoadingTimeline && !current.isCommittedRemovalReloadPending;
+    if (current.isRefreshingQuery ||
+        hadQueryTransition ||
+        loadingInitialTimeline) {
+      _state = current.copyWith(
+        queryActivity: current.isRefreshingQuery
             ? const LibraryQueryIdle()
-            : _state.queryActivity,
+            : current.queryActivity,
         isLoadingTimeline: false,
       );
     }
@@ -296,18 +302,19 @@ class LibraryViewportController {
     final currentTransition = _queryTransition.currentFor(
       _publicationGeneration,
     );
-    if (!forceRefresh &&
-        normalized == _state.query &&
-        currentTransition == null) {
-      return LibraryQueryUpdateOutcome.applied;
-    }
-    if (!forceRefresh &&
-        normalized == _state.query &&
-        currentTransition != null) {
-      _supersedeQueryWindowRequests();
-      _publicationGeneration += 1;
-      _queryTransition.finish(currentTransition);
-      _state = currentTransition.baseState;
+    if (!forceRefresh && normalized == _state.query) {
+      if (currentTransition != null) {
+        _supersedeQueryWindowRequests();
+        _publicationGeneration += 1;
+        _queryTransition.finish(currentTransition);
+        _state = currentTransition.baseState.copyWith(isLoadingTimeline: false);
+      }
+      // Clearing an edit can return to the retained page after its initial
+      // timeline read was retired. Let the current page remain interactive.
+      if (_state.timeline == null &&
+          _state.timeNavigationErrorMessage == null) {
+        unawaited(loadInitialTimeline());
+      }
       return LibraryQueryUpdateOutcome.applied;
     }
     final hasVisibleRangeRequest =
@@ -1069,35 +1076,11 @@ class LibraryViewportController {
     return true;
   }
 
-  Future<bool> reloadFirstCatalogPage({
-    LibraryQueryAnchor? anchor,
-    LibraryQueryProjectionRead? projectionRead,
-  }) async {
-    final generation = _publicationGeneration;
-    final query = _state.query;
-    final result = await _querySnapshots.load(query: query, anchor: anchor);
-    final snapshot = result.snapshot;
-    final timeline = result.timeline;
-    if (!_canPublishGeneration(generation) ||
-        (projectionRead != null && !queryProjections.accepts(projectionRead))) {
-      return false;
-    }
-    _publishFirstCatalogPage(
-      generation: generation,
-      snapshot: snapshot,
-      query: query,
-      timeline: timeline,
-      organizationSummary: result.organizationSummary,
-      layoutManifest: result.layoutManifest,
-      isLoadingTimeline: false,
-    );
-    return true;
-  }
-
   Future<void> loadInitialTimeline() async {
     if (_cannotPublish ||
         _state.roots.isEmpty ||
         _state.timeline != null ||
+        _state.isLoadingTimeline ||
         !LibraryBrowseAdmission(_state).canBrowse) {
       return;
     }
@@ -1113,7 +1096,11 @@ class LibraryViewportController {
       }
       if (timeline.revision != _state.catalogRevision ||
           timeline.queryId != _state.queryId) {
-        await reloadFirstCatalogPage();
+        // Repair the stale startup snapshot through the same admission and
+        // visible-position checks as an expired page cursor.
+        await _queryRefresh.recoverCurrent(
+          () => _refreshCatalogProjection(generation),
+        );
         return;
       }
       _state = _state.copyWith(timeline: timeline, isLoadingTimeline: false);

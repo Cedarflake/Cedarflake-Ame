@@ -12,6 +12,60 @@ import "../support/fixed_query_projection.dart";
 import "../support/retained_scan_fixture.dart";
 
 void main() {
+  test(
+    "startup repairs a stale timeline before a passive refresh reads",
+    () async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      fixture.state = fixture.state.copyWith(timeline: null);
+      final startup = fixture.viewport.loadInitialTimeline();
+      await _drain();
+      expect(fixture.catalog.reads, hasLength(1));
+      final refresh = fixture.viewport.refreshFromSynchronization(
+        catalogRevision: BigInt.two,
+      );
+      await _drain();
+      expect(fixture.catalog.reads, hasLength(1));
+      expect(await refresh, LibraryQueryUpdateOutcome.busy);
+      fixture.catalog.completeQuery(0);
+      await startup;
+      expect(fixture.state.timeline?.revision, BigInt.two);
+      expect(fixture.state.catalogRevision, BigInt.two);
+      expect(fixture.state.windowStartItemOffset, 52500);
+      expect(fixture.state.isLoadingTimeline, isFalse);
+    },
+  );
+
+  test(
+    "clearing new input recovers the timeline after retiring startup",
+    () async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      fixture.state = fixture.state.copyWith(timeline: null);
+      final startup = fixture.viewport.loadInitialTimeline();
+      await _drain();
+      expect(fixture.catalog.reads, hasLength(1));
+      expect(fixture.state.isLoadingTimeline, isTrue);
+      fixture.viewport.supersedeExternalRequests();
+      expect(fixture.state.isLoadingTimeline, isFalse);
+
+      final user = fixture.viewport.updateQuery(_Fixture.query);
+      await _drain();
+      expect(fixture.catalog.reads, hasLength(2));
+      fixture.catalog.completeQuery(1);
+      expect(await user, isTrue);
+      fixture.catalog.finishQuery(0, fails: true);
+      await startup;
+      await _drain();
+      expect(fixture.state.catalogRevision, BigInt.two);
+      expect(fixture.state.timeline?.revision, BigInt.two);
+      expect(fixture.state.timeNavigationErrorMessage, isNull);
+      expect(fixture.state.isLoadingTimeline, isFalse);
+      expect(await fixture.viewport.updateQuery(_Fixture.query), isTrue);
+      expect(fixture.catalog.reads, hasLength(2));
+    },
+  );
+
   for (final lateFailure in [false, true]) {
     test(
       "date navigation retires the held synchronization transition ($lateFailure)",
@@ -239,6 +293,10 @@ class _Catalog extends RetainedScanCatalog {
       >[];
   int semanticReads = 0;
   Completer<LibraryTimeSnapshot>? pendingResolution;
+
+  @override
+  Future<LibraryTimeline> loadTimeline(LibraryGalleryQuery query) async =>
+      timeline(BigInt.two);
 
   LibraryTimeline timeline(BigInt revision) => LibraryTimeline(
     revision: revision,
