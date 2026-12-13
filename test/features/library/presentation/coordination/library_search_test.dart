@@ -222,6 +222,43 @@ void main() {
     );
   }
 
+  testWidgets("a disposed search cannot dismiss its successor's retry", (
+    tester,
+  ) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final notifications = container.read(
+      ameNotificationControllerProvider.notifier,
+    );
+    final publication = Completer<LibraryQueryUpdateOutcome>();
+    final fixture = _Fixture(
+      publication: publication.future,
+      onFailure: LibrarySearchNotifications(notifications).setFailure,
+    );
+    fixture.text.text = "fox";
+    final submission = fixture.search.submit();
+    await tester.pump();
+    fixture.service.requests.single.result.complete(_results("retiring"));
+    await tester.pump();
+    expect(fixture.query.semanticResults?.id, "retiring");
+    fixture.dispose();
+    LibrarySearchNotifications(
+      notifications,
+    ).setFailure(const LibrarySemanticFailure("semantic_model_unavailable"));
+    final current = container.read(ameNotificationControllerProvider).current!;
+
+    publication.complete(LibraryQueryUpdateOutcome.applied);
+    await submission;
+    expect(
+      container.read(ameNotificationControllerProvider).current?.id,
+      current.id,
+    );
+    expect(
+      notifications.admitAction(current)?.actionId,
+      LibrarySearchNotifications.retryAction,
+    );
+  });
+
   testWidgets("previous result polling retires when a new search starts", (
     tester,
   ) async {
@@ -318,14 +355,17 @@ LibrarySemanticResults _results(String id) => LibrarySemanticResults(
 );
 
 class _Fixture {
-  _Fixture({void Function(Object?)? onFailure}) {
+  _Fixture({
+    void Function(Object?)? onFailure,
+    Future<LibraryQueryUpdateOutcome>? publication,
+  }) {
     search = LibrarySearch(
       text: text,
       readQuery: () => query,
       publish: (value, {required preservePosition}) async {
         query = value;
         this.preservePosition = preservePosition;
-        return LibraryQueryUpdateOutcome.applied;
+        return publication ?? LibraryQueryUpdateOutcome.applied;
       },
       onFailure: (error) {
         errors.add(error);

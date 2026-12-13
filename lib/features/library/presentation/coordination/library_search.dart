@@ -66,6 +66,8 @@ class LibrarySearch extends ChangeNotifier {
     _ => null,
   };
 
+  bool _isCurrent(int generation) => !_disposed && generation == _generation;
+
   void _edited() {
     final value = text.value;
     final previous = _lastEditingValue;
@@ -136,13 +138,13 @@ class LibrarySearch extends ChangeNotifier {
       } else {
         final input = _input ?? LibrarySemanticDescription(text.text);
         final result = await _session!.search(scope, input);
-        if (_disposed || generation != _generation || result == null) {
+        if (!_isCurrent(generation) || result == null) {
           return LibraryQueryUpdateOutcome.superseded;
         }
         _input = input;
         query = scope.copyWith(searchText: "", semanticResults: result);
       }
-      if (_disposed || generation != _generation) {
+      if (!_isCurrent(generation)) {
         return LibraryQueryUpdateOutcome.superseded;
       }
       final retainsLiteralSearch =
@@ -151,9 +153,8 @@ class LibrarySearch extends ChangeNotifier {
         query,
         preservePosition: preservePosition || retainsLiteralSearch,
       );
-      if (generation == _generation &&
-          outcome == LibraryQueryUpdateOutcome.applied) {
-        onFailure(null);
+      if (!_isCurrent(generation)) return LibraryQueryUpdateOutcome.superseded;
+      if (outcome == LibraryQueryUpdateOutcome.applied) {
         _poll?.cancel();
         if (query.semanticResults != null) {
           _poll = Timer.periodic(
@@ -161,16 +162,16 @@ class LibrarySearch extends ChangeNotifier {
             (_) => unawaited(_pollIndex()),
           );
         }
+        onFailure(null);
       }
       return outcome;
     } on Object catch (failure) {
-      if (!_disposed && generation == _generation) {
-        error = failure;
-        onFailure(failure);
-      }
+      if (!_isCurrent(generation)) return LibraryQueryUpdateOutcome.superseded;
+      error = failure;
+      onFailure(failure);
       return LibraryQueryUpdateOutcome.failed;
     } finally {
-      if (!_disposed && generation == _generation) {
+      if (_isCurrent(generation)) {
         loading = false;
         notifyListeners();
       }
@@ -183,11 +184,9 @@ class LibrarySearch extends ChangeNotifier {
     final generation = _generation;
     try {
       final status = await _session.service.indexStatus();
+      if (!_isCurrent(generation) || status == null) return;
       final results = readQuery().semanticResults;
-      if (!_disposed &&
-          generation == _generation &&
-          results != null &&
-          status != null) {
+      if (results != null) {
         final catalogRevision = status.catalogRevision;
         final changed =
             status.featureGeneration > results.featureGeneration ||
@@ -204,7 +203,7 @@ class LibrarySearch extends ChangeNotifier {
         }
       }
     } on Object catch (failure) {
-      if (!_disposed && generation == _generation && error == null) {
+      if (_isCurrent(generation) && error == null) {
         error = failure;
         onFailure(failure);
         notifyListeners();
@@ -307,12 +306,12 @@ class LibrarySearch extends ChangeNotifier {
         preservePosition: readQuery().semanticResults == null,
       );
     } on Object catch (failure) {
-      if (!_disposed && generation == _generation) {
+      if (_isCurrent(generation)) {
         error = failure;
         onFailure(failure);
       }
     } finally {
-      if (!_disposed && generation == _generation) notifyListeners();
+      if (_isCurrent(generation)) notifyListeners();
     }
   }
 
@@ -340,16 +339,16 @@ class LibrarySearch extends ChangeNotifier {
       if (recoverIndex) {
         await _session?.service.retryIndex();
       }
-      if (_disposed || generation != _generation) return;
+      if (!_isCurrent(generation)) return;
       await _search(_effectiveScope(), preservePosition: true);
     } on Object catch (failure) {
-      if (!_disposed && generation == _generation) {
+      if (_isCurrent(generation)) {
         error = failure;
         onFailure(failure);
         notifyListeners();
       }
     } finally {
-      if (!_disposed && generation == _generation) {
+      if (_isCurrent(generation)) {
         loading = false;
         notifyListeners();
       }

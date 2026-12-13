@@ -22,17 +22,20 @@ class LibrarySynchronizationRefresh {
   bool _isDisposed = false;
 
   void queueRevision(BigInt revision) {
+    final pending = _pendingRevision;
     if (_isDisposed ||
+        (pending != null && revision <= pending) ||
         revision <= (_readState().catalogRevision ?? BigInt.zero)) {
       return;
     }
-    _retainPendingRevision(revision);
+    _pendingRevision = revision;
     _schedule();
   }
 
   void publicationChanged() {
     final pending = _pendingRevision;
-    if (pending != null &&
+    if (!_isDisposed &&
+        pending != null &&
         (_readState().catalogRevision ?? BigInt.zero) >= pending) {
       _schedule();
     }
@@ -49,13 +52,6 @@ class LibrarySynchronizationRefresh {
     _retryTimer?.cancel();
   }
 
-  void _retainPendingRevision(BigInt revision) {
-    final pending = _pendingRevision;
-    if (pending == null || revision > pending) {
-      _pendingRevision = revision;
-    }
-  }
-
   void _schedule() {
     if (_isApplying || _isDisposed) {
       return;
@@ -64,13 +60,13 @@ class LibrarySynchronizationRefresh {
     _retryTimer = Timer(Duration.zero, () => unawaited(_drain()));
   }
 
-  bool _consumePublishedPendingRevision() {
+  bool _consumePublishedRevision(BigInt target) {
+    final published = _readState().catalogRevision ?? BigInt.zero;
+    if (published < target) return false;
     final pending = _pendingRevision;
-    if (pending == null ||
-        (_readState().catalogRevision ?? BigInt.zero) < pending) {
-      return false;
+    if (pending != null && pending <= published) {
+      _pendingRevision = null;
     }
-    _pendingRevision = null;
     _setFailure(false);
     return true;
   }
@@ -79,19 +75,17 @@ class LibrarySynchronizationRefresh {
     if (_isApplying || _isDisposed) {
       return;
     }
-    if (_consumePublishedPendingRevision()) {
-      return;
-    }
     final target = _pendingRevision;
-    if (target == null) {
+    if (target == null || _consumePublishedRevision(target)) {
       return;
     }
     if (!LibraryBrowseAdmission(_readState()).canReadPage) {
       _retryTimer = Timer(const Duration(milliseconds: 250), _schedule);
       return;
     }
+    // Status changes can repeat the same revision while its read is in flight.
+    // Keep that target pending until publication, including across explicit retry.
     _isApplying = true;
-    _pendingRevision = null;
     late final LibraryQueryUpdateOutcome outcome;
     try {
       outcome = await _refresh(target);
@@ -101,35 +95,19 @@ class LibrarySynchronizationRefresh {
     if (_isDisposed) {
       return;
     }
-    final revisionQueuedDuringAttempt = _pendingRevision;
-    _retainPendingRevision(target);
-    if (_consumePublishedPendingRevision()) {
-      return;
-    }
+    final targetPublished = _consumePublishedRevision(target);
+    final pending = _pendingRevision;
+    if (pending == null) return;
     switch (outcome) {
-      case LibraryQueryUpdateOutcome.applied:
-        _setFailure(false);
-        break;
       case LibraryQueryUpdateOutcome.busy:
       case LibraryQueryUpdateOutcome.superseded:
         _retryTimer = Timer(const Duration(milliseconds: 250), _schedule);
         return;
+      case LibraryQueryUpdateOutcome.applied:
       case LibraryQueryUpdateOutcome.failed:
-        _setFailure(true);
-        if (revisionQueuedDuringAttempt != null) {
-          _schedule();
-        }
-        return;
-    }
-    if ((_readState().catalogRevision ?? BigInt.zero) < target) {
-      _setFailure(true);
-      if (revisionQueuedDuringAttempt != null) {
-        _schedule();
-      }
-      return;
-    }
-    if (_pendingRevision != null) {
-      _schedule();
+        // An applied read still has to expose the requested catalog revision.
+        if (!targetPublished) _setFailure(true);
+        if (pending > target) _schedule();
     }
   }
 

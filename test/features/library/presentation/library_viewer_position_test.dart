@@ -210,6 +210,14 @@ void main() {
         findsOneWidget,
       );
 
+      synchronization.publish(
+        LibrarySynchronizationSnapshot(
+          isRunning: true,
+          catalogRevision: BigInt.two,
+          appliedMutationCount: 0,
+          roots: const {},
+        ),
+      );
       await tester.pump(const Duration(seconds: 3));
       expect(catalog.loadCount, 1);
 

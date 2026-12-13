@@ -163,17 +163,45 @@ void main() {
     expect(fixture.failures, [true, false]);
   });
 
-  testWidgets("failure waits for retry and reports only feedback changes", (
+  testWidgets("a covered failure stays silent while newer changes refresh", (
     tester,
   ) async {
     final fixture = _RefreshFixture();
     addTearDown(fixture.refresh.dispose);
     fixture.refresh.queueRevision(BigInt.two);
     await tester.pump(Duration.zero);
+    fixture.refresh.queueRevision(BigInt.from(4));
+    fixture.state = fixture.state.copyWith(catalogRevision: BigInt.from(3));
+    fixture.refresh.publicationChanged();
+    fixture.complete(0, LibraryQueryUpdateOutcome.failed);
+    await tester.pump(Duration.zero);
+    await tester.pump(Duration.zero);
+
+    expect(fixture.revisions, [BigInt.two, BigInt.from(4)]);
+    expect(fixture.failures, isEmpty);
+    fixture.complete(
+      1,
+      LibraryQueryUpdateOutcome.applied,
+      publishedRevision: 4,
+    );
+    await tester.pump(Duration.zero);
+    expect(fixture.failures, isEmpty);
+  });
+
+  testWidgets("failure waits for retry and reports only feedback changes", (
+    tester,
+  ) async {
+    final fixture = _RefreshFixture();
+    addTearDown(fixture.refresh.dispose);
+    final target = BigInt.from(3);
+    fixture.refresh.queueRevision(target);
+    await tester.pump(Duration.zero);
+    fixture.refresh.queueRevision(target);
+    fixture.refresh.queueRevision(BigInt.two);
     fixture.complete(0, LibraryQueryUpdateOutcome.failed);
     await tester.pump(Duration.zero);
     await tester.pump(const Duration(seconds: 3));
-    expect(fixture.revisions, hasLength(1));
+    expect(fixture.revisions, [target]);
     fixture.refresh.retry();
     await tester.pump(Duration.zero);
     fixture.complete(1, LibraryQueryUpdateOutcome.failed);
@@ -185,7 +213,7 @@ void main() {
     fixture.complete(
       2,
       LibraryQueryUpdateOutcome.applied,
-      publishedRevision: 2,
+      publishedRevision: 3,
     );
     await tester.pump(Duration.zero);
     expect(fixture.failures, [true, false]);
@@ -204,16 +232,28 @@ void main() {
       await tester.pump(Duration.zero);
       fixture.complete(0, outcome);
       await tester.pump(Duration.zero);
+      fixture.refresh.queueRevision(BigInt.two);
       await tester.pump(const Duration(milliseconds: 249));
       expect(fixture.revisions, hasLength(1));
       await tester.pump(const Duration(milliseconds: 1));
       await tester.pump(Duration.zero);
       expect(fixture.revisions, [BigInt.two, BigInt.two]);
       expect(fixture.failures, isEmpty);
+
+      final newer = BigInt.from(3);
+      fixture.refresh.queueRevision(newer);
+      fixture.complete(1, outcome, publishedRevision: 2);
+      await tester.pump(Duration.zero);
+      await tester.pump(const Duration(milliseconds: 249));
+      expect(fixture.revisions, hasLength(2));
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pump(Duration.zero);
+      expect(fixture.revisions, [BigInt.two, BigInt.two, newer]);
+      expect(fixture.failures, isEmpty);
       fixture.complete(
-        1,
+        2,
         LibraryQueryUpdateOutcome.applied,
-        publishedRevision: 2,
+        publishedRevision: 3,
       );
       await tester.pump(Duration.zero);
     });
@@ -286,6 +326,7 @@ void main() {
       }
       fixture.refresh.dispose();
       fixture.isRetired = true;
+      fixture.refresh.publicationChanged();
       fixture.refresh.retry();
       fixture.refresh.queueRevision(BigInt.from(4));
       if (inFlight) {
