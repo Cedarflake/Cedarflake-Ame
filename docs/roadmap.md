@@ -45,27 +45,8 @@ candidate gates and downloaded packages passed their owning checks. The
 
 ## Current execution queue
 
-### Nightly maintenance
-
-Start with concurrent queries, background refresh and cancellation, then check sustained use and
-catalog consistency. For subsequent sessions, review recent changes, crashes and the latest CI
-results before selecting one focus. Data loss, corruption or a reproducible crash takes priority.
-
-| Session | Focus | What to verify |
-| --- | --- | --- |
-| Monday | File safety | Confirmed scope, cross-volume moves, conflicts and recovery receipts |
-| Tuesday | Catalog and recovery | External changes, offline folders, low disk space and interrupted writes |
-| Wednesday | Async lifetimes | Rapid navigation, late results, shared reads, cancellation and disposal |
-| Thursday | Sustained use | Memory, GPU memory, handles, cache growth and worker retirement |
-| Friday | Responsiveness | Cold startup, scan throughput, warm navigation, first previews and frame timing |
-| Saturday | Discovery quality | Classification stability, text recall and image ranking on held-out examples |
-| Sunday | Maintainability | Overlapping responsibilities, unused code, dependencies and regression value |
-| Before release | Distribution | Installation, upgrade, data compatibility, uninstall and package identity |
-
-Reproduce each finding, fix the owning behavior and check the original sequence plus adjacent
-workflows. Reuse [existing checks](acceptance/quality/gate-selection.md) and follow the
-[verification workflow](acceptance/quality/verification-workflow.md). Keep disposable experiments
-outside Git and retain regression cases that protect distinct behavior.
+<a id="nightly-maintenance"></a>
+Ongoing stability and performance work follows the [nightly maintenance plan](plans/nightly-maintenance.md).
 
 ### Microsoft Store distribution
 
