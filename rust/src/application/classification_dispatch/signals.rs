@@ -153,6 +153,14 @@ impl<C: ClassificationDispatchClock> ClassificationDispatchSignals<C> {
     }
 
     #[cfg(all(windows, feature = "classification-worker"))]
+    pub(crate) fn observe_background(
+        &self,
+    ) -> Result<Option<(u64, ClassificationForegroundState)>, ScanError> {
+        let state = self.shared.state.lock().map_err(|_| unavailable())?;
+        Ok((!state.closed).then_some((state.notification, state.foreground)))
+    }
+
+    #[cfg(all(windows, feature = "classification-worker"))]
     pub(crate) fn is_closed(&self) -> Result<bool, ScanError> {
         Ok(self.shared.state.lock().map_err(|_| unavailable())?.closed)
     }

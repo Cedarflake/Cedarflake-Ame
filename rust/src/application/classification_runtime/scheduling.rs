@@ -25,11 +25,13 @@ pub(super) fn run(
     let mut semantic = super::semantic::SemanticExecution::default();
     let mut index = super::indexing::SemanticIndexPass::default();
     let outcome = (|| loop {
-        let observed = signals.notification()?;
-        if signals.is_closed()? || runtime.control.search.changing_device()? {
+        let Some((observed, foreground)) = signals.observe_background()? else {
+            return Ok(None);
+        };
+        if runtime.control.search.changing_device()? {
             return Ok(None);
         }
-        if let Some(delay) = scheduler.background_delay()? {
+        if let Some(delay) = scheduler.background_delay(foreground)? {
             runtime.dispatcher.resources().1.retire_if_idle()?;
             signals.wait(observed, Some(delay))?;
             continue;

@@ -175,6 +175,53 @@ fn concurrent_search_preserves_image_work_and_pressure_switches_to_serial() {
 }
 
 #[test]
+fn system_interruptions_end_text_reuse_without_retiring_an_active_search() {
+    let calls = Arc::new(Calls::default());
+    let pressure = Arc::new(AtomicBool::new(false));
+    let scheduler = AnalysisScheduler::new(
+        Factory(calls.clone()),
+        Box::new(Capacity(pressure.clone())),
+        false,
+    );
+    let background = scheduler.client(Priority::Background);
+    let mut search = scheduler.client(Priority::Foreground);
+    let cancelled = AtomicBool::new(false);
+    let text = ClassificationEncoderKind::Text;
+    for (round, signal) in [
+        ClassificationForegroundState {
+            suspended: true,
+            ..Default::default()
+        },
+        ClassificationForegroundState {
+            memory_pressure: true,
+            ..Default::default()
+        },
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let session = scheduler.foreground(text).unwrap();
+        search.encode_description("first", &cancelled).unwrap();
+        drop(session);
+        scheduler.background_delay(Default::default()).unwrap();
+        background.retire().unwrap();
+        let session = scheduler.foreground(text).unwrap();
+        search.encode_description("second", &cancelled).unwrap();
+        assert_eq!(calls.starts[index(text)].load(Ordering::Acquire), round + 1);
+
+        pressure.store(signal.memory_pressure, Ordering::Release);
+        scheduler.background_delay(signal).unwrap();
+        background.retire().unwrap();
+        assert_eq!(calls.live[index(text)].load(Ordering::Acquire), 1);
+        drop(session);
+
+        assert_eq!(scheduler.background_delay(signal).unwrap(), None);
+        background.retire().unwrap();
+        assert_eq!(calls.live[index(text)].load(Ordering::Acquire), 0);
+    }
+}
+
+#[test]
 fn serial_replacement_waits_for_confirmed_retirement() {
     let calls = Arc::new(Calls::default());
     let scheduler = AnalysisScheduler::new(

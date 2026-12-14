@@ -10,6 +10,7 @@ use crate::ports::classification_encoder::{
 };
 use crate::ports::image_feature_encoding::ImageFeatureEncoding;
 
+use super::classification_dispatch::ClassificationForegroundState;
 use super::classification_residency::{ClassificationEncoderResidency, MonotonicResidencyClock};
 
 mod admission;
@@ -75,8 +76,11 @@ impl<F: ClassificationEncoderFactory> AnalysisScheduler<F> {
         self.admission.foreground(kind)
     }
 
-    pub(crate) fn background_delay(&self) -> Result<Option<Duration>, ScanError> {
-        self.admission.background_delay()
+    pub(crate) fn background_delay(
+        &self,
+        foreground: ClassificationForegroundState,
+    ) -> Result<Option<Duration>, ScanError> {
+        self.admission.background_delay(foreground)
     }
 
     pub(crate) fn retire(&self) -> Result<(), ScanError> {

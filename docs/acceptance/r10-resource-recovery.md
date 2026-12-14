@@ -605,3 +605,20 @@ file callbacks and VFS registration contain 122, 40, 123, 350 and 150 lines resp
 page budgeting, association and restore writing contain 245, 217, 88 and 104 lines. These production
 owners have no inline test cases. Dedicated spill, restoration and staging fixtures contain 356,
 362 and 709 lines; the reused connection fixtures contain 267, 351 and 132 lines.
+
+## Model retirement after search — 2026-12-15
+
+In the Windows x64 Debug client, two uncached descriptions reused one text process. With three
+isolated files and CPU inference, the process retained 365–368 MiB of private memory after the
+second search. At `1a825af2` it survived both two-second release checks. Ending idle reuse on
+system interruption gave the following times from signal dispatch to observed worker exit.
+
+| Signal | Before | After |
+| --- | ---: | ---: |
+| Suspend sent to the test window | 16,165 ms | 166 ms |
+| Flutter memory-pressure callback | 14,899 ms | 26 ms |
+
+The client resumed between cases and searched all three indexed locations again. No worker
+remained on close and source bytes were unchanged. The focused scheduler regression preserves an
+active search across both signals and releases its encoder when that search finishes. All 30
+selected scheduling, dispatch, residency, runtime and capacity checks passed.

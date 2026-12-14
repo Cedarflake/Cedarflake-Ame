@@ -9,7 +9,7 @@ use crate::domain::analysis_capacity::{
 use crate::ports::analysis_capacity::AnalysisCapacityProvider;
 use crate::ports::classification_encoder::ClassificationEncoderKind;
 
-use super::{Priority, unavailable};
+use super::{ClassificationForegroundState, Priority, unavailable};
 
 const SAMPLE_INTERVAL: Duration = Duration::from_secs(2);
 const CANCELLATION_INTERVAL: Duration = Duration::from_millis(25);
@@ -126,8 +126,16 @@ impl Admission {
         }
     }
 
-    pub fn background_delay(&self) -> Result<Option<Duration>, ScanError> {
+    pub fn background_delay(
+        &self,
+        foreground: ClassificationForegroundState,
+    ) -> Result<Option<Duration>, ScanError> {
         let mut state = self.state.lock().map_err(|_| unavailable())?;
+        // End the idle reuse window before either concurrency mode can defer retirement.
+        // Active requests keep their leases and wake dispatch again when they finish.
+        if foreground.suspended || foreground.memory_pressure {
+            state.warm_until = Instant::now();
+        }
         if self.mode(&mut state) == AnalysisConcurrency::Parallel {
             return Ok(None);
         }
@@ -137,6 +145,7 @@ impl Admission {
         Ok(state
             .warm_until
             .checked_duration_since(Instant::now())
+            .filter(|delay| !delay.is_zero())
             .map(|delay| delay.min(SAMPLE_INTERVAL)))
     }
 
