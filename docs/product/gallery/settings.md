@@ -44,7 +44,7 @@ Initial settings are limited to behavior that is understandable and connected en
   默认加入的相册           未设置 / 用户创建的相册
 
 智能相册
-  GPU 加速                开（默认） / 关
+  分析设备                自动选择（默认） / 可用显卡 / CPU
 
 整理记录（R4 接通后）
   导出整理记录             导出
@@ -144,9 +144,11 @@ from the reference application are not copied unless Ame later owns those capabi
 Only functional settings appear in the production page. R2a fixtures may demonstrate this confirmed
 page, but unavailable rows remain absent from the production shell until connected.
 
-`GPU 加速` applies to automatic smart-album image analysis. It defaults to on, prefers a supported
-local GPU and persists across restarts; turning it off selects CPU. Device switching retires the
-previous analysis process before replacing it, while the row retains its position and disables the
-switch during the change. The description names the selected device when available and does not
-claim that an idle worker is currently computing. Existing categories and legacy classification
-decisions remain stored; no manual classification controls are restored.
+`分析设备` selects how Ame encodes images for smart albums, semantic indexing and image search.
+Automatic selection tries eligible GPUs in order, then CPU. Selecting a GPU limits acceleration to
+that device. If it becomes unavailable, Ame uses CPU and retains the preference. CPU is always
+selectable. Text encoding runs on CPU.
+
+The menu shows the saved choice and the description identifies the device selected for execution.
+Switching retires the previous analysis process before starting its replacement. The row stays in
+place and the menu is disabled while saving. Category definitions and user decisions are preserved.

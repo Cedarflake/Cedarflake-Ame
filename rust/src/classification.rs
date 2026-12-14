@@ -81,6 +81,7 @@ pub use crate::domain::classification::{
     ScreeningIdentity, ScreeningPolicy, ScreeningProfile, ScreeningThresholds, Taxonomy,
     TextFeature,
 };
+pub use crate::domain::classification_acceleration::DevicePreference;
 pub use crate::domain::classification_catalog::{
     ClassificationCatalogState, ClassificationWriteReceipt, PreparedClassificationSelection,
 };

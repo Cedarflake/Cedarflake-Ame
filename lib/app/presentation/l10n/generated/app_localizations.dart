@@ -5151,23 +5151,41 @@ abstract class AppLocalizations {
   /// **'未设置时，会在加入前询问'**
   String get defaultAlbumHelp;
 
-  /// No description provided for @gpuSettingFailed.
+  /// No description provided for @analysisDeviceFailed.
   ///
   /// In zh, this message translates to:
-  /// **'GPU 加速设置未能完成'**
-  String get gpuSettingFailed;
+  /// **'未能切换分析设备'**
+  String get analysisDeviceFailed;
 
-  /// No description provided for @gpuSettingRetry.
+  /// No description provided for @analysisDeviceRetry.
   ///
   /// In zh, this message translates to:
-  /// **'请重试；如果仍无法分析图片，可以关闭 GPU 加速。'**
-  String get gpuSettingRetry;
+  /// **'请重新选择设备。如果仍无法分析图片，可以试试 CPU。'**
+  String get analysisDeviceRetry;
 
-  /// No description provided for @gpuAcceleration.
+  /// No description provided for @analysisDevice.
   ///
   /// In zh, this message translates to:
-  /// **'GPU 加速'**
-  String get gpuAcceleration;
+  /// **'分析设备'**
+  String get analysisDevice;
+
+  /// No description provided for @analysisDeviceAutomatic.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动'**
+  String get analysisDeviceAutomatic;
+
+  /// No description provided for @analysisDeviceCpu.
+  ///
+  /// In zh, this message translates to:
+  /// **'CPU'**
+  String get analysisDeviceCpu;
+
+  /// No description provided for @analysisGpuUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'首选显卡不可用'**
+  String get analysisGpuUnavailable;
 
   /// No description provided for @loadingSettings.
   ///
@@ -5190,20 +5208,26 @@ abstract class AppLocalizations {
   /// No description provided for @smartAlbumsCpu.
   ///
   /// In zh, this message translates to:
-  /// **'智能相册当前使用 CPU 分析图片'**
+  /// **'使用 CPU 分析图片'**
   String get smartAlbumsCpu;
 
   /// No description provided for @smartAlbumsDevice.
   ///
   /// In zh, this message translates to:
-  /// **'智能相册当前图片分析设备：{name}'**
+  /// **'当前分析设备为 {name}'**
   String smartAlbumsDevice(String name);
 
   /// No description provided for @smartAlbumsPreferGpu.
   ///
   /// In zh, this message translates to:
-  /// **'智能相册优先使用可用显卡分析图片'**
+  /// **'优先使用显卡，没有可用显卡时使用 CPU'**
   String get smartAlbumsPreferGpu;
+
+  /// No description provided for @smartAlbumsSelectedGpu.
+  ///
+  /// In zh, this message translates to:
+  /// **'所选显卡不可用时使用 CPU'**
+  String get smartAlbumsSelectedGpu;
 
   /// No description provided for @restoreOrganizationRecords.
   ///

@@ -26,7 +26,7 @@ pub(super) fn run(
     let mut index = super::indexing::SemanticIndexPass::default();
     let outcome = (|| loop {
         let observed = signals.notification()?;
-        if signals.is_closed()? {
+        if signals.is_closed()? || runtime.control.search.changing_device()? {
             return Ok(None);
         }
         if let Some(delay) = scheduler.background_delay()? {
@@ -63,11 +63,26 @@ pub(super) fn run(
         }
     })();
     drop(maintenance);
+    if outcome.as_ref().is_err_and(super::device::gpu_failed) {
+        runtime.control.search.suspend_for_device_change(None)?;
+    }
     let search_stopped = search.stop();
     let models_stopped = scheduler.retire();
     let verification_finished = semantic.finish(runtime.dispatcher.resources().0);
     search_stopped?;
     models_stopped?;
     verification_finished?;
+    // A search can lose its GPU while the dispatcher is preparing category maintenance.
+    // Only the joined worker can tell us whether an uncommitted plan must be recomputed.
+    if runtime.control.search.changing_device()? {
+        if signals.is_closed()? {
+            return Ok(None);
+        }
+        outcome?;
+        return Err(ScanError::new(
+            crate::domain::classification_acceleration::GPU_UNAVAILABLE,
+            "The selected GPU failed during image search",
+        ));
+    }
     outcome
 }

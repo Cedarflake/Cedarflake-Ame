@@ -2987,14 +2987,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get defaultAlbumHelp => '設定していない場合は、写真を追加するときにアルバムを選びます。';
 
   @override
-  String get gpuSettingFailed => 'GPU アクセラレーションの設定を変更できませんでした';
+  String get analysisDeviceFailed => '解析デバイスを切り替えられませんでした';
 
   @override
-  String get gpuSettingRetry =>
-      'もう一度お試しください。写真の解析に引き続き失敗する場合は、GPU アクセラレーションをオフにしてください。';
+  String get analysisDeviceRetry =>
+      'デバイスを選び直してください。写真の解析が引き続き失敗する場合は、CPU をお試しください。';
 
   @override
-  String get gpuAcceleration => 'GPU アクセラレーション';
+  String get analysisDevice => '解析デバイス';
+
+  @override
+  String get analysisDeviceAutomatic => '自動';
+
+  @override
+  String get analysisDeviceCpu => 'CPU';
+
+  @override
+  String get analysisGpuUnavailable => '選択した GPU は使用不可';
 
   @override
   String get loadingSettings => '設定を読み込み中';
@@ -3006,15 +3015,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get switchingAnalysisDevice => '解析に使うデバイスを切り替えています';
 
   @override
-  String get smartAlbumsCpu => 'スマートアルバムは CPU で写真を解析しています';
+  String get smartAlbumsCpu => '写真の解析に CPU を使用します';
 
   @override
   String smartAlbumsDevice(String name) {
-    return 'スマートアルバムは $name で写真を解析しています';
+    return '現在の解析デバイスは $name です';
   }
 
   @override
-  String get smartAlbumsPreferGpu => 'スマートアルバムは利用可能な GPU で写真を解析します';
+  String get smartAlbumsPreferGpu => 'GPU を優先し、利用できない場合は CPU を使用します';
+
+  @override
+  String get smartAlbumsSelectedGpu => '選択した GPU が利用できない場合は CPU を使用します';
 
   @override
   String get restoreOrganizationRecords => '整理記録を復元';

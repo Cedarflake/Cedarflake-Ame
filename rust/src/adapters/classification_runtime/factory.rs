@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use crate::domain::ScanError;
 use crate::domain::classification::{ImageFeature, ModelCompatibility, TextFeature};
 use crate::domain::classification_acceleration::{
-    ClassificationComputeDevice, ClassificationDeviceStatus,
+    ClassificationComputeDevice, ClassificationDeviceStatus, ClassificationGpu, DevicePreference,
 };
 use crate::ports::classification_acceleration::ClassificationDeviceObserver;
 use crate::ports::classification_encoder::{
@@ -44,21 +44,36 @@ impl LocalClassificationEncoderFactory {
             })
     }
 
-    pub fn with_gpu_preference(mut self, enabled: bool) -> Self {
+    pub(crate) fn available_gpus(runtime: &std::path::Path) -> Vec<ClassificationGpu> {
+        gpu_candidates(runtime)
+            .into_iter()
+            .map(|gpu| ClassificationGpu {
+                id: gpu.id,
+                name: gpu.name,
+            })
+            .collect()
+    }
+
+    pub(crate) fn select_device(
+        mut self,
+        preference: &DevicePreference,
+        excluded: &[String],
+    ) -> (Self, Option<String>) {
         self.backend = EncoderBackend::Cpu;
         self.device_name = None;
-        let runtime = self
-            .runtime_directory
-            .with_file_name("classification-accelerator");
-        if enabled
-            && runtime.join(binaries::native().gpu.name).is_file()
-            && runtime.join(binaries::native().directml.name).is_file()
-            && let Some(device) = super::device::preferred_gpu()
-        {
-            self.backend = EncoderBackend::DirectMl {
-                device_id: device.index,
-            };
-            self.device_name = Some(device.name);
+        let mut selected = None;
+        if *preference != DevicePreference::Cpu && excluded.len() < 32 {
+            let candidates = gpu_candidates(&self.runtime_directory);
+            if let Some(device) = candidates
+                .into_iter()
+                .find(|gpu| preference.accepts(&gpu.id, excluded))
+            {
+                self.backend = EncoderBackend::DirectMl {
+                    device_id: device.index,
+                };
+                self.device_name = Some(device.name);
+                selected = Some(device.id);
+            }
         }
         if let Some(observer) = &self.observer {
             observer.device_changed(ClassificationDeviceStatus {
@@ -66,7 +81,7 @@ impl LocalClassificationEncoderFactory {
                 active: false,
             });
         }
-        self
+        (self, selected)
     }
 
     fn device(&self) -> ClassificationComputeDevice {
@@ -77,6 +92,18 @@ impl LocalClassificationEncoderFactory {
             },
         }
     }
+}
+
+fn gpu_candidates(runtime: &std::path::Path) -> Vec<super::device::GpuDevice> {
+    let directory = runtime.with_file_name("classification-accelerator");
+    let runtime = binaries::native();
+    if [&runtime.gpu, &runtime.gpu_provider, &runtime.directml]
+        .iter()
+        .any(|artifact| !directory.join(artifact.name).is_file())
+    {
+        return Vec::new();
+    }
+    super::device::candidates()
 }
 
 impl ClassificationEncoderFactory for LocalClassificationEncoderFactory {
@@ -111,7 +138,11 @@ impl ClassificationEncoderFactory for LocalClassificationEncoderFactory {
             } else {
                 None
             },
-            device: self.device(),
+            device: if kind == ClassificationEncoderKind::Image {
+                self.device()
+            } else {
+                ClassificationComputeDevice::Cpu
+            },
         })
     }
 }
@@ -137,7 +168,7 @@ impl ClassificationEncoder for LocalClassificationEncoder {
             .as_mut()
             .expect("the process is owned before initialization")
             .initialize(configuration, cancelled)
-            .map_err(runtime_error)?;
+            .map_err(|error| encoder_error(&self.device, cancelled, error))?;
         if let Some(observer) = &self.observer {
             observer.device_changed(ClassificationDeviceStatus {
                 device: self.device.clone(),
@@ -156,7 +187,7 @@ impl ClassificationEncoder for LocalClassificationEncoder {
             .as_mut()
             .ok_or_else(|| runtime_error(RuntimeError::RuntimeUnavailable))?
             .encode_prepared_image(pixels, cancelled)
-            .map_err(runtime_error)
+            .map_err(|error| encoder_error(&self.device, cancelled, error))
     }
 
     fn encode_description(
@@ -189,6 +220,33 @@ impl ClassificationEncoder for LocalClassificationEncoder {
     }
 }
 
+fn encoder_error(
+    device: &ClassificationComputeDevice,
+    cancelled: &AtomicBool,
+    error: RuntimeError,
+) -> ScanError {
+    let lost_worker = matches!(&error, RuntimeError::Io(io) if matches!(
+        io.kind(), std::io::ErrorKind::BrokenPipe | std::io::ErrorKind::UnexpectedEof
+    ));
+    let execution_failed = matches!(
+        error,
+        RuntimeError::RuntimeUnavailable
+            | RuntimeError::Inference
+            | RuntimeError::TimedOut
+            | RuntimeError::Exited
+    );
+    if matches!(device, ClassificationComputeDevice::Gpu { .. })
+        && !cancelled.load(Ordering::Acquire)
+        && (execution_failed || lost_worker)
+    {
+        return ScanError::new(
+            crate::domain::classification_acceleration::GPU_UNAVAILABLE,
+            error.to_string(),
+        );
+    }
+    runtime_error(error)
+}
+
 pub(super) fn runtime_error(error: RuntimeError) -> ScanError {
     let code = match error {
         RuntimeError::Cancelled => "classification_cancelled",
@@ -202,4 +260,66 @@ pub(super) fn runtime_error(error: RuntimeError) -> ScanError {
         RuntimeError::Inference | RuntimeError::Protocol => "classification_worker_failed",
     };
     ScanError::new(code, error.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::classification_acceleration::GPU_UNAVAILABLE;
+
+    #[test]
+    fn failure_is_scoped_to_gpu_execution_and_respects_cancellation() {
+        let gpu = ClassificationComputeDevice::Gpu {
+            name: "adapter".into(),
+        };
+        let cpu = ClassificationComputeDevice::Cpu;
+        let cancelled = AtomicBool::new(false);
+        for error in [
+            RuntimeError::RuntimeUnavailable,
+            RuntimeError::Inference,
+            RuntimeError::TimedOut,
+            RuntimeError::Exited,
+            RuntimeError::Io(std::io::ErrorKind::BrokenPipe.into()),
+        ] {
+            assert_eq!(encoder_error(&gpu, &cancelled, error).code, GPU_UNAVAILABLE);
+        }
+        assert_eq!(
+            encoder_error(&cpu, &cancelled, RuntimeError::Inference).code,
+            "classification_worker_failed"
+        );
+        assert_eq!(
+            encoder_error(&gpu, &cancelled, RuntimeError::ArtifactMismatch).code,
+            "classification_artifact_rejected"
+        );
+        cancelled.store(true, Ordering::Release);
+        assert_ne!(
+            encoder_error(&gpu, &cancelled, RuntimeError::Exited).code,
+            GPU_UNAVAILABLE
+        );
+    }
+
+    #[test]
+    fn automatic_exhausts_candidates_and_manual_selection_never_uses_a_different_gpu() {
+        let select = |preference: DevicePreference, excluded: &[String]| {
+            ["discrete", "integrated"]
+                .into_iter()
+                .find(|id| preference.accepts(id, excluded))
+        };
+        let failed = ["discrete".to_string(), "integrated".to_string()];
+        assert_eq!(
+            select(DevicePreference::Automatic, &failed[..1]),
+            Some("integrated")
+        );
+        assert_eq!(select(DevicePreference::Automatic, &failed), None);
+        assert_eq!(
+            select(DevicePreference::Gpu("integrated".into()), &[]),
+            Some("integrated")
+        );
+        assert_eq!(
+            select(DevicePreference::Gpu("discrete".into()), &failed[..1]),
+            None
+        );
+        assert_eq!(select(DevicePreference::Gpu("missing".into()), &[]), None);
+        assert_eq!(select(DevicePreference::Cpu, &[]), None);
+    }
 }

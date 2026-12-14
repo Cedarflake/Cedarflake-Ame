@@ -19,9 +19,9 @@ use super::{ClassificationDispatchSignals, setup};
 #[derive(Clone)]
 pub struct ClassificationRuntimeControl {
     database: PathBuf,
-    session: ClassificationRecordId,
+    pub(super) session: ClassificationRecordId,
     signals: ClassificationDispatchSignals,
-    device: Arc<ClassificationDeviceState>,
+    pub(super) device: Arc<ClassificationDeviceState>,
     pub(crate) search: super::super::semantic_requests::SearchRequests,
 }
 

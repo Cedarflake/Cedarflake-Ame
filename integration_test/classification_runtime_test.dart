@@ -2,20 +2,44 @@ import "dart:io";
 
 import "package:cedarflake_ame/app/bootstrap/library_synchronization_bindings.dart";
 import "package:cedarflake_ame/app/bootstrap/rust_library_loader.dart";
+import "package:cedarflake_ame/app/presentation/ame_localizations.dart";
+import "package:cedarflake_ame/app/presentation/ame_theme.dart";
 import "package:cedarflake_ame/features/library/adapters/rust/rust_library_catalog.dart";
 import "package:cedarflake_ame/features/library/adapters/rust/rust_library_classification_configuration.dart";
 import "package:cedarflake_ame/features/library/adapters/rust/rust_library_scanner.dart";
+import "package:cedarflake_ame/features/library/application/library_classification_configuration.dart";
 import "package:cedarflake_ame/features/library/application/library_foreground_reads.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_synchronization.dart";
 import "package:cedarflake_ame/features/library/domain/library_classification_configuration.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
+import "package:cedarflake_ame/features/settings/presentation/widgets/analysis_settings_section.dart";
 import "package:cedarflake_ame/src/rust/api/classification.dart" as native;
 import "package:cedarflake_ame/src/rust/frb_generated.dart";
-import "package:flutter/widgets.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:integration_test/integration_test.dart";
+import "package:material_ui/material_ui.dart";
 
 import "support/classification_client.dart";
+
+Future<void> _chooseDevice(WidgetTester tester, String label) async {
+  final menu = find.byKey(const Key("settings-analysis-device"));
+  final deadline = DateTime.now().add(const Duration(seconds: 15));
+  Future<void> waitFor(Finder item) async {
+    while (item.evaluate().isEmpty && DateTime.now().isBefore(deadline)) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(item, findsOneWidget);
+    await tester.pumpAndSettle();
+  }
+
+  await waitFor(menu);
+  await tester.tap(menu);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(ValueKey("menu-choice-$label")));
+  await tester.pumpAndSettle();
+  await waitFor(find.descendant(of: menu, matching: find.text(label)));
+}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -52,8 +76,43 @@ void main() {
     addTearDown(foreground.dispose);
     var client = ClassificationClient(foreground);
     addTearDown(() => client.close());
-    expect((await client.configuration.loadAcceleration()).gpuEnabled, isTrue);
-    await client.configuration.changeAcceleration(gpuEnabled: false);
+    final automatic = await client.configuration.loadAcceleration();
+    expect(automatic.gpuEnabled, isTrue);
+    expect(automatic.preferredGpuId, isNull);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          libraryClassificationConfigurationProvider.overrideWithValue(
+            client.configuration,
+          ),
+        ],
+        child: MaterialApp(
+          locale: ameEnglishLocale,
+          theme: buildAmeTheme(locale: ameEnglishLocale),
+          supportedLocales: ameSupportedLocales,
+          localizationsDelegates: ameLocalizationsDelegates,
+          home: const Scaffold(body: AnalysisSettingsSection()),
+        ),
+      ),
+    );
+    if (automatic.availableGpus.isNotEmpty) {
+      final preferred = automatic.availableGpus.last;
+      await _chooseDevice(tester, preferred.name);
+      final manual = await client.configuration.loadAcceleration();
+      expect(manual.gpuEnabled, isTrue);
+      expect(manual.preferredGpuId, preferred.id);
+    }
+    await _chooseDevice(
+      tester,
+      tester
+          .element(find.byType(AnalysisSettingsSection))
+          .l10n
+          .analysisDeviceCpu,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    final cpu = await client.configuration.loadAcceleration();
+    expect(cpu.gpuEnabled, isFalse);
+    expect(cpu.preferredGpuId, isNull);
     var settings = await client.configuration.load();
     expect(settings.mode, LibraryClassificationMode.disabled);
     final categories = await const RustLibraryClassificationConfiguration()
@@ -121,6 +180,8 @@ void main() {
     await client.close();
     client = ClassificationClient(foreground);
     client.allowBackground(library.revision);
+    expect(await client.lifecycle.waitUntilOpened(), isTrue);
+    expect(await client.configuration.currentDeviceName(), "CPU");
     settings = await client.configuration.load();
     expect(settings.mode, LibraryClassificationMode.paused);
     reading.close();
@@ -128,16 +189,15 @@ void main() {
     await client.windows("resume");
     await Future<void>.delayed(const Duration(seconds: 4));
     expect((await client.observe()).predictions, isEmpty);
-    expect(
-      (await client.configuration.load()).mode,
-      LibraryClassificationMode.paused,
-    );
+    settings = await client.configuration.load();
+    expect(settings.mode, LibraryClassificationMode.paused);
     expect(await client.windows("workers"), isEmpty);
     settings = await client.configuration.changeControl(
       expectedRevision: settings.dispatchRevision,
       action: LibraryClassificationControl.resume,
     );
     await client.waitForWorker(resident: true);
+    expect(await client.configuration.currentDeviceName(), "CPU");
     final suspendClock = Stopwatch()..start();
     await client.windows("suspend");
     await client.waitForWorker(resident: false);

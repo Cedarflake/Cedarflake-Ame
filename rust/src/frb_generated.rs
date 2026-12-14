@@ -50,7 +50,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 514422632;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 255198544;
 
 // Section: executor
 
@@ -3307,6 +3307,39 @@ fn wire__crate__api__organization_cleanup__create_organization_cleanup_task_impl
         },
     )
 }
+fn wire__crate__api__classification_settings__current_classification_device_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "current_classification_device",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::domain::ScanError>((move || {
+                    let output_ok =
+                        crate::api::classification_settings::current_classification_device()?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__organization__delete_organization_album_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -6065,12 +6098,14 @@ fn wire__crate__api__classification_settings__save_classification_acceleration_i
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_gpu_enabled = <bool>::sse_decode(&mut deserializer);
+            let api_preferred_gpu_id = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::domain::ScanError>((move || {
                     let output_ok =
                         crate::api::classification_settings::save_classification_acceleration(
                             api_gpu_enabled,
+                            api_preferred_gpu_id,
                         )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -7694,11 +7729,17 @@ impl SseDecode for crate::domain::classification_acceleration::ClassificationAcc
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_gpuEnabled = <bool>::sse_decode(deserializer);
+        let mut var_preferredGpuId = <Option<String>>::sse_decode(deserializer);
+        let mut var_availableGpus = <Vec<
+            crate::domain::classification_acceleration::ClassificationGpu,
+        >>::sse_decode(deserializer);
         let mut var_status = <Option<
             crate::domain::classification_acceleration::ClassificationDeviceStatus,
         >>::sse_decode(deserializer);
         return crate::domain::classification_acceleration::ClassificationAccelerationSettings {
             gpu_enabled: var_gpuEnabled,
+            preferred_gpu_id: var_preferredGpuId,
+            available_gpus: var_availableGpus,
             status: var_status,
         };
     }
@@ -7825,6 +7866,18 @@ impl SseDecode for crate::domain::classification::work::ClassificationDispatchMo
             2 => crate::domain::classification::work::ClassificationDispatchMode::Paused,
             3 => crate::domain::classification::work::ClassificationDispatchMode::Stopped,
             _ => unreachable!("Invalid variant for ClassificationDispatchMode: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::domain::classification_acceleration::ClassificationGpu {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        return crate::domain::classification_acceleration::ClassificationGpu {
+            id: var_id,
+            name: var_name,
         };
     }
 }
@@ -9680,6 +9733,22 @@ impl SseDecode for Vec<crate::domain::classification_configuration::Classificati
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::domain::classification_configuration::ClassificationCategoryInput>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::domain::classification_acceleration::ClassificationGpu> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(
+                <crate::domain::classification_acceleration::ClassificationGpu>::sse_decode(
+                    deserializer,
+                ),
+            );
         }
         return ans_;
     }
@@ -12477,98 +12546,99 @@ fn pde_ffi_dispatcher_primary_impl(
 69 => wire__crate__api__storage__clear_preview_cache_impl(port, ptr, rust_vec_len, data_len),
 70 => wire__crate__api__storage__clear_retired_preview_cache_impl(port, ptr, rust_vec_len, data_len),
 72 => wire__crate__api__organization__create_organization_album_impl(port, ptr, rust_vec_len, data_len),
-75 => wire__crate__api__organization__delete_organization_album_impl(port, ptr, rust_vec_len, data_len),
-77 => wire__crate__api__organization_review__end_organization_review_impl(port, ptr, rust_vec_len, data_len),
-78 => wire__crate__api__similar_image_review__exclude_similar_member_impl(port, ptr, rust_vec_len, data_len),
-79 => wire__crate__api__organization_archive__export_organization_archive_impl(port, ptr, rust_vec_len, data_len),
-80 => wire__crate__api__organization__find_organization_album_impl(port, ptr, rust_vec_len, data_len),
-81 => wire__crate__api__initialization__init_app_impl(port, ptr, rust_vec_len, data_len),
-82 => wire__crate__api__classification_settings__initial_classification_categories_impl(port, ptr, rust_vec_len, data_len),
-83 => wire__crate__api__organization_archive__inspect_organization_archive_impl(port, ptr, rust_vec_len, data_len),
-84 => wire__crate__api__organization_cleanup__inspect_organization_cleanup_impl(port, ptr, rust_vec_len, data_len),
-85 => wire__crate__api__organization__inspect_organization_selection_impl(port, ptr, rust_vec_len, data_len),
-86 => wire__crate__api__storage__load_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
-87 => wire__crate__api__classification_settings__load_classification_acceleration_impl(port, ptr, rust_vec_len, data_len),
-88 => wire__crate__api__classification_review__load_classification_annotations_impl(port, ptr, rust_vec_len, data_len),
-89 => wire__crate__api__classification_review__load_classification_items_impl(port, ptr, rust_vec_len, data_len),
-90 => wire__crate__api__classification_settings__load_classification_navigation_impl(port, ptr, rust_vec_len, data_len),
-91 => wire__crate__api__classification_settings__load_classification_settings_impl(port, ptr, rust_vec_len, data_len),
-92 => wire__crate__api__classification_terms__load_classification_terms_impl(port, ptr, rust_vec_len, data_len),
-93 => wire__crate__api__exact_duplicates__load_exact_duplicate_groups_impl(port, ptr, rust_vec_len, data_len),
-94 => wire__crate__api__exact_duplicates__load_exact_duplicate_locations_impl(port, ptr, rust_vec_len, data_len),
-95 => wire__crate__api__exact_duplicate_review__load_exact_duplicate_review_groups_impl(port, ptr, rust_vec_len, data_len),
-96 => wire__crate__api__exact_duplicate_review__load_exact_duplicate_review_locations_impl(port, ptr, rust_vec_len, data_len),
-97 => wire__crate__api__file_operations__load_file_export_history_impl(port, ptr, rust_vec_len, data_len),
-98 => wire__crate__api__file_operations__load_file_operation_history_impl(port, ptr, rust_vec_len, data_len),
-99 => wire__crate__api__exact_duplicates__load_gallery_duplicate_locations_impl(port, ptr, rust_vec_len, data_len),
-100 => wire__crate__api__exact_duplicates__load_gallery_duplicates_impl(port, ptr, rust_vec_len, data_len),
-101 => wire__crate__api__catalog__load_library_asset_by_id_impl(port, ptr, rust_vec_len, data_len),
-102 => wire__crate__api__catalog__load_library_catalog_impl(port, ptr, rust_vec_len, data_len),
-103 => wire__crate__api__catalog__load_library_catalog_around_asset_impl(port, ptr, rust_vec_len, data_len),
-104 => wire__crate__api__catalog__load_library_catalog_around_location_impl(port, ptr, rust_vec_len, data_len),
-105 => wire__crate__api__catalog__load_library_catalog_at_time_impl(port, ptr, rust_vec_len, data_len),
-106 => wire__crate__api__catalog__load_library_folder_page_impl(port, ptr, rust_vec_len, data_len),
-107 => wire__crate__api__catalog__load_library_gallery_group_members_impl(port, ptr, rust_vec_len, data_len),
-108 => wire__crate__api__catalog__load_library_gallery_layout_manifest_chunk_impl(port, ptr, rust_vec_len, data_len),
-109 => wire__crate__api__catalog__load_library_gallery_timeline_impl(port, ptr, rust_vec_len, data_len),
-110 => wire__crate__api__catalog__load_library_query_snapshot_impl(port, ptr, rust_vec_len, data_len),
-111 => wire__crate__api__catalog__load_library_time_snapshot_impl(port, ptr, rust_vec_len, data_len),
-112 => wire__crate__api__organization_review__load_organization_admission_boundary_impl(port, ptr, rust_vec_len, data_len),
-113 => wire__crate__api__organization__load_organization_albums_impl(port, ptr, rust_vec_len, data_len),
-114 => wire__crate__api__organization_conflicts__load_organization_conflict_albums_impl(port, ptr, rust_vec_len, data_len),
-115 => wire__crate__api__organization_conflicts__load_organization_conflict_annotations_impl(port, ptr, rust_vec_len, data_len),
-116 => wire__crate__api__organization_conflicts__load_organization_conflict_status_impl(port, ptr, rust_vec_len, data_len),
-117 => wire__crate__api__organization_review__load_organization_continuation_impl(port, ptr, rust_vec_len, data_len),
-118 => wire__crate__api__organization__load_organization_history_impl(port, ptr, rust_vec_len, data_len),
-119 => wire__crate__api__catalog__load_paused_library_scan_impl(port, ptr, rust_vec_len, data_len),
-120 => wire__crate__api__catalog__load_recoverable_library_scan_impl(port, ptr, rust_vec_len, data_len),
-121 => wire__crate__api__similar_image_review__load_similar_groups_impl(port, ptr, rust_vec_len, data_len),
-122 => wire__crate__api__similar_image_review__load_similar_members_impl(port, ptr, rust_vec_len, data_len),
-123 => wire__crate__api__storage__load_storage_status_impl(port, ptr, rust_vec_len, data_len),
-124 => wire__crate__api__file_operations__load_unfinished_file_operations_impl(port, ptr, rust_vec_len, data_len),
-125 => wire__crate__api__preview__materialize_library_preview_impl(port, ptr, rust_vec_len, data_len),
-126 => wire__crate__api__application_updates__open_application_updates_impl(port, ptr, rust_vec_len, data_len),
-127 => wire__crate__api__classification__open_classification_session_impl(port, ptr, rust_vec_len, data_len),
-128 => wire__crate__api__file_operations__open_file_selection_impl(port, ptr, rust_vec_len, data_len),
-129 => wire__crate__api__organization_batch__open_gallery_organization_selection_impl(port, ptr, rust_vec_len, data_len),
-130 => wire__crate__api__similar_images__open_similar_image_analysis_impl(port, ptr, rust_vec_len, data_len),
-132 => wire__crate__api__synchronization__poll_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
-133 => wire__crate__api__organization__prepare_organization_selection_impl(port, ptr, rust_vec_len, data_len),
-134 => wire__crate__api__semantic_search__prepare_semantic_search_impl(port, ptr, rust_vec_len, data_len),
-135 => wire__crate__api__file_operations__recover_file_operations_impl(port, ptr, rust_vec_len, data_len),
-136 => wire__crate__api__classification_installation__recover_model_installation_impl(port, ptr, rust_vec_len, data_len),
-137 => wire__crate__api__catalog__relocate_library_root_impl(port, ptr, rust_vec_len, data_len),
-138 => wire__crate__api__classification_terms__remove_classification_term_impl(port, ptr, rust_vec_len, data_len),
-139 => wire__crate__api__catalog__remove_library_root_impl(port, ptr, rust_vec_len, data_len),
-140 => wire__crate__api__organization__rename_organization_album_impl(port, ptr, rust_vec_len, data_len),
-141 => wire__crate__api__sidebar_order__reorder_sidebar_entry_impl(port, ptr, rust_vec_len, data_len),
-144 => wire__crate__api__classification_terms__reset_all_classification_terms_impl(port, ptr, rust_vec_len, data_len),
-145 => wire__crate__api__classification_terms__reset_classification_term_impl(port, ptr, rust_vec_len, data_len),
-146 => wire__crate__api__organization_archive__restore_organization_archive_impl(port, ptr, rust_vec_len, data_len),
-147 => wire__crate__api__catalog__resume_library_scan_impl(port, ptr, rust_vec_len, data_len),
-148 => wire__crate__api__classification_retry__retry_failed_classification_impl(port, ptr, rust_vec_len, data_len),
-149 => wire__crate__api__semantic_search__retry_semantic_index_impl(port, ptr, rust_vec_len, data_len),
-150 => wire__crate__api__classification_settings__save_classification_acceleration_impl(port, ptr, rust_vec_len, data_len),
-151 => wire__crate__api__classification_settings__save_classification_settings_impl(port, ptr, rust_vec_len, data_len),
-152 => wire__crate__api__classification_terms__save_classification_term_impl(port, ptr, rust_vec_len, data_len),
-153 => wire__crate__api__catalog__scan_library_impl(port, ptr, rust_vec_len, data_len),
-154 => wire__crate__api__exact_duplicate_review__seek_exact_duplicate_review_groups_impl(port, ptr, rust_vec_len, data_len),
-155 => wire__crate__api__similar_image_review__seek_similar_groups_impl(port, ptr, rust_vec_len, data_len),
-156 => wire__crate__api__classification__select_classification_installation_impl(port, ptr, rust_vec_len, data_len),
-157 => wire__crate__api__semantic_search__semantic_index_status_impl(port, ptr, rust_vec_len, data_len),
-158 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_ignored_impl(port, ptr, rust_vec_len, data_len),
-159 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_preference_impl(port, ptr, rust_vec_len, data_len),
-160 => wire__crate__api__organization__set_organization_favorite_impl(port, ptr, rust_vec_len, data_len),
-161 => wire__crate__api__similar_image_review__set_similar_ignored_impl(port, ptr, rust_vec_len, data_len),
-162 => wire__crate__api__similar_image_review__set_similar_preference_impl(port, ptr, rust_vec_len, data_len),
-163 => wire__crate__api__storage__start_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
-164 => wire__crate__api__synchronization__start_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
-165 => wire__crate__api__organization__step_organization_history_impl(port, ptr, rust_vec_len, data_len),
-166 => wire__crate__api__synchronization__stop_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
-168 => wire__crate__api__organization__undo_organization_operation_impl(port, ptr, rust_vec_len, data_len),
-169 => wire__crate__api__similar_image_review__undo_similar_exclusion_impl(port, ptr, rust_vec_len, data_len),
-170 => wire__crate__api__storage__update_storage_settings_impl(port, ptr, rust_vec_len, data_len),
-171 => wire__crate__api__file_operations__write_file_export_report_impl(port, ptr, rust_vec_len, data_len),
+75 => wire__crate__api__classification_settings__current_classification_device_impl(port, ptr, rust_vec_len, data_len),
+76 => wire__crate__api__organization__delete_organization_album_impl(port, ptr, rust_vec_len, data_len),
+78 => wire__crate__api__organization_review__end_organization_review_impl(port, ptr, rust_vec_len, data_len),
+79 => wire__crate__api__similar_image_review__exclude_similar_member_impl(port, ptr, rust_vec_len, data_len),
+80 => wire__crate__api__organization_archive__export_organization_archive_impl(port, ptr, rust_vec_len, data_len),
+81 => wire__crate__api__organization__find_organization_album_impl(port, ptr, rust_vec_len, data_len),
+82 => wire__crate__api__initialization__init_app_impl(port, ptr, rust_vec_len, data_len),
+83 => wire__crate__api__classification_settings__initial_classification_categories_impl(port, ptr, rust_vec_len, data_len),
+84 => wire__crate__api__organization_archive__inspect_organization_archive_impl(port, ptr, rust_vec_len, data_len),
+85 => wire__crate__api__organization_cleanup__inspect_organization_cleanup_impl(port, ptr, rust_vec_len, data_len),
+86 => wire__crate__api__organization__inspect_organization_selection_impl(port, ptr, rust_vec_len, data_len),
+87 => wire__crate__api__storage__load_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
+88 => wire__crate__api__classification_settings__load_classification_acceleration_impl(port, ptr, rust_vec_len, data_len),
+89 => wire__crate__api__classification_review__load_classification_annotations_impl(port, ptr, rust_vec_len, data_len),
+90 => wire__crate__api__classification_review__load_classification_items_impl(port, ptr, rust_vec_len, data_len),
+91 => wire__crate__api__classification_settings__load_classification_navigation_impl(port, ptr, rust_vec_len, data_len),
+92 => wire__crate__api__classification_settings__load_classification_settings_impl(port, ptr, rust_vec_len, data_len),
+93 => wire__crate__api__classification_terms__load_classification_terms_impl(port, ptr, rust_vec_len, data_len),
+94 => wire__crate__api__exact_duplicates__load_exact_duplicate_groups_impl(port, ptr, rust_vec_len, data_len),
+95 => wire__crate__api__exact_duplicates__load_exact_duplicate_locations_impl(port, ptr, rust_vec_len, data_len),
+96 => wire__crate__api__exact_duplicate_review__load_exact_duplicate_review_groups_impl(port, ptr, rust_vec_len, data_len),
+97 => wire__crate__api__exact_duplicate_review__load_exact_duplicate_review_locations_impl(port, ptr, rust_vec_len, data_len),
+98 => wire__crate__api__file_operations__load_file_export_history_impl(port, ptr, rust_vec_len, data_len),
+99 => wire__crate__api__file_operations__load_file_operation_history_impl(port, ptr, rust_vec_len, data_len),
+100 => wire__crate__api__exact_duplicates__load_gallery_duplicate_locations_impl(port, ptr, rust_vec_len, data_len),
+101 => wire__crate__api__exact_duplicates__load_gallery_duplicates_impl(port, ptr, rust_vec_len, data_len),
+102 => wire__crate__api__catalog__load_library_asset_by_id_impl(port, ptr, rust_vec_len, data_len),
+103 => wire__crate__api__catalog__load_library_catalog_impl(port, ptr, rust_vec_len, data_len),
+104 => wire__crate__api__catalog__load_library_catalog_around_asset_impl(port, ptr, rust_vec_len, data_len),
+105 => wire__crate__api__catalog__load_library_catalog_around_location_impl(port, ptr, rust_vec_len, data_len),
+106 => wire__crate__api__catalog__load_library_catalog_at_time_impl(port, ptr, rust_vec_len, data_len),
+107 => wire__crate__api__catalog__load_library_folder_page_impl(port, ptr, rust_vec_len, data_len),
+108 => wire__crate__api__catalog__load_library_gallery_group_members_impl(port, ptr, rust_vec_len, data_len),
+109 => wire__crate__api__catalog__load_library_gallery_layout_manifest_chunk_impl(port, ptr, rust_vec_len, data_len),
+110 => wire__crate__api__catalog__load_library_gallery_timeline_impl(port, ptr, rust_vec_len, data_len),
+111 => wire__crate__api__catalog__load_library_query_snapshot_impl(port, ptr, rust_vec_len, data_len),
+112 => wire__crate__api__catalog__load_library_time_snapshot_impl(port, ptr, rust_vec_len, data_len),
+113 => wire__crate__api__organization_review__load_organization_admission_boundary_impl(port, ptr, rust_vec_len, data_len),
+114 => wire__crate__api__organization__load_organization_albums_impl(port, ptr, rust_vec_len, data_len),
+115 => wire__crate__api__organization_conflicts__load_organization_conflict_albums_impl(port, ptr, rust_vec_len, data_len),
+116 => wire__crate__api__organization_conflicts__load_organization_conflict_annotations_impl(port, ptr, rust_vec_len, data_len),
+117 => wire__crate__api__organization_conflicts__load_organization_conflict_status_impl(port, ptr, rust_vec_len, data_len),
+118 => wire__crate__api__organization_review__load_organization_continuation_impl(port, ptr, rust_vec_len, data_len),
+119 => wire__crate__api__organization__load_organization_history_impl(port, ptr, rust_vec_len, data_len),
+120 => wire__crate__api__catalog__load_paused_library_scan_impl(port, ptr, rust_vec_len, data_len),
+121 => wire__crate__api__catalog__load_recoverable_library_scan_impl(port, ptr, rust_vec_len, data_len),
+122 => wire__crate__api__similar_image_review__load_similar_groups_impl(port, ptr, rust_vec_len, data_len),
+123 => wire__crate__api__similar_image_review__load_similar_members_impl(port, ptr, rust_vec_len, data_len),
+124 => wire__crate__api__storage__load_storage_status_impl(port, ptr, rust_vec_len, data_len),
+125 => wire__crate__api__file_operations__load_unfinished_file_operations_impl(port, ptr, rust_vec_len, data_len),
+126 => wire__crate__api__preview__materialize_library_preview_impl(port, ptr, rust_vec_len, data_len),
+127 => wire__crate__api__application_updates__open_application_updates_impl(port, ptr, rust_vec_len, data_len),
+128 => wire__crate__api__classification__open_classification_session_impl(port, ptr, rust_vec_len, data_len),
+129 => wire__crate__api__file_operations__open_file_selection_impl(port, ptr, rust_vec_len, data_len),
+130 => wire__crate__api__organization_batch__open_gallery_organization_selection_impl(port, ptr, rust_vec_len, data_len),
+131 => wire__crate__api__similar_images__open_similar_image_analysis_impl(port, ptr, rust_vec_len, data_len),
+133 => wire__crate__api__synchronization__poll_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
+134 => wire__crate__api__organization__prepare_organization_selection_impl(port, ptr, rust_vec_len, data_len),
+135 => wire__crate__api__semantic_search__prepare_semantic_search_impl(port, ptr, rust_vec_len, data_len),
+136 => wire__crate__api__file_operations__recover_file_operations_impl(port, ptr, rust_vec_len, data_len),
+137 => wire__crate__api__classification_installation__recover_model_installation_impl(port, ptr, rust_vec_len, data_len),
+138 => wire__crate__api__catalog__relocate_library_root_impl(port, ptr, rust_vec_len, data_len),
+139 => wire__crate__api__classification_terms__remove_classification_term_impl(port, ptr, rust_vec_len, data_len),
+140 => wire__crate__api__catalog__remove_library_root_impl(port, ptr, rust_vec_len, data_len),
+141 => wire__crate__api__organization__rename_organization_album_impl(port, ptr, rust_vec_len, data_len),
+142 => wire__crate__api__sidebar_order__reorder_sidebar_entry_impl(port, ptr, rust_vec_len, data_len),
+145 => wire__crate__api__classification_terms__reset_all_classification_terms_impl(port, ptr, rust_vec_len, data_len),
+146 => wire__crate__api__classification_terms__reset_classification_term_impl(port, ptr, rust_vec_len, data_len),
+147 => wire__crate__api__organization_archive__restore_organization_archive_impl(port, ptr, rust_vec_len, data_len),
+148 => wire__crate__api__catalog__resume_library_scan_impl(port, ptr, rust_vec_len, data_len),
+149 => wire__crate__api__classification_retry__retry_failed_classification_impl(port, ptr, rust_vec_len, data_len),
+150 => wire__crate__api__semantic_search__retry_semantic_index_impl(port, ptr, rust_vec_len, data_len),
+151 => wire__crate__api__classification_settings__save_classification_acceleration_impl(port, ptr, rust_vec_len, data_len),
+152 => wire__crate__api__classification_settings__save_classification_settings_impl(port, ptr, rust_vec_len, data_len),
+153 => wire__crate__api__classification_terms__save_classification_term_impl(port, ptr, rust_vec_len, data_len),
+154 => wire__crate__api__catalog__scan_library_impl(port, ptr, rust_vec_len, data_len),
+155 => wire__crate__api__exact_duplicate_review__seek_exact_duplicate_review_groups_impl(port, ptr, rust_vec_len, data_len),
+156 => wire__crate__api__similar_image_review__seek_similar_groups_impl(port, ptr, rust_vec_len, data_len),
+157 => wire__crate__api__classification__select_classification_installation_impl(port, ptr, rust_vec_len, data_len),
+158 => wire__crate__api__semantic_search__semantic_index_status_impl(port, ptr, rust_vec_len, data_len),
+159 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_ignored_impl(port, ptr, rust_vec_len, data_len),
+160 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_preference_impl(port, ptr, rust_vec_len, data_len),
+161 => wire__crate__api__organization__set_organization_favorite_impl(port, ptr, rust_vec_len, data_len),
+162 => wire__crate__api__similar_image_review__set_similar_ignored_impl(port, ptr, rust_vec_len, data_len),
+163 => wire__crate__api__similar_image_review__set_similar_preference_impl(port, ptr, rust_vec_len, data_len),
+164 => wire__crate__api__storage__start_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
+165 => wire__crate__api__synchronization__start_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
+166 => wire__crate__api__organization__step_organization_history_impl(port, ptr, rust_vec_len, data_len),
+167 => wire__crate__api__synchronization__stop_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
+169 => wire__crate__api__organization__undo_organization_operation_impl(port, ptr, rust_vec_len, data_len),
+170 => wire__crate__api__similar_image_review__undo_similar_exclusion_impl(port, ptr, rust_vec_len, data_len),
+171 => wire__crate__api__storage__update_storage_settings_impl(port, ptr, rust_vec_len, data_len),
+172 => wire__crate__api__file_operations__write_file_export_report_impl(port, ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -12604,11 +12674,11 @@ fn pde_ffi_dispatcher_sync_impl(
 71 => wire__crate__api__classification_installation__create_model_installation_impl(ptr, rust_vec_len, data_len),
 73 => wire__crate__api__organization_archive__create_organization_archive_task_impl(ptr, rust_vec_len, data_len),
 74 => wire__crate__api__organization_cleanup__create_organization_cleanup_task_impl(ptr, rust_vec_len, data_len),
-76 => wire__crate__api__diagnostics__diagnostic_storage_versions_impl(ptr, rust_vec_len, data_len),
-131 => wire__crate__api__catalog__pause_library_scan_impl(ptr, rust_vec_len, data_len),
-142 => wire__crate__api__synchronization__reserve_library_synchronization_start_ticket_impl(ptr, rust_vec_len, data_len),
-143 => wire__crate__api__synchronization__reserve_library_synchronization_stop_fence_impl(ptr, rust_vec_len, data_len),
-167 => wire__crate__api__catalog__suspend_library_scan_impl(ptr, rust_vec_len, data_len),
+77 => wire__crate__api__diagnostics__diagnostic_storage_versions_impl(ptr, rust_vec_len, data_len),
+132 => wire__crate__api__catalog__pause_library_scan_impl(ptr, rust_vec_len, data_len),
+143 => wire__crate__api__synchronization__reserve_library_synchronization_start_ticket_impl(ptr, rust_vec_len, data_len),
+144 => wire__crate__api__synchronization__reserve_library_synchronization_stop_fence_impl(ptr, rust_vec_len, data_len),
+168 => wire__crate__api__catalog__suspend_library_scan_impl(ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -13454,6 +13524,8 @@ impl flutter_rust_bridge::IntoDart
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.gpu_enabled.into_into_dart().into_dart(),
+            self.preferred_gpu_id.into_into_dart().into_dart(),
+            self.available_gpus.into_into_dart().into_dart(),
             self.status.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -13696,6 +13768,30 @@ impl
     > for crate::domain::classification::work::ClassificationDispatchMode
 {
     fn into_into_dart(self) -> crate::domain::classification::work::ClassificationDispatchMode {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart
+    for crate::domain::classification_acceleration::ClassificationGpu
+{
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::classification_acceleration::ClassificationGpu
+{
+}
+impl
+    flutter_rust_bridge::IntoIntoDart<crate::domain::classification_acceleration::ClassificationGpu>
+    for crate::domain::classification_acceleration::ClassificationGpu
+{
+    fn into_into_dart(self) -> crate::domain::classification_acceleration::ClassificationGpu {
         self
     }
 }
@@ -19149,6 +19245,11 @@ impl SseEncode for crate::domain::classification_acceleration::ClassificationAcc
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.gpu_enabled, serializer);
+        <Option<String>>::sse_encode(self.preferred_gpu_id, serializer);
+        <Vec<crate::domain::classification_acceleration::ClassificationGpu>>::sse_encode(
+            self.available_gpus,
+            serializer,
+        );
         <Option<crate::domain::classification_acceleration::ClassificationDeviceStatus>>::sse_encode(self.status, serializer);
     }
 }
@@ -19255,6 +19356,14 @@ impl SseEncode for crate::domain::classification::work::ClassificationDispatchMo
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::domain::classification_acceleration::ClassificationGpu {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.name, serializer);
     }
 }
 
@@ -20749,6 +20858,18 @@ impl SseEncode for Vec<crate::domain::classification_configuration::Classificati
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::domain::classification_configuration::ClassificationCategoryInput>::sse_encode(
+                item, serializer,
+            );
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::domain::classification_acceleration::ClassificationGpu> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::domain::classification_acceleration::ClassificationGpu>::sse_encode(
                 item, serializer,
             );
         }

@@ -6,9 +6,9 @@ Date: 2026-11-07
 
 ## Context and decision
 
-The existing SigLIP 2 image encoder benefits from local GPU inference. Settings exposes one
-persisted `GPU 加速` switch, initially enabled. This affects smart-album image analysis; text
-encoding retains the admitted CPU path. Manual classification controls remain withdrawn.
+The SigLIP 2 image encoder serves smart albums, semantic indexing and image search. One saved
+`分析设备` preference selects automatic placement (default), a specific local GPU or CPU.
+Text encoding retains the CPU path.
 
 Use ONNX Runtime DirectML 1.24.4 with DirectML 1.15.4 in the existing isolated worker. The CPU
 runtime remains ONNX Runtime 1.31.1. The pinned `ort` 2.0.0-rc.15 binding uses API 24, supported by
@@ -16,18 +16,31 @@ both runtime versions. Runtime selection is immutable within one worker process.
 
 DXGI enumeration excludes software adapters, including the Microsoft basic renderer when a
 [primary display omits the software flag](https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/d3d10-graphics-programming-guide-dxgi#new-info-about-enumerating-adapters-for-windows-8).
-Hardware with shared memory remains eligible. DirectML uses the original DXGI index of the
-eligible D3D12 adapter with the most dedicated memory, retaining the first on a tie.
-Disabled acceleration, absent GPU payload or no supported adapter selects CPU.
-Initialization/inference failures remain structured worker failures; they do
-not silently emit CPU output under a GPU feature identity. The setting remains available to select
-CPU explicitly. A selected device is distinct from an initialized worker.
+Hardware with shared memory remains eligible. Automatic placement tries D3D12 adapters in descending
+order of dedicated memory, retaining enumeration order on ties. DirectML receives the original DXGI
+index. A manual preference admits just the matching adapter. Missing GPU payloads or an exhausted
+candidate list select CPU without changing that preference.
+
+GPU startup or inference failures exclude the adapter for the rest of this process. The runtime
+joins foreground work, retires the old scheduler and rechecks session and run ownership before
+choosing again. A still-current image search keeps its reply channel across the change. Cancellation,
+source errors and rejected model artifacts retain their own handling. A CPU failure terminates
+device selection. Restarting Ame allows a recovered adapter to be considered again.
 
 The adapter's `device.rs` owns the narrow unsafe Windows API calls. `CreateDXGIFactory1` returns an
 owned COM interface; enumeration returns owned adapter references; `GetDesc1` supplies a copied
 description; `D3D12CreateDevice` writes into a typed `Option<ID3D12Device>`, which is dropped before
 selection returns. No raw pointer or COM interface crosses the adapter. Failed HRESULTs omit that
 adapter; enumeration is bounded to 32. No GPU model or inference is created in this probe.
+
+[`DisplayConfigGetDeviceInfo`](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-displayconfiggetdeviceinfo)
+receives the header of a zero-initialized, writable `DISPLAYCONFIG_ADAPTER_NAME` with its full
+size and the adapter LUID. The packet lives through the synchronous call. Only a hash of the
+normalized device path and hardware identifiers leaves the adapter. ROOT display endpoints can
+mirror the same GPU. Treat them like pathless entries and prefer identified adapters with matching
+hardware descriptors. Distinct hardware paths keep same-model cards separate. Identical descriptors
+without a hardware path share one choice. Display names and enumeration indices are never persisted
+as identifiers.
 
 ## Precision and compatibility
 
@@ -46,7 +59,7 @@ GPU features have a separate image-pipeline identity binding both DLL digests an
 conversion. The embedding space and CPU text-pipeline identity remain unchanged. Readiness binds
 the requested backend's full contract; a CPU worker cannot satisfy GPU readiness.
 
-Before opening a dispatcher, `model_transition` replaces a recognized CPU/GPU setup through the
+At startup or after a device failure, `model_transition` replaces a recognized CPU/GPU setup through the
 existing configuration transaction. It preserves category definitions, pause state, historical
 runs, predictions and legacy decisions. GPU image features are rebuilt on demand; CPU features
 remain reusable when switching back. This can require another analysis pass after first enabling
@@ -55,8 +68,9 @@ profile is not copied or relabelled as GPU calibration. No new confidence claim 
 
 ## Preferences and distribution
 
-Installation storage schema 3 adds one default-enabled preference while preserving model selection
-and pending download intent. Schema upgrades acquire an immediate write transaction before reading
+Installation storage schema 4 adds a nullable preferred GPU identifier. A schema 3 switch maps to
+automatic (on) or CPU (off), preserving model selection and pending download intent.
+Schema upgrades acquire an immediate write transaction before reading
 the version again; current-schema readers do not acquire a write lock. Saves require proven native
 retirement. The existing desktop
 configuration lifecycle joins the previous worker, commits the preference and opens the replacement.
@@ -95,8 +109,8 @@ Validate numerical agreement and fixed retrieval results, worker retirement, def
 preference, device switching, pipeline separation, unavailable hardware, and complete package
 payloads. The [GPU evidence](../acceptance/gpu-analysis-acceleration.md) owns results and limits.
 
-Turning the setting off restores CPU analysis without deleting history. Removing this implementation
-requires retaining schema-3 read compatibility or restoring a pre-upgrade installation-settings
+Selecting CPU restores CPU analysis without deleting history. Removing this implementation
+requires retaining schema-4 read compatibility or restoring a pre-upgrade installation-settings
 backup; an older binary rejects the newer settings version. Do not delete the catalog, cache or user
 decisions to roll back. Backend replacement requires a new image-pipeline identity and equivalent
 source, isolation, cancellation and distribution guarantees.

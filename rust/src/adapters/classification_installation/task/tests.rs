@@ -16,7 +16,7 @@ fn unsupported_settings_preserve_selection_without_authorizing_a_download() {
             .is_none()
     );
     assert!(!path.exists());
-    for version in [1, 2, 4] {
+    for version in [1, 2, 5] {
         let path = root.path().join(format!("unsupported-{version}.sqlite3"));
         let connection = Connection::open(&path).unwrap();
         connection.execute_batch("CREATE TABLE installation(id INTEGER PRIMARY KEY CHECK(id = 1), models TEXT NOT NULL, runtime TEXT NOT NULL) STRICT; PRAGMA user_version = 1;").unwrap();

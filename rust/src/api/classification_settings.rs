@@ -1,5 +1,7 @@
 use crate::domain::ScanError;
-use crate::domain::classification_acceleration::ClassificationAccelerationSettings;
+use crate::domain::classification_acceleration::{
+    ClassificationAccelerationSettings, ClassificationDeviceStatus,
+};
 use crate::domain::classification_configuration::{
     ClassificationCategoryInput, ClassificationConfigurationAction, ClassificationControlAction,
     ClassificationSettings,
@@ -19,14 +21,28 @@ pub fn load_classification_acceleration() -> Result<ClassificationAccelerationSe
     }
 }
 
-pub fn save_classification_acceleration(gpu_enabled: bool) -> Result<(), ScanError> {
+pub fn current_classification_device() -> Result<Option<ClassificationDeviceStatus>, ScanError> {
     #[cfg(all(windows, feature = "classification-worker"))]
     {
-        crate::application::classification_acceleration::save(gpu_enabled)
+        crate::application::classification_desktop::current_device()
     }
     #[cfg(not(all(windows, feature = "classification-worker")))]
     {
-        let _ = gpu_enabled;
+        Err(super::classification::unsupported())
+    }
+}
+
+pub fn save_classification_acceleration(
+    gpu_enabled: bool,
+    preferred_gpu_id: Option<String>,
+) -> Result<(), ScanError> {
+    #[cfg(all(windows, feature = "classification-worker"))]
+    {
+        crate::application::classification_acceleration::save(gpu_enabled, preferred_gpu_id)
+    }
+    #[cfg(not(all(windows, feature = "classification-worker")))]
+    {
+        let _ = (gpu_enabled, preferred_gpu_id);
         Err(super::classification::unsupported())
     }
 }

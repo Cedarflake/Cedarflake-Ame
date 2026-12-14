@@ -24,8 +24,9 @@ void main() {
         _Inactive(),
         foregroundReads: reads,
       );
+      final service = _Configuration();
       final configuration = LibraryClassificationConfiguration(
-        _Configuration(),
+        service,
         lifecycle,
       );
       final container = ProviderContainer(
@@ -48,10 +49,21 @@ void main() {
         expect(facts[DiagnosticField.similarityAnalysisPhase], "idle");
         expect(facts[DiagnosticField.rootCount], "0");
         expect(facts[DiagnosticField.scanPhase], "idle");
+        service.preferredGpuId = "PrivateGpuId";
+        final fallback = await readDiagnosticLibrarySnapshot(container);
+        final selected = {
+          for (final fact in fallback.facts) fact.field: fact.value,
+        };
+        expect(selected[DiagnosticField.acceleration], "gpu_selected");
+        expect(selected[DiagnosticField.classificationRuntime], "cpu");
         expect(
-          jsonEncode({
-            for (final entry in facts.entries) entry.key.name: entry.value,
-          }),
+          jsonEncode([
+            for (final snapshot in [facts, selected])
+              {
+                for (final entry in snapshot.entries)
+                  entry.key.name: entry.value,
+              },
+          ]),
           isNot(contains("Private")),
         );
       } finally {
@@ -77,10 +89,13 @@ class _Inactive implements LibraryClassification {
 }
 
 class _Configuration implements LibraryClassificationConfigurationService {
+  String? preferredGpuId;
+
   @override
   Future<LibraryClassificationAcceleration> loadAcceleration() async =>
-      const LibraryClassificationAcceleration(
+      LibraryClassificationAcceleration(
         gpuEnabled: true,
+        preferredGpuId: preferredGpuId,
         deviceName: "CPU",
       );
 
@@ -106,8 +121,14 @@ class _Configuration implements LibraryClassificationConfigurationService {
       throw UnsupportedError("Only navigation status is needed");
 
   @override
-  Future<void> saveAcceleration({required bool gpuEnabled}) =>
-      throw UnsupportedError("Diagnostics are read-only");
+  Future<String?> currentDeviceName() =>
+      throw UnsupportedError("Diagnostics read the full settings snapshot");
+
+  @override
+  Future<void> saveAcceleration({
+    required bool gpuEnabled,
+    String? preferredGpuId,
+  }) => throw UnsupportedError("Diagnostics are read-only");
 
   @override
   Future<List<LibraryClassificationCategory>> initialCategories() =>

@@ -81,8 +81,8 @@ extension AmeMessageText on AmeMessage {
       AmeLabel.galleryDisplayReloadPending =>
         strings.galleryDisplayReloadPending,
       AmeLabel.galleryReturnFailed => strings.galleryReturnFailed,
-      AmeLabel.gpuSettingFailed => strings.gpuSettingFailed,
-      AmeLabel.gpuSettingRetry => strings.gpuSettingRetry,
+      AmeLabel.analysisDeviceFailed => strings.analysisDeviceFailed,
+      AmeLabel.analysisDeviceRetry => strings.analysisDeviceRetry,
       AmeLabel.ignored => strings.ignored,
       AmeLabel.libraryRefreshPending => strings.libraryRefreshPending,
       AmeLabel.libraryUpdateBlocked => strings.libraryUpdateBlocked,

@@ -3262,14 +3262,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'If no default is set, Ame asks before adding photos.';
 
   @override
-  String get gpuSettingFailed => 'Couldn\'t update GPU acceleration settings';
+  String get analysisDeviceFailed => 'Couldn\'t switch analysis devices';
 
   @override
-  String get gpuSettingRetry =>
-      'Try again. If photo analysis still fails, turn off GPU acceleration.';
+  String get analysisDeviceRetry =>
+      'Choose a device again. If photo analysis still fails, try the CPU.';
 
   @override
-  String get gpuAcceleration => 'GPU acceleration';
+  String get analysisDevice => 'Analysis device';
+
+  @override
+  String get analysisDeviceAutomatic => 'Automatic';
+
+  @override
+  String get analysisDeviceCpu => 'CPU';
+
+  @override
+  String get analysisGpuUnavailable => 'GPU unavailable';
 
   @override
   String get loadingSettings => 'Loading settings';
@@ -3281,17 +3290,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get switchingAnalysisDevice => 'Switching analysis device';
 
   @override
-  String get smartAlbumsCpu =>
-      'Smart albums are using the CPU to analyze photos';
+  String get smartAlbumsCpu => 'Use the CPU for photo analysis';
 
   @override
   String smartAlbumsDevice(String name) {
-    return 'Smart albums are analyzing photos with $name';
+    return 'Current analysis device: $name';
   }
 
   @override
   String get smartAlbumsPreferGpu =>
-      'Smart albums use an available GPU for photo analysis';
+      'Use a GPU when available, otherwise use the CPU';
+
+  @override
+  String get smartAlbumsSelectedGpu =>
+      'Use the CPU if the selected GPU is unavailable';
 
   @override
   String get restoreOrganizationRecords => 'Restore organization records';

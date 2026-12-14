@@ -29,7 +29,10 @@ fn concurrent_startup_preserves_selection_and_pending_download() {
                     startup.wait();
                     let store = ClassificationInstallationStore;
                     assert_eq!(store.load(&path).unwrap(), Some(selected.clone()));
-                    assert!(store.gpu_enabled(&path).unwrap());
+                    assert_eq!(
+                        store.preference(&path).unwrap(),
+                        crate::domain::classification_acceleration::DevicePreference::Automatic
+                    );
                     assert_eq!(
                         store.pending_download(&path, &pending.package).unwrap(),
                         Some(pending.clone())
@@ -90,14 +93,14 @@ fn an_unknown_storage_version_is_preserved_and_rejected() {
     let path = directory.path().join("classification.sqlite3");
     let connection = Connection::open(&path).unwrap();
     connection
-        .execute_batch("PRAGMA user_version = 4;")
+        .execute_batch("PRAGMA user_version = 5;")
         .unwrap();
     assert!(ClassificationInstallationStore.load(&path).is_err());
     assert_eq!(
         connection
             .pragma_query_value(None, "user_version", |row| row.get::<_, u32>(0))
             .unwrap(),
-        4
+        5
     );
 }
 

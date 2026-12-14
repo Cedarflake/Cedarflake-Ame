@@ -36,7 +36,7 @@ pub(super) struct NativeExecutor {
     database: PathBuf,
     cache_directory: PathBuf,
     cache: Option<NativeFeatureRepository>,
-    setup: ClassificationAnalysisSetup,
+    pub(super) setup: ClassificationAnalysisSetup,
     classifier: Option<ScreeningClassifier>,
     residency: NativeEncoderResidency,
     yielded: bool,
