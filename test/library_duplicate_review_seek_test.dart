@@ -2,6 +2,7 @@ import "dart:async";
 import "dart:math" as math;
 
 import "package:cedarflake_ame/features/library/application/library_duplicate_review_window.dart";
+import "package:cedarflake_ame/features/library/application/library_foreground_reads.dart";
 import "package:flutter_test/flutter_test.dart";
 
 void main() {
@@ -57,6 +58,7 @@ void main() {
       await moved;
       expect(fixture.loads, [0]);
       expect(fixture.seeks, [12561, 12561, 6300]);
+      expect(fixture.foregroundAtSeek, [true, false, true]);
       expect(window.itemAt(6300), 106300);
       expect(window.loading, isFalse);
     },
@@ -129,6 +131,7 @@ class _SeekFixture {
   int version = 0;
   final loads = <int>[];
   final seeks = <int>[];
+  final foregroundAtSeek = <bool>[];
   Completer<LibraryDuplicateReviewSeek<int, int>>? held;
   late final window = LibraryDuplicateReviewWindow<int, int>(
     (after) async {
@@ -137,6 +140,7 @@ class _SeekFixture {
     },
     seek: (index) async {
       seeks.add(index);
+      foregroundAtSeek.add(libraryForegroundReads.isBusy);
       final pending = held;
       held = null;
       return pending == null ? range(index) : pending.future;

@@ -2,6 +2,7 @@ import "dart:async";
 import "dart:math" as math;
 
 import "package:cedarflake_ame/features/library/application/library_duplicate_review_window.dart";
+import "package:cedarflake_ame/features/library/application/library_foreground_reads.dart";
 import "package:flutter_test/flutter_test.dart";
 
 void main() {
@@ -149,7 +150,9 @@ void main() {
       final first = Completer<LibraryDuplicateReviewSlice<int, int>>();
       final second = Completer<LibraryDuplicateReviewSlice<int, int>>();
       var replacing = false;
+      final foregroundAtRead = <bool>[];
       final window = LibraryDuplicateReviewWindow<int, int>((after) async {
+        foregroundAtRead.add(libraryForegroundReads.isBusy);
         if (replacing) return after == null ? first.future : second.future;
         return LibraryDuplicateReviewSlice(
           items: after == null ? [0, 1] : [2, 3],
@@ -174,6 +177,7 @@ void main() {
       );
       await refresh;
       expect(window.loadedItems, [10, 11, 12, 13]);
+      expect(foregroundAtRead, [true, true, false, false]);
       expect(window.loading, isFalse);
     },
   );

@@ -1,10 +1,45 @@
 import "dart:async";
 
+import "package:cedarflake_ame/features/library/application/library_classification_configuration.dart";
 import "package:cedarflake_ame/features/library/application/library_classification_navigation_reader.dart";
+import "package:cedarflake_ame/features/library/application/library_classification_settings.dart";
+import "package:cedarflake_ame/features/library/application/library_controller.dart";
+import "package:cedarflake_ame/features/library/application/library_foreground_reads.dart";
+import "package:cedarflake_ame/features/library/application/library_model_installation.dart";
 import "package:cedarflake_ame/features/library/domain/library_classification_configuration.dart";
+import "package:cedarflake_ame/features/library/domain/library_state.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 
 void main() {
+  testWidgets(
+    "smart album publications refresh navigation without preempting analysis",
+    (tester) async {
+      final catalog = _Catalog();
+      final configuration = _Navigation();
+      final container = ProviderContainer(
+        overrides: [
+          libraryControllerProvider.overrideWith(() => catalog),
+          libraryModelInstallationProvider.overrideWith((ref) => null),
+          libraryClassificationConfigurationProvider.overrideWithValue(
+            configuration,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final navigation = container.listen(
+        libraryClassificationNavigationProvider,
+        (_, _) {},
+      );
+      await tester.pump();
+      expect(navigation.read().value?.revision, BigInt.one);
+      catalog.publish();
+      await tester.pump();
+      expect(navigation.read().value?.revision, BigInt.two);
+      expect(configuration.foregroundAtRead, [false, false]);
+    },
+  );
+
   testWidgets(
     "publications coalesce without hiding completed navigation reads",
     (tester) async {
@@ -47,6 +82,22 @@ void main() {
       expect(values, [first, latest]);
     },
   );
+}
+
+class _Catalog extends LibraryController {
+  @override
+  LibraryState build() => LibraryState(catalogRevision: BigInt.one);
+  void publish() => state = LibraryState(catalogRevision: BigInt.two);
+}
+
+class _Navigation extends Fake implements LibraryClassificationConfiguration {
+  final foregroundAtRead = <bool>[];
+
+  @override
+  Future<LibraryClassificationSettings> loadNavigation() async {
+    foregroundAtRead.add(libraryForegroundReads.isBusy);
+    return _settings(foregroundAtRead.length);
+  }
 }
 
 LibraryClassificationSettings _settings(int revision) =>

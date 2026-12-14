@@ -622,3 +622,40 @@ The client resumed between cases and searched all three indexed locations again.
 remained on close and source bytes were unchanged. The focused scheduler regression preserves an
 active search across both signals and releases its encoder when that search finishes. All 30
 selected scheduling, dispatch, residency, runtime and capacity checks passed.
+
+## Sustained browsing during indexing — 2026-12-15
+
+The Windows x64 Debug client scanned 641 isolated files with 77 distinct contents. All 41
+JPEGs with malformed EXIF offsets reported the expected metadata warning and remained searchable.
+Automatic reads of published results interrupted the analysis that produced them. Each comparison
+below isolates one refresh path over about 70 seconds without input, after the initial page loaded.
+The counts are transitions into foreground reads.
+
+| Workspace | Before | After |
+| --- | ---: | ---: |
+| Gallery | 24 | 0 |
+| Albums with smart categories | 23 | 0 |
+| Gallery after visiting duplicates | 39 | 0 |
+
+After returning from duplicates, the gallery still received 64 revisions in the second run.
+Initial queries and scrolling to missing rows retained priority. In the same mixed workload,
+the first switch from GPU to CPU took 283 s before the duplicate-list change and 116 s after it
+to return search coverage for all 641 files. Ten-second samples saw 14 and 2 distinct worker
+processes respectively during those intervals. These times include building CPU-specific features.
+
+One run stopped on an unexpected `semantic_cancelled` during reference search in cycle 33.
+A replay recording session boundaries completed 229 cycles in 60.1 minutes. Its three automatic
+category changes occurred between searches. All 153 descriptions and 76 references covered
+their eligible locations (641 and 640 respectively). The run included 45 deliberate cancellations,
+184 viewed locations and six device changes. CPU coverage took 111 s on first use and 1.03 s on
+reuse. SHA-256 matched for all 641 inputs.
+
+Across 357 active samples the client used a median 714 MiB private commit and 197 MiB dedicated
+GPU memory, with 941 handles. Private commit medians rose from 663 to 741 MiB across the first
+and last ten minutes. The decoded cache stayed below 100 MiB, previews reached 17.1 MiB and at
+most two workers were observed at once. No workers remained after 70 seconds idle. Closing the
+client left no live decoded images.
+
+The viewport controller, snapshot reader, classification settings and review window contain
+1,211, 82, 67 and 246 production lines with no inline tests. Dedicated snapshot, navigation,
+review window and seek suites contain 406, 111, 233 and 163 lines respectively.

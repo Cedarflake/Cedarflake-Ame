@@ -1,13 +1,23 @@
 import "../domain/library_models.dart";
 import "library_catalog.dart";
 import "library_foreground_reads.dart";
+import "library_query_projection.dart";
 import "ports/library_catalog.dart";
 import "../domain/library_query_snapshot.dart";
 
 class LibraryQuerySnapshotReader {
-  const LibraryQuerySnapshotReader(this._catalog);
+  const LibraryQuerySnapshotReader(this._catalog) : _refresh = null;
+
+  LibraryQuerySnapshotReader.refresh(
+    this._catalog,
+    LibraryQueryProjections projections,
+  ) : _refresh = projections.beginRead();
 
   final LibraryCatalog _catalog;
+  final LibraryQueryProjectionRead? _refresh;
+
+  bool canPublishTo(LibraryQueryProjections projections) =>
+      _refresh == null || projections.accepts(_refresh);
 
   Future<LibraryQuerySnapshot?> loadCurrent({
     required LibraryGalleryQuery query,
@@ -38,13 +48,15 @@ class LibraryQuerySnapshotReader {
     LibraryQueryAnchor? anchor,
     BigInt? minimumRevision,
   }) async {
-    final result = await libraryForegroundReads.run(
-      () => _catalog.loadQuerySnapshot(
-        maxItems: libraryCatalogWindow,
-        query: query,
-        anchor: anchor,
-      ),
+    Future<LibraryQuerySnapshot> read() => _catalog.loadQuerySnapshot(
+      maxItems: libraryCatalogWindow,
+      query: query,
+      anchor: anchor,
     );
+    // Reading back a background publication must not cancel the analysis that produced it.
+    final result = _refresh == null
+        ? await libraryForegroundReads.run(read)
+        : await read();
     final snapshot = result.snapshot;
     final layout = result.layoutManifest;
     if (snapshot.revision != result.timeline.revision ||

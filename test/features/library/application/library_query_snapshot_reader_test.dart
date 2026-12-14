@@ -106,6 +106,7 @@ void main() {
       controller.queryProjections.invalidatePosition();
       pending.complete(_querySnapshot(2));
       expect(await read, LibraryQueryUpdateOutcome.superseded);
+      expect(catalog.foregroundAtRead.single, isFalse);
       expect(state.catalogRevision, BigInt.one);
     },
   );
@@ -165,6 +166,7 @@ void main() {
       addTearDown(controller.dispose);
       controller.seed(state);
       expect(await controller.refreshCurrentQuery(), isTrue);
+      expect(catalog.foregroundAtRead.single, isFalse);
       expect(state.catalogRevision, BigInt.from(9));
       expect(state.timeline?.revision, BigInt.from(9));
       expect(catalog.separateReads, 0);
@@ -245,6 +247,7 @@ void main() {
       final old = controller.updateQuery(
         const LibraryGalleryQuery(searchText: "old"),
       );
+      expect(catalog.foregroundAtRead.single, isTrue);
       expect(
         await controller.updateQuery(
           const LibraryGalleryQuery(searchText: "new"),
@@ -349,6 +352,7 @@ class _AtomicCatalog implements LibraryCatalog {
 
   final List<Future<LibraryQuerySnapshot>> responses;
   final List<LibraryQueryAnchor?> requests = [];
+  final List<bool> foregroundAtRead = [];
   int separateReads = 0;
 
   @override
@@ -365,6 +369,7 @@ class _AtomicCatalog implements LibraryCatalog {
     LibraryQueryAnchor? anchor,
   }) {
     requests.add(anchor);
+    foregroundAtRead.add(libraryForegroundReads.isBusy);
     return responses.removeAt(0);
   }
 

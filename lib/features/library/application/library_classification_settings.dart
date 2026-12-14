@@ -6,7 +6,6 @@ import "library_classification_configuration.dart";
 import "library_classification_terms.dart";
 import "library_classification_navigation_reader.dart";
 import "library_controller.dart";
-import "library_foreground_reads.dart";
 import "library_model_installation.dart";
 
 final libraryClassificationSettingsProvider =
@@ -22,7 +21,7 @@ final libraryClassificationNavigationProvider =
       );
       if (configuration == null) return Stream.value(null);
       final reader = LibraryClassificationNavigationReader(
-        () => libraryForegroundReads.run(configuration.loadNavigation),
+        configuration.loadNavigation,
       );
       ref.onDispose(reader.close);
       ref.listen(

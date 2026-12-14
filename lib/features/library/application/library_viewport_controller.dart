@@ -55,7 +55,7 @@ class LibraryViewportController {
     _publications,
     queryProjections,
   );
-  late final _querySnapshots = LibraryQuerySnapshotReader(_catalog);
+  late final _foregroundSnapshots = LibraryQuerySnapshotReader(_catalog);
   late final _rootRemovalPages = LibraryRootRemovalPageReader(_catalog);
   late final _timeSnapshots = LibraryTimeSnapshotReader(_catalog);
 
@@ -176,6 +176,7 @@ class LibraryViewportController {
           folderRelativePath: folder.relativePath,
           includeDescendants: true,
         ),
+        snapshots: _foregroundSnapshots,
       ),
       preservePosition: false,
     ),
@@ -217,10 +218,13 @@ class LibraryViewportController {
     LibraryRootConsolidation? rootConsolidation,
   }) async {
     final query = resolveConsolidatedRootQuery(_state.query, rootConsolidation);
-    final projectionRead = queryProjections.beginRead();
+    final snapshots = LibraryQuerySnapshotReader.refresh(
+      _catalog,
+      queryProjections,
+    );
     bool canPublish() {
       if (!_canPublishGeneration(generation) ||
-          !queryProjections.accepts(projectionRead)) {
+          !snapshots.canPublishTo(queryProjections)) {
         return false;
       }
       if (passiveTimeNavigation == null) {
@@ -230,7 +234,7 @@ class LibraryViewportController {
           !_timeNavigation.ownsExplicitIntent(passiveTimeNavigation);
     }
 
-    final result = await _querySnapshots.loadCurrent(
+    final result = await snapshots.loadCurrent(
       query: query,
       anchor: anchor,
       canPublish: canPublish,
@@ -263,6 +267,7 @@ class LibraryViewportController {
     final outcome = await _queryRefresh.runUser(
       () => _updateQueryWithOutcome(
         query,
+        snapshots: _foregroundSnapshots,
         anchorLocationId: anchorLocationId,
         anchorAssetId: anchorAssetId,
         anchorGroupKey: anchorGroupKey,
@@ -277,6 +282,7 @@ class LibraryViewportController {
 
   Future<LibraryQueryUpdateOutcome> _updateQueryWithOutcome(
     LibraryGalleryQuery query, {
+    required LibraryQuerySnapshotReader snapshots,
     String? anchorLocationId,
     String? anchorAssetId,
     LibraryGalleryGroupKey? anchorGroupKey,
@@ -284,7 +290,6 @@ class LibraryViewportController {
     bool forceRefresh = false,
     BigInt? minimumCatalogRevision,
     bool showRefreshingStatus = true,
-    LibraryQueryProjectionRead? projectionRead,
   }) async {
     if (_cannotPublish) {
       return LibraryQueryUpdateOutcome.superseded;
@@ -344,11 +349,11 @@ class LibraryViewportController {
     );
     bool canPublish() {
       return _canPublishGeneration(requestGeneration) &&
-          (projectionRead == null || queryProjections.accepts(projectionRead));
+          snapshots.canPublishTo(queryProjections);
     }
 
     try {
-      final result = await _querySnapshots.loadCurrent(
+      final result = await snapshots.loadCurrent(
         query: normalized,
         anchor: anchorLocationId == null
             ? null
@@ -462,7 +467,10 @@ class LibraryViewportController {
           forceRefresh: true,
           minimumCatalogRevision: catalogRevision,
           showRefreshingStatus: false,
-          projectionRead: queryProjections.beginRead(),
+          snapshots: LibraryQuerySnapshotReader.refresh(
+            _catalog,
+            queryProjections,
+          ),
         );
       });
     });

@@ -135,6 +135,13 @@ class LibraryDuplicateReviewWindow<T, C> extends ChangeNotifier {
       loading = true;
       notifyListeners();
     }
+
+    Future<R> readPage<R>(Future<R> Function() read) {
+      // Scrolling can expose a gap while a background replacement is in flight.
+      if (replacing && _missing(_data) == null) return read();
+      return libraryForegroundReads.run(read);
+    }
+
     LibraryDuplicateReviewSlice<T, C>? latest;
     try {
       while (!_disposed && generation == _generation) {
@@ -146,7 +153,7 @@ class LibraryDuplicateReviewWindow<T, C> extends ChangeNotifier {
         final seek = _seek;
         final LibraryDuplicateReviewSlice<T, C> slice;
         if (seek != null && start < missing) {
-          final range = await libraryForegroundReads.run(() => seek(missing));
+          final range = await readPage(() => seek(missing));
           start = range.startIndex;
           slice = range.slice;
           if (start < 0 ||
@@ -158,9 +165,7 @@ class LibraryDuplicateReviewWindow<T, C> extends ChangeNotifier {
             );
           }
         } else {
-          slice = await libraryForegroundReads.run(
-            () => _load(data.checkpoints[start]),
-          );
+          slice = await readPage(() => _load(data.checkpoints[start]));
         }
         if (_disposed || generation != _generation) return;
         if (slice.items.isEmpty && slice.next != null) {
