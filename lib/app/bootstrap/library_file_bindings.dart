@@ -4,9 +4,9 @@ import "../../features/library/adapters/platform/windows_file_operation_platform
 import "../../features/library/adapters/rust/rust_library_file_operations.dart";
 import "../../features/library/application/library_file_operations.dart";
 
-List<Override> libraryFileBindings() => [
+List<Override> libraryFileBindings(int ownerHandle) => [
   libraryFileOperationsProvider.overrideWithValue(
-    const RustLibraryFileOperations(WindowsFileOperationPlatform()),
+    RustLibraryFileOperations(WindowsFileOperationPlatform(ownerHandle)),
   ),
 ];
 

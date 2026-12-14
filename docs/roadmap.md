@@ -87,7 +87,6 @@ details, verification and limitations.
 | Item | Resume condition |
 | --- | --- |
 | Viewer crash when expanding the thumbnail strip | Original diagnosis deferred; the reported PNG passed the [patched-SDK viewer check](acceptance/unsigned-windows-release.md#windows-graphics-patch-validation--2026-11-28); assess recurrence on the selected release SDK |
-| Nativeapi window and screen plugin migration | Resume only when requested, using the retained [window-lifecycle findings](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/material-ui-migration.md#flutter-350-compatibility-2026-11-17) |
 | R6 cloud-primary and constrained-client qualification | Retains its separate [R6 closeout scope](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/r6-similar-images.md#r6-closeout) |
 | Historical pause timeout | Reopen diagnosis only if it recurs; [retained observation](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/project-organization-continuity.md#pause-timing-diagnosis--2026-11-04) |
 | Native Debug termination during R2c recovery | Reopen only upon recurrence; [freeze record](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/r2c-update-checkpoint.md#r2c-freeze-on-2026-10-16) |

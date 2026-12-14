@@ -150,7 +150,11 @@ bool Win32Window::Create(const std::wstring& title,
 }
 
 bool Win32Window::Show() {
-  return ShowWindow(window_handle_, SW_SHOWNORMAL);
+  // Dart may have already revealed the saved maximized placement on its UI thread.
+  if (!IsWindowVisible(window_handle_)) {
+    ShowWindow(window_handle_, SW_SHOW);
+  }
+  return IsWindowVisible(window_handle_) != FALSE;
 }
 
 // static

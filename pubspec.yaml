@@ -23,13 +23,13 @@ dependencies:
   intl: ^0.20.3
   material_symbols_icons: 4.2960.0
   material_ui: 1.11.1
+  nativeapi: ^0.6.3
   path_provider: 2.1.6
   rust_lib_cedarflake_ame:
     path: rust_builder
-  screen_retriever: ^0.2.2
   shared_preferences: ^2.5.6
   shared_preferences_windows: ^2.4.1
-  window_manager: ^0.5.2
+  window_manager: ^0.7.2
 
 dev_dependencies:
   analyzer: 14.7.0

@@ -2,7 +2,7 @@
 
 - Status: Accepted for validation
 - Date: 2026-08-08
-- Last amended: 2026-09-07
+- Last amended: 2026-12-14
 
 ## Context
 
@@ -38,9 +38,10 @@ maintenance surface.
 
 ### `window_manager`
 
-Version 0.5.2 is MIT licensed, supports Windows, is actively released, and has a widely used public
-API for hidden title bars, window state, dragging, and resizing. Its Windows implementation keeps the
-native window and changes the non-client presentation through documented window messages and DWM.
+The MIT-licensed `window_manager` 0.7.2 exposes a native maximize hit target for custom title bars.
+Its `nativeapi` 0.6.3 backend supports hidden startup windows and deferred close requests. Flutter's
+native asset hook builds and bundles `cnativeapi.dll` for the target architecture. The Windows
+runner retains its Win32 host and separate Flutter UI thread.
 
 ## Accepted decision
 
@@ -49,7 +50,7 @@ Native full-screen changes remain behind `WindowManagerActions`, exposed through
 across a transition. Full-screen move, resize and maximize events must not overwrite saved normal
 bounds or maximized preference. Viewer close restores the window; full screen is transient state.
 
-Admit `window_manager` 0.5.2 behind `AmeWindowActions`.
+Use `window_manager` 0.7.2 behind `AmeWindowActions`.
 
 - The Windows bootstrap selects `TitleBarStyle.hidden` and hides system caption buttons.
 - The desktop window has a 1,100-by-700 logical-pixel minimum. The placement owner caps it by the
@@ -73,6 +74,9 @@ Admit `window_manager` 0.5.2 behind `AmeWindowActions`.
   Caption controls stay flush with the top-right window edge rather than creating a second title row.
 - The package `DragToMoveArea` owns drag and double-click maximize behavior inside non-interactive
   regions. Ame does not recreate those gestures or place a drag target over search and buttons.
+- Only the active toolbar registers its Material maximize or restore button with
+  `MaximizeButtonArea`. Windows owns the [Snap Layouts menu](https://learn.microsoft.com/windows/apps/desktop/modernize/ui/apply-snap-layout-menu).
+  Retained toolbars, covered routes and full screen must release the native target.
 - Following Kazumi's preference for framework-owned controls, Ame uses Material `IconButton` for
   all three visible actions and does not reproduce custom Windows caption painting or copy Kazumi
   code. The pinned Flutter SDK does not yet expose a native `Symbols` class, so every caption glyph
@@ -84,25 +88,23 @@ Admit `window_manager` 0.5.2 behind `AmeWindowActions`.
   unified library composes them without importing plugin types or native window commands.
 - `AmeWindowFrame` remains only as the minimal fallback frame for bootstrap failures, where the
   feature-owned global bar is unavailable.
-- `WindowManagerActions` is the only adapter that invokes window commands or listens to native window
-  state. Presentation consumes an Ame-owned action contract and a `ValueListenable<bool>`.
+- The window bootstrap owns initial placement and reveal. `WindowManagerActions` owns subsequent
+  window commands and native events. Presentation consumes an Ame-owned action contract and a
+  `ValueListenable<bool>`.
 - The application retains the native resize frame, window shadow, taskbar entry, keyboard focus, and
   platform window lifecycle. It does not call `setAsFrameless`.
-- Ame enables `setPreventClose(true)` and routes both the app-drawn close button and native close
-  request through one idempotent shutdown operation. The visible window is hidden immediately, all
-  admitted foreground library updates and their queued roots are cancelled and drained through the
-  application-owned shutdown coordinator, and the native window is destroyed after completion or a
-  six-second maximum. Placement debounce and new placement writes are frozen when closing begins;
-  any best-effort preference I/O already in flight is not a prerequisite for hide, drain, timeout,
-  or destruction. Repeated close requests reuse the same operation and cannot start parallel drains.
-- Startup awaits `waitUntilReadyToShow` without an asynchronous callback, then restores normal
-  bounds and maximized state while the native window remains hidden. After either the normal app or
+- Ame cancels the native close request and routes it through the same idempotent shutdown as the
+  app-drawn close button. It detaches the listener before issuing the final native close.
+  The window hides immediately. The shutdown coordinator cancels and drains admitted foreground
+  library updates and their queued roots. The native window closes on completion or after at most
+  six seconds. Placement debounce and new placement writes are frozen when closing begins.
+  In-flight preference writes do not delay shutdown. Repeated close requests reuse the same operation.
+- Startup binds the runner window once and restores its normal bounds and maximized state
+  while hidden. Shell file operations use this window's HWND. After either the normal app or
   bootstrap-failure shell is mounted, startup waits for Flutter's first rasterized frame and only
   then shows and focuses the window exactly once. If Flutter fails to report that frame within five
   seconds, the already mounted application or failure shell is shown as a bounded fail-visible
-  fallback rather than leaving an invisible process indefinitely. `window_manager` 0.5.2 declares
-  the optional ready callback as `VoidCallback` and does not await a returned `Future`, so placement
-  work must not be scheduled inside that callback.
+  fallback. The runner's first-frame callback preserves any placement already applied by Dart.
 - The native HWND can receive messages before Flutter controller creation and after controller
   retirement. `WM_FONTCHANGE` therefore reloads fonts only while the current controller and engine
   exist. This check follows plugin dispatch; it must not retain an engine pointer across a callback
@@ -141,6 +143,8 @@ Admit `window_manager` 0.5.2 behind `AmeWindowActions`.
 - a Windows Release build completes with the generated plugin registration;
 - runtime inspection confirms there is no native blue title bar, the app-drawn drag region works,
   double-click toggles maximize, all three Material controls work, and resize borders and shadow remain;
+- verify Snap Layouts in the library and viewer, including after switching between them,
+  a full-screen round trip, and immediate restore after minimization;
 - constrained-width inspection confirms the fused bar and gallery actions remain usable at the desktop minimum
   and caption controls never overlap search.
 

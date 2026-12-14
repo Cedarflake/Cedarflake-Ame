@@ -29,7 +29,7 @@ import "app/bootstrap/workbench_presentation_bindings.dart";
 import "app/window/ame_analysis_environment.dart";
 import "app/window/ame_shutdown_coordinator.dart";
 import "app/window/ame_window_actions.dart";
-import "app/window/window_manager_actions.dart";
+import "app/window/window_manager_bootstrap.dart";
 import "features/library/application/library_catalog.dart";
 import "features/library/application/library_classification_lifecycle.dart";
 import "features/library/application/library_controller.dart";
@@ -190,7 +190,7 @@ Future<void> main() async {
             ...exactAnalysisBindings.overrides,
             ...similarAnalysisBindings.overrides,
             ...libraryOrganizationBindings(),
-            ...libraryFileBindings(),
+            ...libraryFileBindings(windowActions.ownerHandle),
             ...synchronizationBindings.overrides,
             ...classificationBindings.overrides,
             ameWindowActionsProvider.overrideWithValue(windowActions),
@@ -233,7 +233,8 @@ Future<void> main() async {
       final recover = recoverModelInstallation;
       if (recover != null) unawaited(recover());
     },
-    revealWindowAfterFirstFrame: showAmeWindowAfterFirstFrame,
+    revealWindowAfterFirstFrame: () =>
+        showAmeWindowAfterFirstFrame(window: windowActions.window),
   );
   final updateBindings = updates;
   if (updateBindings != null) unawaited(updateBindings.start());

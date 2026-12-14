@@ -38,11 +38,9 @@ The 2.13.0 upgrade retains CargoKit and regenerates both bridge sides together; 
 Native Assets integration is not part of this SDK update. Generated DTOs and source contracts
 retain their existing boundaries.
 
-Keep `window_manager` 0.5.2 and `screen_retriever` 0.2.2 for the current desktop adapter.
-Their newer releases replace the platform implementations with `nativeapi` and deprecate the
-existing API behind a compatibility import. That is a separate native lifecycle and packaging
-migration, rather than a requirement for Flutter 3.50. Reassess it with the runner's close,
-resize, display, input and accessibility workflows before admitting the replacement.
+The Windows adapter uses `window_manager` and `nativeapi` for the application window and display
+work areas. [ADR 0012](0012-app-drawn-windows-chrome.md) owns native chrome and packaging,
+and [ADR 0013](0013-persist-ui-preferences.md) owns placement across displays.
 
 The JPEG inspection adapter directly pins the already-resolved zune packages; this changes neither
 decoder version nor supported formats. Their local package manifests and MIT license texts were

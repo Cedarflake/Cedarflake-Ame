@@ -1,44 +1,40 @@
 import "dart:async";
 
 import "package:flutter/foundation.dart";
-import "package:material_ui/material_ui.dart";
-import "package:screen_retriever/screen_retriever.dart";
 import "package:window_manager/window_manager.dart";
 
-import "ame_window_actions.dart";
-import "ame_window_placement.dart";
-import "ame_window_fullscreen.dart";
 import "ame_shutdown_coordinator.dart";
+import "ame_window_actions.dart";
+import "ame_window_fullscreen.dart";
+import "ame_window_placement.dart";
 import "ame_window_retirement.dart";
 
-class WindowManagerActions
-    with WindowListener
-    implements AmeWindowActions, AmeFullscreenHost {
+class WindowManagerActions implements AmeWindowActions, AmeFullscreenHost {
   WindowManagerActions(
     this._preferenceStore, {
+    required this.window,
     required this._shutdownCoordinator,
     Duration maximumShutdownDuration = const Duration(seconds: 6),
-    Future<void> Function()? hideWindow,
-    Future<void> Function()? destroyWindow,
     AmeWindowPlacement? initialNormalPlacement,
   }) : _shutdownTimeout = maximumShutdownDuration,
-       _hideWindow = hideWindow ?? windowManager.hide,
-       _destroyWindow = destroyWindow ?? windowManager.destroy,
        _normalPlacement = initialNormalPlacement?.copyWith(isMaximized: false);
+
+  final Window window;
+  int get ownerHandle => window.nativeObject.address;
 
   final AmeWindowPreferenceStore _preferenceStore;
   final AmeShutdownCoordinator _shutdownCoordinator;
   final Duration _shutdownTimeout;
-  final Future<void> Function() _hideWindow;
-  final Future<void> Function() _destroyWindow;
   final ValueNotifier<bool> _isMaximized = ValueNotifier(false);
   AmeWindowPlacement? _normalPlacement;
   Timer? _placementSaveDebounce;
+  ListenerId? _listener;
   bool _isClosing = false;
+
   late final retirement = AmeWindowRetirement(
     shutdown: _shutdownCoordinator,
-    hide: _hideWindow,
-    destroy: _destroyWindow,
+    hide: () async => window.hide(),
+    destroy: _closeNativeWindow,
     onClosing: _beginClosing,
     onPreparationFailed: () => _isClosing = false,
     normalCloseTimeout: _shutdownTimeout,
@@ -46,8 +42,10 @@ class WindowManagerActions
 
   @override
   late final fullscreen = AmeWindowFullscreen(
-    setFullscreen: windowManager.setFullScreen,
-    readFullscreen: windowManager.isFullScreen,
+    setFullscreen: (enabled) async {
+      window.isFullScreen = enabled;
+    },
+    readFullscreen: () async => window.isFullScreen,
     capturePlacement: _captureNormalPlacement,
   );
 
@@ -55,117 +53,101 @@ class WindowManagerActions
   ValueListenable<bool> get isMaximized => _isMaximized;
 
   Future<void> initialize() async {
-    windowManager.addListener(this);
-    await windowManager.setPreventClose(true);
-    _isMaximized.value = await windowManager.isMaximized();
-    if (!_isMaximized.value && !await windowManager.isMinimized()) {
-      await _captureNormalPlacement();
-    }
+    _listener = window.addListener(_onWindowEvent);
+    _isMaximized.value = window.isMaximized;
+    await _captureNormalPlacement();
   }
 
   @override
-  Future<void> minimize() => windowManager.minimize();
+  Future<void> minimize() async => window.minimize();
 
   @override
   Future<void> toggleMaximize() async {
-    if (fullscreen.protectsPlacement) return;
-    if (await windowManager.isMaximized()) {
-      await windowManager.unmaximize();
-      _isMaximized.value = false;
-      if (!_isClosing) {
-        await _captureNormalPlacement();
+    if (_isClosing || fullscreen.protectsPlacement) return;
+    if (window.isMaximized) {
+      window.unmaximize();
+    } else {
+      // Capture synchronously so preference I/O never delays a caption click.
+      _runBackground(_captureNormalPlacement());
+      window.maximize();
+    }
+    _synchronizeMaximized();
+  }
+
+  @override
+  Future<void> close() => retirement.close();
+
+  void _onWindowEvent(WindowEvent event) {
+    if (event is WindowCloseRequestedEvent) {
+      event.request.cancel();
+      unawaited(close());
+      return;
+    }
+    if (_isClosing) return;
+    switch (event) {
+      case WindowMaximizedEvent():
+      case WindowRestoredEvent():
+        _synchronizeMaximized();
+      case WindowMinimizedEvent():
+        _placementSaveDebounce?.cancel();
+      case WindowMovedEvent():
+      case WindowResizedEvent():
+        _scheduleNormalPlacementSave();
+      case WindowEnteredFullScreenEvent():
+      case WindowExitedFullScreenEvent():
+        _placementSaveDebounce?.cancel();
+        fullscreen.synchronize(window.isFullScreen);
+        _synchronizeMaximized();
+      default:
+        break;
+    }
+  }
+
+  void _synchronizeMaximized() {
+    if (fullscreen.protectsPlacement || window.isMinimized) return;
+    final maximized = window.isMaximized;
+    if (_isMaximized.value == maximized) return;
+    _isMaximized.value = maximized;
+    if (maximized) {
+      _placementSaveDebounce?.cancel();
+      final placement = _normalPlacement;
+      if (placement != null) {
+        _runBackground(
+          _preferenceStore.saveWindowPlacement(
+            placement.copyWith(isMaximized: true),
+          ),
+        );
       }
-      return;
-    }
-    try {
-      await _captureNormalPlacement();
-    } on Object {
-      // Window actions remain available when non-critical preference I/O fails.
-    }
-    await windowManager.maximize();
-    _isMaximized.value = true;
-    if (!_isClosing) {
-      await _saveKnownPlacement(isMaximized: true);
+    } else {
+      _scheduleNormalPlacementSave();
     }
   }
 
-  @override
-  Future<void> close() {
-    return _requestClose();
-  }
-
-  @override
-  void onWindowClose() {
-    unawaited(_requestClose());
-  }
-
-  @override
-  void onWindowMaximize() {
-    if (_isClosing || fullscreen.protectsPlacement) {
-      return;
+  void _detachListener() {
+    if (_listener case final listener?) {
+      window.removeListener(listener);
+      _listener = null;
     }
-    _placementSaveDebounce?.cancel();
-    _isMaximized.value = true;
-    _runBackground(_saveKnownPlacement(isMaximized: true));
   }
 
-  @override
-  void onWindowMinimize() {
-    _placementSaveDebounce?.cancel();
-  }
-
-  @override
-  void onWindowMoved() {
-    if (_isClosing) {
-      return;
+  Future<void> _closeNativeWindow() async {
+    // The final native request must not re-enter our own close deferral.
+    _detachListener();
+    if (!window.close()) {
+      throw StateError("Windows rejected the close request.");
     }
-    _scheduleNormalPlacementSave();
-  }
-
-  @override
-  void onWindowResized() {
-    if (_isClosing) {
-      return;
-    }
-    _scheduleNormalPlacementSave();
-  }
-
-  @override
-  void onWindowRestore() {
-    if (_isClosing || fullscreen.protectsPlacement) {
-      return;
-    }
-    _runBackground(_synchronizeRestoredState());
-  }
-
-  @override
-  void onWindowUnmaximize() {
-    if (_isClosing || fullscreen.protectsPlacement) {
-      return;
-    }
-    _isMaximized.value = false;
-    _scheduleNormalPlacementSave();
   }
 
   @override
   void dispose() {
     _placementSaveDebounce?.cancel();
-    windowManager.removeListener(this);
+    _detachListener();
     _isMaximized.dispose();
     fullscreen.dispose();
   }
 
-  @override
-  void onWindowEnterFullScreen() {
-    _placementSaveDebounce?.cancel();
-    fullscreen.synchronize(true);
-  }
-
-  @override
-  void onWindowLeaveFullScreen() => fullscreen.synchronize(false);
-
   void _scheduleNormalPlacementSave() {
-    if (_isClosing || fullscreen.protectsPlacement) {
+    if (_isClosing || fullscreen.protectsPlacement || _isMaximized.value) {
       return;
     }
     _placementSaveDebounce?.cancel();
@@ -178,10 +160,6 @@ class WindowManagerActions
   void _beginClosing() {
     _isClosing = true;
     _placementSaveDebounce?.cancel();
-  }
-
-  Future<void> _requestClose() {
-    return retirement.close();
   }
 
   void _runBackground(Future<void> operation) {
@@ -197,199 +175,26 @@ class WindowManagerActions
   }
 
   Future<void> _captureNormalPlacement() async {
-    final generation = fullscreen.placementGeneration;
-    if (await windowManager.isMaximized() ||
-        await windowManager.isMinimized()) {
+    if (_isClosing ||
+        fullscreen.protectsPlacement ||
+        window.isMaximized ||
+        window.isMinimized ||
+        window.isFullScreen) {
       return;
     }
-    final position = await windowManager.getPosition();
-    final size = await windowManager.getSize();
-    if (_isClosing || !fullscreen.canSavePlacement(generation)) return;
-    final placement = AmeWindowPlacement(
-      left: position.dx,
-      top: position.dy,
-      width: size.width,
-      height: size.height,
-      isMaximized: false,
-    );
+    final placement = readNormalPlacement(window);
     _normalPlacement = placement;
     await _preferenceStore.saveWindowPlacement(placement);
   }
-
-  Future<void> _saveKnownPlacement({required bool isMaximized}) async {
-    final placement = _normalPlacement;
-    if (placement == null) {
-      return;
-    }
-    await _preferenceStore.saveWindowPlacement(
-      placement.copyWith(isMaximized: isMaximized),
-    );
-  }
-
-  Future<void> _synchronizeRestoredState() async {
-    final isMaximized = await windowManager.isMaximized();
-    if (_isClosing || fullscreen.protectsPlacement) return;
-    _isMaximized.value = isMaximized;
-    if (isMaximized) {
-      await _saveKnownPlacement(isMaximized: true);
-      return;
-    }
-    _scheduleNormalPlacementSave();
-  }
 }
 
-Future<WindowManagerActions> initializeAmeWindow(
-  AmeWindowPreferenceStore preferenceStore,
-  AmeShutdownCoordinator shutdownCoordinator,
-) async {
-  await windowManager.ensureInitialized();
-  AmeWindowPlacement? savedPlacement;
-  try {
-    savedPlacement = await preferenceStore.loadWindowPlacement();
-  } on Object {
-    savedPlacement = null;
-  }
-  final visibleBounds = await _loadVisibleScreenBounds();
-  final minimumSize = resolveAmeMinimumWindowSize(
-    savedPlacement,
-    visibleScreenBounds: visibleBounds,
-  );
-  final restoredPlacement = normalizeAmeWindowPlacement(
-    savedPlacement,
-    visibleScreenBounds: visibleBounds,
-    minimumSize: minimumSize,
-  );
-  final initialNormalPlacement = await prepareAmeWindowBeforeShow(
-    window: const _WindowManagerBootstrapActions(),
-    restoredPlacement: restoredPlacement,
-    shouldMaximize: savedPlacement?.isMaximized ?? false,
-    minimumSize: minimumSize,
-  );
-  final actions = WindowManagerActions(
-    preferenceStore,
-    shutdownCoordinator: shutdownCoordinator,
-    initialNormalPlacement: initialNormalPlacement,
-  );
-  await actions.initialize();
-  return actions;
-}
-
-@visibleForTesting
-abstract interface class AmeWindowBootstrapActions {
-  Future<void> waitUntilReadyToShow(WindowOptions options);
-
-  Future<void> setPosition(Offset position);
-
-  Future<Offset> getPosition();
-
-  Future<Size> getSize();
-
-  Future<void> maximize();
-
-  Future<void> show();
-
-  Future<void> focus();
-}
-
-class _WindowManagerBootstrapActions implements AmeWindowBootstrapActions {
-  const _WindowManagerBootstrapActions();
-
-  @override
-  Future<void> waitUntilReadyToShow(WindowOptions options) {
-    return windowManager.waitUntilReadyToShow(options);
-  }
-
-  @override
-  Future<void> setPosition(Offset position) {
-    return windowManager.setPosition(position);
-  }
-
-  @override
-  Future<Offset> getPosition() => windowManager.getPosition();
-
-  @override
-  Future<Size> getSize() => windowManager.getSize();
-
-  @override
-  Future<void> maximize() => windowManager.maximize();
-
-  @override
-  Future<void> show() => windowManager.show();
-
-  @override
-  Future<void> focus() => windowManager.focus();
-}
-
-@visibleForTesting
-Future<AmeWindowPlacement> prepareAmeWindowBeforeShow({
-  required AmeWindowBootstrapActions window,
-  required AmeWindowPlacement? restoredPlacement,
-  required bool shouldMaximize,
-  Size minimumSize = ameMinimumWindowSize,
-}) async {
-  final options = WindowOptions(
-    size: restoredPlacement == null
-        ? null
-        : Size(restoredPlacement.width, restoredPlacement.height),
-    minimumSize: minimumSize,
-    backgroundColor: Colors.transparent,
-    title: "Cedarflake Ame",
-    titleBarStyle: TitleBarStyle.hidden,
-    windowButtonVisibility: false,
-  );
-  await window.waitUntilReadyToShow(options);
-  if (restoredPlacement != null) {
-    await window.setPosition(
-      Offset(restoredPlacement.left, restoredPlacement.top),
-    );
-  }
-  final position = await window.getPosition();
-  final size = await window.getSize();
-  final initialNormalPlacement = AmeWindowPlacement(
-    left: position.dx,
-    top: position.dy,
-    width: size.width,
-    height: size.height,
+AmeWindowPlacement readNormalPlacement(Window window) {
+  final bounds = window.bounds;
+  return AmeWindowPlacement(
+    left: bounds.x,
+    top: bounds.y,
+    width: bounds.width,
+    height: bounds.height,
     isMaximized: false,
   );
-  if (shouldMaximize) {
-    await window.maximize();
-  }
-  return initialNormalPlacement;
-}
-
-Future<void> showAmeWindowAfterFirstFrame({
-  AmeWindowBootstrapActions window = const _WindowManagerBootstrapActions(),
-  Future<void>? firstFrameRasterized,
-  Duration firstFrameTimeout = const Duration(seconds: 5),
-}) async {
-  try {
-    await (firstFrameRasterized ??
-            WidgetsBinding.instance.waitUntilFirstFrameRasterized)
-        .timeout(firstFrameTimeout);
-  } on Object {
-    // Showing the mounted shell is safer than leaving a failed renderer invisible.
-  }
-  await window.show();
-  await window.focus();
-}
-
-Future<List<Rect>> _loadVisibleScreenBounds() async {
-  try {
-    final primary = await screenRetriever.getPrimaryDisplay();
-    final displays = await screenRetriever.getAllDisplays();
-    final orderedDisplays = [
-      primary,
-      ...displays.where((display) => display.id != primary.id),
-    ];
-    return orderedDisplays
-        .map((display) {
-          final position = display.visiblePosition ?? Offset.zero;
-          final size = display.visibleSize ?? display.size;
-          return position & size;
-        })
-        .toList(growable: false);
-  } on Object {
-    return const [];
-  }
 }
