@@ -2,7 +2,7 @@
 
 - Status: Accepted for validation
 - Date: 2026-08-08
-- Last amended: 2026-11-18
+- Last amended: 2026-12-14
 
 ## Context
 
@@ -60,8 +60,9 @@ Each preference group is encoded as one versioned JSON string so readers can rej
 unknown data and one user action does not expose a partially updated group. Adapter writes are
 serialized. Defaults remain defined by Ame contracts rather than plugin behavior.
 
-`screen_retriever` 0.2.2 is admitted alongside the existing `window_manager` adapter to obtain
-current logical display work areas. Startup clamps saved normal bounds to the display with the
+`nativeapi` 0.6.3 supplies both logical display work areas and window bounds so that the two
+use the same coordinate system across monitors with different scale factors.
+Startup clamps saved normal bounds to the display with the
 largest intersection or to the primary display when the saved monitor no longer exists. The normal
 bounds remain separate from the maximized state. Move and resize completion events are debounced.
 Closing freezes later placement events and uses the platform close path; preference I/O must not

@@ -8,15 +8,24 @@ import "package:window_manager/window_manager.dart";
 import "../presentation/ame_localizations.dart";
 import "../presentation/ame_overlay_semantics.dart";
 import "ame_window_actions.dart";
+import "window_manager_actions.dart";
 
-class AmeWindowDragRegion extends StatelessWidget {
+final _nativeWindowProvider = Provider<Window?>((ref) {
+  final actions = ref.watch(ameWindowActionsProvider);
+  return actions is WindowManagerActions ? actions.window : null;
+});
+
+class AmeWindowDragRegion extends ConsumerWidget {
   const AmeWindowDragRegion({required this.child, super.key});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    return DragToMoveArea(child: child);
+  Widget build(BuildContext context, WidgetRef ref) {
+    return DragToMoveArea(
+      window: ref.watch(_nativeWindowProvider),
+      child: child,
+    );
   }
 }
 
@@ -28,6 +37,12 @@ class AmeWindowCaptionControls extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final actions = ref.watch(ameWindowActionsProvider);
+    final window = ref.watch(_nativeWindowProvider);
+    // The gallery and viewer retain each other's toolbars during transitions.
+    // Only the active toolbar owns the single native maximize hit target.
+    final active =
+        TickerMode.valuesOf(context).enabled &&
+        (ModalRoute.isCurrentOf(context) ?? true);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -45,22 +60,27 @@ class AmeWindowCaptionControls extends ConsumerWidget {
         ),
         ValueListenableBuilder<bool>(
           valueListenable: actions.isMaximized,
-          builder: (context, isMaximized, child) => AmeTooltip(
-            message: isMaximized
-                ? context.l10n.windowRestore
-                : context.l10n.windowMaximize,
-            child: IconButton(
-              key: const Key("window-maximize"),
-              onPressed: () => unawaited(actions.toggleMaximize()),
-              style: _captionButtonStyle(height),
-              icon: _CaptionSymbol(
-                isMaximized
-                    ? Symbols.filter_none_rounded
-                    : Symbols.crop_square_rounded,
-                size: 18,
+          builder: (context, isMaximized, child) {
+            final button = AmeTooltip(
+              message: isMaximized
+                  ? context.l10n.windowRestore
+                  : context.l10n.windowMaximize,
+              child: IconButton(
+                key: const Key("window-maximize"),
+                onPressed: () => unawaited(actions.toggleMaximize()),
+                style: _captionButtonStyle(height),
+                icon: _CaptionSymbol(
+                  isMaximized
+                      ? Symbols.filter_none_rounded
+                      : Symbols.crop_square_rounded,
+                  size: 18,
+                ),
               ),
-            ),
-          ),
+            );
+            return window != null && active
+                ? MaximizeButtonArea(window: window, child: button)
+                : button;
+          },
         ),
         Padding(
           padding: const EdgeInsets.only(right: 8),
