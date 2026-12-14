@@ -104,6 +104,7 @@ fn open_runtime(
         SESSION_SEQUENCE.fetch_add(1, Ordering::Relaxed),
     ))
     .map_err(|error| ScanError::new("classification_session_invalid", error.to_string()))?;
+    let preference = installation_repository().preference(&installation_path(storage))?;
     let runtime = NativeClassificationRuntime::open(
         ClassificationRuntimePaths {
             database: storage.catalog_path.clone(),
@@ -113,7 +114,7 @@ fn open_runtime(
             worker,
             models: installation.models,
             runtime: installation.runtime,
-            gpu_enabled: installation_repository().gpu_enabled(&installation_path(storage))?,
+            preference,
         },
         session,
         signals,

@@ -19,19 +19,36 @@ class RustLibraryClassificationConfiguration
         final settings = await native.loadClassificationAcceleration();
         return LibraryClassificationAcceleration(
           gpuEnabled: settings.gpuEnabled,
-          deviceName: switch (settings.status?.device) {
-            acceleration.ClassificationComputeDevice_Gpu(:final name) => name,
-            acceleration.ClassificationComputeDevice_Cpu() => "CPU",
-            null => null,
-          },
+          preferredGpuId: settings.preferredGpuId,
+          availableGpus: List.unmodifiable(
+            settings.availableGpus.map((gpu) => (id: gpu.id, name: gpu.name)),
+          ),
+          deviceName: _deviceName(settings.status),
         );
       });
 
   @override
-  Future<void> saveAcceleration({required bool gpuEnabled}) =>
-      invokeClassificationBridge(
-        () => native.saveClassificationAcceleration(gpuEnabled: gpuEnabled),
-      );
+  Future<String?> currentDeviceName() => invokeClassificationBridge(
+    () async => _deviceName(await native.currentClassificationDevice()),
+  );
+
+  static String? _deviceName(acceleration.ClassificationDeviceStatus? status) =>
+      switch (status?.device) {
+        acceleration.ClassificationComputeDevice_Gpu(:final name) => name,
+        acceleration.ClassificationComputeDevice_Cpu() => "CPU",
+        null => null,
+      };
+
+  @override
+  Future<void> saveAcceleration({
+    required bool gpuEnabled,
+    String? preferredGpuId,
+  }) => invokeClassificationBridge(
+    () => native.saveClassificationAcceleration(
+      gpuEnabled: gpuEnabled,
+      preferredGpuId: preferredGpuId,
+    ),
+  );
 
   @override
   Future<LibraryClassificationSettings> load() => invokeClassificationBridge(

@@ -15,11 +15,19 @@ Future<ClassificationAccelerationSettings> loadClassificationAcceleration() =>
     RustLib.instance.api
         .crateApiClassificationSettingsLoadClassificationAcceleration();
 
-Future<void> saveClassificationAcceleration({required bool gpuEnabled}) =>
-    RustLib.instance.api
-        .crateApiClassificationSettingsSaveClassificationAcceleration(
-          gpuEnabled: gpuEnabled,
-        );
+Future<ClassificationDeviceStatus?> currentClassificationDevice() => RustLib
+    .instance
+    .api
+    .crateApiClassificationSettingsCurrentClassificationDevice();
+
+Future<void> saveClassificationAcceleration({
+  required bool gpuEnabled,
+  String? preferredGpuId,
+}) => RustLib.instance.api
+    .crateApiClassificationSettingsSaveClassificationAcceleration(
+      gpuEnabled: gpuEnabled,
+      preferredGpuId: preferredGpuId,
+    );
 
 Future<ClassificationSettings> loadClassificationSettings() => RustLib
     .instance

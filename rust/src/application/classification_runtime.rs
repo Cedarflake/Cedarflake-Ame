@@ -30,7 +30,7 @@ pub use control::ClassificationRuntimeControl;
 pub(crate) use discovery::policy::bundled_naming;
 use executor::NativeExecutor;
 pub use maintenance::{PreparedCategoryMaintenance, commit_category_maintenance};
-pub(crate) use production::vocabulary;
+pub(crate) use production::{available_gpus, vocabulary};
 
 pub(crate) fn while_retired<T>(
     change: impl FnOnce() -> Result<T, ScanError>,
@@ -49,10 +49,12 @@ pub struct ClassificationRuntimePaths {
     pub worker: PathBuf,
     pub models: PathBuf,
     pub runtime: PathBuf,
-    pub gpu_enabled: bool,
+    pub preference: crate::domain::classification_acceleration::DevicePreference,
 }
 
 pub struct NativeClassificationRuntime {
+    paths: ClassificationRuntimePaths,
+    gpu_id: Option<String>,
     dispatcher: ClassificationDispatcher<SqliteCatalog, NativeExecutor>,
     control: ClassificationRuntimeControl,
     ownership: ownership::RuntimeOwnership<'static>,
@@ -76,7 +78,7 @@ impl NativeClassificationRuntime {
             )
         })?;
         let device = Arc::new(device::ClassificationDeviceState::default());
-        let factory = production::encoder_factory(&paths, device.clone());
+        let (factory, gpu_id) = production::encoder_factory(&paths, device.clone());
         if factory.recognizes_model(setup.run().model()) {
             setup = model_transition::replace_model(
                 &mut catalog,
@@ -104,6 +106,8 @@ impl NativeClassificationRuntime {
         );
         let dispatcher = ClassificationDispatcher::open(catalog, executor, session, signals)?;
         Ok(Self {
+            paths,
+            gpu_id,
             dispatcher,
             control,
             ownership,
@@ -114,13 +118,13 @@ impl NativeClassificationRuntime {
         self.control.clone()
     }
     pub fn run(&mut self) -> Result<(), ScanError> {
-        self.dispatcher.run()
+        self.with_device_recovery(|runtime| runtime.dispatcher.run())
     }
     pub fn run_until_maintenance(&mut self) -> Result<Option<CategoryMaintenancePlan>, ScanError> {
-        scheduling::run(self)
+        self.with_device_recovery(scheduling::run)
     }
     pub fn step(&mut self) -> Result<ClassificationDispatchStep, ScanError> {
-        self.dispatcher.step()
+        self.with_device_recovery(|runtime| runtime.dispatcher.step())
     }
 }
 

@@ -397,7 +397,14 @@ class _Configuration implements LibraryClassificationConfigurationService {
       const LibraryClassificationAcceleration(gpuEnabled: true);
 
   @override
-  Future<void> saveAcceleration({required bool gpuEnabled}) async {
+  Future<String?> currentDeviceName() =>
+      throw UnsupportedError("Acceleration is outside this fixture");
+
+  @override
+  Future<void> saveAcceleration({
+    required bool gpuEnabled,
+    String? preferredGpuId,
+  }) async {
     throw UnsupportedError("Acceleration is outside this fixture");
   }
 

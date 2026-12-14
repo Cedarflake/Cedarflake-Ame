@@ -133,10 +133,14 @@ readDiagnosticLibrarySnapshot(ProviderContainer container) async {
         const Duration(seconds: 1),
       );
       facts.add(
-        DiagnosticFact(
-          DiagnosticField.acceleration,
-          acceleration.gpuEnabled ? "gpu_preferred" : "cpu",
-        ),
+        DiagnosticFact(DiagnosticField.acceleration, switch ((
+          acceleration.gpuEnabled,
+          acceleration.preferredGpuId,
+        )) {
+          (false, _) => "cpu",
+          (true, null) => "gpu_preferred",
+          (true, _) => "gpu_selected",
+        }),
       );
       final device = acceleration.deviceName;
       facts.add(

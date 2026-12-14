@@ -52,6 +52,7 @@ impl SemanticIndexPass {
         let progress = match result {
             Ok(progress) => progress,
             Err(_) if active.cancelled.load(std::sync::atomic::Ordering::Acquire) => true,
+            Err(error) if super::device::gpu_failed(&error) => return Err(error),
             Err(error) => {
                 self.status.issue_code = Some(error.code);
                 self.status.indexing = false;

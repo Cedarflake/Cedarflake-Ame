@@ -1618,14 +1618,17 @@
   "askBeforeAddingHelp": "每次加入前选择目标相册",
   "defaultAlbum": "默认加入的相册",
   "defaultAlbumHelp": "未设置时，会在加入前询问",
-  "gpuSettingFailed": "GPU 加速设置未能完成",
-  "gpuSettingRetry": "请重试；如果仍无法分析图片，可以关闭 GPU 加速。",
-  "gpuAcceleration": "GPU 加速",
+  "analysisDeviceFailed": "未能切换分析设备",
+  "analysisDeviceRetry": "请重新选择设备。如果仍无法分析图片，可以试试 CPU。",
+  "analysisDevice": "分析设备",
+  "analysisDeviceAutomatic": "自动",
+  "analysisDeviceCpu": "CPU",
+  "analysisGpuUnavailable": "首选显卡不可用",
   "loadingSettings": "正在读取设置",
   "settingsReadFailed": "无法读取设置，请重试",
   "switchingAnalysisDevice": "正在切换分析设备",
-  "smartAlbumsCpu": "智能相册当前使用 CPU 分析图片",
-  "smartAlbumsDevice": "智能相册当前图片分析设备：{name}",
+  "smartAlbumsCpu": "使用 CPU 分析图片",
+  "smartAlbumsDevice": "当前分析设备为 {name}",
   "@smartAlbumsDevice": {
     "placeholders": {
       "name": {
@@ -1633,7 +1636,8 @@
       }
     }
   },
-  "smartAlbumsPreferGpu": "智能相册优先使用可用显卡分析图片",
+  "smartAlbumsPreferGpu": "优先使用显卡，没有可用显卡时使用 CPU",
+  "smartAlbumsSelectedGpu": "所选显卡不可用时使用 CPU",
   "restoreOrganizationRecords": "恢复整理记录",
   "createdAt": "创建时间：{timestamp}",
   "@createdAt": {

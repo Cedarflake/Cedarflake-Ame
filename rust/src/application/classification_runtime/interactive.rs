@@ -36,7 +36,10 @@ impl SemanticSearchWorker {
                     let mut execution = SemanticExecution::default();
                     loop {
                         let observed = notification.notification()?;
-                        if search.is_closed()? || notification.is_closed()? {
+                        if search.is_closed()?
+                            || notification.is_closed()?
+                            || search.changing_device()?
+                        {
                             return Ok(());
                         }
                         if let Some(request) = search.take()? {
@@ -49,6 +52,12 @@ impl SemanticSearchWorker {
                             let session = scheduler.foreground(kind)?;
                             let result = execution.search(&mut catalog, &mut executor, &request);
                             let result = execution.finish(&mut catalog).and(result);
+                            if result.as_ref().is_err_and(super::device::gpu_failed) {
+                                search.suspend_for_device_change(Some(request))?;
+                                drop(session);
+                                notification.request_interactive()?;
+                                return Ok(());
+                            }
                             request.complete(result);
                             drop(session);
                             notification.request_interactive()?;
@@ -58,7 +67,11 @@ impl SemanticSearchWorker {
                         }
                     }
                 })();
-                search.close();
+                if result.is_err() {
+                    search.close();
+                } else {
+                    search.finish_worker();
+                }
                 result
             })
             .map_err(|error| ScanError::new("semantic_worker_unavailable", error.to_string()))?;
@@ -70,18 +83,17 @@ impl SemanticSearchWorker {
     }
 
     pub(super) fn stop(&mut self) -> Result<(), ScanError> {
-        self.requests.close();
-        let wake = self.signals.request_interactive();
-        let joined = if let Some(thread) = self.thread.take() {
-            thread.join().map_err(|_| {
-                ScanError::new(
-                    "semantic_worker_failed",
-                    "The search worker stopped unexpectedly",
-                )
-            })?
-        } else {
-            Ok(())
+        let Some(thread) = self.thread.take() else {
+            return Ok(());
         };
+        self.requests.finish_worker();
+        let wake = self.signals.request_interactive();
+        let joined = thread.join().map_err(|_| {
+            ScanError::new(
+                "semantic_worker_failed",
+                "The search worker stopped unexpectedly",
+            )
+        })?;
         joined.and(wake)
     }
 }

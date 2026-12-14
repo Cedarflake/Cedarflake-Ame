@@ -807,6 +807,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ClassificationGpu dco_decode_classification_gpu(dynamic raw);
+
+  @protected
   ClassificationItemReview dco_decode_classification_item_review(dynamic raw);
 
   @protected
@@ -1167,6 +1170,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   List<ClassificationCategoryInput>
   dco_decode_list_classification_category_input(dynamic raw);
+
+  @protected
+  List<ClassificationGpu> dco_decode_list_classification_gpu(dynamic raw);
 
   @protected
   List<ClassificationItemState> dco_decode_list_classification_item_state(
@@ -2580,6 +2586,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ClassificationGpu sse_decode_classification_gpu(SseDeserializer deserializer);
+
+  @protected
   ClassificationItemReview sse_decode_classification_item_review(
     SseDeserializer deserializer,
   );
@@ -3054,6 +3063,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   List<ClassificationCategoryInput>
   sse_decode_list_classification_category_input(SseDeserializer deserializer);
+
+  @protected
+  List<ClassificationGpu> sse_decode_list_classification_gpu(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<ClassificationItemState> sse_decode_list_classification_item_state(
@@ -4778,6 +4792,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_classification_gpu(
+    ClassificationGpu self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_classification_item_review(
     ClassificationItemReview self,
     SseSerializer serializer,
@@ -5368,6 +5388,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_classification_category_input(
     List<ClassificationCategoryInput> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_classification_gpu(
+    List<ClassificationGpu> self,
     SseSerializer serializer,
   );
 

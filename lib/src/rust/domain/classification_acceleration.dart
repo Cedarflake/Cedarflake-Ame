@@ -10,15 +10,23 @@ part 'classification_acceleration.freezed.dart';
 
 class ClassificationAccelerationSettings {
   final bool gpuEnabled;
+  final String? preferredGpuId;
+  final List<ClassificationGpu> availableGpus;
   final ClassificationDeviceStatus? status;
 
   const ClassificationAccelerationSettings({
     required this.gpuEnabled,
+    this.preferredGpuId,
+    required this.availableGpus,
     this.status,
   });
 
   @override
-  int get hashCode => gpuEnabled.hashCode ^ status.hashCode;
+  int get hashCode =>
+      gpuEnabled.hashCode ^
+      preferredGpuId.hashCode ^
+      availableGpus.hashCode ^
+      status.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -26,6 +34,8 @@ class ClassificationAccelerationSettings {
       other is ClassificationAccelerationSettings &&
           runtimeType == other.runtimeType &&
           gpuEnabled == other.gpuEnabled &&
+          preferredGpuId == other.preferredGpuId &&
+          availableGpus == other.availableGpus &&
           status == other.status;
 }
 
@@ -58,4 +68,22 @@ class ClassificationDeviceStatus {
           runtimeType == other.runtimeType &&
           device == other.device &&
           active == other.active;
+}
+
+class ClassificationGpu {
+  final String id;
+  final String name;
+
+  const ClassificationGpu({required this.id, required this.name});
+
+  @override
+  int get hashCode => id.hashCode ^ name.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ClassificationGpu &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name;
 }

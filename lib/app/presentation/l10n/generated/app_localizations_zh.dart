@@ -2936,13 +2936,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get defaultAlbumHelp => '未设置时，会在加入前询问';
 
   @override
-  String get gpuSettingFailed => 'GPU 加速设置未能完成';
+  String get analysisDeviceFailed => '未能切换分析设备';
 
   @override
-  String get gpuSettingRetry => '请重试；如果仍无法分析图片，可以关闭 GPU 加速。';
+  String get analysisDeviceRetry => '请重新选择设备。如果仍无法分析图片，可以试试 CPU。';
 
   @override
-  String get gpuAcceleration => 'GPU 加速';
+  String get analysisDevice => '分析设备';
+
+  @override
+  String get analysisDeviceAutomatic => '自动';
+
+  @override
+  String get analysisDeviceCpu => 'CPU';
+
+  @override
+  String get analysisGpuUnavailable => '首选显卡不可用';
 
   @override
   String get loadingSettings => '正在读取设置';
@@ -2954,15 +2963,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get switchingAnalysisDevice => '正在切换分析设备';
 
   @override
-  String get smartAlbumsCpu => '智能相册当前使用 CPU 分析图片';
+  String get smartAlbumsCpu => '使用 CPU 分析图片';
 
   @override
   String smartAlbumsDevice(String name) {
-    return '智能相册当前图片分析设备：$name';
+    return '当前分析设备为 $name';
   }
 
   @override
-  String get smartAlbumsPreferGpu => '智能相册优先使用可用显卡分析图片';
+  String get smartAlbumsPreferGpu => '优先使用显卡，没有可用显卡时使用 CPU';
+
+  @override
+  String get smartAlbumsSelectedGpu => '所选显卡不可用时使用 CPU';
 
   @override
   String get restoreOrganizationRecords => '恢复整理记录';

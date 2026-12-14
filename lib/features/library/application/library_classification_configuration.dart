@@ -11,6 +11,17 @@ final libraryClassificationConfigurationProvider =
       ),
     );
 
+// Check the running session without enumerating adapters on each tick.
+final libraryClassificationDeviceChangeProvider = StreamProvider.autoDispose
+    .family<String?, LibraryClassificationAcceleration>((ref, observed) {
+      final controller = ref.watch(libraryClassificationConfigurationProvider);
+      if (controller == null) return const Stream.empty();
+      return Stream<void>.periodic(const Duration(seconds: 2))
+          .asyncMap((_) => controller.currentDeviceName())
+          .where((name) => name != observed.deviceName)
+          .take(1);
+    });
+
 class LibraryClassificationConfiguration {
   LibraryClassificationConfiguration(this._service, this._lifecycle);
   final LibraryClassificationConfigurationService _service;
@@ -21,11 +32,17 @@ class LibraryClassificationConfiguration {
   Future<LibraryClassificationAcceleration> loadAcceleration() =>
       _service.loadAcceleration();
 
+  Future<String?> currentDeviceName() => _service.currentDeviceName();
+
   Future<LibraryClassificationAcceleration> changeAcceleration({
     required bool gpuEnabled,
+    String? preferredGpuId,
   }) async {
     await _lifecycle.changeConfiguration(
-      () => _service.saveAcceleration(gpuEnabled: gpuEnabled),
+      () => _service.saveAcceleration(
+        gpuEnabled: gpuEnabled,
+        preferredGpuId: preferredGpuId,
+      ),
     );
     return _service.loadAcceleration();
   }

@@ -6,13 +6,29 @@ enum LibraryClassificationConfigurationAction { save, enable }
 
 enum LibraryClassificationControl { pause, resume, disable, stop }
 
+typedef LibraryClassificationGpu = ({String id, String name});
+
 class LibraryClassificationAcceleration {
   const LibraryClassificationAcceleration({
     required this.gpuEnabled,
+    this.preferredGpuId,
+    this.availableGpus = const [],
     this.deviceName,
-  });
+  }) : assert(gpuEnabled || preferredGpuId == null);
   final bool gpuEnabled;
+  final String? preferredGpuId;
+  final List<LibraryClassificationGpu> availableGpus;
   final String? deviceName;
+
+  bool get preferredGpuUnavailable =>
+      preferredGpuId != null &&
+      !availableGpus.any((gpu) => gpu.id == preferredGpuId);
+
+  bool get canSwitchFromGpu {
+    if (!gpuEnabled) return false;
+    if (deviceName != null) return deviceName != "CPU";
+    return availableGpus.isNotEmpty && !preferredGpuUnavailable;
+  }
 }
 
 class LibraryClassificationCategory {

@@ -177,10 +177,11 @@ maintenance and reopens them afterward. Replacing storage preserves healthy data
 file ownership and retains SQLite's locked-file behavior; recovery never acquires catalog write or
 source-media mutation authority.
 
-`classification_runtime/production::encoder_factory` selects the CPU or DirectML adapter from the
-persisted preference and available hardware. Its device observer exposes only Ame-owned status.
+`classification_runtime/production::available_gpus` and `encoder_factory` share the same hardware
+probe and process-local exclusions. The factory applies the saved preference when opening a session
+or replacing a failed device. Its observer exposes only Ame-owned device status.
 `model_transition` replaces an incompatible known pipeline through the existing configuration
-transaction before dispatcher startup. [ADR 0039](../0039-gpu-classification-execution.md) owns
+transaction before the dispatcher starts or resumes. [ADR 0039](../0039-gpu-classification-execution.md) owns
 device admission, precision, feature identities and installation migration.
 
 `production::analysis_scheduler` selects the native encoder factory and capacity provider.

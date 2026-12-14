@@ -14,7 +14,7 @@ pub(super) fn open(path: &Path) -> Result<Connection, ScanError> {
     connection
         .busy_timeout(std::time::Duration::from_secs(5))
         .map_err(storage_error)?;
-    if schema_version(&connection)? == 3 {
+    if schema_version(&connection)? == 4 {
         return Ok(connection);
     }
     // Recheck after acquiring write authority so simultaneous first opens share one initialization.
@@ -57,6 +57,13 @@ pub(super) fn open(path: &Path) -> Result<Connection, ScanError> {
             )
             .map_err(storage_error)?;
     }
+    if version == 0 || version == 3 {
+        transaction.execute_batch(
+            "ALTER TABLE acceleration ADD COLUMN preferred_gpu_id TEXT
+                 CHECK(preferred_gpu_id IS NULL OR (gpu_enabled = 1 AND length(preferred_gpu_id) = 64));
+             PRAGMA user_version = 4;",
+        ).map_err(storage_error)?;
+    }
     transaction.commit().map_err(storage_error)?;
     Ok(connection)
 }
@@ -65,7 +72,7 @@ fn schema_version(connection: &Connection) -> Result<u32, ScanError> {
     let version = connection
         .pragma_query_value(None, "user_version", |row| row.get(0))
         .map_err(storage_error)?;
-    if version != 0 && version != 3 {
+    if !matches!(version, 0 | 3 | 4) {
         return Err(storage_error(
             "This version of Ame does not support the model settings format",
         ));

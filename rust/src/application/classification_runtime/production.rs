@@ -49,10 +49,25 @@ pub(super) fn recover_semantic_features(directory: &std::path::Path) -> Result<(
     crate::adapters::SqliteSemanticFeatureStore::recover(directory)
 }
 
+pub(crate) fn available_gpus(
+    runtime: &std::path::Path,
+) -> Vec<crate::domain::classification_acceleration::ClassificationGpu> {
+    let failed = super::device::failed_gpus();
+    crate::adapters::classification_runtime::LocalClassificationEncoderFactory::available_gpus(
+        runtime,
+    )
+    .into_iter()
+    .filter(|gpu| !failed.contains(&gpu.id))
+    .collect()
+}
+
 pub(super) fn encoder_factory(
     paths: &ClassificationRuntimePaths,
     observer: Arc<ClassificationDeviceState>,
-) -> crate::adapters::classification_runtime::LocalClassificationEncoderFactory {
+) -> (
+    crate::adapters::classification_runtime::LocalClassificationEncoderFactory,
+    Option<String>,
+) {
     crate::adapters::classification_runtime::LocalClassificationEncoderFactory {
         executable: paths.worker.clone(),
         model_directory: paths.models.clone(),
@@ -60,7 +75,7 @@ pub(super) fn encoder_factory(
         observer: Some(observer),
         ..Default::default()
     }
-    .with_gpu_preference(paths.gpu_enabled)
+    .select_device(&paths.preference, &super::device::failed_gpus())
 }
 
 pub(crate) fn vocabulary(
