@@ -14,9 +14,12 @@ Use ONNX Runtime DirectML 1.24.4 with DirectML 1.15.4 in the existing isolated w
 runtime remains ONNX Runtime 1.31.1. The pinned `ort` 2.0.0-rc.15 binding uses API 24, supported by
 both runtime versions. Runtime selection is immutable within one worker process.
 
-DXGI enumeration selects a hardware D3D12 adapter with the largest dedicated memory, retaining
-the first enumerated adapter on a tie. Disabled acceleration, absent GPU payload or no supported
-adapter selects CPU. Initialization/inference failures remain structured worker failures; they do
+DXGI enumeration excludes software adapters, including the Microsoft basic renderer when a
+[primary display omits the software flag](https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/d3d10-graphics-programming-guide-dxgi#new-info-about-enumerating-adapters-for-windows-8).
+Hardware with shared memory remains eligible. DirectML uses the original DXGI index of the
+eligible D3D12 adapter with the most dedicated memory, retaining the first on a tie.
+Disabled acceleration, absent GPU payload or no supported adapter selects CPU.
+Initialization/inference failures remain structured worker failures; they do
 not silently emit CPU output under a GPU feature identity. The setting remains available to select
 CPU explicitly. A selected device is distinct from an initialized worker.
 
