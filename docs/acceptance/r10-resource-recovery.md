@@ -659,3 +659,34 @@ client left no live decoded images.
 The viewport controller, snapshot reader, classification settings and review window contain
 1,211, 82, 67 and 246 production lines with no inline tests. Dedicated snapshot, navigation,
 review window and seek suites contain 406, 111, 233 and 163 lines respectively.
+
+### Search during automatic category changes
+
+Continuous reference searches reproduced the interruption when the category dispatcher returned
+a maintenance plan. Stopping the old worker cancelled an admitted search. Draining it preserved
+the reply, but a new request could still arrive before the desktop received the plan.
+
+| Same 641-file workload | Automatic handoffs | Requests | Failed |
+| --- | ---: | ---: | ---: |
+| Original shutdown | 3 | 174 | 3 cancelled |
+| Drain only | 3 | 175 | 1 unavailable |
+| Drain and wait for the replacement session | 3 | 187 | 0 |
+
+In the last pass a search started 85 ms before the desktop received a plan. Another started
+during the handoff, 146 ms before the replacement opened. Every request covered the 640 eligible
+locations after excluding the reference. The 641 input hashes matched. Focused tests also covered
+late failures, explicit cancellation, shutdown, supersession and GPU fallback.
+
+The final one-hour run completed 248 cycles, 166 text searches, 82 reference searches, 49
+intentional cancellations and six device changes. Every search covered its eligible scope.
+Full coverage on first CPU use took 56 seconds. The five switches reusing indexes took 0.94–1.00 s.
+All 641 input hashes matched again.
+
+Across 357 samples, median client private commit was 721 MiB, dedicated GPU memory 198 MiB and
+handle count 946. Private commit medians for the last two ten-minute windows were 745 and
+743 MiB. Previews stabilized at 16.6 MiB and the decoded cache stayed below 100 MiB. No worker
+remained during the 70-second idle check and the client released all live decoded images on close.
+
+The native queue, worker, scheduling and connection contain 255, 115, 94 and 275 production
+lines. Desktop session lifetime, lifecycle and search recovery contain 166, 78 and 62 lines.
+These owners have no inline tests. Runtime and lifecycle suites contain 148 and 977 lines.

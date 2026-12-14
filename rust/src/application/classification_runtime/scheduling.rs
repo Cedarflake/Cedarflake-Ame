@@ -68,7 +68,11 @@ pub(super) fn run(
     if outcome.as_ref().is_err_and(super::device::gpu_failed) {
         runtime.control.search.suspend_for_device_change(None)?;
     }
-    let search_stopped = search.stop();
+    let search_stopped = if matches!(outcome, Ok(Some(_))) {
+        search.drain_for_maintenance()
+    } else {
+        search.stop()
+    };
     let models_stopped = scheduler.retire();
     let verification_finished = semantic.finish(runtime.dispatcher.resources().0);
     search_stopped?;

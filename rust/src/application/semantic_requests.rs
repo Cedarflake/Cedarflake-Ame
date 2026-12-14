@@ -24,12 +24,21 @@ impl SearchRequest {
     }
 }
 
+#[derive(Default, PartialEq, Eq)]
+enum WorkerState {
+    #[default]
+    Running,
+    Draining,
+    Maintenance,
+    ChangingDevice,
+    Closed,
+}
+
 #[derive(Default)]
 struct State {
     pending: Option<SearchRequest>,
     active: Option<Arc<AtomicBool>>,
-    changing_device: bool,
-    closed: bool,
+    worker: WorkerState,
     index: SemanticIndexStatus,
 }
 
@@ -38,7 +47,10 @@ pub(crate) struct SearchRequests(Arc<Mutex<State>>);
 
 impl SearchRequests {
     pub(crate) fn is_closed(&self) -> Result<bool, ScanError> {
-        Ok(self.0.lock().map_err(|_| unavailable())?.closed)
+        Ok(matches!(
+            self.0.lock().map_err(|_| unavailable())?.worker,
+            WorkerState::Maintenance | WorkerState::Closed
+        ))
     }
     pub(crate) fn index_status(&self) -> Result<SemanticIndexStatus, ScanError> {
         Ok(self.0.lock().map_err(|_| unavailable())?.index.clone())
@@ -63,11 +75,20 @@ impl SearchRequests {
                 "Enter a description of at most 512 characters",
             ));
         }
+        let closing = signals.is_closed()?;
         let cancelled = Arc::new(AtomicBool::new(false));
         let (reply, receiver) = mpsc::sync_channel(1);
         {
             let mut state = self.0.lock().map_err(|_| unavailable())?;
-            if state.closed {
+            // A request still draining can trigger GPU fallback in the same session.
+            // Promise a new session only once the worker has actually finished.
+            if state.worker == WorkerState::Maintenance {
+                return Err(ScanError::new(
+                    "semantic_maintenance_pending",
+                    "Search is waiting for automatic category maintenance",
+                ));
+            }
+            if closing || state.worker == WorkerState::Closed {
                 return Err(unavailable());
             }
             if let Some(active) = &state.active {
@@ -92,7 +113,10 @@ impl SearchRequests {
 
     pub(crate) fn take(&self) -> Result<Option<SearchRequest>, ScanError> {
         let mut state = self.0.lock().map_err(|_| unavailable())?;
-        if state.changing_device {
+        if matches!(
+            state.worker,
+            WorkerState::ChangingDevice | WorkerState::Maintenance | WorkerState::Closed
+        ) {
             return Ok(None);
         }
         let request = state
@@ -100,11 +124,23 @@ impl SearchRequests {
             .take()
             .filter(|request| !request.cancelled.load(Ordering::Acquire));
         state.active = request.as_ref().map(|request| request.cancelled.clone());
+        // Only the worker knows the preceding reply has been sent.
+        if request.is_none() && state.worker == WorkerState::Draining {
+            state.worker = WorkerState::Maintenance;
+        }
         Ok(request)
     }
 
+    pub(crate) fn drain_for_maintenance(&self) -> Result<(), ScanError> {
+        let mut state = self.0.lock().map_err(|_| unavailable())?;
+        if state.worker == WorkerState::Running {
+            state.worker = WorkerState::Draining;
+        }
+        Ok(())
+    }
+
     pub(crate) fn changing_device(&self) -> Result<bool, ScanError> {
-        Ok(self.0.lock().map_err(|_| unavailable())?.changing_device)
+        Ok(self.0.lock().map_err(|_| unavailable())?.worker == WorkerState::ChangingDevice)
     }
 
     pub(crate) fn suspend_for_device_change(
@@ -112,10 +148,10 @@ impl SearchRequests {
         interrupted: Option<SearchRequest>,
     ) -> Result<(), ScanError> {
         let mut state = self.0.lock().map_err(|_| unavailable())?;
-        if state.closed {
+        if matches!(state.worker, WorkerState::Closed | WorkerState::Maintenance) {
             return Ok(());
         }
-        state.changing_device = true;
+        state.worker = WorkerState::ChangingDevice;
         // Keep the original reply channel only if the caller still owns the latest search.
         if let Some(request) = interrupted
             && state.pending.is_none()
@@ -134,13 +170,15 @@ impl SearchRequests {
     pub(crate) fn resume_after_device_change(&self) -> Result<(), ScanError> {
         let mut state = self.0.lock().map_err(|_| unavailable())?;
         state.index = SemanticIndexStatus::default();
-        state.changing_device = false;
+        if state.worker == WorkerState::ChangingDevice {
+            state.worker = WorkerState::Running;
+        }
         Ok(())
     }
 
     pub(crate) fn finish_worker(&self) {
         if let Ok(mut state) = self.0.lock()
-            && !state.changing_device
+            && state.worker != WorkerState::ChangingDevice
         {
             state.close();
         }
@@ -155,7 +193,11 @@ impl SearchRequests {
 
 impl State {
     fn close(&mut self) {
-        self.closed = true;
+        // Keep the handoff reason visible until the desktop observes the returned plan.
+        if self.worker == WorkerState::Maintenance {
+            return;
+        }
+        self.worker = WorkerState::Closed;
         if let Some(active) = &self.active {
             active.store(true, Ordering::Release);
         }

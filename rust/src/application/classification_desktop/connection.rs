@@ -35,12 +35,6 @@ pub(crate) fn search(
                 "Image analysis is not running",
             )
         })?;
-    if connection.control.signals().is_closed()? {
-        return Err(ScanError::new(
-            "semantic_session_unavailable",
-            "Image analysis is restarting",
-        ));
-    }
     connection
         .control
         .search

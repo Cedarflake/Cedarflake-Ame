@@ -18,10 +18,25 @@ class LibrarySemanticRecovery implements LibrarySemanticSearch {
   ) async {
     await _recovery;
     try {
-      if (!await _lifecycle.waitUntilOpened()) {
-        throw const LibrarySemanticFailure("semantic_model_unavailable");
+      while (await _lifecycle.waitUntilOpened()) {
+        final replacement = _lifecycle.reopensAfterMaintenance;
+        try {
+          return await _service.prepare(scope, input);
+        } on LibrarySemanticFailure catch (failure) {
+          final retiring = switch (failure.code) {
+            "semantic_maintenance_pending" => true,
+            "semantic_session_unavailable" => !identical(
+              replacement,
+              _lifecycle.reopensAfterMaintenance,
+            ),
+            _ => false,
+          };
+          if (!retiring || replacement == null || !await replacement) {
+            rethrow;
+          }
+        }
       }
-      return await _service.prepare(scope, input);
+      throw const LibrarySemanticFailure("semantic_model_unavailable");
     } on LibraryClassificationFailure catch (failure) {
       throw LibrarySemanticFailure(failure.code);
     } on LibrarySemanticFailure catch (failure) {

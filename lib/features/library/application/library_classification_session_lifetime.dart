@@ -19,12 +19,28 @@ class LibraryClassificationSessionLifetime {
   LibraryClassificationMaintenance? _maintenance;
   Future<void>? _lifetime;
   Future<LibraryClassificationSession?>? _opening;
+  Future<bool>? _turn;
   Future<void>? _closing;
   Future<void>? _configurationChange;
   bool _isClosing = false;
   bool _isChangingConfiguration = false;
 
-  Future<bool> waitUntilOpened() async => await _opening != null;
+  // Capture the current turn before sending a request. The native worker can
+  // stop admitting searches before the maintenance plan reaches the client.
+  Future<bool>? get reopensAfterMaintenance => _session == null ? null : _turn;
+
+  Future<bool> waitUntilOpened() async {
+    while (true) {
+      final opening = _opening;
+      if (await opening == null || _isClosing || _isChangingConfiguration) {
+        return false;
+      }
+      if (!identical(_opening, opening)) continue;
+      if (_maintenance == null) return true;
+      final turn = _turn;
+      if (turn == null || !await turn) return false;
+    }
+  }
 
   void startInBackground() {
     if (_lifetime != null || _isClosing || _isChangingConfiguration) {
@@ -42,41 +58,48 @@ class LibraryClassificationSessionLifetime {
         _reportOpened();
         return;
       }
-      LibraryClassificationMaintenance? plan;
+      final turn = _runSession(session);
+      _turn = turn;
+      if (!await turn) return;
+    }
+  }
+
+  Future<bool> _runSession(LibraryClassificationSession session) async {
+    LibraryClassificationMaintenance? plan;
+    try {
       try {
-        try {
-          if (_isClosing || _isChangingConfiguration) {
-            return;
-          }
-          _session = session;
-          _reportOpened();
-          _environment.attach(session);
-          plan = await session.run();
-          _maintenance = plan;
-        } finally {
-          _session = null;
-          try {
-            _environment.requestRetirement(session);
-          } finally {
-            try {
-              await _environment.joinRecovery();
-            } finally {
-              await session.close();
-            }
-          }
-        }
-        if (plan == null) {
-          return;
-        }
         if (_isClosing || _isChangingConfiguration) {
-          plan.cancel();
-          return;
+          return false;
         }
-        await plan.commit();
+        _session = session;
+        _reportOpened();
+        _environment.attach(session);
+        plan = await session.run();
+        _maintenance = plan;
       } finally {
-        _maintenance = null;
-        plan?.dispose();
+        _session = null;
+        try {
+          _environment.requestRetirement(session);
+        } finally {
+          try {
+            await _environment.joinRecovery();
+          } finally {
+            await session.close();
+          }
+        }
       }
+      if (plan == null) {
+        return false;
+      }
+      if (_isClosing || _isChangingConfiguration) {
+        plan.cancel();
+        return false;
+      }
+      await plan.commit();
+      return !_isClosing && !_isChangingConfiguration;
+    } finally {
+      _maintenance = null;
+      plan?.dispose();
     }
   }
 

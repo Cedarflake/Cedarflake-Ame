@@ -36,10 +36,7 @@ impl SemanticSearchWorker {
                     let mut execution = SemanticExecution::default();
                     loop {
                         let observed = notification.notification()?;
-                        if search.is_closed()?
-                            || notification.is_closed()?
-                            || search.changing_device()?
-                        {
+                        if notification.is_closed()? {
                             return Ok(());
                         }
                         if let Some(request) = search.take()? {
@@ -61,6 +58,8 @@ impl SemanticSearchWorker {
                             request.complete(result);
                             drop(session);
                             notification.request_interactive()?;
+                        } else if search.is_closed()? || search.changing_device()? {
+                            return Ok(());
                         } else {
                             executor.retire_if_idle()?;
                             notification.wait(observed, Some(Duration::from_secs(2)))?;
@@ -82,11 +81,22 @@ impl SemanticSearchWorker {
         })
     }
 
+    pub(super) fn drain_for_maintenance(&mut self) -> Result<(), ScanError> {
+        self.requests.drain_for_maintenance()?;
+        self.join()
+    }
+
     pub(super) fn stop(&mut self) -> Result<(), ScanError> {
+        if self.thread.is_some() {
+            self.requests.finish_worker();
+        }
+        self.join()
+    }
+
+    fn join(&mut self) -> Result<(), ScanError> {
         let Some(thread) = self.thread.take() else {
             return Ok(());
         };
-        self.requests.finish_worker();
         let wake = self.signals.request_interactive();
         let joined = thread.join().map_err(|_| {
             ScanError::new(

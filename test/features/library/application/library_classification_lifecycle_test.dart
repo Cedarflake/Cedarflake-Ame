@@ -550,6 +550,61 @@ void main() {
   });
 
   testWidgets(
+    "search waits through automatic retirement, commit and the next opening",
+    (tester) async {
+      final fixture = _Fixture();
+      final plan = _Maintenance();
+      fixture.session.maintenance = plan;
+      final service = _SearchRecovery(() async {})
+        ..prepareFailure = "semantic_maintenance_pending";
+      final search = LibrarySemanticRecovery(service, fixture.owner);
+      fixture.owner.startInBackground();
+      fixture.service.opened.complete(fixture.session);
+      await tester.pump();
+      Future<void> searchOnce() => expectLater(
+        search.prepare(
+          const LibraryGalleryQuery(),
+          const LibrarySemanticDescription("mountains"),
+        ),
+        throwsA(
+          isA<LibrarySemanticFailure>().having(
+            (failure) => failure.code,
+            "code",
+            "semantic_query_invalid",
+          ),
+        ),
+      );
+
+      final beforeNotification = searchOnce();
+      await tester.pump();
+      expect(service.preparations, 1);
+      final lateFailure = Completer<void>();
+      service.prepareGate = lateFailure;
+      service.prepareFailure = "semantic_session_unavailable";
+      final duringRetirement = searchOnce();
+      await tester.pump();
+      expect(service.preparations, 2);
+      fixture.session.finished.complete();
+      await tester.pump();
+      expect(plan.commits, 1);
+      lateFailure.complete();
+      final duringCommit = searchOnce();
+      await tester.pump();
+      expect(service.preparations, 2);
+      plan.finished.complete();
+      await tester.pump();
+      expect(service.preparations, 2);
+      service.prepareFailure = "semantic_query_invalid";
+      fixture.service.reopened.complete(_Session());
+      await tester.pump();
+      await Future.wait([beforeNotification, duringRetirement, duringCommit]);
+      expect(service.preparations, 5);
+      await fixture.owner.close();
+      fixture.dispose();
+    },
+  );
+
+  testWidgets(
     "maintenance joins recovery and retirement before commit and reopen",
     (tester) async {
       final fixture = _Fixture();
@@ -735,6 +790,7 @@ class _SearchRecovery implements LibrarySemanticSearch {
   final Future<void> Function() recover;
   int preparations = 0;
   String prepareFailure = "semantic_query_invalid";
+  Completer<void>? prepareGate;
 
   @override
   Future<void> retryIndex() => recover();
@@ -746,6 +802,7 @@ class _SearchRecovery implements LibrarySemanticSearch {
     LibrarySemanticInput input,
   ) async {
     preparations += 1;
+    if (prepareGate case final gate?) await gate.future;
     throw LibrarySemanticFailure(prepareFailure);
   }
 }

@@ -43,6 +43,8 @@ class LibraryClassificationLifecycle extends ChangeNotifier {
   }
 
   Future<bool> waitUntilOpened() => _sessions.waitUntilOpened();
+  Future<bool>? get reopensAfterMaintenance =>
+      _sessions.reopensAfterMaintenance;
   void startInBackground() => _sessions.startInBackground();
   Future<T> changeConfiguration<T>(Future<T> Function() change) =>
       _sessions.changeConfiguration(change);

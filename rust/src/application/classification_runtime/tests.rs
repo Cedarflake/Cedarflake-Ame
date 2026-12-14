@@ -1,13 +1,49 @@
 use super::executor::execution_error;
 use super::*;
+use crate::application::classification_dispatch::MonotonicDispatchClock;
+use crate::application::semantic_requests::SearchRequests;
 use crate::domain::classification::work::ClassificationWorkFailure;
+use crate::domain::semantic_results::SemanticSearchInput;
 use crate::ports::classification_execution::ClassificationExecutionError;
 
 #[test]
+fn automatic_maintenance_keeps_the_last_reply_but_shutdown_still_cancels() {
+    let signals = ClassificationDispatchSignals::new(MonotonicDispatchClock::default());
+    let submit = |queue: &SearchRequests| {
+        queue.submit(
+            &signals,
+            Default::default(),
+            SemanticSearchInput::Text {
+                description: "mountains".into(),
+            },
+        )
+    };
+    let queue = SearchRequests::default();
+    let ticket = submit(&queue).unwrap();
+    let active = queue.take().unwrap().unwrap();
+    queue.drain_for_maintenance().unwrap();
+    active.complete(Err(ScanError::new("reply", "delivered")));
+    assert!(queue.take().unwrap().is_none());
+    queue.finish_worker();
+    assert_eq!(ticket.wait().unwrap_err().code, "reply");
+    assert!(matches!(submit(&queue), Err(error) if error.code == "semantic_maintenance_pending"));
+
+    let queue = SearchRequests::default();
+    let obsolete = submit(&queue).unwrap();
+    let active = queue.take().unwrap().unwrap();
+    queue.drain_for_maintenance().unwrap();
+    let pending = submit(&queue).unwrap();
+    active.complete(Err(ScanError::new("obsolete", "superseded")));
+    assert_eq!(obsolete.wait().unwrap_err().code, "semantic_cancelled");
+    let latest = queue.take().unwrap().unwrap();
+    queue.close();
+    latest.complete(Err(ScanError::new("late", "already closed")));
+    assert_eq!(pending.wait().unwrap_err().code, "semantic_cancelled");
+    assert!(matches!(submit(&queue), Err(error) if error.code == "semantic_session_unavailable"));
+}
+
+#[test]
 fn device_recovery_keeps_the_original_reply_and_never_revives_a_replaced_search() {
-    use crate::application::classification_dispatch::MonotonicDispatchClock;
-    use crate::application::semantic_requests::SearchRequests;
-    use crate::domain::semantic_results::SemanticSearchInput;
     let signals = ClassificationDispatchSignals::new(MonotonicDispatchClock::default());
     let queue = SearchRequests::default();
     let submit = |text: &str| {
@@ -23,6 +59,7 @@ fn device_recovery_keeps_the_original_reply_and_never_revives_a_replaced_search(
     };
     let ticket = submit("first");
     let interrupted = queue.take().unwrap().unwrap();
+    queue.drain_for_maintenance().unwrap();
     queue.suspend_for_device_change(Some(interrupted)).unwrap();
     queue.finish_worker();
     assert!(!queue.is_closed().unwrap());
