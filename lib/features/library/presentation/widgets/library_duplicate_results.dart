@@ -12,6 +12,7 @@ import "library_duplicate_review_cards.dart";
 import "library_duplicate_group_thumbnail.dart";
 import "library_duplicate_review_grid.dart";
 import "library_gallery_message.dart";
+import "library_group_transition.dart";
 import "library_similar_review_cards.dart";
 
 class LibraryDuplicateResults extends StatelessWidget {
@@ -62,25 +63,29 @@ class LibraryDuplicateResults extends StatelessWidget {
       itemBuilder: (context, index) {
         if (!workspace.hasMembers) {
           final entry = workspace.groupAt(index);
-          return switch (entry) {
-            LibraryExactGroupEntry(:final group) => LibraryDuplicateGroupCard(
-              entry: group,
-              thumbnail: _groupThumbnail(entry),
-              selected: workspace.cleanupSelection.contains(entry.cleanupKey),
-              kindLabel: workspace.view == LibraryDuplicateView.ignored
-                  ? context.l10n.duplicateGroups
-                  : null,
-              onOpen: () => unawaited(workspace.openGroup(entry)),
-            ),
-            LibrarySimilarGroupEntry(:final group) => LibrarySimilarGroupCard(
-              key: ValueKey("similar-group-${group.id}"),
-              group: group,
-              thumbnail: _groupThumbnail(entry),
-              selected: workspace.cleanupSelection.contains(entry.cleanupKey),
-              onOpen: () => unawaited(workspace.openGroup(entry)),
-            ),
-            null => const SizedBox.shrink(),
-          };
+          if (entry == null) return const SizedBox.shrink();
+          return LibraryGroupTransition.card(
+            identity: entry.cleanupKey,
+            onOpen: () => unawaited(workspace.openGroup(entry)),
+            builder: (open) => switch (entry) {
+              LibraryExactGroupEntry(:final group) => LibraryDuplicateGroupCard(
+                entry: group,
+                thumbnail: _groupThumbnail(entry),
+                selected: workspace.cleanupSelection.contains(entry.cleanupKey),
+                kindLabel: workspace.view == LibraryDuplicateView.ignored
+                    ? context.l10n.duplicateGroups
+                    : null,
+                onOpen: open,
+              ),
+              LibrarySimilarGroupEntry(:final group) => LibrarySimilarGroupCard(
+                key: ValueKey("similar-group-${group.id}"),
+                group: group,
+                thumbnail: _groupThumbnail(entry),
+                selected: workspace.cleanupSelection.contains(entry.cleanupKey),
+                onOpen: open,
+              ),
+            },
+          );
         }
         if (workspace.isSimilar) {
           final member = workspace.similar.memberWindow.itemAt(index);

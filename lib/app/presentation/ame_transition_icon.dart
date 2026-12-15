@@ -16,11 +16,84 @@ class AmeExpansionIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AmeStateTransition(
     active: expanded,
-    motion: AmeMotion.fastSpatial,
+    motion: AmeMotion.expressiveSpatial,
     child: Icon(icon),
     builder: (context, progress, child) => RotationTransition(
       turns: progress.drive(Tween<double>(begin: 0, end: 0.5)),
       child: child,
+    ),
+  );
+}
+
+/// Only the size responds to the spring. Overlapping glyphs fill each other's cutouts.
+class AmeSelectionIcon extends StatelessWidget {
+  const AmeSelectionIcon({
+    required this.icon,
+    required this.selected,
+    required this.size,
+    this.semanticLabel,
+    super.key,
+  });
+
+  final IconData icon;
+  final bool selected;
+  final double size;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) => AmeStateTransition(
+    active: selected,
+    motion: AmeMotion.expressiveFastSpatial,
+    child: Icon(
+      icon,
+      size: size,
+      opticalSize: size,
+      fill: selected ? 1 : 0,
+      semanticLabel: semanticLabel,
+    ),
+    builder: (context, progress, child) => AnimatedBuilder(
+      animation: progress,
+      child: child,
+      builder: (context, child) {
+        final t = progress.value;
+        final rebound = t - t.clamp(0.0, 1.0);
+        return Transform.scale(
+          scale: 1 + rebound,
+          transformHitTests: false,
+          child: child,
+        );
+      },
+    ),
+  );
+}
+
+class AmeSelectionMark extends StatelessWidget {
+  const AmeSelectionMark({
+    required this.visible,
+    required this.child,
+    super.key,
+  });
+
+  final bool visible;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: AmeStateTransition(
+      active: visible,
+      motion: AmeMotion.expressiveFastSpatial,
+      child: child,
+      builder: (context, progress, child) => AnimatedBuilder(
+        animation: progress,
+        child: child,
+        builder: (context, child) => progress.value <= 0
+            ? const SizedBox.shrink()
+            : Transform.scale(
+                scale: progress.value,
+                transformHitTests: false,
+                child: child,
+              ),
+      ),
     ),
   );
 }

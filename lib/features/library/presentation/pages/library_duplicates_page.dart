@@ -6,6 +6,7 @@ import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_transient_feedback.dart";
+import "../../../../app/presentation/ame_tray.dart";
 import "../../application/library_controller.dart";
 import "../../application/library_duplicate_review.dart";
 import "../../application/library_duplicate_review_controller.dart";
@@ -27,6 +28,7 @@ import "../widgets/library_duplicate_review_viewer.dart";
 import "../widgets/library_duplicate_workspace_layout.dart";
 import "../widgets/library_gallery_message.dart";
 import "../widgets/library_gallery_viewport.dart";
+import "../widgets/library_group_transition.dart";
 import "../widgets/library_image_comparison.dart";
 import "../widgets/library_path_text.dart";
 import "../widgets/library_viewer_fade.dart";
@@ -143,11 +145,9 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
       if (!mounted) return;
       final group = groups[member.asset.locationId];
       if (group == null) throw StateError("Duplicate locations changed");
-      await showModalBottomSheet<void>(
+      await showAmeTray<void>(
         context: context,
-        showDragHandle: true,
-        isScrollControlled: true,
-        useSafeArea: true,
+        enableDrag: true,
         builder: (_) => LibraryDuplicateLocationsSheet(
           group: group,
           currentLocationId: member.asset.locationId,
@@ -350,34 +350,46 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
                       ),
                     )
                   : null,
-              body: Padding(
-                padding: EdgeInsets.only(
-                  top: isEmpty ? 0 : 12,
-                  left: _workspace.hasMembers
-                      ? LibraryDuplicateReviewHeader.backInset
-                      : 0,
-                ),
-                child: _workspace.loadFailed
-                    ? LibraryGalleryMessage(
-                        icon: Symbols.error_outline_rounded,
-                        title: context.l10n.resultsUnavailable,
-                        action: TextButton(
-                          onPressed: () => unawaited(_workspace.refresh()),
-                          child: Text(context.l10n.retry),
+              body: LibraryGroupTransition(
+                key: ValueKey((
+                  _workspace.view,
+                  _workspace.similar.effectiveDegree,
+                )),
+                members: _workspace.hasMembers,
+                ready:
+                    !_workspace.hasMembers ||
+                    _workspace.hasLoadedContent ||
+                    !_workspace.loading,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: isEmpty ? 0 : 12,
+                    left: _workspace.hasMembers
+                        ? LibraryDuplicateReviewHeader.backInset
+                        : 0,
+                  ),
+                  child: _workspace.loadFailed
+                      ? LibraryGalleryMessage(
+                          icon: Symbols.error_outline_rounded,
+                          title: context.l10n.resultsUnavailable,
+                          action: TextButton(
+                            onPressed: () => unawaited(_workspace.refresh()),
+                            child: Text(context.l10n.retry),
+                          ),
+                        )
+                      : LibraryDuplicateResults(
+                          workspace: _workspace,
+                          analyzing:
+                              _workspace.view == LibraryDuplicateView.similar
+                              ? _similarAnalysis.isRunning
+                              : _exactAnalysis.isRunning,
+                          onOpen: (asset, index) =>
+                              unawaited(_open(asset, index)),
+                          onPreferExact: (asset) =>
+                              unawaited(_preferExact(asset)),
+                          onLocations: (member) =>
+                              unawaited(_locations(member)),
                         ),
-                      )
-                    : LibraryDuplicateResults(
-                        workspace: _workspace,
-                        analyzing:
-                            _workspace.view == LibraryDuplicateView.similar
-                            ? _similarAnalysis.isRunning
-                            : _exactAnalysis.isRunning,
-                        onOpen: (asset, index) =>
-                            unawaited(_open(asset, index)),
-                        onPreferExact: (asset) =>
-                            unawaited(_preferExact(asset)),
-                        onLocations: (member) => unawaited(_locations(member)),
-                      ),
+                ),
               ),
             ),
           ),

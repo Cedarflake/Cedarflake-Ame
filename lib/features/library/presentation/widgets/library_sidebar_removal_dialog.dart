@@ -99,6 +99,7 @@ class _SidebarRemovalDialogState extends State<_SidebarRemovalDialog> {
         key: const Key("library-sidebar-removal-dialog"),
         title: widget.title,
         content: AmeDialogBody(
+          error: removal.error?.resolve(context.l10n),
           children: [
             if (removal.entries.length <= 3)
               Column(
@@ -114,16 +115,13 @@ class _SidebarRemovalDialogState extends State<_SidebarRemovalDialog> {
                 ),
               ),
             Text(widget.detail),
-            if (removal.error case final error?) ...[
-              if (removal.completed.isNotEmpty)
-                Text(
-                  context.l10n.itemsCompleted(
-                    removal.completed.length,
-                    removal.entries.length,
-                  ),
+            if (removal.error != null && removal.completed.isNotEmpty)
+              Text(
+                context.l10n.itemsCompleted(
+                  removal.completed.length,
+                  removal.entries.length,
                 ),
-              AmeDialogError(error.resolve(context.l10n)),
-            ],
+              ),
           ],
         ),
         actions: [

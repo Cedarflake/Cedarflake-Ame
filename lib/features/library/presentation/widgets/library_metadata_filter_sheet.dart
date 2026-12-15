@@ -7,6 +7,7 @@ import "../../../../app/presentation/ame_choice.dart";
 import "../../../../app/presentation/ame_date_picker_calendar.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
+import "../../../../app/presentation/ame_tray.dart";
 import "../../domain/library_metadata_filter.dart";
 import "../coordination/library_metadata_filter_draft.dart";
 import "../library_filter_strings.dart";
@@ -16,12 +17,8 @@ import "library_filter_range_fields.dart";
 Future<LibraryMetadataFilter?> showLibraryMetadataFilterSheet(
   BuildContext context,
   LibraryMetadataFilter filter,
-) => showModalBottomSheet<LibraryMetadataFilter>(
+) => showAmeTray<LibraryMetadataFilter>(
   context: context,
-  showDragHandle: true,
-  isScrollControlled: true,
-  useSafeArea: true,
-  enableDrag: false,
   builder: (_) => LibraryMetadataFilterSheet(filter: filter),
 );
 
@@ -240,22 +237,29 @@ class _LibraryMetadataFilterSheetState
               ),
             ),
             const SizedBox(height: 16),
-            Row(
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.end,
+              spacing: 8,
               children: [
                 TextButton(
                   onPressed: () =>
                       Navigator.of(context).pop(const LibraryMetadataFilter()),
                   child: Text(context.l10n.clearFilters),
                 ),
-                const Spacer(),
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(context.l10n.cancel),
-                ),
-                const SizedBox(width: 8),
-                FilledButton(
-                  onPressed: _apply,
-                  child: Text(context.l10n.apply),
+                OverflowBar(
+                  spacing: 8,
+                  overflowAlignment: OverflowBarAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(context.l10n.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: _apply,
+                      child: Text(context.l10n.apply),
+                    ),
+                  ],
                 ),
               ],
             ),

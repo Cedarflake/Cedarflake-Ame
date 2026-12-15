@@ -2,8 +2,8 @@ import "package:material_ui/material_ui.dart";
 import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
-import "../../../../app/presentation/ame_motion.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
+import "../../../../app/presentation/ame_transition_icon.dart";
 import "../../domain/library_models.dart";
 import "../library_duplicate_strings.dart";
 import "library_duplicate_review_metrics.dart";
@@ -59,11 +59,8 @@ class LibraryDuplicateGroupThumbnail extends StatelessWidget {
                 Positioned(
                   top: 8,
                   left: 8,
-                  child: AmeStateTransition(
-                    active: selected,
-                    motion: AmeMotion.fastEffects,
-                    builder: (context, opacity, child) =>
-                        FadeTransition(opacity: opacity, child: child),
+                  child: AmeSelectionMark(
+                    visible: selected,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: colors.primary,

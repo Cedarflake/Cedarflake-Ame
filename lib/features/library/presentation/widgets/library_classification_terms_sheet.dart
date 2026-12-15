@@ -5,6 +5,7 @@ import "package:material_symbols_icons/symbols.dart";
 import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_menu.dart";
+import "../../../../app/presentation/ame_motion.dart";
 import "../../../../app/presentation/ame_progress.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../../../app/presentation/ame_tray.dart";
@@ -265,6 +266,7 @@ class _LibraryClassificationTermsSheetState
             for (final filter in _TermFilter.values)
               ChoiceChip(
                 key: ValueKey("classification-terms-filter-${filter.name}"),
+                chipAnimationStyle: AmeMotion.chipStyleOf(context),
                 padding: const EdgeInsets.all(4),
                 labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                 visualDensity: VisualDensity.compact,

@@ -82,6 +82,20 @@ class LibraryGalleryExitVisuals {
 class LibraryGalleryPaintBoundary extends SingleChildRenderObjectWidget {
   const LibraryGalleryPaintBoundary({required super.child, super.key});
 
+  /// One viewport during an in-place group handoff, at most four megapixels.
+  static ui.Image? captureViewport(GlobalKey key, double pixelRatio) {
+    final boundary = key.currentContext?.findRenderObject();
+    if (boundary is! _GalleryPaintBoundary ||
+        !boundary.attached ||
+        !boundary.hasSize ||
+        boundary.size.isEmpty) {
+      return null;
+    }
+    return boundary.snapshotIfPainted(
+      math.min(pixelRatio, 2048 / boundary.size.longestSide),
+    );
+  }
+
   @override
   RenderObject createRenderObject(BuildContext context) =>
       _GalleryPaintBoundary();

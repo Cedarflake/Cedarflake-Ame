@@ -22,7 +22,7 @@ dependencies:
   freezed_annotation: ^3.1.0
   intl: ^0.20.3
   material_symbols_icons: 4.2960.0
-  material_ui: 1.11.1
+  material_ui: 1.14.0
   nativeapi: ^0.6.3
   path_provider: 2.1.6
   rust_lib_cedarflake_ame:
@@ -48,7 +48,6 @@ flutter:
   assets:
     - assets/licenses/similarity.txt
     - assets/licenses/classification_schema.txt
-    - assets/licenses/material_loading_indicator.txt
     - assets/licenses/application_updates.txt
     - assets/branding/ame_light.png
     - assets/branding/ame_outline.png

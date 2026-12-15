@@ -42,7 +42,7 @@ class _AmeProgressVisibilityState extends State<AmeProgressVisibility>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (AmeMotion.disabledOf(context)) {
       _opacity.value = _shown ? 1 : 0;
     }
   }
@@ -80,7 +80,7 @@ class _AmeProgressVisibilityState extends State<AmeProgressVisibility>
   }
 
   void _animate(bool visible) {
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (AmeMotion.disabledOf(context)) {
       _opacity.value = visible ? 1 : 0;
     } else {
       AmeMotion.fastEffects.animate(_opacity, forward: visible);

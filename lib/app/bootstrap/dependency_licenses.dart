@@ -11,10 +11,6 @@ void registerDependencyLicenses() {
       "assets/licenses/classification_schema.txt",
     );
     yield LicenseEntryWithLineBreaks(["ONNX", "prost", "half"], classification);
-    final loading = await rootBundle.loadString(
-      "assets/licenses/material_loading_indicator.txt",
-    );
-    yield LicenseEntryWithLineBreaks(["Material loading indicator"], loading);
     final updates = await rootBundle.loadString(
       "assets/licenses/application_updates.txt",
     );

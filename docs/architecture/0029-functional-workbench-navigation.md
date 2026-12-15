@@ -62,7 +62,9 @@ destination lays out at its final width. Reduced motion completes the boundary c
 Each active pane reports its displayed inset to the workspace-motion owner. A destination change
 starts from that inset, including an interrupted sidebar transition; the sidebar then settles its
 local extent so the workspace transition alone carries the handoff. Hidden panes cannot replace
-the active pane's reported boundary.
+the active pane's reported boundary. The primary rail, search bar and gallery subtree stay outside
+the sidebar's animation builder so each tick repositions the moving panels without rebuilding
+the stationary controls.
 
 The shared search field has a leading search symbol and a trailing options arrow. Existing mode,
 scope, clear, progress and retry semantics remain intact. Settings uses a circular selected surface.
@@ -74,14 +76,14 @@ The brand's drag region starts after the hamburger's rail-width target.
 Primary navigation symbols use the standard 24-pixel Material size without reducing their targets.
 The workbench brand pairs a 36-pixel asset box with a 20-pixel wordmark. Navigation destinations
 use the component's built-in spacing; the earlier additional 12 pixels made the group too spread
-out. Selected symbols use the filled variant and unselected symbols use the outline variant,
-retaining their existing weight, size and framework-owned selection motion.
+out. The rail animates its indicator and selects the outline or filled symbol directly through
+`icon` and `selectedIcon`. The glyph stays at its final size throughout the transition.
 The image viewer keeps straight canvas edges and its existing operation placements. Its rounded,
 elevated thumbnail strip remains an overlay, with no change to image geometry when toggled.
 Repaint boundaries isolate the strip's moving clip from the main image and retain the static strip
 display list; movement retains its shared motion driver, shadow, clipping and preview lifetimes.
 
-Use the installed `material_ui` 1.11.0 SearchBar, NavigationRail, ListTile, Material/Card and popup
+Use the installed `material_ui` SearchBar, NavigationRail, ListTile, Material/Card and popup
 components, plus the existing window and transition owners. No new navigation stack, widget
 framework, dependency, catalog state or source read is introduced. The owning
 [UI verification map](../acceptance/quality/ui-verification.md#ui-workflow-verification)
@@ -115,7 +117,7 @@ snapshot provide the existing upgrade/rollback boundary.
 Library and Albums use one section-heading component below their Library and Favorites entries.
 The 2026-11-17 layout revision restores `添加文件夹` and `新建相册` as compact plus actions
 beside those headings. Large filled top actions gave creation disproportionate space and emphasis.
-The installed `material_ui` 1.11.0 `IconButton` supplies nullable activation, disabled styling,
+The installed `material_ui` `IconButton` supplies nullable activation, disabled styling,
 keyboard focus and semantics; existing descriptive tooltips name both actions. Album disclosure
 remains separate beside creation. Library/Favorites begin the sidebars, without a reserved action
 block. No custom input handling is introduced. Flutter 3.47.8's
@@ -207,9 +209,13 @@ feedback without a provisional zero count. Matching published content remains vi
 `LibraryWorkspaceResultTransition` retains one outgoing widget, not another gallery controller or
 result cache. Flutter's installed `AnimatedSwitcher` keeps outgoing entries beside the incoming
 child; a sequential handoff instead preserves the shared gallery's single scroll attachment.
-The existing `AnimationController` and `AmeMotion.effects` carry both phases from the displayed
-opacity without resetting an interrupted exit. Reduced motion and hidden workspaces settle
-without another animated phase. The outgoing subtree stops layout feedback while it leaves;
+One `AnimationController` and `AmeMotion.fadeThrough` carry both phases from the displayed
+opacity without resetting an interrupted exit. Flutter rounds opacity to eight-bit alpha.
+The outgoing result releases at zero painted alpha to avoid an invisible wait for the spring.
+Within Albums, switching collections uses the same handoff after publication. The visible album
+stays in place during a read. Refreshing its contents or changing a review filter within a smart
+album keeps the current presentation. Reduced motion and hidden workspaces settle immediately.
+The outgoing subtree stops layout feedback while it leaves and
 position restoration follows the exit, before the new result becomes visible. Catalog queries and
 primary navigation continue independently. Entry uses the framework's frame callbacks to mount the
 result, render its post-layout geometry, and settle the frame clock before starting effects time.
@@ -373,6 +379,15 @@ Group cards place a square representative image beside details, with a shared bo
 The preview and detail slots align at the top, with the group action retained at the lower right.
 The image slot selects its group without replacing the preview; a circular check and thin card
 outline show selection. All member reads remain demand-driven.
+
+Group entry and return happen inside one workspace. A route-based Hero would require changing
+that navigation model. `LibraryGroupTransition` scales and clips the member surface from the
+visible part of the activated card. The departing grid contributes at most one painted viewport,
+capped at 2048 pixels on its longer edge. Only the destination owns live widgets, keyboard focus and
+preview demand. On return the grid restores its scroll position before the transition resolves
+the same group identity. A missing or offscreen card uses a fade. Reduced motion, hidden pages
+and disposal release the snapshot immediately. Removing this wrapper restores direct switching.
+
 The selected group retains its initial representative filename as the heading while scrolling;
 content aligns beneath that heading. Member cards omit a separate preferred-copy label and the
 decorative folder icon beside their existing thumbnail. Preference and reveal actions remain.

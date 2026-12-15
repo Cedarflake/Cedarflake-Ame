@@ -46,9 +46,7 @@ class _LayoutMotionState extends State<LibraryGalleryLayoutMotion>
   final _present = <Object>{};
   var _publicationGeneration = 0;
   bool _duplicateTransition = false;
-  bool get _skipMotion =>
-      MediaQuery.disableAnimationsOf(context) ||
-      !TickerMode.valuesOf(context).enabled;
+  bool get _skipMotion => AmeMotion.disabledOf(context);
   double? _pendingScrollOffset;
   bool _isReleaseScheduled = false;
 

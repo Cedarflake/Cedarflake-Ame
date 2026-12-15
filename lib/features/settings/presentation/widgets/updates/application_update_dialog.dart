@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "package:flutter_markdown_plus/flutter_markdown_plus.dart";
 
 import "../../../../../app/presentation/ame_dialog.dart";
+import "../../../../../app/presentation/ame_motion.dart";
 import "../../../../../app/presentation/ame_localizations.dart";
 import "../../../../updates/application/application_update_controller.dart";
 import "../../../../updates/application/application_update_state.dart";
@@ -57,52 +58,54 @@ class ApplicationUpdateDialog extends StatelessWidget {
         title: title,
         isLoading: checking,
         loadingLabel: strings.updateChecking,
-        content: AmeDialogBody(
-          children: [
-            if (release != null) ...[
-              Text(
-                "${release.version} · ${updateSize(strings, release.downloadBytes)}",
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              if (release.notes.isNotEmpty)
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 240),
-                  child: SingleChildScrollView(
-                    child: MarkdownBody(
-                      data: release.notes,
-                      selectable: true,
-                      imageBuilder: (_, _, _) => const SizedBox.shrink(),
-                      styleSheet: MarkdownStyleSheet(
-                        p: Theme.of(context).textTheme.bodyMedium,
-                        h1: Theme.of(context).textTheme.titleLarge,
-                        h2: Theme.of(context).textTheme.titleMedium,
-                        h3: Theme.of(context).textTheme.titleSmall,
+        content: AmeContentResize(
+          child: AmeDialogBody(
+            children: [
+              if (release != null) ...[
+                Text(
+                  "${release.version} · ${updateSize(strings, release.downloadBytes)}",
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                if (release.notes.isNotEmpty)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 240),
+                    child: SingleChildScrollView(
+                      child: MarkdownBody(
+                        data: release.notes,
+                        selectable: true,
+                        imageBuilder: (_, _, _) => const SizedBox.shrink(),
+                        styleSheet: MarkdownStyleSheet(
+                          p: Theme.of(context).textTheme.bodyMedium,
+                          h1: Theme.of(context).textTheme.titleLarge,
+                          h2: Theme.of(context).textTheme.titleMedium,
+                          h3: Theme.of(context).textTheme.titleSmall,
+                        ),
                       ),
                     ),
                   ),
+              ],
+              if (state.failure case final failure?)
+                AmeDialogError(updateFailureLabel(strings, failure))
+              else if (state.storeManaged)
+                Text(strings.updateStoreManaged)
+              else if (!state.supported && !checking)
+                Text(strings.updateUnavailable)
+              else if (phase == ApplicationUpdatePhase.current)
+                Text(strings.updateCurrent)
+              else if (ready)
+                Text(strings.updateReadyHelp),
+              if (transferring) ...[
+                _UpdateDownloadProgress(
+                  value: progressValue,
+                  semanticsLabel: title,
+                  semanticsValue: percentage,
                 ),
+                if (percentage != null) Text(percentage),
+              ],
+              if (phase == ApplicationUpdatePhase.restarting)
+                Text(strings.updateRestarting),
             ],
-            if (state.failure case final failure?)
-              AmeDialogError(updateFailureLabel(strings, failure))
-            else if (state.storeManaged)
-              Text(strings.updateStoreManaged)
-            else if (!state.supported && !checking)
-              Text(strings.updateUnavailable)
-            else if (phase == ApplicationUpdatePhase.current)
-              Text(strings.updateCurrent)
-            else if (ready)
-              Text(strings.updateReadyHelp),
-            if (transferring) ...[
-              _UpdateDownloadProgress(
-                value: progressValue,
-                semanticsLabel: title,
-                semanticsValue: percentage,
-              ),
-              if (percentage != null) Text(percentage),
-            ],
-            if (phase == ApplicationUpdatePhase.restarting)
-              Text(strings.updateRestarting),
-          ],
+          ),
         ),
         actions: [
           TextButton(

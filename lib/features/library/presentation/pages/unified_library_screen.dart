@@ -7,6 +7,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../app/messages/ame_message.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_message_text.dart";
+import "../../../../app/presentation/ame_motion.dart";
 import "../../application/ports/library_catalog.dart";
 import "../../../../app/notifications/ame_notification_controller.dart";
 import "../../../../app/presentation/ame_notification_actions.dart";
@@ -180,7 +181,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
         if (_destination != destination &&
             _destination.isBrowsing &&
             destination.isBrowsing &&
-            !MediaQuery.disableAnimationsOf(context)) {
+            !AmeMotion.disabledOf(context)) {
           _resultHandoff.begin();
         }
         ref
@@ -470,6 +471,15 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
       (_, _) {
         _synchronizationRefresh.publicationChanged();
         unawaited(_review.refreshContinuation());
+      },
+    );
+    ref.listen(
+      libraryControllerProvider.select((state) => state.query.collection),
+      (previous, next) {
+        if (_destination == LibraryWorkspace.albums &&
+            !AmeMotion.disabledOf(context)) {
+          _resultHandoff.changeAlbum(previous, next);
+        }
       },
     );
     ref.listen<int>(

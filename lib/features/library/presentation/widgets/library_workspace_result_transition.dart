@@ -60,13 +60,11 @@ class _LibraryWorkspaceResultTransitionState
     if (_skipMotion) {
       _opacity.value = 1;
     } else {
-      AmeMotion.effects.animate(_opacity, forward: true);
+      AmeMotion.fadeThrough.animate(_opacity, forward: true);
     }
   }
 
-  bool get _skipMotion =>
-      MediaQuery.disableAnimationsOf(context) ||
-      !TickerMode.valuesOf(context).enabled;
+  bool get _skipMotion => AmeMotion.disabledOf(context);
 
   @override
   void didChangeDependencies() {
@@ -85,13 +83,16 @@ class _LibraryWorkspaceResultTransitionState
     }
     if (_isExiting) return;
 
-    final changedDestination = oldWidget.destination != widget.destination;
+    final changedDestination =
+        oldWidget.destination != widget.destination ||
+        (widget.destination == LibraryWorkspace.albums &&
+            widget.handoff.isAwaitingExit);
     if (changedDestination || !widget.hasResults) _pendingEntry = null;
     if ((changedDestination || !widget.hasResults) &&
         _opacity.value > 0 &&
         _displayedChild != null) {
       _isExiting = true;
-      AmeMotion.effects.animate(_opacity, forward: false);
+      AmeMotion.fadeThrough.animate(_opacity, forward: false);
     } else if (widget.hasResults &&
         (!oldWidget.hasResults || changedDestination)) {
       _scheduleEntry();

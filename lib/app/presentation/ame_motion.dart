@@ -4,12 +4,38 @@ import "package:material_ui/material_ui.dart";
 enum AmeMotion {
   fastSpatial(Springs.standardFastSpatial),
   spatial(Springs.standardDefaultSpatial),
+  expressiveFastSpatial(Springs.expressiveFastSpatial),
+  expressiveSpatial(Springs.expressiveDefaultSpatial),
   fastEffects(Springs.standardFastEffects),
-  effects(Springs.standardDefaultEffects);
+  effects(Springs.standardDefaultEffects),
+  fadeThrough(Springs.standardDefaultEffects);
 
   const AmeMotion(this.spring);
 
   final SpringDescription spring;
+
+  static bool reducedOf(BuildContext context) =>
+      MediaQuery.disableAnimationsOf(context) ||
+      MediaQuery.reduceMotionOf(context);
+
+  static bool disabledOf(BuildContext context) =>
+      reducedOf(context) || !TickerMode.valuesOf(context).enabled;
+
+  static ChipAnimationStyle chipStyleOf(BuildContext context) {
+    final transition = reducedOf(context)
+        ? AnimationStyle.noAnimation
+        : const AnimationStyle(
+            duration: Durations.short3,
+            reverseDuration: Durations.short2,
+          );
+    return ChipAnimationStyle(
+      selectAnimation: transition,
+      avatarDrawerAnimation: transition,
+    );
+  }
+
+  bool get _allowsOvershoot =>
+      this == expressiveFastSpatial || this == expressiveSpatial;
 
   SpringSimulation simulation(
     AnimationController controller, {
@@ -20,6 +46,15 @@ enum AmeMotion {
     forward ? 1 : 0,
     controller.velocity,
     snapToEnd: true,
+    tolerance: switch (this) {
+      // Stop at subpixel travel on small glyphs.
+      expressiveFastSpatial ||
+      expressiveSpatial => const Tolerance(distance: 0.005, velocity: 0.15),
+      // RenderAnimatedOpacity rounds to 8-bit alpha. Release the next result
+      // when the outgoing result is invisible, even if the spring is coasting.
+      fadeThrough => const Tolerance(distance: 0.5 / 255, velocity: 0.1),
+      _ => Tolerance.defaultTolerance,
+    },
   );
 
   void animate(AnimationController controller, {required bool forward}) {
@@ -31,6 +66,39 @@ enum AmeMotion {
     } else {
       controller.animateBackWith(transition);
     }
+  }
+}
+
+/// Only the current content participates in focus, semantics and actions.
+class AmeContentResize extends StatefulWidget {
+  const AmeContentResize({
+    required this.child,
+    this.alignment = Alignment.topCenter,
+    super.key,
+  });
+
+  final Widget child;
+  final AlignmentGeometry alignment;
+
+  @override
+  State<AmeContentResize> createState() => _AmeContentResizeState();
+}
+
+class _AmeContentResizeState extends State<AmeContentResize> {
+  final _content = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    // A zero-duration AnimatedSize can notify during layout. Bypass it without
+    // losing an open tray's draft or keyboard focus when the preference changes.
+    final child = KeyedSubtree(key: _content, child: widget.child);
+    if (AmeMotion.disabledOf(context)) return child;
+    return AnimatedSize(
+      alignment: widget.alignment,
+      curve: Easing.standard,
+      duration: Durations.short4,
+      child: child,
+    );
   }
 }
 
@@ -53,25 +121,36 @@ class AmeStateTransition extends StatefulWidget {
 }
 
 class _AmeStateTransitionState extends State<AmeStateTransition>
-    with SingleTickerProviderStateMixin {
-  late final _controller = AnimationController(
-    vsync: this,
-    value: widget.active ? 1 : 0,
+    with TickerProviderStateMixin {
+  late AnimationController _controller = _createController(
+    widget.active ? 1 : 0,
   );
-  bool get _skipMotion =>
-      MediaQuery.disableAnimationsOf(context) ||
-      !TickerMode.valuesOf(context).enabled;
+
+  AnimationController _createController(double value) {
+    // Paint-only responses may travel past the target. Layout and alpha cannot.
+    if (widget.motion._allowsOvershoot) {
+      return AnimationController.unbounded(vsync: this, value: value);
+    }
+    return AnimationController(vsync: this, value: value.clamp(0.0, 1.0));
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_skipMotion) _controller.value = widget.active ? 1 : 0;
+    if (AmeMotion.disabledOf(context)) {
+      _controller.value = widget.active ? 1 : 0;
+    }
   }
 
   @override
   void didUpdateWidget(covariant AmeStateTransition oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_skipMotion) {
+    if (oldWidget.motion._allowsOvershoot != widget.motion._allowsOvershoot) {
+      final previous = _controller;
+      _controller = _createController(previous.value);
+      previous.dispose();
+    }
+    if (AmeMotion.disabledOf(context)) {
       _controller.value = widget.active ? 1 : 0;
     } else if (widget.active != oldWidget.active ||
         widget.motion != oldWidget.motion) {

@@ -6,6 +6,7 @@ import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/messages/ame_message.dart";
 import "../../../../app/notifications/ame_notification_controller.dart";
+import "../../../../app/presentation/ame_action_theme.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_menu.dart";
 import "../../../../app/presentation/ame_message_text.dart";
@@ -371,10 +372,9 @@ class _LibrarySelectionActionsState
             queue,
             hasConflict: (summary?.conflicts ?? 0) > 0,
           );
-    return Row(
+    return AmeActionTheme.toolbar(
       key: const Key("library-selection-toolbar"),
-      mainAxisSize: MainAxisSize.min,
-      children: [
+      actions: [
         AmePopupMenuButton<bool>(
           labels: [context.l10n.addFavorite, context.l10n.removeFavorite],
           onSelected: _setFavorite,
@@ -407,26 +407,19 @@ class _LibrarySelectionActionsState
                   ? Symbols.heart_minus_rounded
                   : Symbols.favorite_rounded,
             ),
-            label: AnimatedSize(
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : Durations.short3,
-              curve: Easing.standard,
-              alignment: AlignmentDirectional.centerEnd,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    onlyFavorites
-                        ? context.l10n.removeFavorite
-                        : context.l10n.favorite,
-                  ),
-                  if (mixedFavorites) ...[
-                    const SizedBox(width: 4),
-                    const Icon(Symbols.arrow_drop_down_rounded, size: 20),
-                  ],
+            label: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  onlyFavorites
+                      ? context.l10n.removeFavorite
+                      : context.l10n.favorite,
+                ),
+                if (mixedFavorites) ...[
+                  const SizedBox(width: 4),
+                  const Icon(Symbols.arrow_drop_down_rounded, size: 20),
                 ],
-              ),
+              ],
             ),
           ),
         ),
@@ -454,15 +447,16 @@ class _LibrarySelectionActionsState
           icon: const Icon(Symbols.close_rounded),
           label: Text(context.l10n.cancel),
         ),
-        if (controls case final controls?)
-          LibraryOrganizationMenu(
-            key: ValueKey(widget.selection),
-            enabled: enabled,
-            progress: controls.ignore,
-            defer: controls.defer,
-            onProgress: _setProgress,
-          ),
       ],
+      trailing: controls == null
+          ? null
+          : LibraryOrganizationMenu(
+              key: ValueKey(widget.selection),
+              enabled: enabled,
+              progress: controls.ignore,
+              defer: controls.defer,
+              onProgress: _setProgress,
+            ),
     );
   }
 }

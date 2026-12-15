@@ -271,16 +271,15 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                     ),
                   ],
                 ],
-                if (_failure case final failure?) ...[
-                  const SizedBox(height: 16),
-                  AmeDialogError(
-                    LibraryFileStrings.failure(
-                      context.l10n,
-                      failure,
-                      action: widget.action,
-                    ),
-                  ),
-                ],
+                AmeDialogError.transition(
+                  _failure == null
+                      ? null
+                      : LibraryFileStrings.failure(
+                          context.l10n,
+                          _failure,
+                          action: widget.action,
+                        ),
+                ),
               ],
             ),
       actions: [

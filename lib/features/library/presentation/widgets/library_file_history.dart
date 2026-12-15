@@ -11,6 +11,7 @@ import "../../../../app/presentation/ame_dialog_diagnostic.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../../../app/presentation/ame_choice.dart";
 import "../../../../app/presentation/ame_transient_feedback.dart";
+import "../../../../app/presentation/ame_tray.dart";
 import "../../application/library_file_operations.dart";
 import "../../domain/library_file_operations.dart";
 import "../library_file_strings.dart";
@@ -18,14 +19,11 @@ import "library_file_action_dialog.dart";
 import "library_file_export_history.dart";
 import "library_path_text.dart";
 
-Future<void> showLibraryFileHistory(BuildContext context) =>
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => const _FileHistory(),
-    );
+Future<void> showLibraryFileHistory(BuildContext context) => showAmeTray<void>(
+  context: context,
+  enableDrag: true,
+  builder: (_) => const _FileHistory(),
+);
 
 class _FileHistory extends ConsumerStatefulWidget {
   const _FileHistory();

@@ -20,8 +20,7 @@ restores its parent item, and changing parent items retires the previous branch.
 beside the parent row, aligning their last row with it and staying above the toolbar.
 Menus clamp within the viewport and flip sides only when needed.
 
-The installed `material_ui` 1.11.1 implementation on Flutter revision
-`06f1c24345a29b26fc388ca8072f2b03a36a4d82` exposes only flat `showMenu` routes. Each additional
+The `material_ui` 1.14.0 implementation exposes only flat `showMenu` routes. Each additional
 route blocks its parent with a modal barrier. The common route hosts all visible levels so
 hover can switch groups and Escape can return one level. No menu retains a `MenuAnchor` or
 `RawMenuAnchor` portal. The owning decision is in

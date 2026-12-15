@@ -1,6 +1,8 @@
 import "package:material_ui/material_ui.dart";
 import "package:material_symbols_icons/symbols.dart";
 
+import "ame_transition_icon.dart";
+
 class AmeSelectionCheckbox extends StatelessWidget {
   const AmeSelectionCheckbox({
     required this.value,
@@ -76,16 +78,14 @@ class AmeSelectionCheckbox extends StatelessWidget {
                 ),
               ),
             ),
-            if (value != false)
-              IgnorePointer(
-                child: Icon(
-                  value == null
-                      ? Symbols.remove_rounded
-                      : Symbols.check_rounded,
-                  size: markExtent * 0.75,
-                  color: markColor,
-                ),
+            AmeSelectionMark(
+              visible: value != false,
+              child: Icon(
+                value == null ? Symbols.remove_rounded : Symbols.check_rounded,
+                size: markExtent * 0.75,
+                color: markColor,
               ),
+            ),
           ],
         ),
       ),

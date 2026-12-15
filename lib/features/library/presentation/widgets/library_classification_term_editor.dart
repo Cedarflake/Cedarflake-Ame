@@ -199,6 +199,15 @@ class _LibraryClassificationTermEditorState
           child: Form(
             key: _form,
             child: AmeDialogBody(
+              error: switch (_errorCode) {
+                null => null,
+                "classification_term_changed" =>
+                  context.l10n.smartAlbumTermChanged,
+                "classification_configuration_invalid" ||
+                "classification_term_invalid" =>
+                  context.l10n.smartAlbumTermInvalid,
+                _ => context.l10n.smartAlbumTermSaveFailed,
+              },
               children: [
                 LibraryClassificationTermIdentity(
                   name: _name,
@@ -324,15 +333,6 @@ class _LibraryClassificationTermEditorState
                       ),
                   ],
                 ),
-                if (_errorCode case final code?)
-                  AmeDialogError(switch (code) {
-                    "classification_term_changed" =>
-                      context.l10n.smartAlbumTermChanged,
-                    "classification_configuration_invalid" ||
-                    "classification_term_invalid" =>
-                      context.l10n.smartAlbumTermInvalid,
-                    _ => context.l10n.smartAlbumTermSaveFailed,
-                  }),
               ],
             ),
           ),

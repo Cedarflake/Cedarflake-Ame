@@ -134,7 +134,7 @@ lifecycle checks when changing either path.
 
 ## Standalone Material library
 
-Pin the official `material_ui` package to 1.11.1; the dependency lock also records its required
+Pin the official `material_ui` package to 1.14.0. The dependency lock also records its required
 `cupertino_ui` 1.1.7 dependency. Both retain Flutter's BSD-3-Clause license. Material components,
 themes and translated delegates come from `package:material_ui/material_ui.dart`; framework
 foundation, widgets, rendering and input primitives remain in the Flutter SDK. New UI libraries
@@ -170,36 +170,37 @@ owns actual compatibility and desktop results.
 
 ### Loading indicator compatibility
 
-`AmeLoadingIndicator` temporarily adapts the indeterminate renderer from
-[flutter/packages PR 13429](https://github.com/flutter/packages/pull/13429) at
-`9eaa17df4e0ba4b067a7203e857953e3d4bc04bd`. The installed `material_ui` 1.11.1 exports
-`MaterialShapes` and `MaterialShapeBorder`, but not `LoadingIndicator` or its internal `Morph`.
-Use public shape-border interpolation, its bounded morph cache and the upstream morph/rotation
-timing instead of private imports, another animation dependency or a package fork.
-Keep the BSD-3-Clause attribution in source and the packaged dependency-license registry.
+`AmeLoadingIndicator` supplies the public `LoadingIndicator` with a fixed size, a localized
+semantic label and a `TickerMode` that respects reduced motion and hidden parents. The package
+owns shape interpolation and timing under its bundled BSD-3-Clause license. This replaces the
+temporary port of [flutter/packages PR 13429](https://github.com/flutter/packages/pull/13429)
+and its separate notice.
 
-The temporary port supports only indeterminate feedback. `AmeProgressVisibility` retains delay and
-fade ownership; the renderer stops its clock in inactive/reduced-motion scopes and shares immutable
-shape definitions across instances. Existing small circular and determinate progress controls remain
-available. Short operations, retained-content updates and content/timeline priority are owned by
-the [feedback contract](../product/gallery/feedback.md#loading-visibility-and-geometry).
-
-The upstream PR is not a released API. Keep this renderer behind the shared Ame boundary and replace
-it with the stable official widget once available, removing the temporary implementation and notice.
-Check the affected light/dark, reduced-motion and loading-lifetime paths before that substitution.
-Rollback restores circular feedback at the same boundary without changing request execution.
+`AmeProgressVisibility` retains the delay and fade. Small circular controls, determinate progress
+and the [content/timeline rules](../product/gallery/feedback.md#loading-visibility-and-geometry)
+keep their own lifetimes. A rollback can use circular feedback at this boundary without changing
+request execution.
 
 ### State motion
 
-Use the admitted package's Standard `Springs` with Flutter's `SpringSimulation` and bounded
-`AnimationController`. `AmeMotion` selects only the spatial/effects roles used by current consumers,
-retains the controller's displayed value and velocity on reversal, and snaps settled simulations to
-their exact endpoint. Opening and closing retain the framework's completed/dismissed lifecycle.
-`AmeStateTransition` handles decorative binary state and reads current reduced-motion/TickerMode
-settings; feature controllers retain surface lifetime, input retirement and layout ownership.
+`AmeMotion` uses the package's `Springs` with Flutter's `SpringSimulation`. Standard springs keep
+layout, effects and photo geometry bounded. Only small, painted glyphs opt into unbounded
+Expressive spatial progress. A bounded controller would cut off their rebound. Selection marks
+scale within stationary controls. Selection paints one glyph per frame so the outline cannot
+cover the filled symbol's cutouts during rebound. Favorites apply the rebound to size alone.
+Expansion arrows use Expressive Default Spatial. Reversal starts at the current value and
+velocity. Settled simulations land exactly on their target. Reduced motion and inactive
+surfaces settle immediately.
 
-Folder icons crossfade; expansion arrows rotate through the shared presentation components.
-`AmeFlipTransition` owns decorative front/back switching for group thumbnails and sidebar selection.
+Material owns the rail indicator, chip state, dialog and bottom sheet routes. Command surfaces
+opt into Expressive text and filled button themes locally. The multi-select toolbar moves 2 dp
+of each horizontal button inset outside its state layer. This separates adjacent disabled or
+focused surfaces without increasing the distance between labels. Keep the established desktop font
+families and language fallbacks. Resize only the current action or sheet content so retiring
+commands cannot retain input or focus. Restore the standard spring and button variants at these
+shared boundaries if needed.
+
+Folder icons crossfade. `AmeFlipTransition` owns decorative front/back switching for sidebar selection.
 It follows the draw-only Y-axis rotation in the
 [Compose graphics API](https://developer.android.com/develop/ui/compose/graphics/draw/modifiers#rotation)
 and the edge-on face exchange in Android's
@@ -210,9 +211,9 @@ neither supplies this flip. Compose the existing state driver with Flutter `Tran
 semantics outside the decorative transform. This adds no dependency or copied Android implementation.
 Review controls use separate spatial and effects progress so opacity cannot inherit a spatial
 overshoot. Existing Material controls, themes and desktop overlay ownership remain in place.
-Future official component integration replaces the corresponding driver or removes the adapter,
-without moving feature state or introducing another motion engine. The
-[motion evidence](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/material-motion.md) records admitted consumers and verification.
+Future component changes can replace the corresponding driver without moving feature state.
+See the [original motion evidence](https://github.com/Cedarflake/Cedarflake-Ame/blob/e5874f1bed869075019a6626768d7aaf2c227dcb/docs/acceptance/material-motion.md)
+and the [Expressive comparison](../acceptance/r10-responsiveness.md#material-3-expressive-controls).
 
 `LibraryViewerLaunch` captures one activated thumbnail's bounds and identity. The shared viewer
 surface/route passes that origin with its existing animation to `LibraryViewerImageFlight`.
@@ -318,7 +319,7 @@ without measured failure evidence.
 - <https://docs.flutter.dev/perf/impeller#windows>
 - <https://docs.flutter.dev/cookbook/design/themes>
 - <https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui>
-- <https://pub.dev/packages/material_ui/versions/1.11.1>
+- <https://pub.dev/packages/material_ui/versions/1.14.0>
 - <https://api.flutter.dev/flutter/widgets/SliverGrid-class.html>
 - <https://github.com/fzyzcjy/flutter_rust_bridge>
 - <https://github.com/material-components/material-web>

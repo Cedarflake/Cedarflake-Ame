@@ -28,10 +28,7 @@ class _AmeDisclosureState extends State<AmeDisclosure>
       ..addStatusListener(_retireClosedChild);
   }
 
-  bool get _skipMotion =>
-      !widget.animate ||
-      MediaQuery.disableAnimationsOf(context) ||
-      !TickerMode.valuesOf(context).enabled;
+  bool get _skipMotion => !widget.animate || AmeMotion.disabledOf(context);
 
   @override
   void didChangeDependencies() {
