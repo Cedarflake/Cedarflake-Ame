@@ -14,8 +14,9 @@ pub(crate) trait SynchronizationMaintenance {
         policy: LibraryChangeQueuePolicy,
     ) -> Result<u32, ScanError>;
 
-    fn retire_legacy_automatic_full_scans(
+    fn prepare_synchronization_startup(
         &mut self,
-        retired_unix_ms: i64,
+        now_unix_ms: i64,
+        policy: LibraryChangeQueuePolicy,
     ) -> Result<u32, ScanError>;
 }

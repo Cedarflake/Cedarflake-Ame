@@ -133,7 +133,11 @@ abstract final class LibraryFileStrings {
     AppLocalizations strings,
     LibraryFileFailure? failure, {
     LibraryFileAction? action,
+    LibraryFileSelection? selection,
   }) => switch (failure?.code) {
+    "organization_evidence_pending"
+        when selection is LibraryFileGroupsInGallery =>
+      strings.photoCopiesPending,
     "organization_evidence_pending" => strings.duplicateVerificationPending,
     "organization_selection_changed" ||
     "file_operation_selection_changed" => strings.selectedPhotosChanged,

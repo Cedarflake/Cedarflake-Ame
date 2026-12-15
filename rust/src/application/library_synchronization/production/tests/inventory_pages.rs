@@ -575,7 +575,7 @@ fn p2_page_completion_rotates_to_another_root_and_retains_each_frontier() {
         indexed_startup: IndexedStartupOwner::default(),
         metadata_inventory_page_entries: METADATA_INVENTORY_WORK_PAGE_ENTRIES,
         recovery_lane: RecoveryLane::default(),
-        legacy_automatic_scans_retired: false,
+        startup_maintenance_complete: false,
         inventory_cleanup: InventoryCleanupOwner::default(),
         root_location: RootLocationRecoveryOwner::default(),
         is_stopping: false,

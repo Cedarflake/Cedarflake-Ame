@@ -307,7 +307,11 @@ where
     };
     let execution = InventoryExecution {
         authority: Some(authority),
-        reuse_policy: InventoryReusePolicy::for_recovery(recovery_authority.reason),
+        reuse_policy: InventoryReusePolicy::for_scope(
+            recovery_authority.reason,
+            &authority.change.intent,
+            &run.request.scope,
+        ),
         budget,
         observed_unix_ms,
         page_limit,

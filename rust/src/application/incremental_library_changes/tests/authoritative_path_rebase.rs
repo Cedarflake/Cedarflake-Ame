@@ -183,6 +183,56 @@ fn authoritative_path_rebase_cancellation_returns_the_same_lease_without_retry()
 }
 
 #[test]
+fn live_directory_contention_rescans_membership_without_exhausting_file_retries() {
+    use crate::application::authoritative_library_changes::{
+        AuthoritativeRecoveryPolicy, process_ready_authoritative_library_change,
+    };
+
+    let mut fixture = seed_catalog(tempdir().expect("source"), &[]);
+    let album = fixture.source.path().join("album");
+    fs::create_dir(&album).expect("owned directory");
+    write_png(&album.join("first.png"), 2, 2, [1, 2, 3]);
+    let mut change = intent(&fixture.root_id, "album", None, 1);
+    change.scope = LibraryChangeScope::Subtree;
+    fixture.enqueue(&[change]);
+    let competing = prepare_revision_races(&mut fixture.catalog, fixture._storage.path(), 3);
+    let mut repository = RevisionRacingCatalog::new(fixture.catalog, competing);
+    let policy = LibraryChangeQueuePolicy {
+        max_attempts: 2,
+        ..policy()
+    };
+    let run = |repository: &mut RevisionRacingCatalog, now| {
+        process_ready_authoritative_library_change(
+            repository,
+            &fixture.root_id,
+            LibraryRootGeneration::initial(),
+            now,
+            policy,
+            AuthoritativeRecoveryPolicy::default(),
+        )
+        .expect("reconcile current directory")
+        .incremental
+    };
+    for now in [2_000, 3_000, 4_000] {
+        let report = run(&mut repository, now);
+        assert_eq!(report.deferred_count, 1, "{report:?}");
+        assert_eq!(report.retried_count, 0);
+        assert_eq!(run(&mut repository, now + 1).leased_count, 0);
+    }
+    fs::remove_file(album.join("first.png")).expect("retire the first observation");
+    write_png(&album.join("second.png"), 3, 2, [4, 5, 6]);
+    let report = run(&mut repository, 5_000);
+    assert_eq!(report.completed_count, 1, "{report:?}");
+    assert_eq!(repository.publication_attempts, 4);
+    let locations = repository
+        .catalog
+        .load_incremental_locations_in_subtree(&fixture.root_id, "album", 2)
+        .expect("current membership");
+    assert_eq!(locations.len(), 1);
+    assert_eq!(locations[0].relative_path, "album/second.png");
+}
+
+#[test]
 fn authoritative_path_set_keeps_broader_scope_on_its_fixed_revision() {
     for scope in [LibraryChangeScope::Root, LibraryChangeScope::Subtree] {
         let mut fixture = seed_catalog(tempdir().expect("source"), &[]);

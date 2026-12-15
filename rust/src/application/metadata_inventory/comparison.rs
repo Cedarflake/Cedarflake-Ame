@@ -1,8 +1,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::domain::{
-    AssetLocationView, LibraryRecoveryAuthorityReason, MetadataInventoryEntry,
-    MetadataInventoryEntryKind, MetadataInventoryPlaceholderState, TerminalMediaEvidence,
+    AssetLocationView, LibraryChangeIntent, LibraryChangeOrigin, LibraryRecoveryAuthorityReason,
+    MetadataInventoryEntry, MetadataInventoryEntryKind, MetadataInventoryPlaceholderState,
+    MetadataInventoryScope, TerminalMediaEvidence,
 };
 use crate::ports::MediaInspector;
 
@@ -14,6 +15,24 @@ pub(super) enum InventoryReusePolicy {
 }
 
 impl InventoryReusePolicy {
+    pub(super) fn for_scope(
+        reason: LibraryRecoveryAuthorityReason,
+        intent: &LibraryChangeIntent,
+        scope: &MetadataInventoryScope,
+    ) -> Self {
+        // A directory that overflowed one page still has independent dirty-file
+        // intents. Only a matching Windows file version can keep its evidence.
+        if reason == LibraryRecoveryAuthorityReason::WatcherUncoveredGap
+            && intent.origin == LibraryChangeOrigin::MetadataInventory
+            && intent.is_directory_reconciliation()
+            && matches!(scope, MetadataInventoryScope::Subtree { relative_path }
+                if relative_path == &intent.relative_path)
+        {
+            return Self::WindowsRecovery;
+        }
+        Self::for_recovery(reason)
+    }
+
     pub(super) const fn for_recovery(reason: LibraryRecoveryAuthorityReason) -> Self {
         match reason {
             LibraryRecoveryAuthorityReason::ExistingRootBaseline

@@ -829,12 +829,13 @@ impl LibraryChangeQueue for SqliteCatalog {
         )
     }
 
-    fn defer_library_changes(
+    fn defer_library_changes_until(
         &mut self,
         leases: &[crate::domain::LibraryChangeLeaseIdentity],
         deferred_unix_ms: i64,
+        ready_unix_ms: i64,
     ) -> Result<Vec<LibraryChangeLeaseUpdateOutcome>, ScanError> {
-        lease_deferral::defer(self, leases, deferred_unix_ms)
+        lease_deferral::defer(self, leases, deferred_unix_ms, ready_unix_ms)
     }
 
     fn load_library_change_queue_metrics(

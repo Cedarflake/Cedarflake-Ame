@@ -8,7 +8,9 @@ use crate::ports::media_inspection::GuardedMediaInspector;
 use crate::ports::source_publication::PublicationFileSource;
 use crate::ports::{MediaInspectionFailureKind, MediaInspector};
 
-use super::{failure, incremental_asset_id, issue_failure, stable_location_id};
+use super::{
+    failure, incremental_asset_id, issue_failure, requires_metadata_recheck, stable_location_id,
+};
 
 pub(super) struct BuiltLocation {
     pub(super) location: AssetLocationView,
@@ -28,12 +30,12 @@ pub(super) fn build_location(
     decision: &IncrementalReconciliationDecision,
     prior: Option<&AssetLocationView>,
 ) -> Result<BuiltLocation, BuildLocationFailure> {
-    let retains_compatible = decision.evidence_disposition
-        == DerivedEvidenceDisposition::RetainCompatible
-        && prior.is_some_and(|prior| inspection_metadata_is_compatible(prior, inspector));
+    let compatible_source = prior
+        .filter(|_| decision.evidence_disposition == DerivedEvidenceDisposition::RetainCompatible);
+    let retained_metadata =
+        compatible_source.filter(|prior| inspection_metadata_is_compatible(prior, inspector));
     let (width, height, metadata_engine_id, metadata_engine_version, camera, capture_time, issue) =
-        if retains_compatible {
-            let prior = prior.expect("compatible evidence requires a prior location");
+        if let Some(prior) = retained_metadata {
             (
                 prior.width,
                 prior.height,
@@ -90,9 +92,20 @@ pub(super) fn build_location(
             )));
         }
     };
+    // A preview can finish for the current generation before its metadata recheck.
+    // Only reuse it when the refreshed inspection confirms the same geometry.
+    let retained_preview = retained_metadata.or_else(|| {
+        if decision.outcome != IncrementalReconciliationOutcome::Unchanged {
+            return None;
+        }
+        compatible_source.filter(|prior| {
+            prior.file_identity.is_some()
+                && (prior.width, prior.height) == (width, height)
+                && requires_metadata_recheck(prior, &leased.change.intent)
+        })
+    });
     let (preview_path, preview_status, preview_issue_code, preview_issue_message) =
-        if retains_compatible {
-            let prior = prior.expect("compatible evidence requires a prior location");
+        if let Some(prior) = retained_preview {
             (
                 prior.preview_path.clone(),
                 prior.preview_status.clone(),

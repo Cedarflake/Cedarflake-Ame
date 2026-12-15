@@ -263,8 +263,13 @@ source generation when its path, complete volume-plus-128-bit file identity, siz
 time and nonzero raw ChangeTime match. Both observations must carry the supported Windows identity
 and revision schemes. Reparse files, placeholders, missing or malformed evidence and changed
 properties are candidates for the existing guarded reconciliation path. Containment failures and
-uncovered watcher gaps require reinspection: the latter can subsume known dirty events during
-capacity degradation. First-authority baselines retain their existing policy.
+loss of watcher coverage require reinspection because queue overflow can subsume precise dirty
+events. First-authority baselines retain their existing policy.
+
+A single live directory reconciliation that exceeds the page limit uses the same recovery
+authority as a watcher gap. Its exact subtree remains known and precise file changes retain
+their own queue entries. Only this matching, unpaired subtree may reuse the Windows evidence
+above. Root gaps, paired moves and ambiguous scopes still require reinspection.
 
 This is the accepted cache-validity boundary for ordinary local file operations. An in-place
 memory-mapped write can temporarily change readable bytes before these properties change; that

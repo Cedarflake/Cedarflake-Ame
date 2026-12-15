@@ -505,6 +505,15 @@ pub trait LibraryChangeQueue {
         &mut self,
         leases: &[crate::domain::LibraryChangeLeaseIdentity],
         deferred_unix_ms: i64,
+    ) -> Result<Vec<LibraryChangeLeaseUpdateOutcome>, ScanError> {
+        self.defer_library_changes_until(leases, deferred_unix_ms, deferred_unix_ms)
+    }
+    /// Preserve the attempt budget while yielding to other work until the supplied deadline.
+    fn defer_library_changes_until(
+        &mut self,
+        leases: &[crate::domain::LibraryChangeLeaseIdentity],
+        deferred_unix_ms: i64,
+        ready_unix_ms: i64,
     ) -> Result<Vec<LibraryChangeLeaseUpdateOutcome>, ScanError>;
     fn load_library_change_queue_metrics(
         &self,

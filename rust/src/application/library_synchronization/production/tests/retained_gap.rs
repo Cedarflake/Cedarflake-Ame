@@ -12,7 +12,71 @@ fn production_retained_expired_subtree_recovers_without_resetting_attempts() {
     retained_subtree_transfers_once("change_lease_expired");
 }
 
-fn retained_subtree_transfers_once(failure_code: &str) {
+#[test]
+fn restart_rechecks_contended_directory_and_drains_the_waiting_inventory() {
+    let (fixture, policy, lease) = retained_subtree("incremental_catalog_revision_changed");
+    let path = fixture.source_root.join("album/created.png");
+    image::RgbImage::new(3, 2).save(&path).expect("new image");
+    let mut production =
+        fast_gap_runtime(QueuedSourceFactory::default(), test_live_only_connection());
+    production.runtime.queue_policy = policy;
+    let snapshot = drive_gap_to_synchronized(&mut production, &fixture);
+    assert!(!snapshot.roots[0].recovery_blocked);
+    production.stop().expect("stop restarted runtime");
+
+    let catalog = SqliteCatalog::open(fixture.storage.catalog_path.clone()).expect("catalog");
+    assert!(
+        catalog
+            .load_incremental_location_by_relative_path(&fixture.root_id, "album/created.png")
+            .expect("reconciled path")
+            .is_some()
+    );
+    let connection = rusqlite::Connection::open(&fixture.storage.catalog_path).expect("queue");
+    let renewed: i64 = connection.query_row(
+        "SELECT lease_generation FROM library_change_queue WHERE id = ?1 AND status = 'completed'",
+        [i64::try_from(lease.change.id.value()).expect("change id")],
+        |row| row.get(0),
+    ).expect("the original change completed with new authority");
+    assert!(renewed > i64::try_from(lease.lease_generation).expect("lease generation"));
+    fixture.assert_no_automatic_full_scan();
+}
+
+#[test]
+fn startup_keeps_source_failures_and_lowered_retry_limits_visible() {
+    for (code, lower_limit) in [
+        ("root_publication_namespace_unavailable", false),
+        ("incremental_preview_state_changed", true),
+    ] {
+        let (fixture, mut policy, _) = retained_subtree(code);
+        if lower_limit {
+            policy.max_attempts -= 1;
+        }
+        let mut catalog =
+            SqliteCatalog::open(fixture.storage.catalog_path.clone()).expect("catalog");
+        let now = now_unix_ms().expect("clock");
+        catalog
+            .prepare_synchronization_startup(now, policy)
+            .expect("restart");
+        let metrics = catalog
+            .load_library_change_root_queue_metrics(
+                &fixture.root_id,
+                LibraryRootGeneration::initial(),
+                now,
+                policy,
+            )
+            .expect("visible retry status");
+        assert_eq!(metrics.exhausted_retry_count, 1);
+        assert_eq!(metrics.latest_exhausted_failure_code.as_deref(), Some(code));
+    }
+}
+
+fn retained_subtree(
+    failure_code: &str,
+) -> (
+    ProductionGapFixture,
+    crate::domain::LibraryChangeQueuePolicy,
+    crate::domain::LeasedLibraryChange,
+) {
     let fixture = ProductionGapFixture::new(failure_code, 0);
     std::fs::create_dir(fixture.source_root.join("album")).expect("album");
     std::fs::create_dir(fixture.source_root.join("other")).expect("other");
@@ -95,6 +159,18 @@ fn retained_subtree_transfers_once(failure_code: &str) {
         .load_library_change_root_queue_metrics(&fixture.root_id, generation, now, policy)
         .expect("recoverable debt metrics");
     assert_eq!(metrics.retry_wait_count, 1);
+    (fixture, policy, old_lease)
+}
+
+fn retained_subtree_transfers_once(failure_code: &str) {
+    let (fixture, policy, old_lease) = retained_subtree(failure_code);
+    let now = now_unix_ms().expect("clock");
+    let generation = LibraryRootGeneration::initial();
+    let catalog = SqliteCatalog::open(fixture.storage.catalog_path.clone()).expect("catalog");
+    let connection = rusqlite::Connection::open(&fixture.storage.catalog_path).expect("evidence");
+    let metrics = catalog
+        .load_library_change_root_queue_metrics(&fixture.root_id, generation, now, policy)
+        .expect("retained gap metrics");
     assert_eq!(metrics.exhausted_retry_count, 0);
     connection.execute("UPDATE library_change_queue SET last_failure_code='real_failure' WHERE relative_path='album'", []).expect("unrelated failure");
     assert_eq!(

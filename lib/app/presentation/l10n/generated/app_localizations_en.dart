@@ -1100,8 +1100,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultsToVerify => 'Results awaiting review';
 
   @override
+  String get photoCopiesPending =>
+      'Ame is checking for other copies of the selected photos. Try again shortly.';
+
+  @override
   String get duplicateVerificationPending =>
-      'These duplicate groups are still being checked. Try again later.';
+      'Ame is checking the photos in these groups. Try again shortly.';
 
   @override
   String get selectedPhotosChanged =>

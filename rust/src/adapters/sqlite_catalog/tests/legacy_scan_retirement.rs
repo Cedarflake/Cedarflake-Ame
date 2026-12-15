@@ -60,7 +60,7 @@ fn legacy_automatic_scans_are_retired_while_foreground_checkpoint_remains_recove
         )
         .expect("pause second authoritative scan");
     let retired = catalog
-        .retire_legacy_automatic_full_scans(2_000)
+        .prepare_synchronization_startup(2_000, LibraryChangeQueuePolicy::default())
         .expect("retire legacy automatic scans");
     let foreground_recovery = catalog
         .load_recoverable_scan()
@@ -142,7 +142,7 @@ fn legacy_root_audit_and_its_exclusive_recovery_scan_are_retired() {
         .expect("begin legacy audit recovery scan");
 
     let retired = catalog
-        .retire_legacy_automatic_full_scans(2_000)
+        .prepare_synchronization_startup(2_000, policy)
         .expect("retire legacy audit");
     let scan_status: String = catalog
         .connection
@@ -192,7 +192,7 @@ fn legacy_root_audit_and_its_exclusive_recovery_scan_are_retired() {
 
     assert_eq!(
         catalog
-            .retire_legacy_automatic_full_scans(4_000)
+            .prepare_synchronization_startup(4_000, policy)
             .expect("preserve historical path retry"),
         0
     );
@@ -253,7 +253,7 @@ fn legacy_automatic_full_scan_releases_live_gap_to_metadata_inventory() {
         .expect("leased queue metrics");
 
     let retired = catalog
-        .retire_legacy_automatic_full_scans(2_000)
+        .prepare_synchronization_startup(2_000, policy)
         .expect("retire legacy automatic full scan");
     let released_unix_ms = unix_time_ms();
     let released_metrics = catalog

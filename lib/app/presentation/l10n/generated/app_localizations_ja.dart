@@ -990,8 +990,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get resultsToVerify => '確認待ちの結果';
 
   @override
+  String get photoCopiesPending =>
+      '選択した写真にほかのコピーがあるか確認しています。しばらくしてからもう一度お試しください。';
+
+  @override
   String get duplicateVerificationPending =>
-      '重複グループを確認中です。しばらくしてからもう一度お試しください。';
+      'グループ内の写真を確認しています。しばらくしてからもう一度お試しください。';
 
   @override
   String get selectedPhotosChanged => '選択した写真に変更がありました。ライブラリを確認し、写真を選び直してください。';

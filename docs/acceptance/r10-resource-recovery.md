@@ -690,3 +690,26 @@ remained during the 70-second idle check and the client released all live decode
 The native queue, worker, scheduling and connection contain 255, 115, 94 and 275 production
 lines. Desktop session lifetime, lifecycle and search recovery contain 166, 78 and 62 lines.
 These owners have no inline tests. Runtime and lifecycle suites contain 148 and 977 lines.
+
+## Gallery deletion and folder recovery — 2026-12-15
+
+A live folder change exhausted all eight attempts during competing catalog writes, blocking
+another folder inventory in a retained catalog. A deletion in a large folder invalidated
+unchanged copies and delayed the next deletion in merged view. In one read transaction, the
+indexed folder lookup and the query from `6858fcf7` returned the same 23 rows. The lookup took
+2.7 ms, down from 596 ms.
+
+The Windows Sandbox run used an x64 debug build with isolated storage. In merged view, the
+client imported 281 generated files, recycled two and permanently deleted six. All 273 remaining
+files retained their SHA-256 hashes and source generations. Selecting one merged card opened a
+whole-group confirmation for 45 files. Cancelling kept all 273 files and their catalog
+versions. The watcher detected a new file, a replacement, a same-size rewrite with the original
+modification time and a restore. No retry or blocked state appeared during the run.
+
+Focused recovery checks covered publication contention, restart without a new notification,
+preview completion during metadata repair and source failures. A stored folder access failure
+remained visible after restart. A newer file version invalidated its previous preview.
+
+The incremental facade, lease deferral and location preparation contain 1,266, 122 and 157
+lines with no inline tests. The main incremental suite has 3,636 lines. Dedicated path-set,
+metadata recheck and restart suites have 458, 197 and 263 lines.

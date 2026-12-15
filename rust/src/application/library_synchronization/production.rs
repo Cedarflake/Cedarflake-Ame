@@ -299,7 +299,7 @@ struct ProductionSynchronization<
     indexed_startup: IndexedStartupOwner,
     metadata_inventory_page_entries: u32,
     recovery_lane: RecoveryLane,
-    legacy_automatic_scans_retired: bool,
+    startup_maintenance_complete: bool,
     inventory_cleanup: InventoryCleanupOwner,
     root_location: RootLocationRecoveryOwner,
     is_stopping: bool,
@@ -493,9 +493,9 @@ fn poll_runtime_with_storage_inner<Connection: JournalRuntimeConnection>(
     let catalog = &mut *checkout;
     catalog.enqueue_media_admission_rechecks(poll_unix_ms, runtime.runtime.queue_policy())?;
     catalog.enqueue_metadata_rechecks(poll_unix_ms, runtime.runtime.queue_policy())?;
-    if !runtime.legacy_automatic_scans_retired {
-        catalog.retire_legacy_automatic_full_scans(poll_unix_ms)?;
-        runtime.legacy_automatic_scans_retired = true;
+    if !runtime.startup_maintenance_complete {
+        catalog.prepare_synchronization_startup(poll_unix_ms, runtime.runtime.queue_policy())?;
+        runtime.startup_maintenance_complete = true;
         poll_unix_ms = now_unix_ms()?;
     }
     drop(catalog_timer);
@@ -629,7 +629,7 @@ fn new_production_synchronization_with_factory<Connection: JournalRuntimeConnect
         indexed_startup: IndexedStartupOwner::default(),
         metadata_inventory_page_entries: METADATA_INVENTORY_WORK_PAGE_ENTRIES,
         recovery_lane: RecoveryLane::default(),
-        legacy_automatic_scans_retired: false,
+        startup_maintenance_complete: false,
         inventory_cleanup: InventoryCleanupOwner::default(),
         root_location: root_location::new_production_root_location_recovery(),
         is_stopping: false,
@@ -666,7 +666,7 @@ fn new_production_synchronization_with_connection(
         indexed_startup: IndexedStartupOwner::default(),
         metadata_inventory_page_entries: METADATA_INVENTORY_WORK_PAGE_ENTRIES,
         recovery_lane: RecoveryLane::default(),
-        legacy_automatic_scans_retired: false,
+        startup_maintenance_complete: false,
         inventory_cleanup: InventoryCleanupOwner::default(),
         root_location: root_location::new_production_root_location_recovery(),
         is_stopping: false,
