@@ -237,22 +237,29 @@ class _LibraryMetadataFilterSheetState
               ),
             ),
             const SizedBox(height: 16),
-            Row(
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.end,
+              spacing: 8,
               children: [
                 TextButton(
                   onPressed: () =>
                       Navigator.of(context).pop(const LibraryMetadataFilter()),
                   child: Text(context.l10n.clearFilters),
                 ),
-                const Spacer(),
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(context.l10n.cancel),
-                ),
-                const SizedBox(width: 8),
-                FilledButton(
-                  onPressed: _apply,
-                  child: Text(context.l10n.apply),
+                OverflowBar(
+                  spacing: 8,
+                  overflowAlignment: OverflowBarAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(context.l10n.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: _apply,
+                      child: Text(context.l10n.apply),
+                    ),
+                  ],
                 ),
               ],
             ),

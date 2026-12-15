@@ -76,8 +76,8 @@ The brand's drag region starts after the hamburger's rail-width target.
 Primary navigation symbols use the standard 24-pixel Material size without reducing their targets.
 The workbench brand pairs a 36-pixel asset box with a 20-pixel wordmark. Navigation destinations
 use the component's built-in spacing; the earlier additional 12 pixels made the group too spread
-out. The rail owns indicator motion. Symbols transition between outline and filled variants
-inside fixed targets using the [shared state motion](0001-flutter-rust-desktop-stack.md#state-motion).
+out. The rail animates its indicator and selects the outline or filled symbol directly through
+`icon` and `selectedIcon`. The glyph stays at its final size throughout the transition.
 The image viewer keeps straight canvas edges and its existing operation placements. Its rounded,
 elevated thumbnail strip remains an overlay, with no change to image geometry when toggled.
 Repaint boundaries isolate the strip's moving clip from the main image and retain the static strip

@@ -499,8 +499,9 @@ The modified snapshot, time-prefetch, refresh, search and viewer-position suites
 
 ## Material 3 Expressive controls
 
-The [migration](../plans/material-expressive.md) used the same Windows x64 Profile runner and
-pinned SDK as `6858fcf7`. A synthetic 70,000-item layout supplied a 160-item window and 46 cached
+The [migration](../plans/material-expressive.md) comparison used the same Windows x64 Profile
+runner and pinned SDK for `6858fcf7` and `75ab3c76`, before the rail glyph and filter footer
+adjustments below. A synthetic 70,000-item layout supplied a 160-item window and 46 cached
 JPEG thumbnails. Each pass collapsed, expanded and reversed the sidebar, entered selection,
 checked and unchecked a photo, re-entered and cancelled selection, then switched to Albums
 and back. Each version ran in five fresh processes with one first pass after gallery paint and
@@ -535,7 +536,13 @@ hovered and keyboard-focused. A temporary dialog probe sampled the 48 dp loading
 both themes. Pixels changed during animation and stayed fixed under reduced motion. Enter
 activated the focused command and Escape dismissed the other dialog.
 
+The rail check sampled 296 frames at 8 ms intervals across light and dark themes, including a
+reversal during selection. Each gallery and album target kept its center and showed one glyph
+matching its destination. In the filter tray at 150% text size, the English actions fit one row
+with Segoe UI. The wider test font moved the clear action above the cancel and apply pair.
+The English, Chinese and Japanese checks retained the selected dates and applied the filter.
+
 The unified screen, duplicate page and group transition have 2,104, 400 and 277 production
-lines. The gallery header, selection actions and workbench have 593, 462 and 321. The affected
+lines. The gallery header, selection actions and workbench have 593, 462 and 335. The affected
 loading, motion, workspace transition and duplicate review suites have 59, 232, 293 and 547
 dedicated test lines. These owners have no inline tests.

@@ -186,10 +186,11 @@ request execution.
 `AmeMotion` uses the package's `Springs` with Flutter's `SpringSimulation`. Standard springs keep
 layout, effects and photo geometry bounded. Only small, painted glyphs opt into unbounded
 Expressive spatial progress. A bounded controller would cut off their rebound. Selection marks
-scale within stationary controls. Outlined and filled icons use two fixed font variations
-with clamped opacity. Expansion arrows use Expressive Default Spatial. Reversal starts at the
-current value and velocity. Settled simulations land exactly on their target. Reduced motion
-and inactive surfaces settle immediately.
+scale within stationary controls. Selection paints one glyph per frame so the outline cannot
+cover the filled symbol's cutouts during rebound. Favorites apply the rebound to size alone.
+Expansion arrows use Expressive Default Spatial. Reversal starts at the current value and
+velocity. Settled simulations land exactly on their target. Reduced motion and inactive
+surfaces settle immediately.
 
 Material owns the rail indicator, chip state, dialog and bottom sheet routes. Command surfaces
 opt into Expressive text and filled button themes locally. The multi-select toolbar moves 2 dp

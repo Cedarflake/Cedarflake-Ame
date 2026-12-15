@@ -25,7 +25,7 @@ class AmeExpansionIcon extends StatelessWidget {
   );
 }
 
-/// Keep the font variations fixed while the glyph changes under a stable target.
+/// Only the size responds to the spring. Overlapping glyphs fill each other's cutouts.
 class AmeSelectionIcon extends StatelessWidget {
   const AmeSelectionIcon({
     required this.icon,
@@ -41,40 +41,30 @@ class AmeSelectionIcon extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
-    final outline = Icon(icon, size: size, opticalSize: size, fill: 0);
-    final filled = Icon(icon, size: size, opticalSize: size, fill: 1);
-    return Semantics(
-      label: semanticLabel,
-      excludeSemantics: true,
-      child: AmeStateTransition(
-        active: selected,
-        motion: AmeMotion.expressiveFastSpatial,
-        builder: (context, progress, _) => AnimatedBuilder(
-          animation: progress,
-          builder: (context, _) {
-            final t = progress.value;
-            final fill = t.clamp(0.0, 1.0);
-            return Transform.scale(
-              scale: 1 + (t - fill),
-              transformHitTests: false,
-              child: switch (fill) {
-                0 => outline,
-                1 => filled,
-                _ => Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    outline,
-                    Opacity(opacity: fill, child: filled),
-                  ],
-                ),
-              },
-            );
-          },
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AmeStateTransition(
+    active: selected,
+    motion: AmeMotion.expressiveFastSpatial,
+    child: Icon(
+      icon,
+      size: size,
+      opticalSize: size,
+      fill: selected ? 1 : 0,
+      semanticLabel: semanticLabel,
+    ),
+    builder: (context, progress, child) => AnimatedBuilder(
+      animation: progress,
+      child: child,
+      builder: (context, child) {
+        final t = progress.value;
+        final rebound = t - t.clamp(0.0, 1.0);
+        return Transform.scale(
+          scale: 1 + rebound,
+          transformHitTests: false,
+          child: child,
+        );
+      },
+    ),
+  );
 }
 
 class AmeSelectionMark extends StatelessWidget {

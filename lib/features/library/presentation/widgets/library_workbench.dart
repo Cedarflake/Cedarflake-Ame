@@ -7,7 +7,6 @@ import "package:material_symbols_icons/symbols.dart";
 import "../../../../app/messages/ame_message.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
-import "../../../../app/presentation/ame_transition_icon.dart";
 import "../../../../app/presentation/ame_workbench_surfaces.dart";
 import "../../../settings/domain/ame_preferences.dart";
 import "../../../settings/application/ame_preferences.dart";
@@ -274,11 +273,19 @@ class _FunctionRail extends ConsumerWidget {
         destinations: [
           for (final (destination, symbol, label) in destinations)
             NavigationRailDestination(
-              icon: AmeSelectionIcon(
+              icon: Icon(
+                symbol,
                 key: Key("workbench-${destination.name}"),
-                icon: symbol,
-                selected: workspace == destination,
                 size: LibraryWorkbenchMetrics.iconSize,
+                opticalSize: LibraryWorkbenchMetrics.iconSize,
+                fill: 0,
+              ),
+              selectedIcon: Icon(
+                symbol,
+                key: Key("workbench-${destination.name}"),
+                size: LibraryWorkbenchMetrics.iconSize,
+                opticalSize: LibraryWorkbenchMetrics.iconSize,
+                fill: 1,
               ),
               label: Text(label),
             ),
@@ -305,10 +312,17 @@ class _FunctionRail extends ConsumerWidget {
                         : Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   onPressed: () => select(LibraryWorkspace.settings),
-                  icon: AmeSelectionIcon(
-                    icon: Symbols.settings_rounded,
-                    selected: workspace == LibraryWorkspace.settings,
+                  icon: const Icon(
+                    Symbols.settings_rounded,
                     size: LibraryWorkbenchMetrics.iconSize,
+                    opticalSize: LibraryWorkbenchMetrics.iconSize,
+                    fill: 0,
+                  ),
+                  selectedIcon: const Icon(
+                    Symbols.settings_rounded,
+                    size: LibraryWorkbenchMetrics.iconSize,
+                    opticalSize: LibraryWorkbenchMetrics.iconSize,
+                    fill: 1,
                   ),
                 ),
               ),
