@@ -1367,8 +1367,14 @@ fn next_epoch_is_allocated_atomically_and_does_not_depend_on_wall_clock_order() 
 fn proven_consistency_gap_uses_inventory_and_completes_its_authoritative_lease() {
     let mut fixture = InventoryFixture::new(&["removed.png"]);
     fs::create_dir(fixture.source.path().join("empty-album")).expect("new empty directory");
-    fs::remove_file(fixture.source.path().join("removed.png")).expect("remove fixture");
     write_png(&fixture.source.path().join("added.png"), 3, 2, [40, 50, 60]);
+    write_png(
+        &fixture.source.path().join("second.png"),
+        2,
+        4,
+        [20, 30, 40],
+    );
+    fs::remove_file(fixture.source.path().join("removed.png")).expect("remove fixture");
     let policy = LibraryChangeQueuePolicy {
         max_unresolved_changes: 2,
         max_lease_batch: 1,
@@ -1397,6 +1403,7 @@ fn proven_consistency_gap_uses_inventory_and_completes_its_authoritative_lease()
         .expect("enqueue consistency-gap authority");
     let mut report = None;
     let mut completed_candidates = 0_u32;
+    let mut blocked_pages = Vec::new();
     let progress = RefCell::new(Vec::new());
     let page_yields = RefCell::new(Vec::new());
     let mut retained_source = None;
@@ -1438,6 +1445,21 @@ fn proven_consistency_gap_uses_inventory_and_completes_its_authoritative_lease()
         .expect("process consistency-gap inventory page");
         retained_source = current.retained_source;
         let current = current.report;
+        // Keep the single recovery slot occupied until the next page needs it.
+        if current.inventory.is_backpressured {
+            let run = fixture
+                .catalog
+                .load_metadata_inventory_run(&run_id)
+                .expect("read blocked inventory")
+                .expect("retained inventory");
+            assert!(!current.inventory.is_complete);
+            assert!(!current.inventory.is_cancelled);
+            assert!(run.absence_cursor.is_none());
+            assert!(fixture.location("removed.png").is_some());
+            blocked_pages.push((run.candidate_count, run.absence_authority));
+        } else if !current.inventory.is_complete && current.inventory.absence_candidate_count == 0 {
+            continue;
+        }
         completed_candidates = completed_candidates.saturating_add(
             process_ready_library_changes(
                 &mut fixture.catalog,
@@ -1480,12 +1502,14 @@ fn proven_consistency_gap_uses_inventory_and_completes_its_authoritative_lease()
     );
 
     assert!(report.inventory.is_complete);
-    assert_eq!(report.inventory.staged_entry_count, 2);
-    assert_eq!(report.inventory.candidate_count, 2);
+    assert_eq!(blocked_pages, [(1, false), (2, true)]);
+    assert_eq!(report.inventory.staged_entry_count, 3);
+    assert_eq!(report.inventory.candidate_count, 3);
     assert_eq!(report.incremental.leased_count, 1);
-    assert_eq!(completed_candidates, 2);
+    assert_eq!(completed_candidates, 3);
     assert!(fixture.location("removed.png").is_none());
     assert!(fixture.location("added.png").is_some());
+    assert!(fixture.location("second.png").is_some());
 }
 
 #[cfg(windows)]

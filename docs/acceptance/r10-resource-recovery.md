@@ -756,3 +756,17 @@ retry and recovery after a lost receipt. The cases checked actual contents and p
 The interruption cases used child-process exits. Database integrity and foreign-key checks
 passed after recovery. The virtual disk returned Windows error 112 on actual allocation failure.
 The model transfer used a fixed local byte stream without downloading a model.
+
+### Recovery queue saturation
+
+The same 29 recovery checks passed in separate sandbox sessions before and after consolidating
+page publication. These included lease replacement, transaction rollback, concurrent changes and
+the volume disconnect above. The strengthened consistency-gap case held the only recovery slot
+across two additions and a removal. Comparison paused after one committed candidate and absence
+paused after two. Both pauses retained the missing file's catalog entry and left the absence cursor
+unset. Draining the queue completed all three changes exactly once.
+
+The inventory coordinator, queue adapter and ports contain 1,111, 1,216 and 1,112 production lines
+respectively, plus 169, 81 and 106 lines of test-only support. The page publisher has 126 production
+lines. These files contain no inline test cases. The dedicated inventory suite and revision-race
+fixture contain 3,912 and 381 lines.
