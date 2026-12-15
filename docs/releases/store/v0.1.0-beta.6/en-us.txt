@@ -1,0 +1,15 @@
+Upgrade notice
+Beta 6 updates your analysis settings automatically. If GPU acceleration was on, Ame selects Automatic. If it was off, Ame keeps using the CPU. Beta 5 and earlier cannot read the new settings. Update all copies of Ame that you use under the same Windows account.
+
+Added
+• In Settings → Smart albums → Analysis device, choose Automatic, a specific GPU or the CPU. If no suitable GPU is available, Ame uses the CPU to analyze images for smart albums, semantic search and image search.
+• Hover over Maximize or Restore to use Windows 11 Snap Layouts.
+• Material 3 Expressive animations now accompany favorites, selection, sidebar navigation and the multi-select toolbar. Duplicate and similar photo groups expand from their cards and collapse back when you return.
+
+Fixed
+• Deleting photos in All photos could block the next deletion while Ame rechecked unchanged photos for duplicates.
+• Folders could get stuck waiting to retry or stop syncing during background analysis.
+• Automatic category updates could interrupt searches, and library refreshes could repeatedly interrupt image analysis.
+• At startup, restoring the timeline position and syncing the library could load the same page twice.
+• Ame now releases idle search models promptly when the PC goes to sleep or runs low on memory.
+• Temporary files could fill the drive holding the library database when checking or restoring a backup of organization records.
