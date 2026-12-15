@@ -462,6 +462,36 @@ separate CI submission of both architectures and the localized release notes.
 | `CedarflakeAme-0.1.0-beta.5-arm64-full.nupkg` | `0f10d7bc8347616fd8875916672896b68f1127fea8f47dc0e76278071b5ff037` |
 | `CedarflakeAme-0.1.0-beta.5-full.nupkg` | `1d372b8c9bd3724fbc1fe8057d804670ae58146e35db4be6235aa68923f9f801` |
 
+## Beta 6 release qualification — 2026-12-16
+
+[Beta 6](https://github.com/Cedarflake/Cedarflake-Ame/releases/tag/v0.1.0-beta.6) was published by
+[release run 49575839679](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/49575839679)
+from `08748db79df9323a8c057a5fdc127206f603c687` for both the tag and the workflow.
+Application `0.1.0-beta.6+9` maps to MSI `0.1.9` and Store `1.1.9.0`. The published body matches
+the [versioned notes](../releases/v0.1.0-beta.6.md) after line-ending normalization.
+
+The release gate passed the runtime, Daily and synthetic checks. The first Windows scan job
+exceeded its 900-second build deadline before the test started. On a fresh runner the unchanged
+job built in 884 seconds and ran in 74 seconds. ARM64 installation, update handoff and MSIX
+verification passed. Download verification covered all eight assets.
+The [Store submission](store-msix.md#beta-6-store-submission--2026-12-16) lists both MSIX packages.
+
+The separate [push workflow](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/49575719747)
+failed because the accessibility job exceeded its 900-second deadline. Its final build took
+865 seconds and both accessibility probes reported success. The release workflow's accessibility
+job passed on the same commit with a 739-second build.
+
+| Published asset | SHA-256 |
+| --- | --- |
+| `ame-update-windows-arm64.json` | `c6d3779c090d444d49f3dc90d5ccadb577befd387b345f05ab5932a83046100b` |
+| `ame-update-windows-x64.json` | `b2edd0d81dcabd8285ff8be654d7a9a434c51a6706b5a93e8bff9af40f43e793` |
+| `Cedarflake-Ame-v0.1.0-beta.6-windows-arm64-portable.zip` | `fd3c9887e77d06ed470191e7980b1f555ce7e21de94bbd99f33f90f22c5b77f0` |
+| `Cedarflake-Ame-v0.1.0-beta.6-windows-arm64.msi` | `6cb4bc4b4434059bfdc9f447fe43ace411d50341b0edd90c919ebe8ecbafe7f8` |
+| `Cedarflake-Ame-v0.1.0-beta.6-windows-x64-portable.zip` | `93c51519c7b8581967cacf8dd87028a16ccb97af1194c3ca63ff6e72be7618d6` |
+| `Cedarflake-Ame-v0.1.0-beta.6-windows-x64.msi` | `702905d6c3f25847eaf4b86ab109cfd1788487489b57d2a1fe2c344739e35a17` |
+| `CedarflakeAme-0.1.0-beta.6-arm64-full.nupkg` | `402655ad4d2365144d85e52e1520a65b2b43dec46256210ae4debffefa19da07` |
+| `CedarflakeAme-0.1.0-beta.6-full.nupkg` | `7a5038db1d3cb2cf25df39707ec8b0e99070c3c7cdbface02d7459d49b7c10c7` |
+
 ## ARM64 release qualification — 2026-11-29
 
 The ARM64 distribution change retains immutable Beta 1 source

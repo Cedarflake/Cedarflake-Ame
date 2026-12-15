@@ -288,6 +288,20 @@ ARM64 package SHA-256 `4e441a902c7e4effe859de56512c9450718ad058610cff34e63e3ac86
 Existing listing fields and screenshots were preserved. Certification and Store publication remain
 pending; the corresponding GitHub release is published.
 
+## Beta 6 Store submission — 2026-12-16
+
+[Submission run 49597999765](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/49597999765)
+submitted both architectures from `08748db79df9323a8c057a5fdc127206f603c687` as
+`0.1.0-beta.6+9` (Store `1.1.9.0`). The workflow verified the English, Simplified Chinese
+and Japanese release notes and retained existing screenshots and other listing fields.
+Microsoft returned `CommitStarted` for submission `1152921505702722301`. Receipt artifact
+`16908850982` records the following packages. Certification and publication are pending.
+
+| Architecture | Producer | Artifact | MSIX SHA-256 |
+| --- | --- | --- | --- |
+| x64 | [Preparation](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/49597105644) | `16906113547` | `affdddd97e0927c28ff88dbc3320512599fe9ab29b44ef68d76cb01d5e332e5c` |
+| ARM64 | [Candidate](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/49575839679) | `16901338922` | `ee1093aab23dcaf82ee441524891e6cba17a6016eb0f53fc80a1974e6e5fa8f7` |
+
 ## ARM64 Store distribution — 2026-11-29
 
 Tooling `fe6b498b` extends package preparation, submission and signed-package retrieval to ARM64.
