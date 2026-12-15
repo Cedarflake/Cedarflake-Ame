@@ -735,3 +735,24 @@ The original Beta 6 runner (`08748db7`) and the corrected runner each ran the sa
 Another 24 launches exercised synchronous close, minimize and restore, repeated system close,
 early system close and close during resize. All 36 corrected processes exited with code 0.
 Time from the close request to process exit ranged from 138 to 367 ms.
+
+## File safety and catalog recovery — 2026-12-16
+
+At `72529427`, 36 existing checks and nine temporary fault cases passed in offline x64
+Windows Sandbox sessions. The native library tests used disposable files on the guest system
+volume and a separate 96 MiB NTFS virtual disk. Six guest-only cases covered frozen deletion
+scope, changed keeper rejection, numbered collisions, album moves across volumes, report-only
+retry and recovery after a lost receipt. The cases checked actual contents and persisted state.
+
+| Interruption | Observed outcome |
+| --- | --- |
+| Detach and reattach the source volume | The catalog retained the unavailable folder. Another folder accepted a new file during the outage. The reconnected folder accepted a new file and retained asset identity, album and favorite. |
+| Cancel a 46 MiB copy after 1 MiB | The source bytes matched and no partial destination remained. |
+| Exhaust the destination volume | Copy and move failed without removing the source or replacing the occupied target. A new move after space recovery published the numbered copy. |
+| Exhaust catalog, preview or model storage | The favorite write rolled back. The previous preview survived. A local model transfer fixture resumed at byte 65,536. All three writes succeeded after freeing space. |
+| Exit after recording a cross-volume copy | Reopening retained both files. Replacing the destination prevented source removal on explicit continuation. |
+| Exit during a favorite commit or after 130 scan discoveries | The previous decisions and snapshot remained readable. Retrying the write and rescanning published the intended favorite state and all 161 locations. |
+
+The interruption cases used child-process exits. Database integrity and foreign-key checks
+passed after recovery. The virtual disk returned Windows error 112 on actual allocation failure.
+The model transfer used a fixed local byte stream without downloading a model.
