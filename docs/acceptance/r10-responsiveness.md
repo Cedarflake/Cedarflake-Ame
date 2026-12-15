@@ -541,8 +541,9 @@ reversal during selection. Each gallery and album target kept its center and sho
 matching its destination. In the filter tray at 150% text size, the English actions fit one row
 with Segoe UI. The wider test font moved the clear action above the cancel and apply pair.
 The English, Chinese and Japanese checks retained the selected dates and applied the filter.
+The settings menu accepted a choice after reopening. Escape dismissed it without saving a change.
 
 The unified screen, duplicate page and group transition have 2,104, 400 and 277 production
 lines. The gallery header, selection actions and workbench have 593, 462 and 335. The affected
-loading, motion, workspace transition and duplicate review suites have 59, 232, 293 and 547
-dedicated test lines. These owners have no inline tests.
+loading, motion, workspace transition, duplicate review and settings suites have 59, 232, 293,
+547 and 1,331 dedicated test lines. These owners have no inline tests.

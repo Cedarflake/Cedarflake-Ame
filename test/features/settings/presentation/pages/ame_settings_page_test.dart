@@ -672,42 +672,20 @@ void main() {
     );
     await tester.ensureVisible(speedMenu);
     await tester.pumpAndSettle();
-    final speedSetting = find.byKey(const Key("preview-loading-speed-setting"));
     final speedButton = find.descendant(
-      of: speedSetting,
+      of: speedMenu,
       matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton),
     );
+    final largeOption = find.byKey(
+      const ValueKey("ame-choice-option-PreviewLoadingSpeed.large"),
+    );
     await _openPopupMenu(tester, speedButton);
-    expect(
-      tester
-          .widget<RotationTransition>(
-            find.descendant(
-              of: speedSetting,
-              matching: find.byType(RotationTransition),
-            ),
-          )
-          .turns
-          .value,
-      0.5,
-    );
-    expect(find.byType(MenuAnchor), findsNothing);
+    expect(largeOption.hitTestable(), findsOneWidget);
     await _dismissPopupMenu(tester);
-    expect(find.text("大").hitTestable(), findsNothing);
-    expect(
-      tester
-          .widget<RotationTransition>(
-            find.descendant(
-              of: speedSetting,
-              matching: find.byType(RotationTransition),
-            ),
-          )
-          .turns
-          .value,
-      0,
-    );
+    expect(largeOption.hitTestable(), findsNothing);
+    expect(preferenceStore.saved, isNull);
 
     await _openPopupMenu(tester, speedButton);
-    final largeOption = _popupMenuItemTarget("大");
     await _selectPopupMenuItem(tester, largeOption);
 
     expect(
