@@ -6,6 +6,10 @@ reproducible crashes over the scheduled topic.
 
 ## Rotation
 
+Use 04:00 Beijing time (`Asia/Shanghai`) as the daily cutoff for the rotation and nightly
+summaries. Work before 04:00 belongs to the previous night. For example, Wednesday at 03:59
+counts toward Tuesday, and Wednesday's rotation starts at 04:00.
+
 Begin with concurrent queries, background refresh and cancellation. Follow with sustained use,
 then catalog consistency. Use the weekly rotation below for subsequent sessions.
 
