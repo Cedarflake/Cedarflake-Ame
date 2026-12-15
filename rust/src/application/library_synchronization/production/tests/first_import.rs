@@ -308,7 +308,7 @@ fn startup_retires_legacy_full_scan_into_bounded_inventory_without_new_scan() {
         indexed_startup: IndexedStartupOwner::default(),
         metadata_inventory_page_entries: METADATA_INVENTORY_WORK_PAGE_ENTRIES,
         recovery_lane: RecoveryLane::default(),
-        legacy_automatic_scans_retired: false,
+        startup_maintenance_complete: false,
         inventory_cleanup: InventoryCleanupOwner::default(),
         root_location: RootLocationRecoveryOwner::default(),
         is_stopping: false,
@@ -325,7 +325,7 @@ fn startup_retires_legacy_full_scan_into_bounded_inventory_without_new_scan() {
             .expect("advance production synchronization");
     }
 
-    assert!(production.legacy_automatic_scans_retired);
+    assert!(production.startup_maintenance_complete);
 
     production.stop().expect("stop production synchronization");
     let catalog = SqliteCatalog::open(storage.catalog_path).expect("reopen catalog");

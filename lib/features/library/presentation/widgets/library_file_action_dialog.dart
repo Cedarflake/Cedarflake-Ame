@@ -158,6 +158,7 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                 context.l10n,
                 _failure,
                 action: widget.action,
+                selection: widget.session.selection,
               ),
             )
           : Column(

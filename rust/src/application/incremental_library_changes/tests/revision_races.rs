@@ -318,12 +318,14 @@ impl LibraryChangeQueue for RevisionRacingCatalog {
             .defer_library_change(change_id, lease_generation, deferred_unix_ms)
     }
 
-    fn defer_library_changes(
+    fn defer_library_changes_until(
         &mut self,
         leases: &[crate::domain::LibraryChangeLeaseIdentity],
         deferred_unix_ms: i64,
+        ready_unix_ms: i64,
     ) -> Result<Vec<LibraryChangeLeaseUpdateOutcome>, ScanError> {
-        self.catalog.defer_library_changes(leases, deferred_unix_ms)
+        self.catalog
+            .defer_library_changes_until(leases, deferred_unix_ms, ready_unix_ms)
     }
 
     fn load_library_change_queue_metrics(

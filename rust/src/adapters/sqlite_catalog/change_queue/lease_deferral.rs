@@ -16,6 +16,7 @@ pub(super) fn defer(
     catalog: &mut SqliteCatalog,
     leases: &[LibraryChangeLeaseIdentity],
     deferred_unix_ms: i64,
+    ready_unix_ms: i64,
 ) -> Result<Vec<LibraryChangeLeaseUpdateOutcome>, ScanError> {
     if leases.is_empty() {
         return Ok(Vec::new());
@@ -56,7 +57,7 @@ pub(super) fn defer(
             transaction
                 .execute(
                     "UPDATE library_change_queue
-                 SET status = 'pending', ready_unix_ms = ?1,
+                 SET status = 'pending', ready_unix_ms = ?4,
                      attempt_count = CASE
                        WHEN attempt_count > 0 THEN attempt_count - 1 ELSE 0 END,
                      next_retry_unix_ms = NULL, lease_expires_unix_ms = NULL,
@@ -66,6 +67,7 @@ pub(super) fn defer(
                         deferred_unix_ms,
                         sqlite_integer(lease.change_id.value(), "change ID")?,
                         sqlite_integer(lease.lease_generation, "lease generation")?,
+                        ready_unix_ms.max(deferred_unix_ms),
                     ],
                 )
                 .map_err(database_error)?;

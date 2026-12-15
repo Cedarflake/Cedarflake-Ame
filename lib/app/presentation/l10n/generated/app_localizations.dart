@@ -1761,10 +1761,16 @@ abstract class AppLocalizations {
   /// **'结果待核对'**
   String get resultsToVerify;
 
+  /// No description provided for @photoCopiesPending.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在核对所选图片是否有其他副本，请稍后重试。'**
+  String get photoCopiesPending;
+
   /// No description provided for @duplicateVerificationPending.
   ///
   /// In zh, this message translates to:
-  /// **'重复组尚未核对完成，请稍后重试。'**
+  /// **'正在核对组内图片，请稍后重试。'**
   String get duplicateVerificationPending;
 
   /// No description provided for @selectedPhotosChanged.

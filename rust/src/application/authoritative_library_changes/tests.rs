@@ -967,6 +967,9 @@ fn oversized_subtree_continues_with_pageable_inventory_without_starting_a_scan()
     let refreshed = only_root(&catalog);
 
     assert!(inventory.inventory.is_complete);
+    #[cfg(windows)]
+    assert_eq!(completed_candidates, 2, "only the addition and removal");
+    #[cfg(not(windows))]
     assert_eq!(completed_candidates, 3);
     assert_eq!(refreshed.active_scan_id, active_scan_id);
     assert!(
@@ -988,6 +991,9 @@ fn oversized_subtree_continues_with_pageable_inventory_without_starting_a_scan()
     assert_eq!(kept_after.asset_id, kept_before.asset_id);
     assert_eq!(kept_after.file_identity, kept_before.file_identity);
     assert_eq!(kept_after.source_revision, kept_before.source_revision);
+    #[cfg(windows)]
+    assert_eq!(kept_after, kept_before);
+    #[cfg(not(windows))]
     assert!(kept_after.source_generation > kept_before.source_generation);
 }
 

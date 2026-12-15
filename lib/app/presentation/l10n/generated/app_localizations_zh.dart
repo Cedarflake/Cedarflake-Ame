@@ -972,7 +972,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resultsToVerify => '结果待核对';
 
   @override
-  String get duplicateVerificationPending => '重复组尚未核对完成，请稍后重试。';
+  String get photoCopiesPending => '正在核对所选图片是否有其他副本，请稍后重试。';
+
+  @override
+  String get duplicateVerificationPending => '正在核对组内图片，请稍后重试。';
 
   @override
   String get selectedPhotosChanged => '所选图片已变化，请查看当前图库后重新选择。';

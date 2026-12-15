@@ -262,7 +262,8 @@ fn p1_revision_rebase_is_bounded_under_sustained_catalog_churn() {
 
     assert_eq!(repository.publication_attempts, 3);
     assert_eq!(report.completed_count, 0);
-    assert_eq!(report.retried_count, 1);
+    assert_eq!(report.retried_count, 0);
+    assert_eq!(report.deferred_count, 1);
     let metrics = repository
         .load_library_change_root_queue_metrics(
             &root_id,
@@ -271,8 +272,20 @@ fn p1_revision_rebase_is_bounded_under_sustained_catalog_churn() {
             policy(),
         )
         .expect("load bounded churn metrics");
-    assert_eq!(metrics.retry_wait_count, 1);
+    assert_eq!(metrics.pending_count, 1);
+    assert_eq!(metrics.retry_wait_count, 0);
     assert_eq!(metrics.leased_count, 0);
+    let published = process_ready_library_changes_in_lane_cancellable(
+        &mut repository,
+        &root_id,
+        LibraryRootGeneration::initial(),
+        LibraryChangeLane::Journal,
+        3_000,
+        policy(),
+        &AtomicBool::new(false),
+    )
+    .expect("publish a freshly prepared journal batch");
+    assert_eq!(published.completed_count, 1);
     drop(repository);
     drop(_storage);
     drop(_source);

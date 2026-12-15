@@ -87,6 +87,14 @@ If a valid runtime policy lowers the attempt limit, existing retry-wait work at 
 reported as exhausted immediately and its obsolete retry deadline is cleared on the next lease
 pass, regardless of which worker class triggered that bounded maintenance.
 
+If a competing catalog or preview publication invalidates a prepared path batch after its
+bounded rebase attempts, return the affected leases to pending until the initial retry delay
+has elapsed. Apply the same rule to a live directory reconciliation at its fixed revision.
+Discard the prepared mutations and preserve the file failure budget. The next lease rechecks
+the source and directory membership. Startup can return an exhausted row in these scopes to
+pending when refunding its last publication conflict leaves it below the current retry limit.
+Source errors, expired leases and work still over the limit retain their failure state.
+
 Expiry recovery is scoped to the worker class performing the lease pass. A production path-only
 pass may recover path leases but cannot reclaim an expired subtree, root, or freshness-gap lease
 from the single active authoritative worker. After a crash or restart no such in-process owner

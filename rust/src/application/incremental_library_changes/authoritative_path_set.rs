@@ -12,8 +12,8 @@ use super::preparation_catalog::PreparationCatalog;
 use super::preparation_rebase::{RebaseContext, preparation_is_current};
 use super::{
     MAX_CATALOG_REVISION_REBASE_ATTEMPTS, PathChangeContext, PreparedChange, defer_changes,
-    defer_leased_change, failure, is_publication_namespace_failure, prepare_path_change,
-    publication_failure, retry_changes, revalidate_change, validate_request,
+    defer_contended_publication, defer_leased_change, failure, is_publication_namespace_failure,
+    prepare_path_change, publication_failure, retry_changes, revalidate_change, validate_request,
 };
 
 pub(in crate::application) struct AuthoritativePathSetContext<'a> {
@@ -77,14 +77,13 @@ where
     if request.cancellation.load(Ordering::Relaxed) {
         return defer_authoritative_path_set(repository, &request);
     }
-    let can_publish_during_scan =
-        request.leased.change.intent.origin.lane() == LibraryChangeLane::Live;
+    let live_change = request.leased.change.intent.origin.lane() == LibraryChangeLane::Live;
     let preparation_root = repository
         .load_incremental_catalog_root(request.root_id)?
         .filter(|root| {
             root.root_generation == request.root_generation
                 && root.active_scan_id.is_some()
-                && (!root.has_running_scan || can_publish_during_scan)
+                && (!root.has_running_scan || live_change)
                 && root.publication_root_identity.as_ref() == Some(request.expected_root_identity)
         });
     let Some(preparation_root) = preparation_root else {
@@ -254,6 +253,19 @@ where
             CatalogDeltaPublicationStatus::RootScanInProgress
             | CatalogDeltaPublicationStatus::NoPublishedCatalog => {
                 defer_changes(repository, &[combined], request.now_unix_ms, &mut report)?;
+                return Ok(report);
+            }
+            CatalogDeltaPublicationStatus::StaleCatalogRevision
+            | CatalogDeltaPublicationStatus::StalePreviewState
+                if live_change && request.leased.change.intent.is_directory_reconciliation() =>
+            {
+                defer_contended_publication(
+                    repository,
+                    &[combined],
+                    request.now_unix_ms,
+                    request.queue_policy,
+                    &mut report,
+                )?;
                 return Ok(report);
             }
             CatalogDeltaPublicationStatus::StaleCatalogRevision

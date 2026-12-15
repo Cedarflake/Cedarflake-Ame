@@ -107,6 +107,15 @@ pub struct LibraryChangeIntent {
     pub coalesced_observation_count: u32,
 }
 
+impl LibraryChangeIntent {
+    pub(crate) fn is_directory_reconciliation(&self) -> bool {
+        self.kind == LibraryChangeIntentKind::Reconcile
+            && self.scope == LibraryChangeScope::Subtree
+            && !self.relative_path.is_empty()
+            && self.previous_relative_path.is_none()
+    }
+}
+
 #[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
 pub enum LibraryChangeSourceHealth {
     Healthy,

@@ -20,9 +20,10 @@ impl SynchronizationMaintenance for SqliteCatalog {
         self.admit_metadata_rechecks(now_unix_ms, policy)
     }
 
-    fn retire_legacy_automatic_full_scans(
+    fn prepare_synchronization_startup(
         &mut self,
-        retired_unix_ms: i64,
+        now_unix_ms: i64,
+        policy: LibraryChangeQueuePolicy,
     ) -> Result<u32, ScanError> {
         let scans = {
             let mut statement = self
@@ -62,10 +63,45 @@ impl SynchronizationMaintenance for SqliteCatalog {
                  WHERE origin = 'consistency_audit'
                    AND intent_kind = 'reconcile' AND scope = 'root'
                    AND status IN ('pending', 'leased', 'retry_wait')",
-                [retired_unix_ms],
+                [now_unix_ms],
             )
             .map_err(database_error)?;
+        resume_contended_changes(&transaction, now_unix_ms, policy.max_attempts)?;
         transaction.commit().map_err(database_error)?;
         Ok(retired_scan_count)
     }
+}
+
+fn resume_contended_changes(
+    transaction: &rusqlite::Transaction<'_>,
+    now_unix_ms: i64,
+    max_attempts: u32,
+) -> Result<(), ScanError> {
+    // Older clients charged a rejected publication to the file retry budget.
+    // Only refund that last attempt if it leaves the worker eligible for a fresh lease.
+    transaction
+        .execute(
+            "UPDATE library_change_queue AS queue
+             SET status = 'pending', ready_unix_ms = ?1, updated_unix_ms = ?1,
+                 attempt_count = attempt_count - 1,
+                 last_failure_code = NULL, last_failure_message = NULL
+             WHERE status = 'retry_wait' AND attempt_count BETWEEN 1 AND ?2
+               AND next_retry_unix_ms IS NULL AND lease_expires_unix_ms IS NULL
+               AND authoritative_scan_id IS NULL AND superseded_by_change_id IS NULL
+               AND last_failure_code IN (
+                 'incremental_catalog_revision_changed', 'incremental_preview_state_changed'
+               )
+               AND (scope = 'path' OR (
+                 origin = 'live_notification' AND scope = 'subtree' AND intent_kind = 'reconcile'
+                 AND relative_path <> '' AND previous_relative_path IS NULL
+               ))
+               AND EXISTS (
+                 SELECT 1 FROM library_change_root_state AS root
+                 WHERE root.root_id = queue.root_id AND root.generation = queue.root_generation
+                   AND root.is_active = 1
+               )",
+            [now_unix_ms, i64::from(max_attempts)],
+        )
+        .map_err(database_error)?;
+    Ok(())
 }

@@ -25,6 +25,7 @@ use crate::domain::stable_id;
 const MAX_CATALOG_REVISION_REBASE_ATTEMPTS: usize = 2;
 
 mod authoritative_path_set;
+mod deferral;
 mod evidence_policy;
 mod location_evidence;
 mod media_admission_recheck;
@@ -36,6 +37,9 @@ mod rename_change;
 mod terminal_media;
 pub(super) use authoritative_path_set::{
     AuthoritativePathSetContext, process_authoritative_path_set,
+};
+use deferral::{
+    defer_cancelled_leases, defer_changes, defer_contended_publication, defer_leased_change,
 };
 use evidence_policy::{apply_evidence_policy, requires_metadata_recheck};
 use location_evidence::{BuildLocationFailure, build_location, inspection_metadata_is_compatible};
@@ -501,6 +505,11 @@ where
                     }
                 }
             }
+            CatalogDeltaPublicationStatus::StaleCatalogRevision
+            | CatalogDeltaPublicationStatus::StalePreviewState => {
+                defer_contended_publication(repository, &ready, now_unix_ms, policy, &mut report)?;
+                break;
+            }
             status => {
                 let issue = publication_failure(status);
                 for change in &ready {
@@ -530,70 +539,6 @@ where
 
 fn cancellation_requested(cancelled: Option<&AtomicBool>) -> bool {
     cancelled.is_some_and(|cancelled| cancelled.load(Ordering::Acquire))
-}
-
-fn defer_cancelled_leases<Repository>(
-    repository: &mut Repository,
-    leased: &[LeasedLibraryChange],
-    now_unix_ms: i64,
-    report: &mut IncrementalLibraryChangeReport,
-) -> Result<(), ScanError>
-where
-    Repository: LibraryChangeQueue,
-{
-    let identities = leased
-        .iter()
-        .map(crate::domain::LibraryChangeLeaseIdentity::from)
-        .collect::<Vec<_>>();
-    let outcomes = repository.defer_library_changes(&identities, now_unix_ms)?;
-    if outcomes.len() != identities.len() {
-        return Err(ScanError::new(
-            "change_queue_deferral_outcome_invalid",
-            "The queue must return exactly one outcome for each deferred lease",
-        ));
-    }
-    for outcome in outcomes {
-        record_lease_deferral(outcome, report)?;
-    }
-    Ok(())
-}
-
-fn defer_leased_change<Repository>(
-    repository: &mut Repository,
-    leased: &LeasedLibraryChange,
-    now_unix_ms: i64,
-    report: &mut IncrementalLibraryChangeReport,
-) -> Result<(), ScanError>
-where
-    Repository: LibraryChangeQueue,
-{
-    record_lease_deferral(
-        repository.defer_library_change(leased.change.id, leased.lease_generation, now_unix_ms)?,
-        report,
-    )
-}
-
-fn record_lease_deferral(
-    outcome: LibraryChangeLeaseUpdateOutcome,
-    report: &mut IncrementalLibraryChangeReport,
-) -> Result<(), ScanError> {
-    match outcome {
-        LibraryChangeLeaseUpdateOutcome::Applied => {
-            report.deferred_count = report
-                .deferred_count
-                .checked_add(1)
-                .ok_or_else(|| count_overflow("deferred change count"))?;
-        }
-        LibraryChangeLeaseUpdateOutcome::Superseded
-        | LibraryChangeLeaseUpdateOutcome::LeaseMismatch
-        | LibraryChangeLeaseUpdateOutcome::Missing => {
-            report.superseded_count = report
-                .superseded_count
-                .checked_add(1)
-                .ok_or_else(|| count_overflow("superseded change count"))?;
-        }
-    }
-    Ok(())
 }
 
 fn prepare_change<Repository>(
@@ -1117,40 +1062,6 @@ where
                     .retried_count
                     .checked_add(1)
                     .ok_or_else(|| count_overflow("retried change count"))?;
-            }
-            LibraryChangeLeaseUpdateOutcome::Superseded
-            | LibraryChangeLeaseUpdateOutcome::LeaseMismatch
-            | LibraryChangeLeaseUpdateOutcome::Missing => {
-                report.superseded_count = report
-                    .superseded_count
-                    .checked_add(1)
-                    .ok_or_else(|| count_overflow("superseded change count"))?;
-            }
-        }
-    }
-    Ok(())
-}
-
-fn defer_changes<Repository>(
-    repository: &mut Repository,
-    changes: &[PreparedChange],
-    now_unix_ms: i64,
-    report: &mut IncrementalLibraryChangeReport,
-) -> Result<(), ScanError>
-where
-    Repository: LibraryChangeQueue,
-{
-    for change in changes {
-        match repository.defer_library_change(
-            change.completion.change_id,
-            change.completion.lease_generation,
-            now_unix_ms,
-        )? {
-            LibraryChangeLeaseUpdateOutcome::Applied => {
-                report.deferred_count = report
-                    .deferred_count
-                    .checked_add(1)
-                    .ok_or_else(|| count_overflow("deferred change count"))?;
             }
             LibraryChangeLeaseUpdateOutcome::Superseded
             | LibraryChangeLeaseUpdateOutcome::LeaseMismatch

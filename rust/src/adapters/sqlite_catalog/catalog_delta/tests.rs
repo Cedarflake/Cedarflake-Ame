@@ -105,7 +105,9 @@ fn authoritative_subtree_window_keeps_case_distinct_siblings_outside_its_capacit
         "root-a",
         "C:/source",
         &[
+            location("asset-dash", "location-dash", "root-a", "Album-old/a.jpg"),
             location("asset-upper", "location-upper", "root-a", "Album/upper.jpg"),
+            location("asset-next", "location-next", "root-a", "Album0/b.jpg"),
             location("asset-lower", "location-lower", "root-a", "album/lower.jpg"),
         ],
     );
@@ -116,6 +118,16 @@ fn authoritative_subtree_window_keeps_case_distinct_siblings_outside_its_capacit
 
     assert_eq!(locations.len(), 1);
     assert_eq!(locations[0].relative_path, "Album/upper.jpg");
+    let exact = catalog
+        .load_incremental_locations_in_subtree("root-a", "Album/upper.jpg", 1)
+        .expect("a removal hint may identify a file");
+    assert_eq!(exact, locations);
+    let root = catalog
+        .load_incremental_locations_in_subtree("root-a", "", 3)
+        .expect("bounded root");
+    assert_eq!(root.len(), 3);
+    assert_eq!(root[0].relative_path, "Album-old/a.jpg");
+    assert_eq!(root[2].relative_path, "Album0/b.jpg");
 }
 
 #[test]

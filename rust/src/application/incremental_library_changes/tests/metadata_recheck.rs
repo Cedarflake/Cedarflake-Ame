@@ -38,7 +38,8 @@ fn recover(
 #[test]
 fn metadata_rechecks_are_bounded_durable_and_do_not_invalidate_current_content() {
     let mut fixture = pending_metadata(40);
-    let before = fixture.location("photo-000.png").unwrap();
+    let ready = publish_ready_preview(&mut fixture, "photo-000.png", "ready-before-recheck");
+    let before = &ready.location;
     let revision = fixture.revision();
     reset_source_enumeration_instrumentation(&fixture.root_path);
     reset_source_content_open_instrumentation(&fixture.root_path);
@@ -71,6 +72,12 @@ fn metadata_rechecks_are_bounded_durable_and_do_not_invalidate_current_content()
     let after = fixture.location("photo-000.png").unwrap();
     assert_eq!(after.source_generation, before.source_generation);
     assert_eq!(after.asset_id, before.asset_id);
+    assert!(matches!(after.preview_status, PreviewStatus::Ready));
+    assert_eq!(after.preview_path, before.preview_path);
+    assert_eq!(
+        preview_owner_count(&fixture.catalog, &ready.artifact.artifact_key),
+        1
+    );
     assert_eq!((after.width, after.height), (3, 2));
     assert!(!crate::application::media_metadata_is_invalidated(&after));
     assert!(fixture.revision() > revision);
@@ -86,9 +93,56 @@ fn metadata_rechecks_are_bounded_durable_and_do_not_invalidate_current_content()
 }
 
 #[test]
+fn preview_publication_defers_metadata_recheck_and_preserves_the_new_preview_state() {
+    let mut fixture = pending_metadata(1);
+    let mut photo = fixture.location("photo-000.png").expect("pending metadata");
+    let generation = photo.source_generation;
+    let policy = LibraryChangeQueuePolicy {
+        max_attempts: 1,
+        ..policy()
+    };
+    fixture
+        .catalog
+        .enqueue_metadata_rechecks(3_000, policy)
+        .expect("enqueue recheck");
+    let mut repository = RevisionRacingCatalog::new(fixture.catalog, Vec::new());
+    repository.on_publication = Some(Box::new(move |catalog, _| {
+        photo.preview_status = PreviewStatus::Failed;
+        photo.preview_issue_code = Some("preview_decode_failed".to_owned());
+        photo.preview_issue_message = Some("fixture failure".to_owned());
+        catalog
+            .update_active_preview(&photo, None, None)
+            .expect("concurrent preview");
+    }));
+    let report = process_ready_library_changes(
+        &mut repository,
+        &fixture.root_id,
+        LibraryRootGeneration::initial(),
+        3_000,
+        policy,
+    )
+    .expect("contended recheck");
+    assert_eq!(report.deferred_count, 1, "{report:?}");
+    assert_eq!(report.retried_count, 0);
+    assert_eq!(report.completed_count, 0);
+
+    fixture.catalog = repository.catalog;
+    assert_eq!(recover(&mut fixture, false).completed_count, 1);
+    let after = fixture
+        .location("photo-000.png")
+        .expect("rechecked metadata");
+    assert_eq!(after.source_generation, generation);
+    assert!(!crate::application::media_metadata_is_invalidated(&after));
+    assert_eq!(
+        after.preview_issue_code.as_deref(),
+        Some("preview_decode_failed")
+    );
+}
+
+#[test]
 fn metadata_recheck_revalidates_a_file_changed_after_admission() {
     let mut fixture = pending_metadata(1);
-    let before = fixture.location("photo-000.png").unwrap();
+    let ready = publish_ready_preview(&mut fixture, "photo-000.png", "changed-before-recheck");
     fixture
         .catalog
         .enqueue_metadata_rechecks(3_000, policy())
@@ -101,7 +155,8 @@ fn metadata_recheck_revalidates_a_file_changed_after_admission() {
     );
     assert_eq!(recover(&mut fixture, false).completed_count, 1);
     let after = fixture.location("photo-000.png").unwrap();
-    assert_ne!(after.source_generation, before.source_generation);
+    assert_ne!(after.source_generation, ready.location.source_generation);
+    assert_ready_preview_superseded(&mut fixture, &ready);
     assert_eq!((after.width, after.height), (8, 7));
 }
 

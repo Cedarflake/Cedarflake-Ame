@@ -151,9 +151,11 @@ shared principles; the roadmap owns current delivery order and acceptance status
   parsing, native page lifetime and application ordering remain separate from recovery batching.
 - `incremental_library_changes/evidence_policy.rs` owns precedence between dirty source events,
   conservative inventory renames, metadata-engine replacement and rebuilding invalidated metadata.
-  An unchanged metadata recheck retains the already advanced source generation; dirty or changed
-  source evidence retains invalidation priority. `change_queue/metadata_rechecks.rs` owns bounded
-  admission and its rotating cursor, while `production/metadata_status.rs` keeps unadmitted metadata
+  An unchanged metadata recheck retains the already advanced source generation. A preview
+  published for that file version survives the recheck when identity and dimensions agree.
+  Dirty or changed source evidence retains invalidation priority.
+  `change_queue/metadata_rechecks.rs` owns bounded admission and its rotating cursor,
+  while `production/metadata_status.rs` keeps unadmitted metadata
   work visible without overriding source failures. These owners reuse existing guarded P2 execution
   and catalog-delta publication rather than adding another media worker or analysis store.
 - `incremental_library_changes/preparation_catalog.rs` owns the bounded read set used to decide
@@ -171,3 +173,6 @@ shared principles; the roadmap owns current delivery order and acceptance status
   subtree, paired-path and other path sets retain fixed-revision publication because per-item reads
   do not prove their complete scope membership. No rebase reparses a broader lease as a single path,
   repeats media inspection, or weakens the final transaction's publication authority.
+- `incremental_library_changes/deferral.rs` returns exact leases on cancellation and publication
+  contention. [ADR 0018](../0018-durable-library-change-queue.md) defines when a fresh attempt
+  can run. A deferred directory always restarts enumeration.

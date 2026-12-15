@@ -474,32 +474,36 @@ impl IncrementalCatalogRepository for SqliteCatalog {
                 "An authoritative catalog subtree window must be non-empty and bounded",
             ));
         }
+        // Keep file hints and descendants in separate index ranges. In binary path
+        // order the byte after '/' is '0', so a sibling such as 'album-old' is excluded.
         let mut statement = self
             .connection
             .prepare(
-                "SELECT locations.asset_id, locations.location_id, locations.root_id,
-                        locations.scan_id,
-                        locations.absolute_path, locations.relative_path,
-                        locations.preview_path, locations.file_size,
-                        locations.created_unix_ms, locations.modified_unix_ms,
-                        locations.width, locations.height,
-                        locations.preview_status, locations.preview_issue_code,
-                        locations.preview_issue_message, locations.metadata_engine_id,
-                        locations.metadata_engine_version, locations.capture_local_time,
-                        locations.capture_offset_minutes, locations.capture_time_source,
-                        locations.capture_raw_value, locations.file_identity_scheme,
-                        locations.file_identity_value, locations.source_revision_token,
-                        locations.source_generation, locations.camera_make, locations.camera_model
-                 FROM library_roots AS roots
-                 JOIN asset_locations AS locations ON locations.scan_id = roots.active_scan_id
-                 WHERE locations.root_id = ?1
-                   AND (
-                     ?2 = ''
-                     OR locations.relative_path = ?2
-                     OR substr(locations.relative_path, 1, length(?2) + 1)
-                          = (?2 || '/')
-                   )
-                 ORDER BY locations.relative_path, locations.location_id
+                "WITH active AS NOT MATERIALIZED (
+                   SELECT locations.asset_id, locations.location_id, locations.root_id,
+                          locations.scan_id,
+                          locations.absolute_path, locations.relative_path,
+                          locations.preview_path, locations.file_size,
+                          locations.created_unix_ms, locations.modified_unix_ms,
+                          locations.width, locations.height,
+                          locations.preview_status, locations.preview_issue_code,
+                          locations.preview_issue_message, locations.metadata_engine_id,
+                          locations.metadata_engine_version, locations.capture_local_time,
+                          locations.capture_offset_minutes, locations.capture_time_source,
+                          locations.capture_raw_value, locations.file_identity_scheme,
+                          locations.file_identity_value, locations.source_revision_token,
+                          locations.source_generation, locations.camera_make, locations.camera_model
+                   FROM library_roots AS roots
+                   JOIN asset_locations AS locations ON locations.scan_id = roots.active_scan_id
+                   WHERE roots.id = ?1 AND locations.root_id = ?1
+                 )
+                 SELECT * FROM active WHERE ?2 = ''
+                 UNION ALL
+                 SELECT * FROM active WHERE ?2 <> '' AND relative_path = ?2
+                 UNION ALL
+                 SELECT * FROM active WHERE ?2 <> ''
+                   AND relative_path >= (?2 || '/') AND relative_path < (?2 || '0')
+                 ORDER BY relative_path, location_id
                  LIMIT ?3",
             )
             .map_err(database_error)?;
