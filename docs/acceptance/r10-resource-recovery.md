@@ -713,3 +713,25 @@ remained visible after restart. A newer file version invalidated its previous pr
 The incremental facade, lease deferral and location preparation contain 1,266, 122 and 157
 lines with no inline tests. The main incremental suite has 3,636 lines. Dedicated path-set,
 metadata recheck and restart suites have 458, 197 and 263 lines.
+
+## Windows shutdown with queued callbacks — 2026-12-16
+
+A Profile crash dump placed an invalid callback invocation in the main thread's
+`cnativeapi` task queue. With the original loop, a second HWND received work queued during
+main-window destruction. The native fixture reproduced this with both a posted close and a
+cross-thread send. Both cases now stop dispatch at destruction. Work queued before a posted
+close still runs. The startup case and both real Debug engine retirement cases passed.
+
+An offline Windows Sandbox ran the x64 Profile client as a standard user with an empty library.
+The original Beta 6 runner (`08748db7`) and the corrected runner each ran the same 12 cases.
+
+| Close request | Original access violations | Corrected access violations |
+| --- | ---: | ---: |
+| Direct `WM_CLOSE` at first visibility | 3 of 4 | 0 of 4 |
+| Direct `WM_CLOSE` after startup | 1 of 1 | 0 of 1 |
+| Direct `WM_CLOSE` after maximize and restore | 3 of 3 | 0 of 3 |
+| Caption button or system close, before or after resizing | 0 of 4 | 0 of 4 |
+
+Another 24 launches exercised synchronous close, minimize and restore, repeated system close,
+early system close and close during resize. All 36 corrected processes exited with code 0.
+Time from the close request to process exit ranged from 138 to 367 ms.

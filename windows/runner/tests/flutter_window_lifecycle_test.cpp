@@ -5,10 +5,12 @@
 #include <cstdio>
 #include <cstdlib>
 #include <string_view>
+#include <thread>
 
 namespace {
 
 enum class TestPhase { kControl, kStartup, kTeardown };
+constexpr UINT kCallback = WM_APP + 1;
 
 void Require(bool condition, const char* message) {
   if (!condition) {
@@ -27,8 +29,9 @@ class LifecycleWindow final : public FlutterWindow {
   unsigned int on_create_calls() const { return on_create_calls_; }
   unsigned int font_messages() const { return font_messages_; }
   unsigned int font_returns() const { return font_returns_; }
-  unsigned int null_messages() const { return null_messages_; }
+  unsigned int callbacks() const { return callbacks_; }
   bool sent_during_teardown() const { return sent_during_teardown_; }
+  void SetCallbackTarget(HWND target) { callback_target_ = target; }
 
  protected:
   bool OnCreate() override {
@@ -64,8 +67,8 @@ class LifecycleWindow final : public FlutterWindow {
       ++font_returns_;
       return result;
     }
-    if (message == WM_NULL) {
-      ++null_messages_;
+    if (message == kCallback) {
+      ++callbacks_;
     }
     if (message == WM_DESTROY) {
       destroying_window_ = window;
@@ -74,6 +77,10 @@ class LifecycleWindow final : public FlutterWindow {
         FlutterWindow::MessageHandler(window, message, wparam, lparam);
     if (message == WM_DESTROY) {
       destroying_window_ = nullptr;
+      if (callback_target_) {
+        Require(PostMessageW(callback_target_, kCallback, 0, 0) != FALSE,
+                "Teardown must queue a callback on the surviving HWND");
+      }
     }
     return result;
   }
@@ -94,13 +101,37 @@ class LifecycleWindow final : public FlutterWindow {
 
   const TestPhase phase_;
   HWND destroying_window_ = nullptr;
+  HWND callback_target_ = nullptr;
   unsigned int create_messages_ = 0;
   unsigned int on_create_calls_ = 0;
   unsigned int font_messages_ = 0;
   unsigned int font_returns_ = 0;
-  unsigned int null_messages_ = 0;
+  unsigned int callbacks_ = 0;
   bool sent_during_teardown_ = false;
 };
+
+void CheckCloseDispatch(LifecycleWindow& window, TestPhase phase) {
+  const HWND handle = window.GetHandle();
+  LifecycleWindow peer(TestPhase::kControl);
+  Require(peer.Create(L"Ame callback fixture", {0, 0}, {100, 100}),
+          "A second HWND must outlive the main window");
+  window.SetCallbackTarget(peer.GetHandle());
+  if (phase == TestPhase::kTeardown) {
+    // GetMessage delivers a cross-thread send before returning pending work.
+    std::thread sender([handle] { SendMessageW(handle, WM_CLOSE, 0, 0); });
+    Require(window.RunMessageLoop(), "Sent close must end the message loop");
+    sender.join();
+    Require(peer.callbacks() == 0, "Callback dispatched after sent close");
+  } else {
+    Require(PostMessageW(peer.GetHandle(), kCallback, 0, 0) != FALSE,
+            "Queue a live callback before closing");
+    Require(PostMessageW(handle, WM_CLOSE, 0, 0) != FALSE, "Queue main close");
+    Require(window.RunMessageLoop(), "Posted close must end the message loop");
+    Require(peer.callbacks() == 1,
+            "Only the callback before posted close may run");
+  }
+  Require(IsWindow(peer.GetHandle()) != FALSE, "Callback HWND must still exist");
+}
 
 }  // namespace
 
@@ -128,12 +159,15 @@ int main(int argc, char** argv) {
   Require(IsWindow(handle) != FALSE, "Created HWND must be valid");
   Require(IsWindowVisible(handle) == FALSE, "Fixture HWND must remain hidden");
   Require(window.on_create_calls() == 1, "Engine-free creation must execute once");
-  const unsigned int before_null = window.null_messages();
-  SendMessageW(handle, WM_NULL, 0, 0);
-  Require(window.null_messages() == before_null + 1,
+  SendMessageW(handle, kCallback, 0, 0);
+  Require(window.callbacks() == 1,
           "The real WndProc must dispatch ordinary messages");
 
-  SendMessageW(handle, WM_CLOSE, 0, 0);
+  if (phase == TestPhase::kStartup) {
+    SendMessageW(handle, WM_CLOSE, 0, 0);
+  } else {
+    CheckCloseDispatch(window, phase);
+  }
   Require(IsWindow(handle) == FALSE, "WM_CLOSE must retire the owned HWND");
   Require(window.GetHandle() == nullptr, "Production teardown must clear HWND");
   Require(window.create_messages() == 1, "Exactly one native creation is required");

@@ -22,15 +22,7 @@ int RunFlutterWindow() {
                      Win32Window::Size(1280, 720))) {
     return EXIT_FAILURE;
   }
-  window.SetQuitOnClose(true);
-
-  ::MSG msg;
-  BOOL result;
-  while ((result = ::GetMessage(&msg, nullptr, 0, 0)) > 0) {
-    ::TranslateMessage(&msg);
-    ::DispatchMessage(&msg);
-  }
-  return result == -1 ? EXIT_FAILURE : EXIT_SUCCESS;
+  return window.RunMessageLoop() ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 }  // namespace

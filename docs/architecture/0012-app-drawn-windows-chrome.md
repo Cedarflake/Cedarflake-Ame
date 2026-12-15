@@ -2,7 +2,7 @@
 
 - Status: Accepted for validation
 - Date: 2026-08-08
-- Last amended: 2026-12-14
+- Last amended: 2026-12-16
 
 ## Context
 
@@ -93,12 +93,18 @@ Use `window_manager` 0.7.2 behind `AmeWindowActions`.
   `ValueListenable<bool>`.
 - The application retains the native resize frame, window shadow, taskbar entry, keyboard focus, and
   platform window lifecycle. It does not call `setAsFrameless`.
-- Ame cancels the native close request and routes it through the same idempotent shutdown as the
+- Ame cancels a deferrable system close and routes it through the same idempotent shutdown as the
   app-drawn close button. It detaches the listener before issuing the final native close.
   The window hides immediately. The shutdown coordinator cancels and drains admitted foreground
   library updates and their queued roots. The native window closes on completion or after at most
   six seconds. Placement debounce and new placement writes are frozen when closing begins.
   In-flight preference writes do not delay shutdown. Repeated close requests reuse the same operation.
+- The main window owns the thread message loop. Direct `WM_CLOSE` can bypass close deferral.
+  Once `WM_DESTROY` retires the engine, the loop must stop dispatching work to surviving plugin
+  windows. Check the main handle before and after
+  [GetMessage](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-getmessagew)
+  because a sent message can close the window during retrieval. Keep `PostQuitMessage` to wake a
+  waiting loop. [Queued work can precede WM_QUIT](https://devblogs.microsoft.com/oldnewthing/20051104-33/?p=33453).
 - Startup binds the runner window once and restores its normal bounds and maximized state
   while hidden. Shell file operations use this window's HWND. After either the normal app or
   bootstrap-failure shell is mounted, startup waits for Flutter's first rasterized frame and only
@@ -129,8 +135,10 @@ Use `window_manager` 0.7.2 behind `AmeWindowActions`.
 - an independent native fixture uses a hidden real HWND and the production message dispatcher to
   send font changes during creation and destruction without starting an engine. Separate ordinary,
   startup, and teardown processes must all exit normally and retire their HWND; dispatch and return
-  counters prevent a swallowed native exception from satisfying the assertion. This is not dynamic
-  coverage of an initialized engine, failed engine initialization, or historical crash attribution;
+  counters prevent a swallowed native exception from satisfying the assertion. A second HWND must
+  receive work queued before a posted close. Neither a posted close nor a synchronous cross-thread
+  close may dispatch callbacks queued during destruction. This fixture excludes engine startup
+  and initialization failures;
 - two separate native processes use the prepared SDK's real Debug engine and an isolated,
   dependency-free no-op Dart kernel to exercise explicit destruction and natural scope exit through
   the production window owner. Both must prove engine start, child HWND destruction notification,

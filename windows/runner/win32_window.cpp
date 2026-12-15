@@ -263,8 +263,23 @@ HWND Win32Window::GetHandle() {
   return window_handle_;
 }
 
-void Win32Window::SetQuitOnClose(bool quit_on_close) {
-  quit_on_close_ = quit_on_close;
+bool Win32Window::RunMessageLoop() {
+  quit_on_close_ = true;
+  MSG message{};
+  while (window_handle_) {
+    const BOOL result = GetMessageW(&message, nullptr, 0, 0);
+    if (result == -1) {
+      return false;
+    }
+    // GetMessage can deliver a sent close and then return queued plugin work
+    // before WM_QUIT. WM_DESTROY has already retired the Flutter engine.
+    if (result == 0 || !window_handle_) {
+      break;
+    }
+    TranslateMessage(&message);
+    DispatchMessageW(&message);
+  }
+  return true;
 }
 
 bool Win32Window::OnCreate() {

@@ -49,8 +49,8 @@ class Win32Window {
   // window properties. Returns nullptr if the window has been destroyed.
   HWND GetHandle();
 
-  // If true, closing this window will quit the application.
-  void SetQuitOnClose(bool quit_on_close);
+  // Dispatch thread messages for this main window. Returns false on queue error.
+  bool RunMessageLoop();
 
   // Return a RECT representing the bounds of the current client area.
   RECT GetClientArea();
