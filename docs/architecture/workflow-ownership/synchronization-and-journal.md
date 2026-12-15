@@ -172,6 +172,9 @@ acceptance wrapper and its process/path guardrails; R2c-H is historical evidence
   these operations to the existing lease selection, Live-gap transfer and recovery transaction.
   Root-generation checks, candidate/authority exclusions, evidence merging and atomic retirement
   remain inside persistence; worker cancellation and completed-result accumulation stay in application.
+- `application/metadata_inventory/publication.rs` handles comparison and absence pages. A full
+  queue pauses the run at its committed position. A superseded lease retires the run. SQLite
+  commits each recovery page's queue entries, candidate ownership and progress in one transaction.
 - `sqlite_catalog/metadata_inventory/lifecycle.rs` owns inventory-start and terminal-cleanup
   admission. Restoring an existing run reads its frontier and active-root evidence in one short
   read snapshot; a missing run ends that snapshot before writer admission and epoch allocation.

@@ -16,8 +16,8 @@ use crate::domain::{
 };
 use crate::ports::source_publication::{PublicationNamespace, PublicationNamespaceFactory};
 use crate::ports::{
-    IncrementalCatalogRepository, LibraryChangeQueue, MetadataInventoryAbsencePublicationRequest,
-    MetadataInventoryRepository, MetadataInventorySource, MetadataInventorySourcePreparation,
+    IncrementalCatalogRepository, LibraryChangeQueue, MetadataInventoryRepository,
+    MetadataInventorySource, MetadataInventorySourcePreparation,
 };
 
 use super::incremental_library_changes::production;
@@ -27,12 +27,14 @@ const TERMINATION_ATTEMPTS: usize = 2;
 
 pub(super) mod cleanup;
 mod comparison;
+mod publication;
 mod work_budget;
 
 pub(super) use comparison::inventory_matches_location;
 #[cfg(windows)]
 pub(super) use comparison::unchanged_windows_recovery_location;
 use comparison::{EntryComparison, InventoryReusePolicy, compare_entry};
+use publication::CandidatePage;
 use work_budget::InventoryWorkBudget;
 
 #[cfg(test)]
@@ -936,63 +938,19 @@ where
             }
         }
         report_inventory_progress(progress, MetadataInventoryProgressPhase::QueuePublication);
-        let run = if let Some(authority) = authority {
-            match repository.publish_metadata_inventory_comparison_candidates(
-                authority,
-                &request.run_id,
-                &intents,
-                &updates,
-                observed_unix_ms,
-                queue_policy,
-            ) {
-                Ok(Some((enqueue, run))) => {
-                    apply_enqueue_report(&mut report, enqueue)?;
-                    run
-                }
-                Ok(None) => {
-                    repository.terminate_metadata_inventory(
-                        &request.run_id,
-                        MetadataInventoryRunStatus::Superseded,
-                        None,
-                        observed_unix_ms,
-                    )?;
-                    report.is_cancelled = true;
-                    return Ok(report);
-                }
-                Err(error) if error.code == "metadata_inventory_backpressure" => {
-                    report.is_backpressured = true;
-                    return Ok(report);
-                }
-                Err(error) => return Err(error),
-            }
-        } else {
-            match enqueue_candidates(
+        let page = CandidatePage::Comparisons(&updates);
+        if page
+            .publish(
                 repository,
-                None,
-                &intents,
-                observed_unix_ms,
-                queue_policy,
-                &mut report,
-            )? {
-                CandidateEnqueueOutcome::Applied => {}
-                CandidateEnqueueOutcome::Backpressured => {
-                    report.is_backpressured = true;
-                    return Ok(report);
-                }
-                CandidateEnqueueOutcome::AuthoritySuperseded => {
-                    return Err(ScanError::new(
-                        "metadata_inventory_authority_state_invalid",
-                        "A manual inventory cannot lose recovery authority",
-                    ));
-                }
-            }
-            repository.record_metadata_inventory_comparisons(
                 &request.run_id,
-                &updates,
-                observed_unix_ms,
+                &execution,
+                &intents,
+                &mut report,
             )?
-        };
-        report.candidate_count = run.candidate_count;
+            .is_break()
+        {
+            return Ok(report);
+        }
         report_inventory_progress(progress, MetadataInventoryProgressPhase::Comparison);
         if budget.should_yield() {
             yield_inventory_page(page_yield, MetadataInventoryProgressPhase::Comparison);
@@ -1090,68 +1048,23 @@ where
                 production::publication_namespaces().open(root_path, Some(expected_identity))
             })
             .transpose()?;
-        let run = if let Some(authority) = authority {
-            match repository.publish_metadata_inventory_absence_candidates(
-                authority,
-                MetadataInventoryAbsencePublicationRequest {
-                    run_id: &request.run_id,
-                    expected_cursor: absence_cursor.as_deref(),
-                    next_cursor: &next_cursor,
-                    intents: &intents,
-                    updated_unix_ms: observed_unix_ms,
-                    policy: queue_policy,
-                },
-            ) {
-                Ok(Some((enqueue, run))) => {
-                    apply_enqueue_report(&mut report, enqueue)?;
-                    run
-                }
-                Ok(None) => {
-                    repository.terminate_metadata_inventory(
-                        &request.run_id,
-                        MetadataInventoryRunStatus::Superseded,
-                        None,
-                        observed_unix_ms,
-                    )?;
-                    report.is_cancelled = true;
-                    return Ok(report);
-                }
-                Err(error) if error.code == "metadata_inventory_backpressure" => {
-                    report.is_backpressured = true;
-                    return Ok(report);
-                }
-                Err(error) => return Err(error),
-            }
-        } else {
-            match enqueue_candidates(
-                repository,
-                None,
-                &intents,
-                observed_unix_ms,
-                queue_policy,
-                &mut report,
-            )? {
-                CandidateEnqueueOutcome::Applied => {}
-                CandidateEnqueueOutcome::Backpressured => {
-                    report.is_backpressured = true;
-                    return Ok(report);
-                }
-                CandidateEnqueueOutcome::AuthoritySuperseded => {
-                    return Err(ScanError::new(
-                        "metadata_inventory_authority_state_invalid",
-                        "A manual inventory cannot lose recovery authority",
-                    ));
-                }
-            }
-            repository.advance_metadata_inventory_absence_cursor(
-                &request.run_id,
-                absence_cursor.as_deref(),
-                &next_cursor,
-                count,
-                observed_unix_ms,
-            )?
+        let page = CandidatePage::Absences {
+            expected_cursor: absence_cursor.as_deref(),
+            next_cursor: &next_cursor,
+            count,
         };
-        report.candidate_count = run.candidate_count;
+        if page
+            .publish(
+                repository,
+                &request.run_id,
+                &execution,
+                &intents,
+                &mut report,
+            )?
+            .is_break()
+        {
+            return Ok(report);
+        }
         absence_cursor = Some(next_cursor);
         report_inventory_progress(progress, MetadataInventoryProgressPhase::Comparison);
         if budget.should_yield() {
@@ -1219,70 +1132,6 @@ fn candidate_intent(
         most_recent_sequence: sequence,
         coalesced_observation_count: 1,
     }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum CandidateEnqueueOutcome {
-    Applied,
-    Backpressured,
-    AuthoritySuperseded,
-}
-
-fn enqueue_candidates<Repository>(
-    repository: &mut Repository,
-    authority: Option<&LeasedLibraryChange>,
-    intents: &[LibraryChangeIntent],
-    observed_unix_ms: i64,
-    queue_policy: LibraryChangeQueuePolicy,
-    report: &mut MetadataInventoryReport,
-) -> Result<CandidateEnqueueOutcome, ScanError>
-where
-    Repository: LibraryChangeQueue,
-{
-    if intents.is_empty() {
-        return Ok(CandidateEnqueueOutcome::Applied);
-    }
-    let enqueue = if let Some(authority) = authority {
-        match repository.enqueue_metadata_inventory_candidates(
-            authority,
-            intents,
-            observed_unix_ms,
-            queue_policy,
-        ) {
-            Ok(Some(report)) => report,
-            Ok(None) => return Ok(CandidateEnqueueOutcome::AuthoritySuperseded),
-            Err(error) if error.code == "metadata_inventory_backpressure" => {
-                return Ok(CandidateEnqueueOutcome::Backpressured);
-            }
-            Err(error) => return Err(error),
-        }
-    } else {
-        repository.enqueue_library_change_intents(intents, observed_unix_ms, queue_policy)?
-    };
-    apply_enqueue_report(report, enqueue)?;
-    Ok(CandidateEnqueueOutcome::Applied)
-}
-
-fn apply_enqueue_report(
-    report: &mut MetadataInventoryReport,
-    enqueue: crate::domain::LibraryChangeEnqueueReport,
-) -> Result<(), ScanError> {
-    report.enqueued_count = checked_add(
-        report.enqueued_count,
-        u64::from(enqueue.inserted_count),
-        "metadata inventory enqueued count",
-    )?;
-    report.coalesced_count = checked_add(
-        report.coalesced_count,
-        u64::from(enqueue.coalesced_count),
-        "metadata inventory coalesced count",
-    )?;
-    report.superseded_count = checked_add(
-        report.superseded_count,
-        u64::from(enqueue.superseded_count),
-        "metadata inventory superseded count",
-    )?;
-    Ok(())
 }
 
 fn terminate_cancelled<Repository>(

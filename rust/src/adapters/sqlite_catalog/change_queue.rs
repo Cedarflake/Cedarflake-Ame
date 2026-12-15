@@ -505,25 +505,6 @@ impl LibraryChangeQueue for SqliteCatalog {
         enqueue_intents(self, intents, None, enqueued_unix_ms, policy)
     }
 
-    fn enqueue_metadata_inventory_candidates(
-        &mut self,
-        authority: &LeasedLibraryChange,
-        intents: &[LibraryChangeIntent],
-        enqueued_unix_ms: i64,
-        policy: LibraryChangeQueuePolicy,
-    ) -> Result<Option<LibraryChangeEnqueueReport>, ScanError> {
-        let transaction = self.begin_write_in_lane(LibraryChangeLane::Recovery)?;
-        let result = enqueue_metadata_inventory_candidates_in_transaction(
-            &transaction,
-            authority,
-            intents,
-            enqueued_unix_ms,
-            policy,
-        )?;
-        transaction.commit().map_err(database_error)?;
-        Ok(result.map(|(report, _)| report))
-    }
-
     fn load_metadata_inventory_candidate_root_identity(
         &self,
         root_id: &str,

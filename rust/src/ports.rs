@@ -303,19 +303,6 @@ pub trait LibraryChangeQueue {
         enqueued_unix_ms: i64,
         policy: LibraryChangeQueuePolicy,
     ) -> Result<LibraryChangeEnqueueReport, ScanError>;
-    fn enqueue_metadata_inventory_candidates(
-        &mut self,
-        authority: &LeasedLibraryChange,
-        intents: &[LibraryChangeIntent],
-        enqueued_unix_ms: i64,
-        policy: LibraryChangeQueuePolicy,
-    ) -> Result<Option<LibraryChangeEnqueueReport>, ScanError> {
-        let _ = (authority, intents, enqueued_unix_ms, policy);
-        Err(ScanError::new(
-            "metadata_inventory_candidate_enqueue_unsupported",
-            "This change queue does not support inventory authority protection",
-        ))
-    }
     #[cfg(test)]
     fn enqueue_library_change_intents_with_catch_up(
         &mut self,

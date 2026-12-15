@@ -146,21 +146,6 @@ impl LibraryChangeQueue for RevisionRacingCatalog {
             .enqueue_library_change_intents(intents, enqueued_unix_ms, policy)
     }
 
-    fn enqueue_metadata_inventory_candidates(
-        &mut self,
-        authority: &crate::domain::LeasedLibraryChange,
-        intents: &[LibraryChangeIntent],
-        enqueued_unix_ms: i64,
-        policy: LibraryChangeQueuePolicy,
-    ) -> Result<Option<LibraryChangeEnqueueReport>, ScanError> {
-        self.catalog.enqueue_metadata_inventory_candidates(
-            authority,
-            intents,
-            enqueued_unix_ms,
-            policy,
-        )
-    }
-
     fn enqueue_library_change_intents_with_catch_up(
         &mut self,
         intents: &[LibraryChangeIntent],
