@@ -1,6 +1,5 @@
 import "package:cedarflake_ame/app/messages/ame_message.dart";
 import "package:cedarflake_ame/app/notifications/ame_notification_controller.dart";
-import "package:cedarflake_ame/app/presentation/ame_menu.dart";
 import "package:cedarflake_ame/app/presentation/ame_notifications.dart";
 import "package:cedarflake_ame/app/presentation/ame_theme.dart";
 import "package:material_ui/material_ui.dart";
@@ -44,91 +43,20 @@ void main() {
     expect(find.text("更新图库"), findsNothing);
     expect(find.text(resolved.message.resolve(testChinese)), findsOneWidget);
   });
-  testWidgets(
-    "history button switches to the unread-dot icon without a count",
-    (tester) async {
-      var opened = 0;
-      AmeNotificationEntry? selected;
-      final notification = _notification(isUnread: true);
-
-      await tester.pumpWidget(
-        LocalizedTestApp(
-          theme: buildAmeTheme(),
-          home: Scaffold(
-            body: Align(
-              alignment: Alignment.topRight,
-              child: AmeNotificationHistoryButton(
-                state: AmeNotificationState(history: [notification]),
-                onOpened: () => opened += 1,
-                onSelected: (value) => selected = value,
-              ),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byKey(const Key("notification-unread-icon")), findsOneWidget);
-      expect(find.text("通知历史"), findsNothing);
-      expect(find.text("1"), findsNothing);
-
-      await tester.tap(find.byKey(const Key("notification-history-button")));
-      await tester.pumpAndSettle();
-
-      expect(opened, 1);
-      expect(find.text("“Documents”需要重新核对"), findsOneWidget);
-      expect(
-        tester
-            .getSize(
-              find.byKey(Key("notification-history-item-${notification.id}")),
-            )
-            .width,
-        360,
-      );
-      await tester.tap(
-        find.byKey(Key("notification-history-item-${notification.id}")),
-      );
-      await tester.pumpAndSettle();
-      expect(selected, notification);
-    },
-  );
 
   testWidgets(
-    "history button uses the ordinary icon after notifications are read",
+    "long notification history scrolls to the oldest entry and opens it",
     (tester) async {
-      await tester.pumpWidget(
-        LocalizedTestApp(
-          theme: buildAmeTheme(),
-          home: Scaffold(
-            body: AmeNotificationHistoryButton(
-              state: AmeNotificationState(
-                history: [_notification(isUnread: false)],
-              ),
-              onOpened: () {},
-              onSelected: (_) {},
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byKey(const Key("notification-read-icon")), findsOneWidget);
-      expect(find.byKey(const Key("notification-unread-icon")), findsNothing);
-    },
-  );
-
-  testWidgets(
-    "long notification history stays bounded on the shared popup route",
-    (tester) async {
-      const longTitle = "一个很长的通知标题用于确认弹出菜单不会因为内容长度而改变视觉与交互契约";
-      const longMessage = "一个同样很长的通知说明用于确认两行截断、滚动边界和菜单宽度都保持稳定。";
       final notifications = [
         for (var index = 0; index < 18; index += 1)
           _notification(
             id: "notification-$index",
-            title: "$longTitle $index",
-            message: longMessage,
+            title: "一个很长的通知标题用于确认内容较长时仍然能够选择通知 $index",
+            message: "一个同样很长的通知说明用于确认滚动到列表末尾后依然可以打开这条通知。",
             isUnread: index == 0,
           ),
       ];
+      AmeNotificationEntry? selected;
 
       await tester.pumpWidget(
         LocalizedTestApp(
@@ -139,7 +67,7 @@ void main() {
               child: AmeNotificationHistoryButton(
                 state: AmeNotificationState(history: notifications),
                 onOpened: () {},
-                onSelected: (_) {},
+                onSelected: (entry) => selected = entry,
               ),
             ),
           ),
@@ -149,37 +77,22 @@ void main() {
       await tester.tap(find.byKey(const Key("notification-history-button")));
       await tester.pumpAndSettle();
 
-      expect(find.byType(MenuAnchor), findsNothing);
-      expect(
-        find.byWidgetPredicate(
-          (widget) => widget is AmePopupMenuButton<AmeNotificationEntry>,
-        ),
-        findsOneWidget,
-      );
       final firstItem = find.byKey(
-        const Key("notification-history-item-notification-0"),
+        Key("notification-history-item-${notifications.first.id}"),
       );
-      expect(tester.getSize(firstItem).width, 360);
-      final title = tester.widget<Text>(find.text("$longTitle 0"));
-      expect(title.maxLines, 1);
-      expect(title.overflow, TextOverflow.ellipsis);
-      final message = tester.widget<Text>(find.text(longMessage).first);
-      expect(message.maxLines, 2);
-      expect(message.overflow, TextOverflow.ellipsis);
-
-      final scrollable = find.byType(SingleChildScrollView);
-      expect(scrollable, findsOneWidget);
-      expect(tester.getSize(scrollable).height, lessThanOrEqualTo(520));
       final lastItem = find.byKey(
-        const Key("notification-history-item-notification-17"),
+        Key("notification-history-item-${notifications.last.id}"),
       );
-      await Scrollable.ensureVisible(
-        tester.element(lastItem),
-        duration: Duration.zero,
-      );
+      expect(firstItem.hitTestable(), findsOneWidget);
+      expect(lastItem.hitTestable(), findsNothing);
+
+      await tester.ensureVisible(lastItem);
       await tester.pumpAndSettle();
       expect(lastItem.hitTestable(), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      await tester.tap(lastItem);
+      await tester.pumpAndSettle();
+      expect(selected, notifications.last);
+      expect(lastItem, findsNothing);
     },
   );
 

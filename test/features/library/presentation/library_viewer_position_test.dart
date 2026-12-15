@@ -327,7 +327,6 @@ void main() {
       expect(find.textContaining("2 项更新尚未完成"), findsOneWidget);
       expect(find.textContaining("2 项等待重试"), findsNothing);
       expect(find.textContaining("尚有未核对的图库变化"), findsNothing);
-      expect(find.byKey(const Key("notification-unread-icon")), findsOneWidget);
 
       synchronization.publish(_automaticRecoverySnapshot());
       await tester.pump();
@@ -394,9 +393,17 @@ void main() {
         findsNothing,
       );
 
+      expect(
+        find.bySemanticsLabel(testChinese.notificationsUnread),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(const Key("notification-history-button")));
       await tester.pumpAndSettle();
 
+      expect(
+        container.read(ameNotificationControllerProvider).hasUnread,
+        isFalse,
+      );
       expect(
         find.byKey(Key("notification-history-item-${monitoringFailure.id}")),
         findsOneWidget,
@@ -411,6 +418,10 @@ void main() {
 
       await tester.tap(find.text("关闭"));
       await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsLabel(testChinese.notificationsRead),
+        findsOneWidget,
+      );
       expect(scanner.scanCount, 0);
     },
   );
