@@ -496,3 +496,46 @@ measurements cover query coordination and exclude disk throughput and model accu
 The viewport, refresh coordinator and search owner have 1,203, 121 and 374 production lines.
 The modified snapshot, time-prefetch, refresh, search and viewer-position suites have 401, 407,
 377, 446 and 2,144 dedicated test lines respectively. There are no inline tests.
+
+## Material 3 Expressive controls
+
+The [migration](../plans/material-expressive.md) used the same Windows x64 Profile runner and
+pinned SDK as `6858fcf7`. A synthetic 70,000-item layout supplied a 160-item window and 46 cached
+JPEG thumbnails. Each pass collapsed, expanded and reversed the sidebar, entered selection,
+checked and unchecked a photo, re-entered and cancelled selection, then switched to Albums
+and back. Each version ran in five fresh processes with one first pass after gallery paint and
+four repeats per process.
+
+Times show Flutter build / raster work in milliseconds. Budget columns count frames with either
+phase over 1/60 or 1/120 second. Flutter timings exclude desktop composition and display latency.
+
+| Version | Frames | First P95 | Repeat P95 | All P95 | Worst | Over 60 Hz budget | Over 120 Hz budget | Peak RSS (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before | 10,419 | 6.97 / 1.59 | 6.98 / 1.67 | 6.98 / 1.66 | 21.57 / 45.48 | 18 | 322 | 196.7–212.6 |
+| After | 13,888 | 4.00 / 1.06 | 5.24 / 1.28 | 5.06 / 1.25 | 19.94 / 16.67 | 9 | 120 | 206.9–216.4 |
+
+Animating commands adds short frames, which affects the percentiles. Across 250 actions per
+version, build time changed from 21.16 to 16.64 seconds and raster time from 10.07 to 11.04 seconds.
+Two comparison batches also alternated the baseline and an intermediate build in opposite orders.
+The sidebar accounted for 12 frames over the 60 Hz budget on the baseline, 25 on the intermediate
+build and six with the stationary rail and search bar outside the animation builder. Median
+spacing between builds varied from 6 to 15 ms within a run. These samples measure UI work with
+controlled query responses.
+
+The isolated client imported 116 files and found 46 exact groups and 15 similar groups. Each
+list kept one live grid and restored the same card after scrolling 347 logical pixels. Both
+accepted a return during entry. Toggling group selection kept the preview bounds. Maximizing the
+window and restoring it took the similar grid from 869.6 to 1,652 dp and back to 869.6 dp.
+The viewer toggled a favorite and assigned an album through its icon picker. The filter sheet
+and smart album directory retained their controls across selection and dismissal. All 76 source
+fixtures and 116 test copies retained their hashes.
+
+The four selection commands kept their horizontal centers and 4 dp gaps when disabled, enabled,
+hovered and keyboard-focused. A temporary dialog probe sampled the 48 dp loading indicator in
+both themes. Pixels changed during animation and stayed fixed under reduced motion. Enter
+activated the focused command and Escape dismissed the other dialog.
+
+The unified screen, duplicate page and group transition have 2,104, 400 and 277 production
+lines. The gallery header, selection actions and workbench have 593, 462 and 321. The affected
+loading, motion, workspace transition and duplicate review suites have 59, 232, 293 and 547
+dedicated test lines. These owners have no inline tests.

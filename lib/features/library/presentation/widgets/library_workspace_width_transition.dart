@@ -31,9 +31,7 @@ class _LibraryWorkspaceWidthTransitionState
   Animation<double> _offset = const AlwaysStoppedAnimation(0);
   (LibraryWorkspace, double)? _displayedBoundary;
 
-  bool get _skipMotion =>
-      MediaQuery.disableAnimationsOf(context) ||
-      !TickerMode.valuesOf(context).enabled;
+  bool get _skipMotion => AmeMotion.disabledOf(context);
 
   @override
   void didChangeDependencies() {

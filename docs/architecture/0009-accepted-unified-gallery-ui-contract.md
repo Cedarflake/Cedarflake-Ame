@@ -417,7 +417,7 @@ folder, photo, toolbar, notification, and viewer menus all create the same root-
 visible Material transition contract: 200 milliseconds, ease-out cubic when opening, and ease-in
 cubic when closing.
 `AmePopupMenuButton` and `showAmePopupMenu` share that route for both flat and cascading menus.
-The installed `material_ui` 1.11.1 `showMenu` keeps its panel and route private and adds a modal
+The installed `material_ui` 1.14.0 `showMenu` keeps its panel and route private and adds a modal
 barrier per call. Stacking those routes blocks interaction with parent menu items. The common
 route therefore composes Material surfaces and native `PopupMenuEntry` controls in one route;
 `AmePopupSubmenuItem` opens another panel without another barrier. Flutter still owns route

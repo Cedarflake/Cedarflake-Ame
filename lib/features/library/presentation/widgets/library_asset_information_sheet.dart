@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
+import "../../../../app/presentation/ame_tray.dart";
 import "../../domain/library_models.dart";
 import "../library_asset_summary.dart";
 import "library_path_text.dart";
@@ -10,10 +11,10 @@ Future<void> showLibraryAssetInformation(
   BuildContext context,
   LibraryAsset asset,
 ) {
-  return showModalBottomSheet<void>(
+  return showAmeTray<void>(
     context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
+    enableDrag: true,
+    useSafeArea: false,
     builder: (context) => SafeArea(
       child: AmeScrollMotion(
         child: SingleChildScrollView(

@@ -369,6 +369,53 @@ void main() {
   );
 
   testWidgets(
+    "back during group entry retires the old grid and its pending member read",
+    (tester) async {
+      tester.view.physicalSize = const Size(1100, 850);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final pending = Completer<LibraryDuplicateReviewLocations>();
+      final service = ReviewFixtureService()..pendingMembers = pending;
+      final library = ReviewFixtureLibrary();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: applicationTestOverrides([
+            libraryControllerProvider.overrideWith(() => library),
+            libraryDuplicateReviewProvider.overrideWithValue(service),
+            librarySimilarReviewProvider.overrideWithValue(
+              SimilarReviewFixture(),
+            ),
+          ]),
+          child: const LocalizedTestApp(
+            home: Scaffold(body: LibraryDuplicatesPage()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final card = find.byKey(const ValueKey("duplicate-card-one"));
+      final back = find.byKey(const Key("duplicate-review-back"));
+      await tester.tap(card);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 64));
+      expect(service.memberCursors, [null]);
+      expect(card, findsNothing);
+      expect(library.demands, hasLength(1));
+      await tester.tap(back);
+      await tester.pump();
+      pending.complete(service.members);
+      await tester.pumpAndSettle();
+      expect(back, findsNothing);
+      expect(card.hitTestable(), findsOneWidget);
+      expect(find.byKey(const ValueKey("compare-select-two")), findsNothing);
+      expect(library.demands.values.single, ["one"]);
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(library.demands, isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     "review saves a preferred copy and moves ignored groups between the two lists",
     (tester) async {
       tester.view.physicalSize = const Size(1100, 850);

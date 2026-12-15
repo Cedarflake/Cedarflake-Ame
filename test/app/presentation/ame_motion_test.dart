@@ -56,6 +56,41 @@ void main() {
     }
   });
 
+  testWidgets("disabling resize mid-edit keeps the draft and focus", (
+    tester,
+  ) async {
+    Future<void> show(double height, {bool reduced = false}) =>
+        tester.pumpWidget(
+          LocalizedTestApp(
+            home: Scaffold(
+              body: MediaQuery(
+                data: MediaQueryData(disableAnimations: reduced),
+                child: Align(
+                  child: AmeContentResize(
+                    child: SizedBox(
+                      height: height,
+                      child: const TextField(autofocus: true),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+    await show(100);
+    await tester.enterText(find.byType(TextField), "Trip");
+    await show(200);
+    await tester.pump(const Duration(milliseconds: 32));
+    await show(200, reduced: true);
+    await show(120, reduced: true);
+    await tester.pump();
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, "Trip");
+    expect(field.focusNode.hasFocus, isTrue);
+    expect(tester.getSize(find.byType(AmeContentResize)).height, 120);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets("reversal retains velocity and retires at the exact endpoint", (
     tester,
   ) async {
@@ -84,6 +119,56 @@ void main() {
       controller.dispose();
     }
   });
+
+  testWidgets(
+    "spatial response can reverse during overshoot without clipping opacity",
+    (tester) async {
+      var active = false;
+      var reduced = false;
+      late Animation<double> spatial;
+      late Animation<double> opacity;
+      Future<void> show() => tester.pumpWidget(
+        LocalizedTestApp(
+          home: MediaQuery(
+            data: MediaQueryData(reduceMotion: reduced),
+            child: AmeStateTransition(
+              active: active,
+              motion: AmeMotion.expressiveFastSpatial,
+              builder: (context, progress, _) {
+                spatial = progress;
+                return AmeStateTransition(
+                  active: active,
+                  motion: AmeMotion.fastEffects,
+                  builder: (context, progress, _) {
+                    opacity = progress;
+                    return FadeTransition(opacity: progress);
+                  },
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await show();
+      active = true;
+      await show();
+      for (var i = 0; i < 20 && spatial.value <= 1; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(opacity.value, inInclusiveRange(0, 1));
+      }
+      final turn = spatial.value;
+      expect(turn, greaterThan(1));
+      active = false;
+      await show();
+      expect(spatial.value, turn);
+      await tester.pump(const Duration(milliseconds: 32));
+      reduced = true;
+      await show();
+      expect(spatial.value, 0);
+      expect(opacity.value, 0);
+      expect(tester.binding.transientCallbackCount, 0);
+    },
+  );
 
   testWidgets(
     "reduced motion and inactive surfaces finish an interrupted state",

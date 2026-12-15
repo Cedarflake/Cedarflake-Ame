@@ -6,6 +6,7 @@ import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
+import "../../../../app/presentation/ame_transition_icon.dart";
 import "../../application/library_organization_actions.dart";
 import "../../domain/library_organization.dart";
 
@@ -48,18 +49,11 @@ class LibraryFavoriteButton extends ConsumerWidget {
         iconSize: 20,
         isSelected: favorite ?? false,
         onPressed: action,
-        icon: Icon(
-          Symbols.favorite_rounded,
-          opticalSize: 20,
-          weight: 400,
-          fill: 0,
-          semanticLabel: label,
-        ),
-        selectedIcon: Icon(
-          Symbols.favorite_rounded,
-          opticalSize: 20,
-          weight: 400,
-          fill: 1,
+        icon: AmeSelectionIcon(
+          key: ValueKey(favorite == null ? null : target),
+          icon: Symbols.favorite_rounded,
+          selected: favorite ?? false,
+          size: 20,
           semanticLabel: label,
         ),
       ),

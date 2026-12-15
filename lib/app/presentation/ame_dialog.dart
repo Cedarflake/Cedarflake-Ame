@@ -1,6 +1,8 @@
 import "package:material_ui/material_ui.dart";
 import "package:material_symbols_icons/symbols.dart";
 
+import "ame_action_theme.dart";
+import "ame_disclosure.dart";
 import "ame_localizations.dart";
 import "ame_progress.dart";
 
@@ -23,20 +25,22 @@ class AmeDialog extends StatelessWidget {
   final bool scrollable;
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(title),
-    scrollable: scrollable,
-    content: SizedBox(
-      width: 440,
-      child: loadingLabel == null
-          ? content
-          : AmeDialogContent(
-              isLoading: isLoading,
-              loadingLabel: loadingLabel!,
-              child: content,
-            ),
+  Widget build(BuildContext context) => AmeActionTheme(
+    child: AlertDialog(
+      title: Text(title),
+      scrollable: scrollable,
+      content: SizedBox(
+        width: 440,
+        child: loadingLabel == null
+            ? content
+            : AmeDialogContent(
+                isLoading: isLoading,
+                loadingLabel: loadingLabel!,
+                child: content,
+              ),
+      ),
+      actions: actions,
     ),
-    actions: actions,
   );
 }
 
@@ -82,16 +86,23 @@ class AmeDialogContent extends StatelessWidget {
 }
 
 class AmeDialogBody extends StatelessWidget {
-  const AmeDialogBody({required this.children, super.key});
+  const AmeDialogBody({required this.children, this.error, super.key});
 
   final List<Widget> children;
+  final String? error;
 
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 16,
-    children: children,
+    children: [
+      for (final (index, child) in children.indexed) ...[
+        if (index > 0) const SizedBox(height: 16),
+        child,
+      ],
+      // Resize the changing row only. A nested icon picker owns its own size.
+      AmeDialogError.transition(error),
+    ],
   );
 }
 
@@ -99,6 +110,15 @@ class AmeDialogError extends StatelessWidget {
   const AmeDialogError(this.message, {super.key});
 
   final String message;
+
+  static Widget transition(String? message) => AmeDisclosure(
+    child: message == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: AmeDialogError(message),
+          ),
+  );
 
   @override
   Widget build(BuildContext context) {

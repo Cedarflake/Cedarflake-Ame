@@ -31,9 +31,7 @@ class _LibraryGalleryHeaderActionsState
   late final AnimationController _controller;
   late final AnimationController _opacity;
   Widget? _secondary;
-  bool get _skipMotion =>
-      MediaQuery.disableAnimationsOf(context) ||
-      !TickerMode.valuesOf(context).enabled;
+  bool get _skipMotion => AmeMotion.disabledOf(context);
 
   @override
   void initState() {

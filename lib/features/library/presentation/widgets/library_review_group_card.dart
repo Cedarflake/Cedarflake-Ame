@@ -8,6 +8,8 @@ import "library_viewer_filmstrip_thumbnail.dart";
 
 /// Group previews and selection share one bounded image slot beside the details.
 class LibraryReviewGroupCard extends StatelessWidget {
+  static const radius = 12.0;
+
   const LibraryReviewGroupCard({
     required this.asset,
     required this.details,
@@ -30,7 +32,7 @@ class LibraryReviewGroupCard extends StatelessWidget {
     margin: EdgeInsets.zero,
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(radius),
       side: BorderSide(
         color: selected
             ? Theme.of(context).colorScheme.primary

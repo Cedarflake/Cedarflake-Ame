@@ -7,6 +7,7 @@ import "package:material_symbols_icons/symbols.dart";
 import "../../../../app/messages/ame_message.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
+import "../../../../app/presentation/ame_transition_icon.dart";
 import "../../../../app/presentation/ame_workbench_surfaces.dart";
 import "../../../settings/domain/ame_preferences.dart";
 import "../../../settings/application/ame_preferences.dart";
@@ -136,6 +137,57 @@ class _LibraryWorkbenchState extends ConsumerState<LibraryWorkbench> {
               ),
             ),
         ];
+        final panels = LibrarySidebarTransition(
+          workspace: workspace.isBrowsing
+              ? workspace
+              : LibraryWorkspace.gallery,
+          expanded: expanded,
+          sidebarWidth: sidebarWidth,
+          sidebar: Stack(
+            fit: StackFit.expand,
+            children: [
+              _retainedWorkspace(
+                workspace: LibraryWorkspace.gallery,
+                visible: workspace != LibraryWorkspace.albums,
+                child: widget.navigationBuilder(sidebarWidth),
+              ),
+              if (_visited.contains(LibraryWorkspace.albums))
+                _retainedWorkspace(
+                  workspace: LibraryWorkspace.albums,
+                  visible: workspace == LibraryWorkspace.albums,
+                  child: widget.albumsNavigationBuilder(sidebarWidth),
+                ),
+            ],
+          ),
+          gallery: Stack(
+            fit: StackFit.expand,
+            children: [
+              _retainedWorkspace(
+                workspace: LibraryWorkspace.gallery,
+                visible:
+                    workspace != LibraryWorkspace.albums ||
+                    widget.albumLanding == null,
+                child: widget.galleryBuilder(context),
+              ),
+              if (workspace == LibraryWorkspace.albums &&
+                  widget.albumLanding != null)
+                LibrarySidebarContent(
+                  alignment: Alignment.topCenter,
+                  child: widget.albumLanding!,
+                ),
+            ],
+          ),
+          resizeHandle: LibraryNavigationResizeHandle(
+            width: sidebarWidth,
+            minimumWidth: ameMinimumSidebarWidth,
+            maximumWidth: ameMaximumSidebarWidth,
+            defaultWidth: ameDefaultSidebarWidth,
+            onWidthChangeStart: () => widget.onSidebarResizeChanged(true),
+            onWidthChanged: (width) => setState(() => _sidebarWidth = width),
+            onWidthChangeEnd: _finishResize,
+            onWidthChangeCancel: () => widget.onSidebarResizeChanged(false),
+          ),
+        );
         return LibraryWorkspaceWidthTransition(
           destination: workspace,
           contentInset:
@@ -145,74 +197,21 @@ class _LibraryWorkbenchState extends ConsumerState<LibraryWorkbench> {
                       constraints.maxWidth < 920)
               ? LibraryWorkbenchMetrics.contentInset
               : sidebarWidth,
-          child: LibrarySidebarTransition(
-            workspace: workspace.isBrowsing
-                ? workspace
-                : LibraryWorkspace.gallery,
-            expanded: expanded,
-            sidebarWidth: sidebarWidth,
-            sidebar: Stack(
+          child: LibraryWorkbenchFrame(
+            navigation: rail,
+            sidebarToggle: toggle,
+            globalBar: widget.globalBarBuilder(sidebarWidth),
+            content: Stack(
               fit: StackFit.expand,
               children: [
                 _retainedWorkspace(
                   workspace: LibraryWorkspace.gallery,
-                  visible: workspace != LibraryWorkspace.albums,
-                  child: widget.navigationBuilder(sidebarWidth),
+                  visible: workspace.isBrowsing,
+                  child: panels,
                 ),
-                if (_visited.contains(LibraryWorkspace.albums))
-                  _retainedWorkspace(
-                    workspace: LibraryWorkspace.albums,
-                    visible: workspace == LibraryWorkspace.albums,
-                    child: widget.albumsNavigationBuilder(sidebarWidth),
-                  ),
+                ...destinations,
               ],
             ),
-            gallery: Stack(
-              fit: StackFit.expand,
-              children: [
-                _retainedWorkspace(
-                  workspace: LibraryWorkspace.gallery,
-                  visible:
-                      workspace != LibraryWorkspace.albums ||
-                      widget.albumLanding == null,
-                  child: widget.galleryBuilder(context),
-                ),
-                if (workspace == LibraryWorkspace.albums &&
-                    widget.albumLanding != null)
-                  LibrarySidebarContent(
-                    alignment: Alignment.topCenter,
-                    child: widget.albumLanding!,
-                  ),
-              ],
-            ),
-            resizeHandle: LibraryNavigationResizeHandle(
-              width: sidebarWidth,
-              minimumWidth: ameMinimumSidebarWidth,
-              maximumWidth: ameMaximumSidebarWidth,
-              defaultWidth: ameDefaultSidebarWidth,
-              onWidthChangeStart: () => widget.onSidebarResizeChanged(true),
-              onWidthChanged: (width) => setState(() => _sidebarWidth = width),
-              onWidthChangeEnd: _finishResize,
-              onWidthChangeCancel: () => widget.onSidebarResizeChanged(false),
-            ),
-            frameBuilder: (context, _, panels) {
-              return LibraryWorkbenchFrame(
-                navigation: rail,
-                sidebarToggle: toggle,
-                globalBar: widget.globalBarBuilder(sidebarWidth),
-                content: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _retainedWorkspace(
-                      workspace: LibraryWorkspace.gallery,
-                      visible: workspace.isBrowsing,
-                      child: panels,
-                    ),
-                    ...destinations,
-                  ],
-                ),
-              );
-            },
           ),
         );
       },
@@ -243,6 +242,24 @@ class _FunctionRail extends ConsumerWidget {
     final controller = ref.read(libraryWorkbenchControllerProvider.notifier);
     final select = onSelected ?? controller.select;
     final surfaces = AmeWorkbenchSurfaces.of(context);
+    final destinations = [
+      (
+        LibraryWorkspace.gallery,
+        Symbols.photo_library_rounded,
+        context.l10n.library,
+      ),
+      (
+        LibraryWorkspace.albums,
+        Symbols.photo_album_rounded,
+        context.l10n.albums,
+      ),
+      (
+        LibraryWorkspace.duplicates,
+        Symbols.stacks_rounded,
+        context.l10n.duplicates,
+      ),
+    ];
+    final selected = destinations.indexWhere((item) => item.$1 == workspace);
     return Padding(
       padding: const EdgeInsets.only(top: 20),
       child: NavigationRail(
@@ -252,62 +269,19 @@ class _FunctionRail extends ConsumerWidget {
         indicatorColor: surfaces.selection,
         selectedIconTheme: IconThemeData(color: surfaces.onSelection),
         labelType: NavigationRailLabelType.all,
-        selectedIndex: switch (workspace) {
-          LibraryWorkspace.gallery => 0,
-          LibraryWorkspace.albums => 1,
-          LibraryWorkspace.duplicates => 2,
-          LibraryWorkspace.settings => null,
-        },
-        onDestinationSelected: (index) => select(
-          [
-            LibraryWorkspace.gallery,
-            LibraryWorkspace.albums,
-            LibraryWorkspace.duplicates,
-          ][index],
-        ),
+        selectedIndex: selected < 0 ? null : selected,
+        onDestinationSelected: (index) => select(destinations[index].$1),
         destinations: [
-          NavigationRailDestination(
-            icon: Icon(
-              Symbols.photo_library_rounded,
-              size: LibraryWorkbenchMetrics.iconSize,
-              key: Key("workbench-gallery"),
+          for (final (destination, symbol, label) in destinations)
+            NavigationRailDestination(
+              icon: AmeSelectionIcon(
+                key: Key("workbench-${destination.name}"),
+                icon: symbol,
+                selected: workspace == destination,
+                size: LibraryWorkbenchMetrics.iconSize,
+              ),
+              label: Text(label),
             ),
-            selectedIcon: Icon(
-              Symbols.photo_library_rounded,
-              size: LibraryWorkbenchMetrics.iconSize,
-              fill: 1,
-              key: Key("workbench-gallery"),
-            ),
-            label: Text(context.l10n.library),
-          ),
-          NavigationRailDestination(
-            icon: Icon(
-              Symbols.photo_album_rounded,
-              size: LibraryWorkbenchMetrics.iconSize,
-              key: Key("workbench-albums"),
-            ),
-            selectedIcon: Icon(
-              Symbols.photo_album_rounded,
-              size: LibraryWorkbenchMetrics.iconSize,
-              fill: 1,
-              key: Key("workbench-albums"),
-            ),
-            label: Text(context.l10n.albums),
-          ),
-          NavigationRailDestination(
-            icon: Icon(
-              Symbols.stacks_rounded,
-              size: LibraryWorkbenchMetrics.iconSize,
-              key: Key("workbench-duplicates"),
-            ),
-            selectedIcon: Icon(
-              Symbols.stacks_rounded,
-              size: LibraryWorkbenchMetrics.iconSize,
-              fill: 1,
-              key: Key("workbench-duplicates"),
-            ),
-            label: Text(context.l10n.duplicates),
-          ),
         ],
         trailingAtBottom: true,
         trailing: Padding(
@@ -331,14 +305,10 @@ class _FunctionRail extends ConsumerWidget {
                         : Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   onPressed: () => select(LibraryWorkspace.settings),
-                  icon: const Icon(
-                    Symbols.settings_rounded,
+                  icon: AmeSelectionIcon(
+                    icon: Symbols.settings_rounded,
+                    selected: workspace == LibraryWorkspace.settings,
                     size: LibraryWorkbenchMetrics.iconSize,
-                  ),
-                  selectedIcon: const Icon(
-                    Symbols.settings_rounded,
-                    size: LibraryWorkbenchMetrics.iconSize,
-                    fill: 1,
                   ),
                 ),
               ),

@@ -1,9 +1,11 @@
 import "package:material_ui/material_ui.dart";
 import "package:material_symbols_icons/symbols.dart";
 
+import "../../../../app/presentation/ame_action_theme.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_menu.dart";
 import "../../../../app/presentation/ame_menu_choice.dart";
+import "../../../../app/presentation/ame_motion.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../../../app/presentation/ame_typography.dart";
@@ -199,7 +201,10 @@ class LibraryGalleryHeader extends StatelessWidget {
                   maintainState: true,
                   child: FadeTransition(opacity: resultOpacity, child: summary),
                 ),
-                primary: toolbar,
+                primary: AmeContentResize(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: toolbar,
+                ),
                 secondary: reviewToolbar,
               );
             },
@@ -287,10 +292,9 @@ class _SelectionToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return AmeActionTheme.toolbar(
       key: const Key("library-selection-toolbar"),
-      mainAxisSize: MainAxisSize.min,
-      children: [
+      actions: [
         TextButton.icon(
           key: const Key("library-cancel-selection"),
           onPressed: onCancel,

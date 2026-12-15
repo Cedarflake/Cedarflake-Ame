@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../../../app/presentation/ame_motion.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
 
 class LibraryFilterFormatChoices extends StatelessWidget {
@@ -33,7 +34,7 @@ class LibraryFilterFormatChoices extends StatelessWidget {
       child: Row(
         children: [
           for (final format in {...formats, ...selected}) ...[
-            _format(format),
+            _format(context, format),
             const SizedBox(width: 6),
           ],
         ],
@@ -41,7 +42,8 @@ class LibraryFilterFormatChoices extends StatelessWidget {
     ),
   );
 
-  Widget _format(String format) => FilterChip(
+  Widget _format(BuildContext context, String format) => FilterChip(
+    chipAnimationStyle: AmeMotion.chipStyleOf(context),
     label: Text(format.toUpperCase()),
     selected: selected.contains(format),
     onSelected: (_) => onToggled(format),

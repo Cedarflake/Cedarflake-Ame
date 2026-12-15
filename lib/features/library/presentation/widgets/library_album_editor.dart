@@ -117,6 +117,12 @@ class _LibraryAlbumEditorState extends ConsumerState<LibraryAlbumEditor> {
         key: const Key("library-album-editor"),
         title: title,
         content: AmeDialogBody(
+          error: switch (_errorCode) {
+            final code? when !nameError => libraryOrganizationErrorMessage(
+              code,
+            ).resolve(context.l10n),
+            _ => null,
+          },
           children: [
             if (changingIcon)
               LibraryAlbumIconPicker(
@@ -192,10 +198,6 @@ class _LibraryAlbumEditorState extends ConsumerState<LibraryAlbumEditor> {
                           : null,
                     ),
                 ],
-              ),
-            if (_errorCode case final code? when !nameError)
-              AmeDialogError(
-                libraryOrganizationErrorMessage(code).resolve(context.l10n),
               ),
           ],
         ),

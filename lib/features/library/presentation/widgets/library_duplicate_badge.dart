@@ -4,6 +4,7 @@ import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
+import "../../../../app/presentation/ame_tray.dart";
 import "../../application/library_gallery_duplicates.dart";
 import "../../application/library_controller.dart";
 import "../../domain/library_gallery_group.dart";
@@ -78,11 +79,9 @@ class _LibraryDuplicateBadgeState extends ConsumerState<LibraryDuplicateBadge> {
             ),
             onPressed: () async {
               final restoreFocus = _focus.hasFocus;
-              await showModalBottomSheet<void>(
+              await showAmeTray<void>(
                 context: context,
-                showDragHandle: true,
-                isScrollControlled: true,
-                useSafeArea: true,
+                enableDrag: true,
                 builder: (_) => LibraryDuplicateLocationsSheet(
                   group: group,
                   galleryGroup: galleryGroup,

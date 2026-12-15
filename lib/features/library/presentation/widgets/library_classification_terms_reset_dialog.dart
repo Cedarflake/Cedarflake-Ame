@@ -52,15 +52,12 @@ class _LibraryClassificationTermsResetDialogState
       key: const Key("classification-terms-reset-dialog"),
       title: context.l10n.restoreAllSmartAlbumTerms,
       content: AmeDialogBody(
-        children: [
-          Text(context.l10n.restoreAllSmartAlbumTermsImpact),
-          if (_errorCode case final code?)
-            AmeDialogError(
-              code == "classification_term_changed"
-                  ? context.l10n.smartAlbumTermsChanged
-                  : context.l10n.smartAlbumTermsRestoreFailed,
-            ),
-        ],
+        error: switch (_errorCode) {
+          null => null,
+          "classification_term_changed" => context.l10n.smartAlbumTermsChanged,
+          _ => context.l10n.smartAlbumTermsRestoreFailed,
+        },
+        children: [Text(context.l10n.restoreAllSmartAlbumTermsImpact)],
       ),
       actions: [
         TextButton(

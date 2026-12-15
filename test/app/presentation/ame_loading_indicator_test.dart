@@ -12,11 +12,15 @@ void main() {
     Future<void> show({
       bool loading = true,
       bool reduced = false,
+      bool reduceMotion = false,
       bool active = true,
     }) => tester.pumpWidget(
       LocalizedTestApp(
         home: MediaQuery(
-          data: MediaQueryData(disableAnimations: reduced),
+          data: MediaQueryData(
+            disableAnimations: reduced,
+            reduceMotion: reduceMotion,
+          ),
           child: TickerMode(
             enabled: active,
             child: Center(child: AmeLoadingProgress(active: loading)),
@@ -35,6 +39,9 @@ void main() {
     );
     expect(tester.binding.transientCallbackCount, greaterThan(0));
     await show(reduced: true);
+    await tester.pump();
+    expect(tester.binding.transientCallbackCount, 0);
+    await show(reduceMotion: true);
     await tester.pump();
     expect(tester.binding.transientCallbackCount, 0);
     await show(active: false);

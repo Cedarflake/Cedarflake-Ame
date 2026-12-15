@@ -1,10 +1,61 @@
 import "package:cedarflake_ame/features/library/application/library_workbench_controller.dart";
+import "package:cedarflake_ame/features/library/domain/library_gallery_collection.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_workspace_result_handoff.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_workspace_result_transition.dart";
 import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 
 void main() {
+  testWidgets("album changes defer only the latest position until exit", (
+    tester,
+  ) async {
+    final positions = <int>[];
+    final handoff = LibraryWorkspaceResultHandoff(
+      onPublished: (value) => positions.add(value.generation),
+    );
+    addTearDown(handoff.dispose);
+    const album = LibraryGalleryCollection.album("trips");
+    const favorites = LibraryGalleryCollection.favorites();
+    const smart = LibraryGalleryCollection.smartAlbum(categoryId: "outdoors");
+    late Animation<double> opacity;
+    Future<void> show(LibraryGalleryCollection collection) => tester.pumpWidget(
+      MaterialApp(
+        home: LibraryWorkspaceResultTransition(
+          destination: LibraryWorkspace.albums,
+          handoff: handoff,
+          hasResults: true,
+          builder: (_, progress) {
+            opacity = progress;
+            return SizedBox(key: ValueKey(collection));
+          },
+        ),
+      ),
+    );
+    await show(album);
+    handoff.changeAlbum(album, favorites);
+    handoff.publish((generation: 1, position: null, preservePosition: false));
+    await show(favorites);
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(opacity.value, inExclusiveRange(0, 1));
+    expect(find.byKey(const ValueKey(album)), findsOneWidget);
+    handoff.changeAlbum(favorites, smart);
+    handoff.publish((generation: 2, position: null, preservePosition: false));
+    await show(smart);
+    expect(positions, isEmpty);
+    await tester.pumpAndSettle();
+    expect(positions, [2]);
+    expect(find.byKey(const ValueKey(smart)), findsOneWidget);
+    expect(opacity.value, 1);
+    handoff.changeAlbum(
+      smart,
+      const LibraryGalleryCollection.smartAlbum(
+        categoryId: "outdoors",
+        review: LibraryClassificationReviewFilter.pending,
+      ),
+    );
+    expect(handoff.isAwaitingExit, isFalse);
+  });
+
   testWidgets(
     "workspace results finish their exit before showing the latest publication",
     (tester) async {

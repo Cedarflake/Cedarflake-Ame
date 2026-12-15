@@ -7,6 +7,7 @@ import "../../../../app/presentation/ame_choice.dart";
 import "../../../../app/presentation/ame_date_picker_calendar.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
+import "../../../../app/presentation/ame_tray.dart";
 import "../../domain/library_metadata_filter.dart";
 import "../coordination/library_metadata_filter_draft.dart";
 import "../library_filter_strings.dart";
@@ -16,12 +17,8 @@ import "library_filter_range_fields.dart";
 Future<LibraryMetadataFilter?> showLibraryMetadataFilterSheet(
   BuildContext context,
   LibraryMetadataFilter filter,
-) => showModalBottomSheet<LibraryMetadataFilter>(
+) => showAmeTray<LibraryMetadataFilter>(
   context: context,
-  showDragHandle: true,
-  isScrollControlled: true,
-  useSafeArea: true,
-  enableDrag: false,
   builder: (_) => LibraryMetadataFilterSheet(filter: filter),
 );
 

@@ -16,7 +16,6 @@ class LibrarySidebarTransition extends StatefulWidget {
     required this.sidebar,
     required this.gallery,
     this.resizeHandle,
-    this.frameBuilder,
     this.workspace,
     super.key,
   });
@@ -27,8 +26,6 @@ class LibrarySidebarTransition extends StatefulWidget {
   final Widget gallery;
   final Widget? resizeHandle;
   final LibraryWorkspace? workspace;
-  final Widget Function(BuildContext context, double extent, Widget panels)?
-  frameBuilder;
 
   @override
   State<LibrarySidebarTransition> createState() =>
@@ -39,10 +36,11 @@ class _LibrarySidebarTransitionState extends State<LibrarySidebarTransition>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _progress;
+  late final _sidebarOpacity = _progress.drive(
+    CurveTween(curve: const Interval(0.12, 0.88, curve: Easing.standard)),
+  );
   LibraryWorkspace? _activeWorkspace;
-  bool get _skipMotion =>
-      MediaQuery.disableAnimationsOf(context) ||
-      !TickerMode.valuesOf(context).enabled;
+  bool get _skipMotion => AmeMotion.disabledOf(context);
 
   @override
   void initState() {
@@ -91,92 +89,99 @@ class _LibrarySidebarTransitionState extends State<LibrarySidebarTransition>
       destination: widget.workspace,
     );
     final workspaceOffset = workspaceMotion?.offset;
-    return AnimatedBuilder(
-      animation: Listenable.merge([_progress, ?workspaceOffset]),
-      child: LibrarySidebarMotion(
-        progress: _progress,
-        sidebarWidth: widget.sidebarWidth,
-        expanded: widget.expanded,
-        workspaceOffset: workspaceOffset,
-        child: RepaintBoundary(child: widget.gallery),
+    // Only the two moving boundaries need a new position on every tick.
+    final navigation = ExcludeSemantics(
+      excluding: !widget.expanded,
+      child: ExcludeFocus(
+        excluding: !widget.expanded,
+        child: IgnorePointer(
+          ignoring: !widget.expanded,
+          child: FadeTransition(
+            opacity: _sidebarOpacity,
+            child: Material(
+              type: MaterialType.transparency,
+              child: widget.sidebar,
+            ),
+          ),
+        ),
       ),
-      builder: (context, gallery) {
-        final extent =
-            LibraryWorkbenchMetrics.contentInset +
-            (widget.sidebarWidth - LibraryWorkbenchMetrics.contentInset) *
-                _progress.value;
-        final displayedInset = extent + (workspaceOffset?.value ?? 0);
-        workspaceMotion?.recordInset(displayedInset);
-        final panels = LayoutBuilder(
-          builder: (context, constraints) {
-            final galleryWidth =
-                constraints.maxWidth -
-                (widget.expanded
-                    ? widget.sidebarWidth
-                    : LibraryWorkbenchMetrics.contentInset);
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  bottom: 0,
-                  width: widget.sidebarWidth * _progress.value,
-                  child: ClipRect(
-                    child: OverflowBox(
-                      alignment: Alignment.topLeft,
-                      minWidth: widget.sidebarWidth,
-                      maxWidth: widget.sidebarWidth,
-                      child: Material(
-                        type: MaterialType.transparency,
+    );
+    final gallery = LibrarySidebarMotion(
+      progress: _progress,
+      sidebarWidth: widget.sidebarWidth,
+      expanded: widget.expanded,
+      workspaceOffset: workspaceOffset,
+      child: RepaintBoundary(child: widget.gallery),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final inset = widget.expanded
+            ? widget.sidebarWidth
+            : LibraryWorkbenchMetrics.contentInset;
+        final galleryWidth = constraints.maxWidth - inset;
+        return RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_progress, ?workspaceOffset]),
+            child: LibraryMainSurface(
+              key: const Key("library-gallery-transition"),
+              child: OverflowBox(
+                alignment: Alignment.topRight,
+                minWidth: galleryWidth,
+                maxWidth: galleryWidth,
+                child: gallery,
+              ),
+            ),
+            builder: (context, surface) {
+              final extent =
+                  LibraryWorkbenchMetrics.contentInset +
+                  (widget.sidebarWidth - LibraryWorkbenchMetrics.contentInset) *
+                      _progress.value;
+              final displayedInset = extent + (workspaceOffset?.value ?? 0);
+              workspaceMotion?.recordInset(displayedInset);
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: widget.sidebarWidth * _progress.value,
+                    child: ClipRect(
+                      child: OverflowBox(
+                        alignment: Alignment.topLeft,
+                        minWidth: widget.sidebarWidth,
+                        maxWidth: widget.sidebarWidth,
                         child: Visibility(
                           visible: _progress.value > 0,
                           maintainState: true,
-                          child: ExcludeFocus(
-                            excluding: !widget.expanded,
-                            child: IgnorePointer(
-                              ignoring: !widget.expanded,
-                              child: widget.sidebar,
-                            ),
-                          ),
+                          child: navigation,
                         ),
                       ),
                     ),
                   ),
-                ),
-                Positioned(
-                  left: displayedInset,
-                  right: 0,
-                  top: 0,
-                  bottom: 0,
-                  child: LibraryMainSurface(
-                    key: const Key("library-gallery-transition"),
-                    // Keep right-edge controls stationary as the left clip moves.
-                    // Reflowing the gallery at every intermediate width is costly.
-                    child: OverflowBox(
-                      alignment: Alignment.topRight,
-                      minWidth: galleryWidth,
-                      maxWidth: galleryWidth,
-                      child: gallery,
-                    ),
-                  ),
-                ),
-                if (widget.expanded &&
-                    _controller.isCompleted &&
-                    widget.resizeHandle != null)
                   Positioned(
-                    left:
-                        extent -
-                        LibraryNavigationResizeHandle.hitTargetWidth / 2,
+                    left: displayedInset,
+                    right: 0,
                     top: 0,
                     bottom: 0,
-                    child: widget.resizeHandle!,
+                    child: surface!,
                   ),
-              ],
-            );
-          },
+                  if (widget.expanded &&
+                      _controller.isCompleted &&
+                      widget.resizeHandle != null)
+                    Positioned(
+                      left:
+                          extent -
+                          LibraryNavigationResizeHandle.hitTargetWidth / 2,
+                      top: 0,
+                      bottom: 0,
+                      child: widget.resizeHandle!,
+                    ),
+                ],
+              );
+            },
+          ),
         );
-        return widget.frameBuilder?.call(context, extent, panels) ?? panels;
       },
     );
   }

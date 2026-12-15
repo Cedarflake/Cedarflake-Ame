@@ -2,7 +2,7 @@
 
 Status: canonical active delivery plan
 
-Last planning update: 2026-12-14
+Last planning update: 2026-12-15
 
 Ame is a local-first Windows photo library for everyday browsing, intelligent search,
 automatic classification, and duplicate cleanup.
@@ -70,6 +70,7 @@ details, verification and limitations.
 
 | Capability | Record |
 | --- | --- |
+| [Material 3 Expressive controls and group navigation](plans/material-expressive.md) | [Interaction and rendering](acceptance/r10-responsiveness.md#material-3-expressive-controls) |
 | Beta 2 folder-relocation recovery and specific blocked-folder notices | [Recovery](acceptance/r10-resource-recovery.md#interrupted-folder-relocation-2026-11-29), [release qualification](acceptance/unsigned-windows-release.md#beta-2-release-qualification--2026-11-29) |
 | <a id="arm64-release-distribution"></a>x64 and ARM64 MSI, portable ZIP and update packages | [Beta 2 distribution](acceptance/unsigned-windows-release.md#beta-2-release-qualification--2026-11-29) |
 | <a id="msi-localization"></a>MSI installation and maintenance in English, Simplified Chinese and Japanese | [Installer acceptance](acceptance/unsigned-windows-release.md#msi-localization--2026-11-28) |
