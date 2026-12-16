@@ -6,15 +6,16 @@ Status: Accepted for validation · 2026-12-17
 
 Photos of a person can belong to different folders and manual albums. Whole-image similarity
 cannot isolate individual faces in a group photo. The [workbench](../product/workbench.md)
-requires local grouping with explicit opt-in, user-supplied names and the ability to erase data.
+requires local grouping with user controls, user-supplied names and the ability to erase data.
 External identity services would disclose face data. A second native vision runtime would
 add another packaging and failure boundary.
 
 ## Decision
 
 Use the isolated CPU worker, verified model installer and cooperative scheduling from
-[ADR 0046](0046-local-photo-observations.md). Only an explicit start permits downloading
-the two unmodified ONNX files from the pinned OpenCV Zoo revision on GitHub. Limit transport
+[ADR 0046](0046-local-photo-observations.md). MSI and MSIX ship the two unmodified ONNX files
+from the pinned OpenCV Zoo revision on GitHub. Only the portable edition downloads them
+after an explicit start. Limit transport
 to the declared HTTPS objects and verify size and SHA-256 before installation and use.
 Install the Apache license and [attribution](../../rust/src/adapters/classification_runtime/vision/people-notice.txt)
 with the files. Neither executable code nor training data is downloaded.
@@ -37,7 +38,8 @@ with the files. Neither executable code nor training data is downloaded.
   Viewing an album freezes membership at an observation cutoff. A name change uses a separate
   revision and cannot change membership. Names, groups and feature vectors stay out of rule
   albums, exported organization decisions, image metadata and diagnostics.
-- Indexing starts disabled. Pause keeps results. Confirmed erasure retires the worker and
+- Grouping starts enabled on MSI and MSIX and disabled on portable installations.
+  Keep existing user choices. Turning grouping off keeps results. Confirmed erasure retires the worker and
   removes matching data and names together. It leaves photos, manual albums, other analyses
   and verified model files intact.
 
@@ -47,7 +49,7 @@ Large changes in pose, partial occlusion, low resolution and different lighting 
 one person across groups or put different people together. Show the photos and let the user
 supply or change the name. Do not infer an identity or use the groups for access control.
 
-Check opt-in, model integrity, orientation and alignment, grouping, distinct faces in one
+Check edition defaults and explicit user choices, model integrity, orientation and alignment, grouping, distinct faces in one
 image, stale writes, names, cancellation, restart, erasure and migration rollback. A different
 feature space or grouping algorithm requires a new pipeline and an explicit decision about
 existing names. Never map a name to a new group by numeric position. Rollback of schema 90

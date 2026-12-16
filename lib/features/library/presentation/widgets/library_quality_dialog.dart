@@ -12,7 +12,7 @@ import "library_photo_index_controls.dart";
 Future<LibraryMetadataFilter?> showLibraryQuality(
   BuildContext context,
   LibraryPhotoIndexController index, {
-  LibraryMetadataFilter? filter,
+  required LibraryMetadataFilter filter,
 }) {
   return showDialog<LibraryMetadataFilter>(
     context: context,
@@ -23,7 +23,7 @@ Future<LibraryMetadataFilter?> showLibraryQuality(
 class _QualityDialog extends StatefulWidget {
   const _QualityDialog(this.index, this.filter);
   final LibraryPhotoIndexController index;
-  final LibraryMetadataFilter? filter;
+  final LibraryMetadataFilter filter;
 
   @override
   State<_QualityDialog> createState() => _QualityDialogState();
@@ -31,7 +31,7 @@ class _QualityDialog extends StatefulWidget {
 
 class _QualityDialogState extends State<_QualityDialog> {
   late LibraryQualityIssue _issue =
-      widget.filter?.quality?.issue ?? LibraryQualityIssue.softFocus;
+      widget.filter.quality?.issue ?? LibraryQualityIssue.softFocus;
   bool _ready = false;
   @override
   void initState() {
@@ -52,28 +52,22 @@ class _QualityDialogState extends State<_QualityDialog> {
       listenable: index,
       builder: (context, _) {
         final status = index.status;
-        final showChoices = _ready && filter != null && status.completed > 0;
+        final showChoices = _ready && status.completed > 0;
         return LibraryPhotoIndexControls(
           title: strings.qualityTitle,
           index: index,
           ready: _ready,
+
           labels: (
             id: "quality",
             intro: strings.qualityIntro,
             prepare: strings.qualityCheck,
             start: strings.qualityStart,
-            resume: strings.resume,
+
             stopping: strings.qualityPause,
-            clear: strings.qualityErase,
-            confirm: strings.qualityRemoval,
-            impact: strings.qualityRemovalBody,
+
             progress: strings.qualityProgress,
           ),
-          onCleared: () {
-            if (filter != null && filter.quality != null) {
-              Navigator.pop(context, filter.copyWith(clearQuality: true));
-            }
-          },
           error: status.stage == LibraryIndexStage.failed
               ? strings.qualityFailure
               : null,

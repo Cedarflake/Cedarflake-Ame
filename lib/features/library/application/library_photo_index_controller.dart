@@ -3,6 +3,7 @@ import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../domain/library_photo_index.dart";
+import "library_analysis_control.dart";
 import "library_foreground_reads.dart";
 import "ports/library_photo_index_service.dart";
 
@@ -14,7 +15,8 @@ final libraryQualityIndexProvider = Provider<LibraryPhotoIndexController?>(
   (_) => null,
 );
 
-class LibraryPhotoIndexController extends ChangeNotifier {
+class LibraryPhotoIndexController extends ChangeNotifier
+    implements LibraryAnalysisControl {
   LibraryPhotoIndexController(this._service, this.kind, this._foreground);
   final LibraryPhotoIndexService _service;
   final LibraryPhotoIndex kind;
@@ -23,12 +25,14 @@ class LibraryPhotoIndexController extends ChangeNotifier {
   LibraryIndexProgress _status = const LibraryIndexProgress(
     LibraryIndexStage.off,
   );
+  @override
   LibraryIndexProgress get status => _status;
   Future<void> _tail = Future.value();
   Timer? _timer;
   Timer? _cooldown;
   String? _priority;
   bool _enabled = false;
+  bool _bundled = false;
   bool _checked = false;
   bool _closed = false;
   bool _suspended = false;
@@ -37,6 +41,10 @@ class LibraryPhotoIndexController extends ChangeNotifier {
   bool _retry = false;
   int _erased = 0;
   bool get enabled => _enabled;
+  @override
+  bool get automatic => _requested;
+  bool get bundled => _bundled;
+  @override
   bool get checked => _checked;
   int get erased => _erased;
   bool get _blocked => _suspended || _cooldown?.isActive == true;
@@ -67,18 +75,24 @@ class LibraryPhotoIndexController extends ChangeNotifier {
     });
   }
 
+  Future<void> _loadConfiguration() async {
+    final config = await _service.configuration(kind);
+    _enabled = config.enabled;
+    _bundled = config.bundled;
+    _checked = true;
+  }
+
   Future<void> restore() => _serial(() async {
     if (_checked) return;
-    _enabled = await _service.enabled(kind);
-    _checked = true;
+    await _loadConfiguration();
     _publish(status);
     if (_enabled) _schedule(const Duration(milliseconds: 900));
   });
 
+  @override
   Future<void> inspect() => _serial(() async {
     if (_job != null || _install) return;
-    _enabled = await _service.enabled(kind);
-    _checked = true;
+    await _loadConfiguration();
     final value = await _service.counts(kind);
     _publish(value.at(status.stage));
     if (_enabled && _timer == null && status.stage == LibraryIndexStage.off) {
@@ -86,6 +100,7 @@ class LibraryPhotoIndexController extends ChangeNotifier {
     }
   });
 
+  @override
   Future<void> enable({bool retry = false}) => _serial(() async {
     if (_job != null) return;
     _timer?.cancel();
@@ -96,6 +111,7 @@ class LibraryPhotoIndexController extends ChangeNotifier {
     await _start();
   });
 
+  @override
   Future<void> disable({bool clear = false}) => _serial(() async {
     _timer?.cancel();
     _timer = null;

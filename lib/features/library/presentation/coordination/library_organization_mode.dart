@@ -14,6 +14,8 @@ import "../../domain/library_state.dart";
 import "gallery_selection.dart";
 import "library_organization_transition.dart";
 import "../widgets/library_gallery_position.dart";
+import "../../application/library_index_filters.dart";
+import "../../domain/library_photo_index.dart";
 
 class LibraryReviewBrowseState {
   const LibraryReviewBrowseState({
@@ -26,6 +28,16 @@ class LibraryReviewBrowseState {
   final GallerySelection selection;
   final bool isSelecting;
   final LibraryGalleryVisiblePosition? position;
+
+  LibraryReviewBrowseState withoutIndex(LibraryPhotoIndex kind) {
+    final next = query.withoutIndex(kind);
+    if (identical(query, next)) return this;
+    return LibraryReviewBrowseState(
+      query: next,
+      selection: selection.clear(),
+      isSelecting: false,
+    );
+  }
 }
 
 abstract interface class LibraryReviewSurface {
@@ -76,6 +88,10 @@ class LibraryOrganizationMode extends ChangeNotifier
       LibraryOrganizationQueue.pending;
 
   Future<void> toggle() => isActive ? exit() : enter();
+
+  void forgetIndex(LibraryPhotoIndex kind) {
+    _ordinary = _ordinary?.withoutIndex(kind);
+  }
 
   @override
   Future<bool> retireAlbum(String albumId) async {

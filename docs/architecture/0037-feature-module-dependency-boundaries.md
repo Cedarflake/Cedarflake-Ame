@@ -101,6 +101,11 @@ The Settings analysis row consumes `libraryClassificationConfigurationProvider` 
 `LibraryClassificationAcceleration`. The library application owns retirement, preference saving and
 replacement; Settings only renders the selected preference/device and submits the requested change.
 
+Settings consumes the library's `LibraryAnalysisControl` and `LibraryIndexProgress` through
+the analysis rows. Bootstrap selects each control. Library application owners retain all
+scheduling, cancellation, storage and result-removal decisions. Browsing surfaces do not
+depend on Settings for their results.
+
 Cross-feature assembly belongs in application bootstrap. A business workflow spanning features
 still has one application owner and narrow collaborators. Promote a component to shared ownership
 only when independent consumers need the same stable behavior; shared visual primitives cannot

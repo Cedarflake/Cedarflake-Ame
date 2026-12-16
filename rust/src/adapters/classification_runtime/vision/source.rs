@@ -40,7 +40,7 @@ pub(in crate::adapters::classification_runtime) struct ModelSource {
 }
 
 impl ModelSource {
-    pub(super) fn for_kind(kind: PhotoIndexKind, install: bool) -> Option<Self> {
+    pub fn for_kind(kind: PhotoIndexKind, install: bool) -> Option<Self> {
         let family = match kind {
             PhotoIndexKind::People => Family::People,
             PhotoIndexKind::Text => Family::Text,

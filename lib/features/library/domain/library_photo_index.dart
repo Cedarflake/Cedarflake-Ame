@@ -1,5 +1,7 @@
 enum LibraryPhotoIndex { text, quality, places, people }
 
+typedef LibraryIndexConfiguration = ({bool enabled, bool bundled});
+
 enum LibraryIndexStage {
   off,
   preparing,
@@ -18,6 +20,7 @@ class LibraryIndexProgress {
     this.skipped = 0,
     this.total = 0,
     this.cursor = 0,
+    this.hasRecords = false,
     this.downloaded = 0,
     this.packageSize = 0,
   });
@@ -27,6 +30,7 @@ class LibraryIndexProgress {
   final int skipped;
   final int total;
   final int cursor;
+  final bool hasRecords;
   final int downloaded;
   final int packageSize;
 
@@ -44,6 +48,7 @@ class LibraryIndexProgress {
     skipped: skipped,
     total: total,
     cursor: cursor,
+    hasRecords: hasRecords,
     downloaded: downloaded,
     packageSize: packageSize,
   );

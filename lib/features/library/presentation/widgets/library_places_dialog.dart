@@ -10,12 +10,12 @@ import "library_place_overview.dart";
 Future<LibraryMetadataFilter?> showLibraryPlaces(
   BuildContext context,
   LibraryPlaces places, {
-  LibraryMetadataFilter? filter,
+  required LibraryMetadataFilter filter,
 }) => showDialog<LibraryMetadataFilter>(
   context: context,
   builder: (_) => LibraryPlaceOverview(
     places: places,
-    selection: filter?.place?.area,
+    selection: filter.place?.area,
     builder: (context, overview) {
       final strings = context.l10n;
       final selected = overview.selection;
@@ -31,19 +31,15 @@ Future<LibraryMetadataFilter?> showLibraryPlaces(
             : 512,
         index: places.index,
         ready: overview.ready,
+
         labels: overview.labels,
-        onCleared: () {
-          if (filter != null && filter.place != null) {
-            Navigator.pop(context, filter.copyWith(clearPlace: true));
-          }
-        },
         error: overview.error,
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(strings.close),
           ),
-          if (filter != null && overview.hasGroups)
+          if (overview.hasGroups)
             FilledButton(
               key: const Key("place-apply"),
               onPressed: selected == null
@@ -64,11 +60,10 @@ Future<LibraryMetadataFilter?> showLibraryPlaces(
               style: Theme.of(context).textTheme.titleSmall,
             ),
             overview.panel(wide: wide),
-            if (filter != null)
-              Text(
-                strings.placeChoose,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+            Text(
+              strings.placeChoose,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ],
           if (overview.reading) const AmeLinearProgress(),
           if (overview.missing) Text(strings.placeMissing),

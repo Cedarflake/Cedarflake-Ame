@@ -12,7 +12,7 @@ use super::installation;
 use super::protocol::{self, Frame, Request};
 use super::transport::Transport;
 use crate::domain::ScanError;
-use crate::domain::photo_index::{PhotoIndexKind, PhotoObservation};
+use crate::domain::photo_index::{IndexPolicy, PhotoIndexKind, PhotoObservation};
 pub(super) use source::ModelSource;
 pub(super) use worker::serve;
 
@@ -27,15 +27,23 @@ pub(crate) struct VisionSession {
 
 impl VisionSession {
     pub(crate) fn prepare(
-        kind: PhotoIndexKind,
+        policy: IndexPolicy,
         models: &Path,
         data: &Path,
         install: bool,
         cancel: &AtomicBool,
         progress: &mut dyn FnMut(u64, u64),
     ) -> Result<(), ScanError> {
-        let source = ModelSource::for_kind(kind, install)
+        let source = ModelSource::for_kind(policy.kind, install && !policy.bundled)
             .ok_or_else(|| failure(RuntimeError::Configuration))?;
+        if policy.bundled {
+            return installation::verify_bundled_vision(
+                &models.join(source.directory()),
+                &data.join("classification-runtime"),
+                source,
+                cancel,
+            );
+        }
         installation::prepare_vision(
             &models.join(source.directory()),
             &data.join("classification-runtime"),

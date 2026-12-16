@@ -309,11 +309,47 @@ abstract class AppLocalizations {
   /// **'模板数量已达上限，请先删除一个模板或替换已有模板。'**
   String get filePatternLimit;
 
+  /// No description provided for @automaticText.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动识别图片文字'**
+  String get automaticText;
+
+  /// No description provided for @automaticPeople.
+  ///
+  /// In zh, this message translates to:
+  /// **'按人脸自动分组'**
+  String get automaticPeople;
+
+  /// No description provided for @automaticQuality.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动检查画质'**
+  String get automaticQuality;
+
+  /// No description provided for @automaticPlaces.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动读取拍摄地点'**
+  String get automaticPlaces;
+
+  /// No description provided for @indexKeepResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看和清除各项功能保存的结果'**
+  String get indexKeepResults;
+
   /// No description provided for @peopleTitle.
   ///
   /// In zh, this message translates to:
   /// **'人物相册'**
   String get peopleTitle;
+
+  /// No description provided for @peopleLocalIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'Ame 会在本机按人脸为照片分组。你可以为人物添加名字。照片和人脸特征只保存在本机。'**
+  String get peopleLocalIntro;
 
   /// No description provided for @peopleIntro.
   ///
@@ -324,7 +360,7 @@ abstract class AppLocalizations {
   /// No description provided for @peopleSettings.
   ///
   /// In zh, this message translates to:
-  /// **'在本机按人脸分组，管理名字和人脸数据'**
+  /// **'将同一个人的照片整理到人物相册，照片和人脸特征只保存在本机'**
   String get peopleSettings;
 
   /// No description provided for @peoplePreparing.
@@ -468,7 +504,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeStopping.
   ///
   /// In zh, this message translates to:
-  /// **'正在暂停读取拍摄地点'**
+  /// **'正在停止读取拍摄地点'**
   String get placeStopping;
 
   /// No description provided for @placeClear.
@@ -588,7 +624,7 @@ abstract class AppLocalizations {
   /// No description provided for @qualityPause.
   ///
   /// In zh, this message translates to:
-  /// **'正在暂停检查'**
+  /// **'正在停止检查'**
   String get qualityPause;
 
   /// No description provided for @qualityProgress.
@@ -618,7 +654,7 @@ abstract class AppLocalizations {
   /// No description provided for @qualityRemovalBody.
   ///
   /// In zh, this message translates to:
-  /// **'检查会暂停。下次检查前，画质筛选和相似组推荐将不可用。'**
+  /// **'将关闭画质检查。重新检查后才能按画质筛选图片或查看相似图片推荐。'**
   String get qualityRemovalBody;
 
   /// No description provided for @qualityPickDetail.
@@ -717,10 +753,100 @@ abstract class AppLocalizations {
   /// **'此相册需要先启用画面内容搜索。'**
   String get ruleNoSearch;
 
+  /// No description provided for @manageAnalysisResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理分析结果'**
+  String get manageAnalysisResults;
+
+  /// No description provided for @analysisResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析结果'**
+  String get analysisResults;
+
+  /// No description provided for @analysisReading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在读取分析结果'**
+  String get analysisReading;
+
+  /// No description provided for @analysisStopping.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在停止分析'**
+  String get analysisStopping;
+
+  /// No description provided for @analysisPreparing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备分析'**
+  String get analysisPreparing;
+
+  /// No description provided for @analysisClearing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在清除结果'**
+  String get analysisClearing;
+
+  /// No description provided for @analysisTaskFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析中断，请查看分析结果'**
+  String get analysisTaskFailed;
+
+  /// No description provided for @analysisEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无结果'**
+  String get analysisEmpty;
+
+  /// No description provided for @analysisStored.
+  ///
+  /// In zh, this message translates to:
+  /// **'有已保存的记录'**
+  String get analysisStored;
+
+  /// No description provided for @analysisChecked.
+  ///
+  /// In zh, this message translates to:
+  /// **'已检查 {count} 张图片'**
+  String analysisChecked(int count);
+
+  /// No description provided for @analysisClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除'**
+  String get analysisClear;
+
+  /// No description provided for @textDownloadHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在本机识别图片文字，缺少模型时需下载约 21.5 MB'**
+  String get textDownloadHint;
+
+  /// No description provided for @peopleDownloadHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在本机进行人脸分组，缺少模型时需下载约 10 MB'**
+  String get peopleDownloadHint;
+
+  /// No description provided for @analysisResultFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析中断'**
+  String get analysisResultFailed;
+
+  /// No description provided for @settingsData.
+  ///
+  /// In zh, this message translates to:
+  /// **'数据'**
+  String get settingsData;
+
   /// No description provided for @analysisSettings.
   ///
   /// In zh, this message translates to:
-  /// **'图片分析'**
+  /// **'功能'**
   String get analysisSettings;
 
   /// No description provided for @photoTextSettingsHelp.
@@ -740,6 +866,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'提取文字'**
   String get photoTextAction;
+
+  /// No description provided for @photoTextLocalHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'在此电脑上识别中文、英文和日文，优先处理截图。'**
+  String get photoTextLocalHelp;
+
+  /// No description provided for @photoTextStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'启用文字识别'**
+  String get photoTextStart;
 
   /// No description provided for @photoTextHelp.
   ///
@@ -804,13 +942,13 @@ abstract class AppLocalizations {
   /// No description provided for @photoTextFailure.
   ///
   /// In zh, this message translates to:
-  /// **'文字识别中断了。请检查本地存储和网络连接后重试。'**
+  /// **'文字识别已中断，请重试。'**
   String get photoTextFailure;
 
   /// No description provided for @photoTextStopping.
   ///
   /// In zh, this message translates to:
-  /// **'正在暂停识别'**
+  /// **'正在停止识别'**
   String get photoTextStopping;
 
   /// No description provided for @photoTextClear.
@@ -822,13 +960,13 @@ abstract class AppLocalizations {
   /// No description provided for @photoTextRemoval.
   ///
   /// In zh, this message translates to:
-  /// **'清除图片文字并暂停识别？'**
+  /// **'清除文字识别结果？'**
   String get photoTextRemoval;
 
   /// No description provided for @photoTextRemovalBody.
   ///
   /// In zh, this message translates to:
-  /// **'重新识别后才能再次按图片文字搜索。原图会保留。'**
+  /// **'将关闭自动识别。重新识别后才能再次搜索图片中的文字。'**
   String get photoTextRemovalBody;
 
   /// No description provided for @photoTextNone.
@@ -884,12 +1022,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'搜索'**
   String get photoTextFind;
-
-  /// No description provided for @photoTextResume.
-  ///
-  /// In zh, this message translates to:
-  /// **'继续识别'**
-  String get photoTextResume;
 
   /// No description provided for @photoTextManage.
   ///
@@ -3600,7 +3732,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoAnalysisPaused.
   ///
   /// In zh, this message translates to:
-  /// **'图片分析已暂停'**
+  /// **'图片分析中断'**
   String get photoAnalysisPaused;
 
   /// No description provided for @searchUnavailable.
@@ -6525,12 +6657,6 @@ abstract class AppLocalizations {
   /// **'无法打开文件选择窗口'**
   String get filePickerFailed;
 
-  /// No description provided for @organizationRecords.
-  ///
-  /// In zh, this message translates to:
-  /// **'整理记录'**
-  String get organizationRecords;
-
   /// No description provided for @exportOrganizationRecords.
   ///
   /// In zh, this message translates to:
@@ -6770,12 +6896,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'清理任务已经结束，无法再取消'**
   String get cleanupAlreadyFinished;
-
-  /// No description provided for @storage.
-  ///
-  /// In zh, this message translates to:
-  /// **'存储'**
-  String get storage;
 
   /// No description provided for @loadingStorageSettings.
   ///

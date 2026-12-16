@@ -23,21 +23,24 @@ private metadata from a copy leaves its visual contents, filename and color prof
 Saving a rule album stores its name, search terms, scope and filters in the local catalog.
 Removing the rule album removes the saved query.
 
-People is off by default. When you enable it, Ame detects faces and groups similar ones on
-your device. The local catalog stores face positions, a numerical reference for each group,
-group membership and any names you enter. Ame does not look up identities or send photos,
-face data or names to a server. Pausing keeps these records. In Settings, **Clear face data**
-turns off grouping and removes the records, including names. Photos and downloaded models remain.
+In the Microsoft Store and MSI editions, People and text recognition are enabled by default
+and their models are included. In the portable edition, both are off by default. You can
+turn off either feature or clear its results in Settings. Ame remembers your choices.
+
+People detects faces and groups similar ones on your device. The local catalog stores face positions,
+a numerical reference for each group, group membership and any names you enter. Ame does not look up identities or send photos,
+face data or names to a server. Turning off face grouping keeps these records. In Settings, **Clear face data**
+turns off grouping and removes the records, including names. Photos and model files remain.
 
 If you enable Places, Ame reads GPS coordinates embedded in photos and stores them in the
-local catalog. The map and place names work offline. You can pause indexing or clear the
+local catalog. The map and place names work offline. You can turn off indexing or clear the
 location results in Settings. Saved rules can retain a selected area until you remove them.
 
 If you enable photo quality checks, Ame stores focus, exposure and resolution measurements
-locally. You can pause checking or clear the results in Settings.
+locally. You can turn off checking or clear the results in Settings.
 
-If you enable text recognition, Ame stores recognized words and their positions in the local
-catalog for search and copying. You can pause recognition or clear its results in Settings.
+Text recognition stores recognized words and their positions in the local
+catalog for search and copying. You can turn off recognition or clear its results in Settings.
 
 Duplicate detection, similar-image comparison, smart-album classification and semantic search run
 on your device. Ame does not upload your images, image metadata, search input or library records
@@ -55,9 +58,9 @@ Ame uses HTTPS for its own update and model downloads:
   downloading.
 - When model installation or recovery requires a download, Ame retrieves model files from
   Hugging Face and its download infrastructure. Image analysis then runs locally.
-- When you enable People, Ame downloads any missing face models from
+- When you enable People in the portable edition, Ame downloads missing face models from
   [OpenCV Zoo on GitHub](https://github.com/opencv/opencv_zoo).
-- When you request text recognition models, Ame downloads them from
+- When you request text recognition in the portable edition, Ame downloads missing models from
   [ModelScope](https://www.modelscope.cn/models/RapidAI/RapidOCR) and its download servers.
 
 These services receive normal connection and request information, such as your IP address,

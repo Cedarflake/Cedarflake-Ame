@@ -1,6 +1,8 @@
 import "../../application/library_organization_publication.dart";
 import "../../application/library_workbench_controller.dart";
 import "../../domain/library_models.dart";
+import "../../domain/library_photo_index.dart";
+import "../../application/library_index_filters.dart";
 import "../../domain/library_state.dart";
 import "library_duplicate_workspace.dart";
 import "library_organization_mode.dart";
@@ -277,6 +279,23 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     if (_disposed || failed == null || failed.query != query) return false;
     await select(failed.destination);
     return true;
+  }
+
+  LibraryGalleryQuery forgetIndex(LibraryPhotoIndex kind) {
+    _saved.updateAll(
+      (_, saved) => (
+        browse: saved.browse.withoutIndex(kind),
+        ordinary: saved.ordinary?.withoutIndex(kind),
+      ),
+    );
+    review.forgetIndex(kind);
+    if (_failed case final failed?) {
+      _failed = (
+        destination: failed.destination,
+        query: failed.query.withoutIndex(kind),
+      );
+    }
+    return surface.library.query.withoutIndex(kind);
   }
 
   void forgetPeople() {

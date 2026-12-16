@@ -505,11 +505,11 @@ fn quality_comparison_requires_every_current_member_and_preserves_preference() {
             bright: 0,
         })
     };
-    db.record_observation(kind, "compare", a, Ok(&observation(828)))
+    db.record_observation(kind.policy(false), "compare", a, Ok(&observation(828)))
         .unwrap()
         .unwrap();
     assert!(read(&db).recommendation.is_none());
-    db.record_observation(kind, "compare", b, Ok(&observation(230)))
+    db.record_observation(kind.policy(false), "compare", b, Ok(&observation(230)))
         .unwrap()
         .unwrap();
     let result = read(&db);

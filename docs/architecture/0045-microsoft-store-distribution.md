@@ -97,8 +97,8 @@ explicit authorization and recovery requirements.
 ### Packaging and signing
 
 Use the exact reserved identity in a generated manifest and existing Ame artwork for package logos.
-Include the same pinned classification models and license notices as the MSI and portable packages;
-reuse the existing model admission and preparation owner before packaging the Store archive.
+Include the same pinned smart album, image text and People models and notices as the MSI.
+Reuse the existing model admission and preparation owner before packaging the Store archive.
 Store upload artifacts are unsigned; Microsoft signs accepted Store packages. Local sideload
 verification uses a temporary certificate trusted only in the isolated guest. Private keys and
 generated packages never enter Git history. Package version mapping must be monotonic and retain

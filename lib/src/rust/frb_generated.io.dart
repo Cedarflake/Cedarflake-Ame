@@ -1786,6 +1786,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PhotoCoordinates dco_decode_photo_coordinates(dynamic raw);
 
   @protected
+  PhotoIndexConfiguration dco_decode_photo_index_configuration(dynamic raw);
+
+  @protected
   PhotoIndexKind dco_decode_photo_index_kind(dynamic raw);
 
   @protected
@@ -3989,6 +3992,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PhotoCoordinates sse_decode_photo_coordinates(SseDeserializer deserializer);
+
+  @protected
+  PhotoIndexConfiguration sse_decode_photo_index_configuration(
+    SseDeserializer deserializer,
+  );
 
   @protected
   PhotoIndexKind sse_decode_photo_index_kind(SseDeserializer deserializer);
@@ -6675,6 +6683,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_photo_coordinates(
     PhotoCoordinates self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_index_configuration(
+    PhotoIndexConfiguration self,
     SseSerializer serializer,
   );
 

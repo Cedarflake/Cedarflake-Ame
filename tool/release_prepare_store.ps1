@@ -21,7 +21,7 @@ $modelMetadataPath = 'rust/src/adapters/classification_runtime'
 if ((Test-Path -LiteralPath $metadata) -or (Test-Path -LiteralPath $metadataArchive)) { throw 'Store source metadata output already exists' }
 & git archive --format=zip "--output=$metadataArchive" $manifest.sourceCommit -- pubspec.yaml rust/Cargo.toml `
     "$modelMetadataPath/model_distribution.json" "$modelMetadataPath/installation/NOTICE.txt" `
-    "$modelMetadataPath/installation/LICENSE-2.0.txt"
+    "$modelMetadataPath/installation/LICENSE-2.0.txt" "$modelMetadataPath/vision/NOTICE.txt" "$modelMetadataPath/vision/people-notice.txt"
 if ($LASTEXITCODE -ne 0) { throw 'Tagged application version and model metadata are unavailable' }
 Expand-Archive -LiteralPath $metadataArchive -DestinationPath $metadata
 & (Join-Path $PSScriptRoot 'release_package_msix_windows.ps1') -Tag $Tag -CandidateRoot $candidate `

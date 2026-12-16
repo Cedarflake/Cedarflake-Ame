@@ -3,6 +3,7 @@ import "dart:async";
 import "package:cedarflake_ame/features/library/application/library_browse_admission.dart";
 import "package:cedarflake_ame/features/library/application/library_workbench_controller.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
+import "package:cedarflake_ame/features/library/domain/library_photo_index.dart";
 import "package:cedarflake_ame/features/library/domain/library_query_activity.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_browse_workspaces.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_organization_mode.dart";
@@ -35,6 +36,36 @@ void main() {
     navigation.dispose();
     review.dispose();
   });
+
+  test(
+    "clearing recognition in Settings only retires the affected temporary filter",
+    () async {
+      const filtered = LibraryMetadataFilter(
+        imageText: "spring",
+        imageTextCursor: 4,
+        cameraText: "camera",
+      );
+      surface.library = surface.library.copyWith(
+        query: const LibraryGalleryQuery(metadataFilter: filtered),
+      );
+      await navigation.select(LibraryWorkspace.albums);
+      surface.library = surface.library.copyWith(
+        query: const LibraryGalleryQuery(
+          collection: LibraryGalleryCollection.album("a"),
+          metadataFilter: filtered,
+        ),
+      );
+      await navigation.select(LibraryWorkspace.settings);
+      final current = navigation.forgetIndex(LibraryPhotoIndex.text);
+      expect(current.metadataFilter.imageText, isEmpty);
+      expect(current.metadataFilter.imageTextCursor, isNull);
+      expect(current.metadataFilter.cameraText, "camera");
+      expect(current.collection, const LibraryGalleryCollection.album("a"));
+      await navigation.select(LibraryWorkspace.gallery);
+      expect(surface.library.query.metadataFilter.imageText, isEmpty);
+      expect(surface.library.query.metadataFilter.cameraText, "camera");
+    },
+  );
 
   test(
     "returning to Albums after removing a rule cannot restore the retired entry",

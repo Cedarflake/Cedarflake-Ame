@@ -1,5 +1,7 @@
 use crate::domain::ScanError;
-use crate::domain::photo_index::{PhotoIndexKind, PhotoIndexProgress, PhotoText};
+use crate::domain::photo_index::{
+    PhotoIndexConfiguration, PhotoIndexKind, PhotoIndexProgress, PhotoText,
+};
 
 #[flutter_rust_bridge::frb(opaque)]
 pub struct DesktopPhotoIndex {
@@ -7,13 +9,18 @@ pub struct DesktopPhotoIndex {
     task: crate::application::photo_index::PhotoIndexTask,
 }
 
-pub fn photo_index_enabled(kind: PhotoIndexKind) -> Result<bool, ScanError> {
+pub fn photo_index_configuration(
+    kind: PhotoIndexKind,
+) -> Result<PhotoIndexConfiguration, ScanError> {
     #[cfg(all(windows, feature = "classification-worker"))]
-    return crate::application::photo_index::enabled(kind);
+    return crate::application::photo_index::configuration(kind);
     #[cfg(not(all(windows, feature = "classification-worker")))]
     {
         let _ = kind;
-        Ok(false)
+        Ok(PhotoIndexConfiguration {
+            enabled: false,
+            bundled: false,
+        })
     }
 }
 

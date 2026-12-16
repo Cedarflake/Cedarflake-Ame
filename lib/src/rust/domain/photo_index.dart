@@ -6,6 +6,24 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+class PhotoIndexConfiguration {
+  final bool enabled;
+  final bool bundled;
+
+  const PhotoIndexConfiguration({required this.enabled, required this.bundled});
+
+  @override
+  int get hashCode => enabled.hashCode ^ bundled.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PhotoIndexConfiguration &&
+          runtimeType == other.runtimeType &&
+          enabled == other.enabled &&
+          bundled == other.bundled;
+}
+
 enum PhotoIndexKind { text, quality, places, people }
 
 class PhotoIndexProgress {
@@ -14,6 +32,7 @@ class PhotoIndexProgress {
   final BigInt skipped;
   final BigInt total;
   final BigInt cursor;
+  final bool hasRecords;
   final BigInt downloadedBytes;
   final BigInt packageBytes;
   final String? issue;
@@ -24,6 +43,7 @@ class PhotoIndexProgress {
     required this.skipped,
     required this.total,
     required this.cursor,
+    required this.hasRecords,
     required this.downloadedBytes,
     required this.packageBytes,
     this.issue,
@@ -36,6 +56,7 @@ class PhotoIndexProgress {
       skipped.hashCode ^
       total.hashCode ^
       cursor.hashCode ^
+      hasRecords.hashCode ^
       downloadedBytes.hashCode ^
       packageBytes.hashCode ^
       issue.hashCode;
@@ -50,6 +71,7 @@ class PhotoIndexProgress {
           skipped == other.skipped &&
           total == other.total &&
           cursor == other.cursor &&
+          hasRecords == other.hasRecords &&
           downloadedBytes == other.downloadedBytes &&
           packageBytes == other.packageBytes &&
           issue == other.issue;

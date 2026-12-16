@@ -50,7 +50,9 @@ ordered upgrade identities instead of losing their suffix during conversion.
 The product code is stable for an exact version and changes for an upgrade; component identities
 are stable for their installed paths. The package embeds its complete bounded payload.
 
-The smart-album model payload follows ADR 0034's pinned three artifacts and two attribution files.
+The MSI carries the pinned smart-album models (ADR 0034), text detection and recognition models
+([ADR 0046](0046-local-photo-observations.md)) and face detection and comparison models
+([ADR 0049](0049-local-people-albums.md)). Each family has its own license and attribution files.
 The installer builder composes those independently verified files with the passing
 application manifest and records the combined payload in its receipt. It can also consume an
 immutable release-candidate manifest after its runtime gate has passed; it reverifies its exact
@@ -58,7 +60,7 @@ tag, source, files and executable identities in the selected unsigned or signed 
 rebuilding the application. Every hosted release builds this MSI alongside the portable ZIP; both
 packages must pass before publication. The existing component and
 ACL generator owns every model file; no installer-time network request or model custom action is
-added. Installed clients verify and read the models in place. Portable builds may omit this separate
+added. Installed clients verify and read the models in place. Portable builds omit this separate
 payload and retain explicit managed download with restart recovery.
 
 Schedule major-upgrade removal after `InstallExecute` and before `InstallFinalize`, inside the

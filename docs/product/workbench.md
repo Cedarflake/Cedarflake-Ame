@@ -71,7 +71,9 @@ file count or gallery feature breadth. Each applicable stage records:
   Album actions apply to the whole group across folders. Favorites are an independent preference
   and can coexist with an album assignment; neither changes source files. The
   [R4 requirements](r4-organization.md) own conflicts, progress, regrouping, and recovery.
-- People albums are optional and off by default. Only explicit opt-in permits local face grouping.
+- MSI and Microsoft Store installations include models for text recognition and People.
+  Both features run locally by default. The portable ZIP starts with both off and downloads
+  models only on request. Explicit settings take precedence over installation defaults.
   Names come from the user. No identity lookup, remote matching or automatic naming is allowed.
   This feature is separate from R5 classification and must support removing its local data.
 - Pixel editing, RAW development, cloud sync and a Lightroom-style editor are outside the product scope.

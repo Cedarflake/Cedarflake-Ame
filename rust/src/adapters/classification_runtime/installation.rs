@@ -62,6 +62,24 @@ pub(crate) fn prepare(
     )
 }
 
+pub(super) fn verify_bundled_vision(
+    models: &Path,
+    runtime: &Path,
+    source: super::vision::ModelSource,
+    cancel: &AtomicBool,
+) -> Result<(), ScanError> {
+    prepare_bundled_with(
+        models,
+        runtime,
+        source.files(),
+        &[&binaries::native().cpu, &binaries::native().cpu_provider],
+        [NOTICES[0], ("NOTICE.txt", source.notice())],
+        cancel,
+        &mut |_| {},
+    )
+    .map(drop)
+}
+
 pub(super) fn prepare_vision(
     models: &Path,
     runtime: &Path,
@@ -187,6 +205,7 @@ pub(crate) fn prepare_bundled(
         runtime,
         &MODEL_FILES,
         &[&binaries::native().cpu, &binaries::native().cpu_provider],
+        NOTICES,
         cancelled,
         progress,
     )
@@ -197,6 +216,7 @@ fn prepare_bundled_with(
     runtime: &Path,
     model_files: &[&Artifact],
     runtime_files: &[&Artifact],
+    notices: [(&'static str, &'static [u8]); 2],
     cancelled: &AtomicBool,
     progress: &mut dyn FnMut(ModelInstallationProgress),
 ) -> Result<VerifiedModelInstallation, ScanError> {
@@ -228,7 +248,7 @@ fn prepare_bundled_with(
             total_bytes,
         });
     }
-    for (name, contents) in NOTICES {
+    for (name, contents) in notices {
         verify_notice(models, name, contents, &mut files)?;
     }
     check_cancelled(cancelled)?;

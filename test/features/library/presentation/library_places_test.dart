@@ -145,7 +145,9 @@ class _Reader extends Fake
     implements LibraryPhotoIndexService, LibraryPlaceReader {
   int revision = 8;
   @override
-  Future<bool> enabled(LibraryPhotoIndex kind) async => false;
+  Future<LibraryIndexConfiguration> configuration(
+    LibraryPhotoIndex kind,
+  ) async => (enabled: false, bundled: false);
   @override
   Future<LibraryIndexProgress> counts(LibraryPhotoIndex kind) async =>
       LibraryIndexProgress(

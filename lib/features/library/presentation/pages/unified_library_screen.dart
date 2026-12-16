@@ -26,6 +26,7 @@ import "../../application/library_organization_actions.dart";
 import "../../application/library_rule_albums.dart";
 import "../../application/library_people.dart";
 import "../../application/library_photo_index_controller.dart";
+import "../../application/library_index_filters.dart";
 import "../../application/library_places.dart";
 import "../../application/library_organization_conflicts.dart";
 import "../../application/library_organization_publication.dart";
@@ -476,6 +477,19 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
 
   @override
   Widget build(BuildContext context) {
+    for (final index in [
+      ?ref.watch(libraryTextIndexProvider),
+      ?ref.watch(libraryQualityIndexProvider),
+      ?ref.watch(libraryPlacesProvider)?.index,
+    ]) {
+      ref.listen(libraryIndexErasedProvider(index), (previous, next) {
+        if (previous == null || previous == next) return;
+        final query = _browseWorkspaces.forgetIndex(index.kind);
+        if (query != library.query) {
+          unawaited(_applyQuery(query, preserveGalleryPosition: false));
+        }
+      });
+    }
     ref.listen(libraryPersonHeadingProvider, (previous, next) {
       if (previous != null && next == null) {
         _browseWorkspaces.forgetPeople();

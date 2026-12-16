@@ -2,6 +2,16 @@
   "activeExceptions": [],
   "publicFeatureEdges": [
     {
+      "source": "lib/features/settings/presentation/widgets/analysis_settings_tool.dart",
+      "target": "lib/features/library/application/library_analysis_control.dart",
+      "contract": "Automatic analysis preferences, checked totals and confirmed result removal"
+    },
+    {
+      "source": "lib/features/settings/presentation/widgets/analysis_settings_tool.dart",
+      "target": "lib/features/library/domain/library_photo_index.dart",
+      "contract": "LibraryIndexProgress and LibraryIndexStage for the analysis results view"
+    },
+    {
       "source": "lib/features/settings/presentation/widgets/diagnostics_settings_row.dart",
       "target": "lib/features/diagnostics/application/diagnostics_controller.dart",
       "contract": "Diagnostic export state and user actions"
@@ -247,12 +257,12 @@
       "contract": "LibraryArchiveState progress, confirmation and terminal projections"
     },
     {
-      "source": "lib/features/settings/presentation/widgets/organization_archive_section.dart",
+      "source": "lib/features/settings/presentation/widgets/data_settings_section.dart",
       "target": "lib/features/library/application/library_archive_controller.dart",
       "contract": "libraryArchiveControllerProvider and archive command entrypoints"
     },
     {
-      "source": "lib/features/settings/presentation/widgets/organization_archive_section.dart",
+      "source": "lib/features/settings/presentation/widgets/data_settings_section.dart",
       "target": "lib/features/library/application/library_archive_state.dart",
       "contract": "LibraryArchiveState progress, confirmation and terminal projections"
     },

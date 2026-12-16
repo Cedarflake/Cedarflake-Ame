@@ -6,7 +6,13 @@ import "package:cedarflake_ame/app/presentation/ame_theme.dart";
 import "package:cedarflake_ame/features/library/application/library_classification_configuration.dart";
 import "package:cedarflake_ame/features/library/domain/library_classification_configuration.dart";
 import "package:cedarflake_ame/features/settings/presentation/widgets/analysis_settings_section.dart";
+import "package:cedarflake_ame/features/library/application/library_analysis_control.dart";
+import "package:cedarflake_ame/features/library/domain/library_photo_index.dart";
+import "package:cedarflake_ame/features/settings/presentation/pages/analysis_results_page.dart";
+import "package:cedarflake_ame/features/settings/presentation/widgets/analysis_settings_tool.dart";
+import "package:flutter/services.dart";
 import "package:flutter/rendering.dart";
+import "package:cedarflake_ame/features/settings/presentation/widgets/data_settings_section.dart";
 import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -14,6 +20,79 @@ import "package:flutter_test/flutter_test.dart";
 import "../../../support/localized_test_app.dart";
 
 void main() {
+  testWidgets(
+    "stopping automatic analysis keeps results until one confirmed removal",
+    (tester) async {
+      final first = _Analysis();
+      final second = _Analysis();
+      final tools = [
+        for (final (id, control) in [("first", first), ("second", second)])
+          AnalysisSettingsTool(
+            id: id,
+            icon: Icons.image,
+            title: id,
+            automatic: id,
+            help: id,
+            confirm: id,
+            impact: id,
+            clear: id,
+            control: control,
+          ),
+      ];
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            libraryClassificationConfigurationProvider.overrideWithValue(null),
+          ],
+          child: LocalizedTestApp(
+            home: Scaffold(
+              body: SettingsAnalysisPages(
+                tools: tools,
+                builder: (open) => SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      AnalysisSettingsSection(tools: tools),
+                      DataSettingsSection(openResults: open),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> tap(String key) async {
+        await tester.ensureVisible(find.byKey(Key(key)));
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+      }
+
+      await tap("automatic-first");
+      expect(first.automatic, isFalse);
+      expect(first.status.hasRecords, isTrue);
+      expect(second.automatic, isTrue);
+      await tap("manage-analysis-results");
+      await tap("erase-first");
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(first.status.hasRecords, isTrue);
+      await tap("erase-first");
+      await tap("confirm-erase-first");
+      expect(first.status.hasRecords, isFalse);
+      expect(second.status.hasRecords, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Switch>(find.byKey(const Key("automatic-first"))).value,
+        isFalse,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      first.dispose();
+      second.dispose();
+    },
+  );
+
   final menu = find.byKey(const Key("settings-analysis-device"));
   final button = find.descendant(
     of: menu,
@@ -282,4 +361,30 @@ class _Configuration implements LibraryClassificationConfiguration {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Analysis extends ChangeNotifier implements LibraryAnalysisControl {
+  @override
+  bool get checked => true;
+  @override
+  bool automatic = true;
+  @override
+  LibraryIndexProgress status = const LibraryIndexProgress(
+    LibraryIndexStage.finished,
+    hasRecords: true,
+  );
+  @override
+  Future<void> inspect() async {}
+  @override
+  Future<void> enable({bool retry = false}) async {
+    automatic = true;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> disable({bool clear = false}) async {
+    automatic = false;
+    if (clear) status = const LibraryIndexProgress(LibraryIndexStage.off);
+    notifyListeners();
+  }
 }

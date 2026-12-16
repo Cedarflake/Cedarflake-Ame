@@ -103,12 +103,12 @@ try {
         }
     }
     $modelManifest = Get-AmeClassificationModelsManifest -MetadataDirectory $ModelMetadataDirectory
-    $modelDirectory = Join-Path $buildRoot "classification-models/$($modelManifest.package)"
+    $modelDirectory = Join-Path $buildRoot "classification-models"
     & (Join-Path $PSScriptRoot 'release_prepare_classification_models.ps1') `
         -OutputDirectory $modelDirectory -SourceDirectory $ModelSourceDirectory -MetadataDirectory $ModelMetadataDirectory
     $modelFiles = @(Get-AmeClassificationModelsPayload $modelDirectory -Manifest $modelManifest)
     foreach ($entry in $modelFiles) {
-        $path = Join-Path $modelDirectory ([IO.Path]::GetFileName($entry.relativePath))
+        $path = Get-AmeModelSourcePath $ModelDirectory $entry.relativePath
         $leases.Add([IO.FileStream]::new($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read))
         Assert-AmeClassificationRuntimeArtifact $path $entry
     }

@@ -89,23 +89,21 @@ class _PhotoTextDialogState extends State<_PhotoTextDialog> {
           title: strings.photoTextTitle,
           index: index,
           ready: _ready,
+
           labels: (
             id: "photo-text",
-            intro: strings.photoTextHelp,
+            intro: index.bundled
+                ? strings.photoTextLocalHelp
+                : strings.photoTextHelp,
             prepare: strings.photoTextPrepare,
-            start: strings.photoTextInstall,
-            resume: strings.photoTextResume,
+            start: index.bundled
+                ? strings.photoTextStart
+                : strings.photoTextInstall,
+
             stopping: strings.photoTextStopping,
-            clear: strings.photoTextClear,
-            confirm: strings.photoTextRemoval,
-            impact: strings.photoTextRemovalBody,
+
             progress: strings.photoTextProgress,
           ),
-          onCleared: () {
-            if (widget.initial?.isNotEmpty == true) {
-              Navigator.pop(context, "");
-            }
-          },
           error: failed ? strings.photoTextFailure : null,
           actions: [
             TextButton(

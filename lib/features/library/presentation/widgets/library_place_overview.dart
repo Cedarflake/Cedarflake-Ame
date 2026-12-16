@@ -157,11 +157,9 @@ class LibraryPlaceOverviewState extends State<LibraryPlaceOverview> {
       intro: strings.placeIntro,
       prepare: strings.placePreparing,
       start: strings.placeStart,
-      resume: strings.resume,
+
       stopping: strings.placeStopping,
-      clear: strings.placeClear,
-      confirm: strings.placeConfirm,
-      impact: strings.placeClearBody,
+
       progress: strings.qualityProgress,
     );
   }

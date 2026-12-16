@@ -20,7 +20,7 @@ fn add(db: &mut SqliteCatalog, location: &str, mut faces: Vec<FaceEvidence>) -> 
     let candidate = db.index_candidate(KIND, location).unwrap().unwrap();
     assign(db, &mut faces, &AtomicBool::new(false)).unwrap();
     db.record_observation(
-        KIND,
+        KIND.policy(false),
         "run",
         &candidate.location,
         Ok(&PhotoObservation::People(faces)),
@@ -32,11 +32,11 @@ fn add(db: &mut SqliteCatalog, location: &str, mut faces: Vec<FaceEvidence>) -> 
 #[test]
 fn people_albums_are_private_opt_in_and_stable_across_restart() {
     let (dir, mut db) = fixture();
-    assert!(!db.index_enabled(KIND).unwrap());
+    assert!(!db.index_enabled(KIND.policy(false)).unwrap());
     let source = db.index_candidate(KIND, "a").unwrap().unwrap().location;
     let observation = PhotoObservation::People(vec![face(0)]);
     assert!(
-        db.record_observation(KIND, "off", &source, Ok(&observation))
+        db.record_observation(KIND.policy(false), "off", &source, Ok(&observation))
             .unwrap()
             .is_none()
     );
@@ -44,6 +44,7 @@ fn people_albums_are_private_opt_in_and_stable_across_restart() {
     let first = add(&mut db, "a", vec![face(0)]);
     let next = add(&mut db, "b", vec![face(0), face(1)]);
     let page = db.people(next, 0).unwrap();
+    assert!(db.index_counts(PhotoIndexKind::People).unwrap().has_records);
     assert_eq!(page.people.len(), 2);
     let person = &page.people[0];
     assert_eq!((person.files, person.name.as_str()), (2, ""));
@@ -54,7 +55,7 @@ fn people_albums_are_private_opt_in_and_stable_across_restart() {
     db.set_index_enabled(KIND, false, false).unwrap();
     drop(db);
     let mut db = SqliteCatalog::open(dir.path().join("catalog.sqlite3")).unwrap();
-    assert!(!db.index_enabled(KIND).unwrap());
+    assert!(!db.index_enabled(KIND.policy(false)).unwrap());
     let page = db.people(first, 0).unwrap();
     assert_eq!(page.people.len(), 1);
     assert_eq!(page.people[0].name, "Alex");
@@ -97,8 +98,12 @@ fn people_albums_are_private_opt_in_and_stable_across_restart() {
     db.set_index_enabled(PhotoIndexKind::Text, true, false)
         .unwrap();
     db.set_index_enabled(KIND, false, true).unwrap();
-    assert!(db.index_enabled(PhotoIndexKind::Text).unwrap());
+    assert!(
+        db.index_enabled(PhotoIndexKind::Text.policy(false))
+            .unwrap()
+    );
     assert!(!db.people(next, 0).unwrap().has_records);
+    assert!(!db.index_counts(PhotoIndexKind::People).unwrap().has_records);
     assert!(db.rename_person(id, version, "lost").is_err());
     for table in ["people_groups", "people_members", "people_bands"] {
         let count: i64 = db
@@ -175,7 +180,7 @@ fn people_candidates_keep_the_nearest_band_match_above_the_exhaustive_limit() {
         }
         cursor = db
             .record_observation(
-                KIND,
+                KIND.policy(false),
                 "crowds",
                 &location,
                 Ok(&PhotoObservation::People(detections)),

@@ -11,8 +11,10 @@ import '../domain/photo_place.dart';
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-Future<bool> photoIndexEnabled({required PhotoIndexKind kind}) =>
-    RustLib.instance.api.crateApiPhotoIndexPhotoIndexEnabled(kind: kind);
+Future<PhotoIndexConfiguration> photoIndexConfiguration({
+  required PhotoIndexKind kind,
+}) =>
+    RustLib.instance.api.crateApiPhotoIndexPhotoIndexConfiguration(kind: kind);
 
 Future<DesktopPhotoIndex> startPhotoIndex({
   required PhotoIndexKind kind,

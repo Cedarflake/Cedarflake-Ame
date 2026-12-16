@@ -14,16 +14,22 @@ import "../organization_record_actions.dart";
 import "organization_cleanup_row.dart";
 import "settings_section.dart";
 
-class OrganizationArchiveSection extends ConsumerStatefulWidget {
-  const OrganizationArchiveSection({super.key});
+class DataSettingsSection extends ConsumerStatefulWidget {
+  const DataSettingsSection({
+    this.openResults,
+    this.children = const [],
+    super.key,
+  });
+
+  final VoidCallback? openResults;
+  final List<Widget> children;
 
   @override
-  ConsumerState<OrganizationArchiveSection> createState() =>
-      _OrganizationArchiveSectionState();
+  ConsumerState<DataSettingsSection> createState() =>
+      _DataSettingsSectionState();
 }
 
-class _OrganizationArchiveSectionState
-    extends ConsumerState<OrganizationArchiveSection> {
+class _DataSettingsSectionState extends ConsumerState<DataSettingsSection> {
   bool _picking = false;
 
   Future<void> _choose({required bool exporting}) async {
@@ -67,8 +73,18 @@ class _OrganizationArchiveSectionState
     final state = ref.watch(libraryArchiveControllerProvider);
     final busy = _picking || state is LibraryArchiveWorking;
     return SettingsSection(
-      title: context.l10n.organizationRecords,
+      title: context.l10n.settingsData,
       children: [
+        if (widget.openResults != null)
+          SettingsRow(
+            key: const Key("manage-analysis-results"),
+            title: context.l10n.manageAnalysisResults,
+            subtitle: Text(context.l10n.indexKeepResults),
+            icon: Symbols.folder_open_rounded,
+            trailing: const Icon(Symbols.chevron_right_rounded),
+            onTap: widget.openResults,
+          ),
+        ...widget.children,
         SettingsRow(
           icon: Symbols.file_upload_rounded,
           title: context.l10n.exportOrganizationRecords,

@@ -10,17 +10,10 @@ import "../../../../app/presentation/ame_choice.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../library/application/library_classification_configuration.dart";
 import "../../../library/domain/library_classification_configuration.dart";
+import "analysis_settings_tool.dart";
 import "settings_section.dart";
 
 typedef _DeviceChoice = ({bool gpuEnabled, String? preferredGpuId});
-
-typedef AnalysisSettingsTool = ({
-  Key key,
-  IconData icon,
-  String title,
-  String subtitle,
-  void Function(BuildContext) open,
-});
 
 class AnalysisSettingsSection extends ConsumerStatefulWidget {
   const AnalysisSettingsSection({this.tools = const [], super.key});
@@ -142,14 +135,7 @@ class _AnalysisSettingsSectionState
           ),
         ),
         for (final tool in widget.tools)
-          SettingsRow(
-            key: tool.key,
-            title: tool.title,
-            icon: tool.icon,
-            subtitle: Text(tool.subtitle),
-            trailing: const Icon(Symbols.chevron_right_rounded),
-            onTap: () => tool.open(context),
-          ),
+          AnalysisSwitchRow(key: ValueKey(tool.id), tool: tool),
       ],
     );
   }

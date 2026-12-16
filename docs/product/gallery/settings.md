@@ -39,23 +39,27 @@ Initial settings are limited to behavior that is understandable and connected en
   打开图片时               自动（默认） / 适应窗口 / 实际大小
   缩略图加载速度           小 / 中 / 大
 
-相册（R4 接通后）
+相册
   加入相册前询问           开 / 关
   默认加入的相册           未设置 / 用户创建的相册
 
-智能相册
-  分析设备                自动选择（默认） / 可用显卡 / CPU
+功能
+  分析设备                 自动选择（默认） / 可用显卡 / CPU
+  自动识别图片文字         开 / 关
+  按人脸自动分组           开 / 关
+  自动读取拍摄地点         开 / 关
+  自动检查画质             开 / 关
 
-整理记录（R4 接通后）
-  导出整理记录             导出
-  恢复整理记录             选择文件
-  清理未关联记录           清理
-
-存储
+数据
+  管理分析结果             查看进度或清除结果
+  清理缩略图               清理
+  整理图库数据             清理
   图库数据位置             当前路径 | 更改
   缩略图位置               当前路径 | 更改
   缩略图最大占用空间       容量选项
-  清理缩略图               清理
+  导出整理记录             导出
+  恢复整理记录             选择文件
+  清理未关联记录           清理
 
 关于
   Ame 版本                 检查更新 / 查看更新 / 重启并更新
@@ -153,22 +157,24 @@ The menu shows the saved choice and the description identifies the device select
 Switching retires the previous analysis process before starting its replacement. The row stays in
 place and the menu is disabled while saving. Category definitions and user decisions are preserved.
 
-Photo quality in Image analysis is optional and runs locally. Start, pause, resume or
-clear the check here or through Filter. The four issue categories are possible blur,
-underexposure, overexposure and low resolution. Results can be combined with existing
-filters. A similar group can display a suggestion and reason while leaving preference
-and cleanup actions under user control.
+Features shows the analysis device and one switch directly on each feature row. Turning
+one off stops new work and keeps results across restarts. Data groups analysis results,
+thumbnail cleanup, catalog space reclamation, storage locations, the thumbnail budget,
+export and restore of organization records, and cleanup of unlinked records.
+Manage analysis results opens a page inside the settings pane. Show
+progress, stored results and retry or clear actions by feature. Back and Escape return to the same position in Settings. Only clearing needs
+confirmation. It turns off the selected feature and retires its temporary filters. Saved
+rules keep their conditions. Albums, search and filters provide initial setup and browsing.
+Folder import and update tasks keep their separate pause action.
 
-Text recognition in Image analysis is off until the user chooses to download and enable it.
-Its dialog shows local progress and skipped files. Pausing keeps recognized results available.
-Clearing removes the local text index after confirmation. Source pictures and album membership
-stay independent of this setting.
+MSI and Microsoft Store installations start text recognition and People automatically with
+the included models. The portable ZIP starts with both off and offers model downloads on
+request. Honor saved choices in all editions. Show download details only when applicable.
 
-Place indexing is off by default in Image analysis. Enabling it reads embedded coordinates locally.
-Pause keeps existing results available. Clear removes the location results after confirmation.
-Saved location conditions retain the selected area.
-
-People is off by default. Albums and Settings share the local grouping controls. Explain the
-model download and local use of face data before enabling it. Pausing retains groups and names.
-Confirm before clearing face data. Clearing disables grouping, removes face features, groups and
-names, and retires any open person scope without changing source photos or other albums.
+- Text recognition reports progress and skipped files. Clearing removes the local text index.
+- People groups faces on the device. Clearing removes face features, groups and names, and
+  closes any open person scope without changing source photos or other albums.
+- Location indexing starts off and reads embedded coordinates locally.
+- Photo quality checks start off. Possible blur, underexposure, overexposure and low resolution
+  can be combined with other filters. A similar group can display a suggestion with a reason.
+  The user chooses which photos to keep.

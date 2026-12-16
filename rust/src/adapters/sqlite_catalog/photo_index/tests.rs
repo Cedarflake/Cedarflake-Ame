@@ -25,21 +25,21 @@ fn label() -> PhotoObservation {
 #[test]
 fn photo_index_snapshot_and_text_search_are_generation_and_scope_bound() {
     let (_dir, mut db) = super::super::organization::tests::fixture();
-    assert!(!db.index_enabled(TEXT).unwrap());
+    assert!(!db.index_enabled(TEXT.policy(false)).unwrap());
     let a = db.index_candidate(TEXT, "a").unwrap().unwrap().location;
     let c = db.index_candidate(TEXT, "c").unwrap().unwrap().location;
     assert_eq!(
-        db.record_observation(TEXT, "test", &a, Ok(&label()))
+        db.record_observation(TEXT.policy(false), "test", &a, Ok(&label()))
             .unwrap(),
         None
     );
     db.set_index_enabled(TEXT, true, false).unwrap();
     let cursor = db
-        .record_observation(TEXT, "test", &a, Ok(&label()))
+        .record_observation(TEXT.policy(false), "test", &a, Ok(&label()))
         .unwrap()
         .unwrap();
     assert!(db.index_candidate(TEXT, "a").unwrap().is_none());
-    db.record_observation(TEXT, "next", &c, Ok(&label()))
+    db.record_observation(TEXT.policy(false), "next", &c, Ok(&label()))
         .unwrap()
         .unwrap();
     let mut query = GalleryQuery::default();
@@ -67,7 +67,7 @@ fn photo_index_snapshot_and_text_search_are_generation_and_scope_bound() {
     assert!(ids(&mut db, &query).is_empty());
     assert!(db.photo_text("a", a.source_generation).unwrap().is_none());
     assert_eq!(
-        db.record_observation(TEXT, "stale", &a, Ok(&label()))
+        db.record_observation(TEXT.policy(false), "stale", &a, Ok(&label()))
             .unwrap(),
         None
     );
@@ -88,13 +88,13 @@ fn photo_index_queue_prioritizes_screenshots_retries_skips_and_erases_terms() {
     assert_eq!(priority.len(), 1);
     assert_eq!(priority[0].location_id, "a");
     let a = db.index_candidate(TEXT, "a").unwrap().unwrap().location;
-    db.record_observation(TEXT, "run", &a, Err("blocked"))
+    db.record_observation(TEXT.policy(false), "run", &a, Err("blocked"))
         .unwrap()
         .unwrap();
     assert_eq!(db.index_counts(TEXT).unwrap().skipped, 1);
     db.retry_skipped(TEXT).unwrap();
     assert_eq!(db.index_page(TEXT, true, 0).unwrap().len(), 1);
-    db.record_observation(TEXT, "next", &a, Ok(&label()))
+    db.record_observation(TEXT.policy(false), "next", &a, Ok(&label()))
         .unwrap()
         .unwrap();
     db.set_index_enabled(TEXT, false, false).unwrap();
@@ -130,11 +130,11 @@ fn quality_filter_freezes_publication_and_keeps_recognized_text_when_cleared() {
         mean: 125,
     });
     let cursor = db
-        .record_observation(kind, "analysis", &a, Ok(&value))
+        .record_observation(kind.policy(false), "analysis", &a, Ok(&value))
         .unwrap()
         .unwrap();
     let current = db
-        .record_observation(kind, "analysis", &b, Ok(&value))
+        .record_observation(kind.policy(false), "analysis", &b, Ok(&value))
         .unwrap()
         .unwrap();
     let mut query = GalleryQuery::default();
@@ -150,7 +150,7 @@ fn quality_filter_freezes_publication_and_keeps_recognized_text_when_cleared() {
     assert_eq!(ids(&mut db, &query).len(), 2);
     query.metadata_filter.image_text = "ame".into();
     query.metadata_filter.image_text_cursor = db
-        .record_observation(TEXT, "text", &b, Ok(&label()))
+        .record_observation(TEXT.policy(false), "text", &b, Ok(&label()))
         .unwrap();
     assert_eq!(ids(&mut db, &query), ["b"]);
     db.set_index_enabled(kind, false, true).unwrap();
@@ -165,7 +165,7 @@ fn photo_index_places_reject_stale_fixes_and_do_not_include_untagged_files() {
 
     let (_dir, mut db) = super::super::organization::tests::fixture();
     let kind = PhotoIndexKind::Places;
-    assert!(!db.index_enabled(kind).unwrap());
+    assert!(!db.index_enabled(kind.policy(false)).unwrap());
     db.set_index_enabled(kind, true, false).unwrap();
     let a = db.index_candidate(kind, "a").unwrap().unwrap().location;
     let b = db.index_candidate(kind, "b").unwrap().unwrap().location;
@@ -178,15 +178,20 @@ fn photo_index_places_reject_stale_fixes_and_do_not_include_untagged_files() {
         },
     };
     let location = PhotoObservation::Location(Some(fix));
-    db.record_observation(kind, "first", &b, Ok(&PhotoObservation::Location(None)))
-        .unwrap()
-        .unwrap();
+    db.record_observation(
+        kind.policy(false),
+        "first",
+        &b,
+        Ok(&PhotoObservation::Location(None)),
+    )
+    .unwrap()
+    .unwrap();
     let cursor = db
-        .record_observation(kind, "first", &a, Ok(&location))
+        .record_observation(kind.policy(false), "first", &a, Ok(&location))
         .unwrap()
         .unwrap();
     let next = db
-        .record_observation(kind, "second", &c, Ok(&location))
+        .record_observation(kind.policy(false), "second", &c, Ok(&location))
         .unwrap()
         .unwrap();
     assert_eq!(db.place_counts(cursor, 0).unwrap(), [(fix.area_id, 1)]);
@@ -226,4 +231,44 @@ fn photo_index_places_reject_stale_fixes_and_do_not_include_untagged_files() {
         db.photo_coordinates("c", c.source_generation).unwrap(),
         None
     );
+}
+
+#[test]
+fn photo_index_defaults_are_local_to_the_edition_and_never_overwrite_an_explicit_pause() {
+    use PhotoIndexKind::{People, Places, Quality};
+    let (_dir, mut db) = super::super::organization::tests::fixture();
+    for kind in [Places, Quality] {
+        assert!(!db.index_enabled(kind.policy(true)).unwrap());
+    }
+    for kind in [TEXT, People] {
+        let installed = kind.policy(true);
+        let portable = kind.policy(false);
+        assert!(db.index_enabled(installed).unwrap());
+        assert!(!db.index_enabled(portable).unwrap());
+        let a = db.index_candidate(kind, "a").unwrap().unwrap().location;
+        let b = db.index_candidate(kind, "b").unwrap().unwrap().location;
+        let value = if kind == TEXT {
+            label()
+        } else {
+            PhotoObservation::People(vec![])
+        };
+        assert!(
+            db.record_observation(installed, "default", &a, Ok(&value))
+                .unwrap()
+                .is_some()
+        );
+        assert!(!db.index_enabled(portable).unwrap());
+        db.set_index_enabled(kind, false, false).unwrap();
+        assert!(!db.index_enabled(installed).unwrap());
+        assert!(
+            db.record_observation(installed, "late", &b, Ok(&value))
+                .unwrap()
+                .is_none()
+        );
+        db.set_index_enabled(kind, true, false).unwrap();
+        assert!(db.index_enabled(portable).unwrap());
+        db.set_index_enabled(kind, false, true).unwrap();
+        assert!(!db.index_enabled(installed).unwrap());
+        assert_eq!(db.index_counts(kind).unwrap().completed, 0);
+    }
 }

@@ -169,7 +169,9 @@ class _Service implements LibraryPhotoIndexService {
   late _Job job;
   Future<LibraryPhotoText?> next = Future.value(null);
   @override
-  Future<bool> enabled(LibraryPhotoIndex kind) async => installed;
+  Future<LibraryIndexConfiguration> configuration(
+    LibraryPhotoIndex kind,
+  ) async => (enabled: installed, bundled: false);
   @override
   Future<void> disable(LibraryPhotoIndex kind, {required bool clear}) async {
     if (starts.isNotEmpty) expect(job.retired.isCompleted, isTrue);

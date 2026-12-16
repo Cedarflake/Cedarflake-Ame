@@ -30,11 +30,7 @@ class LibraryPeopleNavigation extends ConsumerWidget {
       icon: Symbols.people_rounded,
       onTap: enabled && people != null
           ? () async {
-              final choice = await showLibraryPeople(
-                context,
-                people,
-                browse: true,
-              );
+              final choice = await showLibraryPeople(context, people);
               if (!context.mounted || choice == null) return;
               onSelect(choice);
             }

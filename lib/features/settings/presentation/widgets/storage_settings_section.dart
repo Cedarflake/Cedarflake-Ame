@@ -14,6 +14,7 @@ import "../../../storage/application/storage_settings.dart";
 import "../../../storage/domain/storage_models.dart";
 import "../../../storage/application/catalog_reclamation_controller.dart";
 import "settings_section.dart";
+import "data_settings_section.dart";
 import "storage_preview_cleanup_confirmation.dart";
 import "storage_settings_error.dart";
 
@@ -23,10 +24,12 @@ class StorageSettingsSection extends ConsumerStatefulWidget {
   const StorageSettingsSection({
     required this.hasLibraryRoots,
     this.libraryRootIds = const <String>{},
+    this.openResults,
     super.key,
   });
 
   final bool hasLibraryRoots;
+  final VoidCallback? openResults;
   final Set<String> libraryRootIds;
 
   @override
@@ -345,8 +348,8 @@ class _StorageSettingsSectionState
   Widget build(BuildContext context) {
     final status = _status;
     if (status == null) {
-      return SettingsSection(
-        title: context.l10n.storage,
+      return DataSettingsSection(
+        openResults: widget.openResults,
         children: [
           if (_settingsError == null)
             SettingsRow(
@@ -377,9 +380,97 @@ class _StorageSettingsSectionState
     final catalogReclamation =
         _reclamation.reclamation ?? status.catalogReclamation;
 
-    return SettingsSection(
-      title: context.l10n.storage,
+    return DataSettingsSection(
+      openResults: widget.openResults,
       children: [
+        SettingsRow(
+          key: const Key("preview-cleanup-setting"),
+          icon: Symbols.cleaning_services_rounded,
+          title: _cleanupTitle(
+            context.l10n,
+            _cleanupUpdate,
+            isRetiredRoot: _cleanupTargetPreviewRoot != null,
+          ),
+          subtitle: _cleanupSubtitle(
+            context.l10n,
+            _cleanupUpdate,
+            targetDisplayPath: _cleanupTargetDisplayPath,
+          ),
+          trailing: _cleanupUpdate?.isActive ?? false
+              ? FilledButton.tonal(
+                  onPressed: _isCancellingCleanup
+                      ? null
+                      : _cancelPreviewCleanup,
+                  child: Text(
+                    _isCancellingCleanup
+                        ? context.l10n.cancellingSource
+                        : context.l10n.cancel,
+                  ),
+                )
+              : FilledButton.tonal(
+                  onPressed: _isSaving ? null : () => _confirmPreviewCleanup(),
+                  child: Text(context.l10n.cleanUp),
+                ),
+        ),
+        SettingsRow(
+          key: const Key("catalog-reclamation-setting"),
+          icon: Symbols.database_rounded,
+          title: _catalogReclamationTitle(context.l10n, catalogReclamation),
+          subtitle: _catalogReclamationSubtitle(
+            context.l10n,
+            catalogReclamation,
+          ),
+          trailing: catalogReclamation.isActive
+              ? FilledButton.tonal(
+                  onPressed: _reclamation.isActionPending
+                      ? null
+                      : _reclamationController.cancel,
+                  child: Text(
+                    _reclamation.isActionPending
+                        ? context.l10n.cancellingSource
+                        : context.l10n.cancel,
+                  ),
+                )
+              : catalogReclamation.canRetry
+              ? FilledButton.tonal(
+                  onPressed: _reclamation.isActionPending
+                      ? null
+                      : _reclamationController.start,
+                  child: Text(
+                    _reclamation.isActionPending
+                        ? context.l10n.starting
+                        : catalogReclamation.phase ==
+                              CatalogReclamationPhase.idle
+                        ? context.l10n.cleanUp
+                        : context.l10n.retry,
+                  ),
+                )
+              : Text(context.l10n.cleanupNotNeeded),
+        ),
+        if (_reclamation.errorMessage != null)
+          SettingsRow(
+            key: const Key("catalog-reclamation-error"),
+            icon: Symbols.error_rounded,
+            title: context.l10n.catalogMaintenanceStatusError,
+            subtitle: Text(
+              _reclamation.errorMessage!.resolve(context.l10n),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+            trailing: FilledButton.tonal(
+              onPressed: _reclamationController.retry,
+              child: Text(context.l10n.retry),
+            ),
+          ),
+        if (_previewCleanupErrorMessage != null)
+          SettingsRow(
+            key: const Key("preview-cleanup-error"),
+            icon: Symbols.error_rounded,
+            title: context.l10n.thumbnailCleanupStatusError,
+            subtitle: Text(
+              _previewCleanupErrorMessage!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
         if (status.requiresRestart)
           SettingsRow(
             key: Key("storage-settings-restart-notice"),
@@ -420,41 +511,6 @@ class _StorageSettingsSectionState
                   onPressed: _isSaving ? null : _chooseCatalogDirectory,
                   child: Text(context.l10n.change),
                 ),
-        ),
-        SettingsRow(
-          key: const Key("catalog-reclamation-setting"),
-          icon: Symbols.database_rounded,
-          title: _catalogReclamationTitle(context.l10n, catalogReclamation),
-          subtitle: _catalogReclamationSubtitle(
-            context.l10n,
-            catalogReclamation,
-          ),
-          trailing: catalogReclamation.isActive
-              ? FilledButton.tonal(
-                  onPressed: _reclamation.isActionPending
-                      ? null
-                      : _reclamationController.cancel,
-                  child: Text(
-                    _reclamation.isActionPending
-                        ? context.l10n.cancellingSource
-                        : context.l10n.cancel,
-                  ),
-                )
-              : catalogReclamation.canRetry
-              ? FilledButton.tonal(
-                  onPressed: _reclamation.isActionPending
-                      ? null
-                      : _reclamationController.start,
-                  child: Text(
-                    _reclamation.isActionPending
-                        ? context.l10n.starting
-                        : catalogReclamation.phase ==
-                              CatalogReclamationPhase.idle
-                        ? context.l10n.cleanUp
-                        : context.l10n.retry,
-                  ),
-                )
-              : Text(context.l10n.cleanupNotNeeded),
         ),
         SettingsRow(
           key: const Key("preview-location-setting"),
@@ -527,65 +583,12 @@ class _StorageSettingsSectionState
             ],
           ),
         ),
-        SettingsRow(
-          key: const Key("preview-cleanup-setting"),
-          icon: Symbols.cleaning_services_rounded,
-          title: _cleanupTitle(
-            context.l10n,
-            _cleanupUpdate,
-            isRetiredRoot: _cleanupTargetPreviewRoot != null,
-          ),
-          subtitle: _cleanupSubtitle(
-            context.l10n,
-            _cleanupUpdate,
-            targetDisplayPath: _cleanupTargetDisplayPath,
-          ),
-          trailing: _cleanupUpdate?.isActive ?? false
-              ? FilledButton.tonal(
-                  onPressed: _isCancellingCleanup
-                      ? null
-                      : _cancelPreviewCleanup,
-                  child: Text(
-                    _isCancellingCleanup
-                        ? context.l10n.cancellingSource
-                        : context.l10n.cancel,
-                  ),
-                )
-              : FilledButton.tonal(
-                  onPressed: _isSaving ? null : () => _confirmPreviewCleanup(),
-                  child: Text(context.l10n.cleanUp),
-                ),
-        ),
         if (_settingsError case final error?)
           SettingsRow(
             key: const Key("storage-settings-error"),
             icon: Symbols.error_rounded,
             title: context.l10n.storageSaveFailed,
             subtitle: StorageSettingsError(error: error),
-          ),
-        if (_reclamation.errorMessage != null)
-          SettingsRow(
-            key: const Key("catalog-reclamation-error"),
-            icon: Symbols.error_rounded,
-            title: context.l10n.catalogMaintenanceStatusError,
-            subtitle: Text(
-              _reclamation.errorMessage!.resolve(context.l10n),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-            trailing: FilledButton.tonal(
-              onPressed: _reclamationController.retry,
-              child: Text(context.l10n.retry),
-            ),
-          ),
-        if (_previewCleanupErrorMessage != null)
-          SettingsRow(
-            key: const Key("preview-cleanup-error"),
-            icon: Symbols.error_rounded,
-            title: context.l10n.thumbnailCleanupStatusError,
-            subtitle: Text(
-              _previewCleanupErrorMessage!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
           ),
         if (_isSaving)
           SettingsRow(

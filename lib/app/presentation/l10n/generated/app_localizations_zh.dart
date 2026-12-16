@@ -118,14 +118,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filePatternLimit => '模板数量已达上限，请先删除一个模板或替换已有模板。';
 
   @override
+  String get automaticText => '自动识别图片文字';
+
+  @override
+  String get automaticPeople => '按人脸自动分组';
+
+  @override
+  String get automaticQuality => '自动检查画质';
+
+  @override
+  String get automaticPlaces => '自动读取拍摄地点';
+
+  @override
+  String get indexKeepResults => '查看和清除各项功能保存的结果';
+
+  @override
   String get peopleTitle => '人物相册';
+
+  @override
+  String get peopleLocalIntro => 'Ame 会在本机按人脸为照片分组。你可以为人物添加名字。照片和人脸特征只保存在本机。';
 
   @override
   String get peopleIntro =>
       '首次启用需下载约 10 MB 的模型。Ame 会在本机按人脸为照片分组，不会上传照片和人脸特征。你可以为人物添加名字。';
 
   @override
-  String get peopleSettings => '在本机按人脸分组，管理名字和人脸数据';
+  String get peopleSettings => '将同一个人的照片整理到人物相册，照片和人脸特征只保存在本机';
 
   @override
   String get peoplePreparing => '正在准备人物相册';
@@ -199,7 +217,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get placePreparing => '正在准备读取拍摄地点';
 
   @override
-  String get placeStopping => '正在暂停读取拍摄地点';
+  String get placeStopping => '正在停止读取拍摄地点';
 
   @override
   String get placeClear => '清除地点记录';
@@ -259,7 +277,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get qualityCheck => '正在准备画质检查';
 
   @override
-  String get qualityPause => '正在暂停检查';
+  String get qualityPause => '正在停止检查';
 
   @override
   String qualityProgress(int count, int total) {
@@ -276,7 +294,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get qualityRemoval => '清除画质检查结果？';
 
   @override
-  String get qualityRemovalBody => '检查会暂停。下次检查前，画质筛选和相似组推荐将不可用。';
+  String get qualityRemovalBody => '将关闭画质检查。重新检查后才能按画质筛选图片或查看相似图片推荐。';
 
   @override
   String get qualityPickDetail => '推荐 · 细节更清晰';
@@ -329,7 +347,54 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ruleNoSearch => '此相册需要先启用画面内容搜索。';
 
   @override
-  String get analysisSettings => '图片分析';
+  String get manageAnalysisResults => '管理分析结果';
+
+  @override
+  String get analysisResults => '分析结果';
+
+  @override
+  String get analysisReading => '正在读取分析结果';
+
+  @override
+  String get analysisStopping => '正在停止分析';
+
+  @override
+  String get analysisPreparing => '正在准备分析';
+
+  @override
+  String get analysisClearing => '正在清除结果';
+
+  @override
+  String get analysisTaskFailed => '分析中断，请查看分析结果';
+
+  @override
+  String get analysisEmpty => '暂无结果';
+
+  @override
+  String get analysisStored => '有已保存的记录';
+
+  @override
+  String analysisChecked(int count) {
+    return '已检查 $count 张图片';
+  }
+
+  @override
+  String get analysisClear => '清除';
+
+  @override
+  String get textDownloadHint => '在本机识别图片文字，缺少模型时需下载约 21.5 MB';
+
+  @override
+  String get peopleDownloadHint => '在本机进行人脸分组，缺少模型时需下载约 10 MB';
+
+  @override
+  String get analysisResultFailed => '分析中断';
+
+  @override
+  String get settingsData => '数据';
+
+  @override
+  String get analysisSettings => '功能';
 
   @override
   String get photoTextSettingsHelp => '在本机识别、搜索和复制图片中的文字';
@@ -339,6 +404,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get photoTextAction => '提取文字';
+
+  @override
+  String get photoTextLocalHelp => '在此电脑上识别中文、英文和日文，优先处理截图。';
+
+  @override
+  String get photoTextStart => '启用文字识别';
 
   @override
   String get photoTextHelp => '下载约 21.5 MB 的模型，在此电脑上识别中文、英文和日文。截图会优先处理。';
@@ -379,19 +450,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get photoTextWaiting => '等待电脑空闲后继续';
 
   @override
-  String get photoTextFailure => '文字识别中断了。请检查本地存储和网络连接后重试。';
+  String get photoTextFailure => '文字识别已中断，请重试。';
 
   @override
-  String get photoTextStopping => '正在暂停识别';
+  String get photoTextStopping => '正在停止识别';
 
   @override
   String get photoTextClear => '清除识别结果';
 
   @override
-  String get photoTextRemoval => '清除图片文字并暂停识别？';
+  String get photoTextRemoval => '清除文字识别结果？';
 
   @override
-  String get photoTextRemovalBody => '重新识别后才能再次按图片文字搜索。原图会保留。';
+  String get photoTextRemovalBody => '将关闭自动识别。重新识别后才能再次搜索图片中的文字。';
 
   @override
   String get photoTextNone => '这张图片中没有识别到文字。';
@@ -419,9 +490,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get photoTextFind => '搜索';
-
-  @override
-  String get photoTextResume => '继续识别';
 
   @override
   String get photoTextManage => '管理文字识别';
@@ -1949,7 +2017,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noOrganizationNeeded => '无需整理';
 
   @override
-  String get photoAnalysisPaused => '图片分析已暂停';
+  String get photoAnalysisPaused => '图片分析中断';
 
   @override
   String get searchUnavailable => '搜索暂时不可用';
@@ -3695,9 +3763,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filePickerFailed => '无法打开文件选择窗口';
 
   @override
-  String get organizationRecords => '整理记录';
-
-  @override
   String get exportOrganizationRecords => '导出整理记录';
 
   @override
@@ -3854,9 +3919,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cleanupAlreadyFinished => '清理任务已经结束，无法再取消';
-
-  @override
-  String get storage => '存储';
 
   @override
   String get loadingStorageSettings => '正在读取存储设置';

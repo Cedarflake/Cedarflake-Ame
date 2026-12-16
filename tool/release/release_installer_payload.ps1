@@ -40,7 +40,15 @@ function Assert-AmeInstallerPayloadNames {
         "rust_lib_cedarflake_ame.dll", "flutter_windows.dll", "data/app.so", "data/icudtl.dat"
     ) + @(Get-AmeClassificationRuntimePayloadNames -Architecture $Architecture) +
         @(Get-AmeMsvcRuntimePayloadPaths -Architecture $Architecture)
-    if ($RequireModels) { $requiredFiles += @(Get-AmeClassificationModelsPayloadNames $ModelManifest) }
+    if ($RequireModels) {
+        $modelNames = @(Get-AmeClassificationModelsPayloadNames $ModelManifest)
+        foreach ($name in $names) {
+            if ($name -like 'data/classification-models/*' -and $name -cnotin $modelNames) {
+                throw "Unexpected installer model file: $name"
+            }
+        }
+        $requiredFiles += $modelNames
+    }
     foreach ($required in $requiredFiles) {
         if (-not $names.Contains($required)) { throw "Installer payload is missing $required" }
     }
@@ -85,6 +93,7 @@ function New-AmeInstallerApplicationSource {
     $directories = @{ "" = $directory }
     $directoryNames = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     [void]$directoryNames.Add("")
+    $modelNames = @(Get-AmeClassificationModelsPayloadNames $ModelManifest)
     $applicationFiles = @($Files | Where-Object { $_.relativePath -cne "cedarflake_ame_journal_broker.exe" } | Sort-Object relativePath)
     foreach ($file in $applicationFiles) {
         $parts = ([string]$file.relativePath).Split('/')
@@ -121,8 +130,8 @@ function New-AmeInstallerApplicationSource {
         $fileId = $id
         if ($relative -ceq "cedarflake_ame.exe") { $fileId = "AmeApplicationExecutable" }
         $sourcePath = Join-Path $BundlePath $relative
-        if ($ModelDirectory -and $relative -cin @(Get-AmeClassificationModelsPayloadNames $ModelManifest)) {
-            $sourcePath = Join-Path $ModelDirectory ([IO.Path]::GetFileName($relative))
+        if ($ModelDirectory -and $relative -cin $modelNames) {
+            $sourcePath = Get-AmeModelSourcePath $ModelDirectory $relative
         }
         $entry = Add-AmeInstallerXmlElement $component "File" @{
             Id = $fileId; Source = $sourcePath; KeyPath = "yes"

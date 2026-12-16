@@ -1,6 +1,6 @@
 use super::{Signals, production};
 use crate::domain::ScanError;
-use crate::domain::photo_index::{PhotoIndexKind, PhotoIndexStage, PhotoObservation};
+use crate::domain::photo_index::{IndexPolicy, PhotoIndexKind, PhotoIndexStage, PhotoObservation};
 use crate::ports::photo_index::{PhotoAnalyzer, PhotoIndexStore};
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -12,7 +12,8 @@ pub(super) fn run(
     signals: &Signals,
 ) -> Result<PhotoIndexStage, ScanError> {
     let mut db = super::store()?;
-    if !enable && !db.index_enabled(kind)? {
+    let policy = production::policy(kind)?;
+    if !enable && !db.index_enabled(policy)? {
         return Ok(PhotoIndexStage::Cancelled);
     }
     if retry {
@@ -21,7 +22,7 @@ pub(super) fn run(
     let counts = db.index_counts(kind)?;
     let pending = counts.completed + counts.skipped < counts.total;
     signals.update(|value| *value = counts);
-    let mut analyzer = production::analyzer(kind)?;
+    let mut analyzer = production::analyzer(policy)?;
     if pending || enable {
         analyzer.ensure_ready(enable, &signals.cancel, &mut |done, total| {
             signals.update(|p| {
@@ -82,12 +83,12 @@ pub(super) fn run(
                     if let Some(requested) = requested
                         && requested != row.location_id
                     {
-                        process(&mut db, &mut analyzer, kind, &run, &requested, signals)?;
+                        process(&mut db, &mut analyzer, policy, &run, &requested, signals)?;
                     }
                     process(
                         &mut db,
                         &mut analyzer,
-                        kind,
+                        policy,
                         &run,
                         &row.location_id,
                         signals,
@@ -110,11 +111,12 @@ pub(super) fn run(
 fn process(
     db: &mut impl PhotoIndexStore,
     engine: &mut impl PhotoAnalyzer,
-    kind: PhotoIndexKind,
+    policy: IndexPolicy,
     run: &str,
     id: &str,
     signals: &Signals,
 ) -> Result<(), ScanError> {
+    let kind = policy.kind;
     let Some(candidate) = db.index_candidate(kind, id)? else {
         return Ok(());
     };
@@ -143,7 +145,7 @@ fn process(
         Ok(_) => result.as_ref().map_err(|error| error.code.as_str()),
         Err(error) => Err(error.code.as_str()),
     };
-    if let Some(id) = db.record_observation(kind, run, &candidate.location, observation)? {
+    if let Some(id) = db.record_observation(policy, run, &candidate.location, observation)? {
         signals.update(|p| {
             p.cursor = p.cursor.max(id);
             if observation.is_ok() {

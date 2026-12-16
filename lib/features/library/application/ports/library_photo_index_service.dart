@@ -2,7 +2,7 @@ import "../../domain/library_photo_index.dart";
 
 abstract interface class LibraryPhotoIndexService {
   Future<LibraryIndexProgress> counts(LibraryPhotoIndex kind);
-  Future<bool> enabled(LibraryPhotoIndex kind);
+  Future<LibraryIndexConfiguration> configuration(LibraryPhotoIndex kind);
   Future<LibraryIndexJob> start(
     LibraryPhotoIndex kind, {
     required bool enable,

@@ -21,8 +21,11 @@ identifies the upstream rights holders and Apache-2.0 terms. See the
 [recognizer](https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_rec).
 
 The [versioned source](../../rust/src/adapters/classification_runtime/vision/source.rs) pins the
-two V3.10.0 conversion files on ModelScope by name, length and SHA-256. Only an explicit
-installation request can fetch them (21,450,882 bytes total). Download staging, range validation,
+two V3.10.0 conversion files on ModelScope by name, length and SHA-256 (21,450,882 bytes total).
+MSI and MSIX include them beside the other verified model packages. Read the installed files
+in place and fail verification on a missing or damaged package without attempting a download.
+In the portable ZIP, only an explicit installation request can fetch them.
+Download staging, range validation,
 directory guards, license placement and runtime verification reuse the
 [managed installation policy](0034-versioned-classification-contracts.md#managed-model-installation).
 Redirects must remain on HTTPS on the admitted host or its subdomains. An interrupted install
@@ -38,10 +41,15 @@ and runtime handles, validates the pipeline before the first request and bounds 
 It detects up to 128 regions, decodes text with CTC and returns normalized line rectangles with
 confidence values. Text on tilted or extremely dense pages can be missed or misread.
 
-Schema 88 adds an opt-in setting, immutable observations and a local FTS5 index. Commit a result
+Schema 88 stores explicit preferences, immutable observations and a local FTS5 index.
+An absent preference enables text recognition and People in installed editions only. The
+portable edition starts with both off. Never persist an edition default as a user choice.
+Check the same preference and default at startup, job admission and publication. An explicit
+choice to turn a feature off or clear its results always takes precedence. Places and quality checks remain independent.
+Commit a result
 only against a matching active scan, asset, location and source generation. Revalidate successful
 reads under a short source guard after inference. Skipped sources are retryable. A new pipeline
-uses a different identity. Old results cannot satisfy a new query. Pausing retains progress.
+uses a different identity. Old results cannot satisfy a new query. Turning indexing off retains progress.
 Clearing joins any active writer and deletes results and search postings for that kind together.
 
 The [shared filter](0033-structured-gallery-filters.md) includes the normalized literal and the

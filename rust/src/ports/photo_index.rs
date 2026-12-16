@@ -1,6 +1,6 @@
 use crate::domain::exact_duplicates::FingerprintCandidate;
 use crate::domain::photo_index::{
-    IndexKey, PhotoIndexKind, PhotoIndexProgress, PhotoObservation, PhotoText,
+    IndexKey, IndexPolicy, PhotoIndexKind, PhotoIndexProgress, PhotoObservation, PhotoText,
 };
 use crate::domain::{AssetLocationView, ScanError};
 use std::sync::atomic::AtomicBool;
@@ -14,7 +14,7 @@ pub(crate) trait PeopleStore {
 }
 
 pub(crate) trait PhotoIndexStore: PeopleStore {
-    fn index_enabled(&self, kind: PhotoIndexKind) -> Result<bool, ScanError>;
+    fn index_enabled(&self, policy: IndexPolicy) -> Result<bool, ScanError>;
     fn set_index_enabled(
         &mut self,
         kind: PhotoIndexKind,
@@ -35,7 +35,7 @@ pub(crate) trait PhotoIndexStore: PeopleStore {
     ) -> Result<Option<FingerprintCandidate>, ScanError>;
     fn record_observation(
         &mut self,
-        kind: PhotoIndexKind,
+        policy: IndexPolicy,
         run: &str,
         location: &AssetLocationView,
         observation: Result<&PhotoObservation, &str>,

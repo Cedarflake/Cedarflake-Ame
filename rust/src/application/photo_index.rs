@@ -1,4 +1,6 @@
-use crate::domain::photo_index::{PhotoIndexKind, PhotoIndexProgress, PhotoIndexStage, PhotoText};
+use crate::domain::photo_index::{
+    PhotoIndexConfiguration, PhotoIndexKind, PhotoIndexProgress, PhotoIndexStage, PhotoText,
+};
 use crate::domain::{LibraryChangeLane, ScanError};
 use crate::ports::photo_index::PhotoIndexStore;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -16,8 +18,12 @@ fn store() -> Result<impl PhotoIndexStore, ScanError> {
     super::catalog_session::open_catalog(&storage.catalog_path, LibraryChangeLane::Recovery)
 }
 
-pub(crate) fn enabled(kind: PhotoIndexKind) -> Result<bool, ScanError> {
-    store()?.index_enabled(kind)
+pub(crate) fn configuration(kind: PhotoIndexKind) -> Result<PhotoIndexConfiguration, ScanError> {
+    let policy = production::policy(kind)?;
+    Ok(PhotoIndexConfiguration {
+        enabled: store()?.index_enabled(policy)?,
+        bundled: policy.bundled,
+    })
 }
 pub(crate) fn counts(kind: PhotoIndexKind) -> Result<PhotoIndexProgress, ScanError> {
     store()?.index_counts(kind)

@@ -3,7 +3,7 @@ mod people;
 use super::{SqliteCatalog, database_error, sqlite_integer};
 use crate::domain::exact_duplicates::FingerprintCandidate;
 use crate::domain::photo_index::{
-    IndexKey, PhotoIndexKind, PhotoIndexProgress, PhotoObservation, PhotoText,
+    IndexKey, IndexPolicy, PhotoIndexKind, PhotoIndexProgress, PhotoObservation, PhotoText,
 };
 use crate::domain::{AssetLocationView, ScanError};
 use crate::ports::photo_index::PhotoIndexStore;
@@ -23,11 +23,11 @@ fn invalid() -> ScanError {
 }
 
 impl PhotoIndexStore for SqliteCatalog {
-    fn index_enabled(&self, kind: PhotoIndexKind) -> Result<bool, ScanError> {
+    fn index_enabled(&self, policy: IndexPolicy) -> Result<bool, ScanError> {
         self.connection
             .query_row(
-                "SELECT EXISTS(SELECT 1 FROM photo_index_settings WHERE kind=?1 AND enabled=1)",
-                [kind.key()],
+                "SELECT COALESCE((SELECT enabled FROM photo_index_settings WHERE kind=?1),?2)",
+                params![policy.kind.key(), policy.bundled],
                 |row| row.get(0),
             )
             .map_err(database_error)
@@ -66,11 +66,29 @@ impl PhotoIndexStore for SqliteCatalog {
     }
 
     fn index_counts(&self, kind: PhotoIndexKind) -> Result<PhotoIndexProgress, ScanError> {
-        self.connection.query_row(&format!(
-            "SELECT COUNT(*),COUNT(p.id)-COUNT(p.issue),COUNT(p.issue),COALESCE(MAX(p.id),0) {ACTIVE}"
-        ),params![kind.key(),kind.pipeline()], |row|Ok(PhotoIndexProgress{
-            total:row.get::<_,i64>(0)? as u64,completed:row.get::<_,i64>(1)? as u64,skipped:row.get::<_,i64>(2)? as u64,cursor:row.get::<_,i64>(3)? as u64,..Default::default()
-        })).map_err(database_error)
+        // Names can outlive all currently visible locations. Keep erasure available for them.
+        self.connection
+            .query_row(
+                &format!(
+                    "SELECT COUNT(*), COUNT(p.id)-COUNT(p.issue), COUNT(p.issue),
+                            COALESCE(MAX(p.id),0),
+                            EXISTS(SELECT 1 FROM photo_observations WHERE kind=?1)
+                            OR (?1='people' AND EXISTS(SELECT 1 FROM people_groups))
+                     {ACTIVE}"
+                ),
+                params![kind.key(), kind.pipeline()],
+                |row| {
+                    Ok(PhotoIndexProgress {
+                        total: row.get::<_, i64>(0)? as u64,
+                        completed: row.get::<_, i64>(1)? as u64,
+                        skipped: row.get::<_, i64>(2)? as u64,
+                        cursor: row.get::<_, i64>(3)? as u64,
+                        has_records: row.get(4)?,
+                        ..Default::default()
+                    })
+                },
+            )
+            .map_err(database_error)
     }
 
     fn index_page(
@@ -134,11 +152,12 @@ impl PhotoIndexStore for SqliteCatalog {
 
     fn record_observation(
         &mut self,
-        kind: PhotoIndexKind,
+        policy: IndexPolicy,
         run: &str,
         location: &AssetLocationView,
         observation: Result<&PhotoObservation, &str>,
     ) -> Result<Option<u64>, ScanError> {
+        let kind = policy.kind;
         let (payload, text, issue) = match observation {
             Ok(value) if value.kind() == kind && value.valid() => {
                 let payload = match value {
@@ -158,9 +177,12 @@ impl PhotoIndexStore for SqliteCatalog {
                SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9 WHERE EXISTS(
                  SELECT 1 FROM asset_locations a JOIN library_roots r ON r.active_scan_id=a.scan_id
                  WHERE a.asset_id=?4 AND a.location_id=?5 AND a.source_generation=?6 AND a.scan_id=?10)
-               AND EXISTS(SELECT 1 FROM photo_index_settings WHERE kind=?1 AND enabled=1)
+               AND COALESCE((SELECT enabled FROM photo_index_settings WHERE kind=?1),?11)
                ON CONFLICT(kind,pipeline,location_id,source_generation,asset_id) DO NOTHING",
-            params![kind.key(),kind.pipeline(),run,location.asset_id,location.location_id,generation,payload,text,issue,location.scan_id],
+            params![
+                kind.key(), kind.pipeline(), run, location.asset_id, location.location_id,
+                generation, payload, text, issue, location.scan_id, policy.bundled
+            ],
         ).map_err(database_error)?;
         let cursor = (inserted == 1).then(|| tx.last_insert_rowid() as u64);
         if let (Some(id), Ok(PhotoObservation::People(faces))) = (cursor, observation) {

@@ -11,11 +11,7 @@ typedef LibraryIndexLabels = ({
   String intro,
   String prepare,
   String start,
-  String resume,
   String stopping,
-  String clear,
-  String confirm,
-  String impact,
   String Function(int, int) progress,
 });
 
@@ -28,7 +24,6 @@ class LibraryPhotoIndexControls extends StatelessWidget {
     required this.children,
     required this.actions,
     required this.labels,
-    this.onCleared,
     this.contentWidth = 440,
     this.hasRetainedData = false,
     super.key,
@@ -43,7 +38,6 @@ class LibraryPhotoIndexControls extends StatelessWidget {
   final List<Widget> actions;
   final LibraryPhotoIndexController index;
   final LibraryIndexLabels labels;
-  final VoidCallback? onCleared;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +46,6 @@ class LibraryPhotoIndexControls extends StatelessWidget {
       labels: labels,
       ready: ready,
       hasRetainedData: hasRetainedData,
-      onCleared: onCleared,
     );
     final controls = presentation.actions(context);
     return AmeDialog(
@@ -62,7 +55,10 @@ class LibraryPhotoIndexControls extends StatelessWidget {
         error: error,
         children: [
           ...children,
-          if (ready) presentation.progress(context) else Text(labels.prepare),
+          if (!ready)
+            Text(labels.prepare)
+          else if (presentation.showProgress)
+            presentation.progress(context),
         ],
       ),
       actions: controls.isEmpty
@@ -94,38 +90,17 @@ class LibraryIndexPresentation {
     required this.labels,
     required this.ready,
     this.hasRetainedData = false,
-    this.onCleared,
   });
 
   final LibraryPhotoIndexController index;
   final LibraryIndexLabels labels;
   final bool ready;
   final bool hasRetainedData;
-  final VoidCallback? onCleared;
 
-  Future<void> _clear(BuildContext context) async {
-    final accepted = await showDialog<bool>(
-      context: context,
-      builder: (context) => AmeDialog(
-        title: labels.confirm,
-        content: Text(labels.impact),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(labels.clear),
-          ),
-        ],
-      ),
-    );
-    if (accepted != true || !context.mounted) return;
-    final previous = index.erased;
-    await index.disable(clear: true);
-    if (context.mounted && index.erased != previous) onCleared?.call();
-  }
+  bool get showProgress =>
+      index.status.cursor == 0 &&
+      !hasRetainedData &&
+      index.status.stage != LibraryIndexStage.finished;
 
   Widget progress(BuildContext context) {
     final strings = context.l10n;
@@ -135,6 +110,7 @@ class LibraryIndexPresentation {
         ? 0
         : (p.downloaded * 100 ~/ p.packageSize).clamp(0, 100);
     final label = switch (p.stage) {
+      LibraryIndexStage.off when index.enabled => labels.prepare,
       LibraryIndexStage.preparing => labels.prepare,
       LibraryIndexStage.downloading => strings.photoTextDownloading(percent),
       LibraryIndexStage.waiting => strings.photoTextWaiting,
@@ -176,29 +152,17 @@ class LibraryIndexPresentation {
     final failed = p.stage == LibraryIndexStage.failed;
     final missing = !index.enabled && p.cursor == 0;
     return [
-      if (p.active || (p.stage == LibraryIndexStage.finished && index.enabled))
-        TextButton(
-          key: Key("pause-${labels.id}"),
-          onPressed: () => index.disable(),
-          child: Text(strings.pause),
-        ),
-      if (idle || failed || (!p.active && p.skipped > 0))
+      if (idle && missing && !hasRetainedData)
         FilledButton.tonal(
           key: Key("enable-${labels.id}"),
-          onPressed: () => index.enable(retry: failed || p.skipped > 0),
-          child: Text(
-            missing
-                ? labels.start
-                : failed || p.skipped > 0
-                ? strings.retry
-                : labels.resume,
-          ),
+          onPressed: () => index.enable(),
+          child: Text(labels.start),
         ),
-      if (p.cursor > 0 || hasRetainedData)
-        TextButton(
-          key: Key("erase-${labels.id}"),
-          onPressed: () => _clear(context),
-          child: Text(labels.clear),
+      if (failed)
+        FilledButton.tonal(
+          key: Key("retry-${labels.id}"),
+          onPressed: () => index.enable(retry: true),
+          child: Text(strings.retry),
         ),
     ];
   }

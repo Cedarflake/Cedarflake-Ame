@@ -53,14 +53,11 @@ class LibraryPlacesAlbum extends StatelessWidget {
   final Widget? failure;
   final ValueChanged<LibraryGalleryQuery> onChanged;
 
-  void _choose(LibraryPlaceFilter? filter) {
+  void _choose(LibraryPlaceFilter filter) {
     if (query.metadataFilter.place == filter) return;
     onChanged(
       query.copyWith(
-        metadataFilter: query.metadataFilter.copyWith(
-          place: filter,
-          clearPlace: filter == null,
-        ),
+        metadataFilter: query.metadataFilter.copyWith(place: filter),
       ),
     );
   }
@@ -77,7 +74,6 @@ class LibraryPlacesAlbum extends StatelessWidget {
         index: index,
         labels: overview.labels,
         ready: overview.ready,
-        onCleared: () => _choose(null),
       );
       final actions = [...presentation.actions(context), ?overview.retry];
       if (!overview.hasGroups) {
@@ -136,7 +132,7 @@ class LibraryPlacesAlbum extends StatelessWidget {
                       fontWeight: ameFontWeightRegular,
                     ),
                   ),
-                  Wrap(spacing: 8, children: actions),
+                  if (actions.isNotEmpty) Wrap(spacing: 8, children: actions),
                 ],
               ),
             ),
@@ -150,11 +146,6 @@ class LibraryPlacesAlbum extends StatelessWidget {
                 error,
                 style: TextStyle(color: theme.colorScheme.error),
               ),
-            ),
-          if (index.status.active)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(28, 0, 28, 8),
-              child: presentation.progress(context),
             ),
           Expanded(
             child: LayoutBuilder(

@@ -55,18 +55,32 @@ admission threshold follows from these experiments. Chinese queries retain their
 and relevance threshold; the English normalization correction does not establish an improvement in
 Chinese-language accuracy.
 
+## Model delivery and defaults
+
+The x64 offline Windows Sandbox ran the application with the verified OCR and People files in
+the installation layout and an empty user profile. Both indexes started automatically. Five
+inputs produced ten text lines and seven groups, with no downloads or skipped files. With
+damaged attribution files, startup and explicit retry both rejected the packages without a
+download. A new portable profile left both features off with no managed models.
+
+The MSI and MSIX inventory contains seven model artifacts and six attribution files verified
+by length and SHA-256. Portable checks reject the entire model payload directory. The Windows
+checks used a Debug client with the optimized Rust development profile. They do not establish
+ARM64 inference performance.
+
 ## Image text search
 
 The Windows x64 client downloaded and verified both mobile OCR files and indexed three isolated
 screenshots. A literal query for `Cedarflake` returned one image. The viewer highlighted its line,
 selected that line by a rectangle and sent the three recognized lines to the recording clipboard
-adapter. Escape returned to the image and then to the gallery. Pausing and clearing in Settings
-removed the results. One English sample confused lowercase L and uppercase I in *Album*.
+adapter. Escape returned to the image and then to the gallery. Turning off automatic recognition
+keeps existing text. Clearing the results in Settings removes it.
+One English sample confused lowercase L and uppercase I in *Album*.
 These fixtures verify the workflow and do not measure recognition accuracy across a collection.
 
 Native checks cover CTC repeats, disconnected noise, source replacement, screenshot priority,
 literal multilingual search, the selection boundary during indexing, retry and migration rollback.
-The desktop lifecycle checks cover pause and removal, coalesced background reads, no unattended
+The desktop lifecycle checks cover disabling and removal, coalesced background reads, no unattended
 downloads and rejection of late results for a different source generation.
 
 ## Rule albums
@@ -89,7 +103,8 @@ A Windows desktop session in Sandbox checked low resolution and both exposure fi
 Each selected the intended image among five fixtures. Clearing filters restored the complete
 selection. The same composition at 768 and 1,536 pixels formed one similar group and showed
 a resolution reason on the larger image. Neither member became preferred. Text recognition
-remained off. The settings actions paused and erased only quality observations.
+remained off. Turning off automatic checks preserved existing results. Clearing them
+removed only quality observations.
 A second run included a 6,000 × 4,000 camera JPEG. All six images completed. In the open
 similar group, the reason disappeared after erasure and returned after reanalysis without
 reopening the group. Returning from Settings after clearing results removed stale matches.
@@ -107,8 +122,8 @@ stayed outside the map. The place list included a grid cell away from mapped cit
 Choosing Tokyo on the map and in the list returned the three expected files. The viewer
 showed the recorded coordinates. A saved rule resolved to the selected area.
 
-Zoom, pan, reset, compact and wide layouts, pause, resume and cancellation of a clear action
-were exercised. Confirming erasure restored all twelve images, removed the fixes and left
+The checks covered zoom, pan, reset, compact and wide layouts, switching automatic
+location updates off and on, and cancelling a clear action. Confirming erasure restored all twelve images, removed the fixes and left
 text recognition and quality checks off. Fixtures cover invalid coordinates, stale generations
 and observations added after a filter was applied. City labels are approximate under
 [ADR 0048](../architecture/0048-offline-photo-locations.md).
@@ -128,9 +143,10 @@ were five [NASA photographs](https://www.nasa.gov/gallery/former-astronaut-eilee
 [astronaut and camera](https://scikit-image.org/docs/stable/api/skimage.data.html) from
 scikit-image and one Met Open Access landscape. Two files are versions of the same portrait.
 
-Opening People left grouping off. Enabling it checked all eight files with no skips. The first
-group opened six files in the gallery, including portraits and group photographs. Editing and
-removing a name, pausing, resuming and cancelling erasure retained the expected collection.
+In the on-demand configuration, opening People left grouping off. Enabling it checked all eight
+files with no skips. The first group opened six files in the gallery, including portraits and
+group photographs. Editing and removing a name worked. Turning grouping off and on
+preserved names and groups.
 Clearing from Settings removed names and results, closed the active person scope, kept the
 eight library files available and left People off when reopened. These fixtures check the
 workflow, not general recognition accuracy.

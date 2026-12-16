@@ -131,7 +131,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'No more templates can be added. Delete or replace a saved template.';
 
   @override
+  String get automaticText => 'Recognize text automatically';
+
+  @override
+  String get automaticPeople => 'Group photos by face automatically';
+
+  @override
+  String get automaticQuality => 'Check photo quality automatically';
+
+  @override
+  String get automaticPlaces => 'Read photo locations automatically';
+
+  @override
+  String get indexKeepResults => 'Review and clear saved results by feature';
+
+  @override
   String get peopleTitle => 'People';
+
+  @override
+  String get peopleLocalIntro =>
+      'Group photos by face on this PC and add names yourself. Photos and face data stay on this device.';
 
   @override
   String get peopleIntro =>
@@ -139,7 +158,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get peopleSettings =>
-      'Group faces on this device and manage names and face data';
+      'Group photos of the same person in People. Photos and face data stay on this device.';
 
   @override
   String get peoplePreparing => 'Preparing people albums';
@@ -216,7 +235,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placePreparing => 'Preparing to read locations';
 
   @override
-  String get placeStopping => 'Pausing location indexing';
+  String get placeStopping => 'Stopping location indexing';
 
   @override
   String get placeClear => 'Clear places';
@@ -281,7 +300,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qualityCheck => 'Preparing to check photo quality';
 
   @override
-  String get qualityPause => 'Pausing the check';
+  String get qualityPause => 'Stopping the quality check';
 
   @override
   String qualityProgress(int count, int total) {
@@ -299,7 +318,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qualityRemovalBody =>
-      'This pauses the check. Quality filters and suggestions will be available after checking photos again.';
+      'This turns off quality checks. Check photos again to use quality filters and suggestions.';
 
   @override
   String get qualityPickDetail => 'Suggested · Sharper detail';
@@ -353,7 +372,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ruleNoSearch => 'Enable content search to open this album.';
 
   @override
-  String get analysisSettings => 'Image analysis';
+  String get manageAnalysisResults => 'Manage analysis results';
+
+  @override
+  String get analysisResults => 'Analysis results';
+
+  @override
+  String get analysisReading => 'Loading results';
+
+  @override
+  String get analysisStopping => 'Stopping analysis';
+
+  @override
+  String get analysisPreparing => 'Preparing analysis';
+
+  @override
+  String get analysisClearing => 'Clearing results';
+
+  @override
+  String get analysisTaskFailed => 'Analysis stopped. See analysis results.';
+
+  @override
+  String get analysisEmpty => 'No results yet';
+
+  @override
+  String get analysisStored => 'Saved records available';
+
+  @override
+  String analysisChecked(int count) {
+    return '$count photos checked';
+  }
+
+  @override
+  String get analysisClear => 'Clear';
+
+  @override
+  String get textDownloadHint =>
+      'Read text on this device. Missing models require a 21.5 MB download.';
+
+  @override
+  String get peopleDownloadHint =>
+      'Group faces on this device. Missing models require a 10 MB download.';
+
+  @override
+  String get analysisResultFailed => 'Analysis interrupted';
+
+  @override
+  String get settingsData => 'Data';
+
+  @override
+  String get analysisSettings => 'Features';
 
   @override
   String get photoTextSettingsHelp =>
@@ -364,6 +432,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoTextAction => 'Extract text';
+
+  @override
+  String get photoTextLocalHelp =>
+      'Recognize Chinese, English and Japanese on this PC, starting with screenshots.';
+
+  @override
+  String get photoTextStart => 'Enable text recognition';
 
   @override
   String get photoTextHelp =>
@@ -405,21 +480,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoTextWaiting => 'Waiting for this PC to be idle';
 
   @override
-  String get photoTextFailure =>
-      'Text recognition stopped. Check your storage and connection and try again.';
+  String get photoTextFailure => 'Text recognition stopped. Try again.';
 
   @override
-  String get photoTextStopping => 'Pausing recognition';
+  String get photoTextStopping => 'Stopping text recognition';
 
   @override
   String get photoTextClear => 'Clear recognized text';
 
   @override
-  String get photoTextRemoval => 'Clear recognized text and pause recognition?';
+  String get photoTextRemoval => 'Clear recognized text?';
 
   @override
   String get photoTextRemovalBody =>
-      'Text search will be available again after indexing. Original images are kept.';
+      'This turns off automatic recognition. Text search will be available after you recognize the text again.';
 
   @override
   String get photoTextNone => 'No text was recognized in this image.';
@@ -448,9 +522,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoTextFind => 'Search';
-
-  @override
-  String get photoTextResume => 'Resume recognition';
 
   @override
   String get photoTextManage => 'Manage text recognition';
@@ -2167,7 +2238,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noOrganizationNeeded => 'No action needed';
 
   @override
-  String get photoAnalysisPaused => 'Photo analysis paused';
+  String get photoAnalysisPaused => 'Photo analysis interrupted';
 
   @override
   String get searchUnavailable => 'Search is temporarily unavailable';
@@ -4122,9 +4193,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filePickerFailed => 'Couldn\'t open the file picker';
 
   @override
-  String get organizationRecords => 'Organization records';
-
-  @override
   String get exportOrganizationRecords => 'Export organization records';
 
   @override
@@ -4295,9 +4363,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cleanupAlreadyFinished => 'Cleanup has already finished.';
-
-  @override
-  String get storage => 'Storage';
 
   @override
   String get loadingStorageSettings => 'Loading storage settings';

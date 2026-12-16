@@ -138,7 +138,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 618195557;
+  int get rustContentHash => -1624988478;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -829,11 +829,11 @@ abstract class RustLibApi extends BaseApi {
 
   bool crateApiCatalogPauseLibraryScan({required String scanId});
 
-  Future<PhotoIndexProgress> crateApiPhotoIndexPhotoIndexCounts({
+  Future<PhotoIndexConfiguration> crateApiPhotoIndexPhotoIndexConfiguration({
     required PhotoIndexKind kind,
   });
 
-  Future<bool> crateApiPhotoIndexPhotoIndexEnabled({
+  Future<PhotoIndexProgress> crateApiPhotoIndexPhotoIndexCounts({
     required PhotoIndexKind kind,
   });
 
@@ -6448,7 +6448,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<PhotoIndexProgress> crateApiPhotoIndexPhotoIndexCounts({
+  Future<PhotoIndexConfiguration> crateApiPhotoIndexPhotoIndexConfiguration({
     required PhotoIndexKind kind,
   }) {
     return handler.executeNormal(
@@ -6460,6 +6460,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             generalizedFrbRustBinding,
             serializer,
             funcId: 146,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_photo_index_configuration,
+          decodeErrorData: sse_decode_scan_error,
+        ),
+        constMeta: kCrateApiPhotoIndexPhotoIndexConfigurationConstMeta,
+        argValues: [kind],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPhotoIndexPhotoIndexConfigurationConstMeta =>
+      const TaskConstMeta(
+        debugName: "photo_index_configuration",
+        argNames: ["kind"],
+      );
+
+  @override
+  Future<PhotoIndexProgress> crateApiPhotoIndexPhotoIndexCounts({
+    required PhotoIndexKind kind,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_photo_index_kind(kind, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 147,
             port: port_,
           );
         },
@@ -6476,36 +6509,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiPhotoIndexPhotoIndexCountsConstMeta =>
       const TaskConstMeta(debugName: "photo_index_counts", argNames: ["kind"]);
-
-  @override
-  Future<bool> crateApiPhotoIndexPhotoIndexEnabled({
-    required PhotoIndexKind kind,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_photo_index_kind(kind, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 147,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_bool,
-          decodeErrorData: sse_decode_scan_error,
-        ),
-        constMeta: kCrateApiPhotoIndexPhotoIndexEnabledConstMeta,
-        argValues: [kind],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiPhotoIndexPhotoIndexEnabledConstMeta =>
-      const TaskConstMeta(debugName: "photo_index_enabled", argNames: ["kind"]);
 
   @override
   Future<LibrarySynchronizationSnapshot>
@@ -12563,6 +12566,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PhotoIndexConfiguration dco_decode_photo_index_configuration(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return PhotoIndexConfiguration(
+      enabled: dco_decode_bool(arr[0]),
+      bundled: dco_decode_bool(arr[1]),
+    );
+  }
+
+  @protected
   PhotoIndexKind dco_decode_photo_index_kind(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return PhotoIndexKind.values[raw as int];
@@ -12572,17 +12587,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PhotoIndexProgress dco_decode_photo_index_progress(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return PhotoIndexProgress(
       stage: dco_decode_photo_index_stage(arr[0]),
       completed: dco_decode_u_64(arr[1]),
       skipped: dco_decode_u_64(arr[2]),
       total: dco_decode_u_64(arr[3]),
       cursor: dco_decode_u_64(arr[4]),
-      downloadedBytes: dco_decode_u_64(arr[5]),
-      packageBytes: dco_decode_u_64(arr[6]),
-      issue: dco_decode_opt_String(arr[7]),
+      hasRecords: dco_decode_bool(arr[5]),
+      downloadedBytes: dco_decode_u_64(arr[6]),
+      packageBytes: dco_decode_u_64(arr[7]),
+      issue: dco_decode_opt_String(arr[8]),
     );
   }
 
@@ -18835,6 +18851,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PhotoIndexConfiguration sse_decode_photo_index_configuration(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_enabled = sse_decode_bool(deserializer);
+    var var_bundled = sse_decode_bool(deserializer);
+    return PhotoIndexConfiguration(enabled: var_enabled, bundled: var_bundled);
+  }
+
+  @protected
   PhotoIndexKind sse_decode_photo_index_kind(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
@@ -18851,6 +18877,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_skipped = sse_decode_u_64(deserializer);
     var var_total = sse_decode_u_64(deserializer);
     var var_cursor = sse_decode_u_64(deserializer);
+    var var_hasRecords = sse_decode_bool(deserializer);
     var var_downloadedBytes = sse_decode_u_64(deserializer);
     var var_packageBytes = sse_decode_u_64(deserializer);
     var var_issue = sse_decode_opt_String(deserializer);
@@ -18860,6 +18887,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       skipped: var_skipped,
       total: var_total,
       cursor: var_cursor,
+      hasRecords: var_hasRecords,
       downloadedBytes: var_downloadedBytes,
       packageBytes: var_packageBytes,
       issue: var_issue,
@@ -24704,6 +24732,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_photo_index_configuration(
+    PhotoIndexConfiguration self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.enabled, serializer);
+    sse_encode_bool(self.bundled, serializer);
+  }
+
+  @protected
   void sse_encode_photo_index_kind(
     PhotoIndexKind self,
     SseSerializer serializer,
@@ -24723,6 +24761,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_64(self.skipped, serializer);
     sse_encode_u_64(self.total, serializer);
     sse_encode_u_64(self.cursor, serializer);
+    sse_encode_bool(self.hasRecords, serializer);
     sse_encode_u_64(self.downloadedBytes, serializer);
     sse_encode_u_64(self.packageBytes, serializer);
     sse_encode_opt_String(self.issue, serializer);

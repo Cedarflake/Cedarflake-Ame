@@ -51,7 +51,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 618195557;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1624988478;
 
 // Section: executor
 
@@ -5995,6 +5995,40 @@ fn wire__crate__api__catalog__pause_library_scan_impl(
         },
     )
 }
+fn wire__crate__api__photo_index__photo_index_configuration_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "photo_index_configuration",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_kind =
+                <crate::domain::photo_index::PhotoIndexKind>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::domain::ScanError>((move || {
+                    let output_ok = crate::api::photo_index::photo_index_configuration(api_kind)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__photo_index__photo_index_counts_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -6023,40 +6057,6 @@ fn wire__crate__api__photo_index__photo_index_counts_impl(
             move |context| {
                 transform_result_sse::<_, crate::domain::ScanError>((move || {
                     let output_ok = crate::api::photo_index::photo_index_counts(api_kind)?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
-fn wire__crate__api__photo_index__photo_index_enabled_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "photo_index_enabled",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_kind =
-                <crate::domain::photo_index::PhotoIndexKind>::sse_decode(&mut deserializer);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::domain::ScanError>((move || {
-                    let output_ok = crate::api::photo_index::photo_index_enabled(api_kind)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -12748,6 +12748,18 @@ impl SseDecode for crate::domain::photo_place::PhotoCoordinates {
     }
 }
 
+impl SseDecode for crate::domain::photo_index::PhotoIndexConfiguration {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_enabled = <bool>::sse_decode(deserializer);
+        let mut var_bundled = <bool>::sse_decode(deserializer);
+        return crate::domain::photo_index::PhotoIndexConfiguration {
+            enabled: var_enabled,
+            bundled: var_bundled,
+        };
+    }
+}
+
 impl SseDecode for crate::domain::photo_index::PhotoIndexKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -12770,6 +12782,7 @@ impl SseDecode for crate::domain::photo_index::PhotoIndexProgress {
         let mut var_skipped = <u64>::sse_decode(deserializer);
         let mut var_total = <u64>::sse_decode(deserializer);
         let mut var_cursor = <u64>::sse_decode(deserializer);
+        let mut var_hasRecords = <bool>::sse_decode(deserializer);
         let mut var_downloadedBytes = <u64>::sse_decode(deserializer);
         let mut var_packageBytes = <u64>::sse_decode(deserializer);
         let mut var_issue = <Option<String>>::sse_decode(deserializer);
@@ -12779,6 +12792,7 @@ impl SseDecode for crate::domain::photo_index::PhotoIndexProgress {
             skipped: var_skipped,
             total: var_total,
             cursor: var_cursor,
+            has_records: var_hasRecords,
             downloaded_bytes: var_downloadedBytes,
             package_bytes: var_packageBytes,
             issue: var_issue,
@@ -13981,8 +13995,8 @@ fn pde_ffi_dispatcher_primary_impl(
 142 => wire__crate__api__file_operations__open_file_selection_impl(port, ptr, rust_vec_len, data_len),
 143 => wire__crate__api__organization_batch__open_gallery_organization_selection_impl(port, ptr, rust_vec_len, data_len),
 144 => wire__crate__api__similar_images__open_similar_image_analysis_impl(port, ptr, rust_vec_len, data_len),
-146 => wire__crate__api__photo_index__photo_index_counts_impl(port, ptr, rust_vec_len, data_len),
-147 => wire__crate__api__photo_index__photo_index_enabled_impl(port, ptr, rust_vec_len, data_len),
+146 => wire__crate__api__photo_index__photo_index_configuration_impl(port, ptr, rust_vec_len, data_len),
+147 => wire__crate__api__photo_index__photo_index_counts_impl(port, ptr, rust_vec_len, data_len),
 148 => wire__crate__api__synchronization__poll_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
 149 => wire__crate__api__organization__prepare_organization_selection_impl(port, ptr, rust_vec_len, data_len),
 150 => wire__crate__api__semantic_search__prepare_semantic_search_impl(port, ptr, rust_vec_len, data_len),
@@ -19000,6 +19014,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_place::PhotoCoordina
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::photo_index::PhotoIndexConfiguration {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.enabled.into_into_dart().into_dart(),
+            self.bundled.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::photo_index::PhotoIndexConfiguration
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_index::PhotoIndexConfiguration>
+    for crate::domain::photo_index::PhotoIndexConfiguration
+{
+    fn into_into_dart(self) -> crate::domain::photo_index::PhotoIndexConfiguration {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::domain::photo_index::PhotoIndexKind {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -19031,6 +19066,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::photo_index::PhotoIndexPro
             self.skipped.into_into_dart().into_dart(),
             self.total.into_into_dart().into_dart(),
             self.cursor.into_into_dart().into_dart(),
+            self.has_records.into_into_dart().into_dart(),
             self.downloaded_bytes.into_into_dart().into_dart(),
             self.package_bytes.into_into_dart().into_dart(),
             self.issue.into_into_dart().into_dart(),
@@ -24581,6 +24617,14 @@ impl SseEncode for crate::domain::photo_place::PhotoCoordinates {
     }
 }
 
+impl SseEncode for crate::domain::photo_index::PhotoIndexConfiguration {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.enabled, serializer);
+        <bool>::sse_encode(self.bundled, serializer);
+    }
+}
+
 impl SseEncode for crate::domain::photo_index::PhotoIndexKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -24607,6 +24651,7 @@ impl SseEncode for crate::domain::photo_index::PhotoIndexProgress {
         <u64>::sse_encode(self.skipped, serializer);
         <u64>::sse_encode(self.total, serializer);
         <u64>::sse_encode(self.cursor, serializer);
+        <bool>::sse_encode(self.has_records, serializer);
         <u64>::sse_encode(self.downloaded_bytes, serializer);
         <u64>::sse_encode(self.package_bytes, serializer);
         <Option<String>>::sse_encode(self.issue, serializer);

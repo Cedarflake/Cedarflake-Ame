@@ -14,7 +14,9 @@ seven selected payload files, and reuses only complete verified output. `-Archiv
 supports an offline build using the same archive checks. Models remain outside this build step.
 The installer adds its separately admitted model payload with
 `release_prepare_classification_models.ps1 -OutputDirectory <repository-build-subdirectory>`;
-`-SourceDirectory <verified-model-directory>` supports offline preparation. The installer builder
+`-SourceDirectory <verified-model-directory>` supports offline preparation using one subdirectory
+per package ID in [the model manifest](../../../rust/src/adapters/classification_runtime/model_distribution.json).
+The installer builder
 accepts that source through `-ModelSourceDirectory`, verifies artifacts/notices, and composes them
 with the unsigned application manifest. `release_test_classification_models.ps1` covers bounded
 preparation, retained notices, omission/tamper rejection and interrupted staging cleanup in Static.

@@ -10,5 +10,33 @@
   "notices": [
     { "name": "LICENSE-2.0.txt", "length": 11358, "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30" },
     { "name": "NOTICE.txt", "length": 754, "sha256": "7ac467f751ce418f5635b94f9c27c0de385588ddad664038b1b2d363abc441aa" }
+  ],
+  "photoIndexes": [
+    {
+      "package": "ppocr5-mobile-4d97c44a-5825fc7e",
+      "bundleDirectory": "data/classification-models/ppocr5-mobile-4d97c44a-5825fc7e",
+      "baseUrl": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5",
+      "files": [
+        { "name": "ch_PP-OCRv5_det_mobile.onnx", "remote": "det/ch_PP-OCRv5_det_mobile.onnx", "length": 4819576, "sha256": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae" },
+        { "name": "ch_PP-OCRv5_rec_mobile.onnx", "remote": "rec/ch_PP-OCRv5_rec_mobile.onnx", "length": 16631306, "sha256": "5825fc7ebf84ae7a412be049820b4d86d77620f204a041697b0494669b1742c5" }
+      ],
+      "notices": [
+        { "name": "LICENSE-2.0.txt", "length": 11358, "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30" },
+        { "name": "NOTICE.txt", "length": 494, "sha256": "99bf26ba937970eec69052dabcf098e988213ece81b887310461450cdc3149ae" }
+      ]
+    },
+    {
+      "package": "yunet-sface-8f2383e4-2b0e941e",
+      "bundleDirectory": "data/classification-models/yunet-sface-8f2383e4-2b0e941e",
+      "baseUrl": "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models",
+      "files": [
+        { "name": "face_detection_yunet_2023mar.onnx", "remote": "face_detection_yunet/face_detection_yunet_2023mar.onnx", "length": 232589, "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4" },
+        { "name": "face_recognition_sface_2021dec_int8.onnx", "remote": "face_recognition_sface/face_recognition_sface_2021dec_int8.onnx", "length": 9896933, "sha256": "2b0e941e6f16cc048c20aee0c8e31f569118f65d702914540f7bfdc14048d78a" }
+      ],
+      "notices": [
+        { "name": "LICENSE-2.0.txt", "length": 11358, "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30" },
+        { "name": "NOTICE.txt", "length": 1623, "sha256": "ed712bce62ee3dd1687fe1b750f0b350358b08702d0c0e4f0c7499607a9d274a" }
+      ]
+    }
   ]
 }

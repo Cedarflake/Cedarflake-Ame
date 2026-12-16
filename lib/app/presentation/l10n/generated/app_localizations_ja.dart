@@ -120,14 +120,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filePatternLimit => '保存数が上限に達しました。既存のテンプレートを削除するか置き換えてください。';
 
   @override
+  String get automaticText => '画像内の文字を自動で認識';
+
+  @override
+  String get automaticPeople => '顔ごとに写真を自動で分類';
+
+  @override
+  String get automaticQuality => '画質を自動でチェック';
+
+  @override
+  String get automaticPlaces => '撮影場所を自動で読み取る';
+
+  @override
+  String get indexKeepResults => '機能ごとに保存された結果を確認、消去します';
+
+  @override
   String get peopleTitle => '人物アルバム';
+
+  @override
+  String get peopleLocalIntro =>
+      'この PC で顔の特徴をもとに写真をまとめます。名前は自分で付けられます。写真や顔のデータは送信されません。';
 
   @override
   String get peopleIntro =>
       '約 10 MB のモデルをダウンロードし、このデバイス上で顔の特徴をもとに写真をまとめます。写真や顔のデータは送信されません。名前は自分で付けられます。';
 
   @override
-  String get peopleSettings => '人物ごとに写真を表示し、顔のデータを管理します';
+  String get peopleSettings => '同じ人物の写真をまとめます。写真と顔のデータはこの PC に保存されます。';
 
   @override
   String get peoplePreparing => '人物アルバムを準備しています';
@@ -203,7 +222,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placePreparing => '撮影場所の読み取りを準備しています';
 
   @override
-  String get placeStopping => '撮影場所の読み取りを一時停止しています';
+  String get placeStopping => '撮影場所の読み取りを停止しています';
 
   @override
   String get placeClear => '撮影場所の記録を消去';
@@ -264,7 +283,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get qualityCheck => '画質チェックを準備しています';
 
   @override
-  String get qualityPause => 'チェックを一時停止しています';
+  String get qualityPause => '画質チェックを停止しています';
 
   @override
   String qualityProgress(int count, int total) {
@@ -282,7 +301,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get qualityRemovalBody =>
-      'チェックを一時停止します。もう一度チェックするまで、画質での絞り込みとおすすめは利用できません。';
+      '画質チェックがオフになります。再度チェックすると、画質での絞り込みとおすすめを利用できます。';
 
   @override
   String get qualityPickDetail => 'おすすめ · より鮮明';
@@ -335,7 +354,56 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ruleNoSearch => 'このアルバムを開くには画像の内容での検索を有効にしてください。';
 
   @override
-  String get analysisSettings => '画像の解析';
+  String get manageAnalysisResults => '解析結果を管理';
+
+  @override
+  String get analysisResults => '解析結果';
+
+  @override
+  String get analysisReading => '解析結果を読み込んでいます';
+
+  @override
+  String get analysisStopping => '解析を停止しています';
+
+  @override
+  String get analysisPreparing => '解析を準備しています';
+
+  @override
+  String get analysisClearing => '結果を消去しています';
+
+  @override
+  String get analysisTaskFailed => '解析が中断されました。解析結果を確認してください。';
+
+  @override
+  String get analysisEmpty => '結果はまだありません';
+
+  @override
+  String get analysisStored => '保存済みの記録があります';
+
+  @override
+  String analysisChecked(int count) {
+    return '$count 枚の写真を確認済み';
+  }
+
+  @override
+  String get analysisClear => '消去';
+
+  @override
+  String get textDownloadHint =>
+      'この PC で文字を認識します。モデルがない場合は約 21.5 MB のダウンロードが必要です。';
+
+  @override
+  String get peopleDownloadHint =>
+      'この PC で顔をグループ分けします。モデルがない場合は約 10 MB のダウンロードが必要です。';
+
+  @override
+  String get analysisResultFailed => '解析が中断されました';
+
+  @override
+  String get settingsData => 'データ';
+
+  @override
+  String get analysisSettings => '機能';
 
   @override
   String get photoTextSettingsHelp => 'この PC で画像内の文字を認識、検索、コピーします';
@@ -345,6 +413,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get photoTextAction => '文字を抽出';
+
+  @override
+  String get photoTextLocalHelp => 'この PC で中国語、英語、日本語を認識します。スクリーンショットを優先します。';
+
+  @override
+  String get photoTextStart => '文字認識を有効にする';
 
   @override
   String get photoTextHelp =>
@@ -386,19 +460,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photoTextWaiting => 'PC が空き次第再開します';
 
   @override
-  String get photoTextFailure => '文字認識が中断されました。ストレージとネットワーク接続を確認して再試行してください。';
+  String get photoTextFailure => '文字認識が中断されました。もう一度お試しください。';
 
   @override
-  String get photoTextStopping => '文字認識を一時停止中';
+  String get photoTextStopping => '文字認識を停止しています';
 
   @override
   String get photoTextClear => '認識結果を消去';
 
   @override
-  String get photoTextRemoval => '認識結果を消去して文字認識を一時停止しますか？';
+  String get photoTextRemoval => '文字認識の結果を消去しますか？';
 
   @override
-  String get photoTextRemovalBody => '再び文字認識を行うまで、画像内の文字は検索できません。元の画像は残ります。';
+  String get photoTextRemovalBody => '自動認識がオフになります。再び文字を認識するまで、画像内の文字は検索できません。';
 
   @override
   String get photoTextNone => 'この画像から文字を認識できませんでした。';
@@ -426,9 +500,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get photoTextFind => '検索';
-
-  @override
-  String get photoTextResume => '文字認識を再開';
 
   @override
   String get photoTextManage => '文字認識を管理';
@@ -1988,7 +2059,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noOrganizationNeeded => '整理不要';
 
   @override
-  String get photoAnalysisPaused => '写真の解析を一時停止しました';
+  String get photoAnalysisPaused => '写真の解析が中断されました';
 
   @override
   String get searchUnavailable => '検索は一時的に利用できません';
@@ -3755,9 +3826,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filePickerFailed => 'ファイル選択画面を開けませんでした';
 
   @override
-  String get organizationRecords => '整理記録';
-
-  @override
   String get exportOrganizationRecords => '整理記録をエクスポート';
 
   @override
@@ -3917,9 +3985,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cleanupAlreadyFinished => 'クリーンアップはすでに終了しています。';
-
-  @override
-  String get storage => 'ストレージ';
 
   @override
   String get loadingStorageSettings => 'ストレージ設定を読み込み中';

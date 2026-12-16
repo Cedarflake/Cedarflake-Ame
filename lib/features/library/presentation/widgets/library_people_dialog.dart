@@ -20,17 +20,15 @@ import "library_workbench_metrics.dart";
 
 Future<LibraryPersonCollection?> showLibraryPeople(
   BuildContext context,
-  LibraryPeople people, {
-  required bool browse,
-}) => showDialog<LibraryPersonCollection>(
+  LibraryPeople people,
+) => showDialog<LibraryPersonCollection>(
   context: context,
-  builder: (_) => _PeopleDialog(people, browse),
+  builder: (_) => _PeopleDialog(people),
 );
 
 class _PeopleDialog extends ConsumerStatefulWidget {
-  const _PeopleDialog(this.people, this.browse);
+  const _PeopleDialog(this.people);
   final LibraryPeople people;
-  final bool browse;
 
   @override
   ConsumerState<_PeopleDialog> createState() => _PeopleDialogState();
@@ -157,17 +155,16 @@ class _PeopleDialogState extends ConsumerState<_PeopleDialog> {
       contentWidth: 480,
       index: _index,
       ready: _ready,
+
       hasRetainedData: page?.hasRecords == true,
       labels: (
         id: "people",
-        intro: strings.peopleIntro,
+        intro: _index.bundled ? strings.peopleLocalIntro : strings.peopleIntro,
         prepare: strings.peoplePreparing,
         start: strings.peopleStart,
-        resume: strings.resume,
+
         stopping: strings.peopleStopping,
-        clear: strings.peopleClear,
-        confirm: strings.peopleConfirm,
-        impact: strings.peopleClearBody,
+
         progress: strings.qualityProgress,
       ),
       error: failed
@@ -269,11 +266,7 @@ class _PeopleDialogState extends ConsumerState<_PeopleDialog> {
                             icon: const Icon(Symbols.edit_rounded),
                           ),
                         ),
-                        onTap: _reading
-                            ? null
-                            : widget.browse
-                            ? () => _open(person)
-                            : () => _edit(person),
+                        onTap: _reading ? null : () => _open(person),
                       );
                     },
                   ),

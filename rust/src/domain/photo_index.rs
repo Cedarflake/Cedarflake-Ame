@@ -8,7 +8,26 @@ pub enum PhotoIndexKind {
     People,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct IndexPolicy {
+    pub kind: PhotoIndexKind,
+    pub bundled: bool,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct PhotoIndexConfiguration {
+    pub enabled: bool,
+    pub bundled: bool,
+}
+
 impl PhotoIndexKind {
+    pub(crate) fn policy(self, bundled: bool) -> IndexPolicy {
+        IndexPolicy {
+            kind: self,
+            bundled: bundled && matches!(self, Self::Text | Self::People),
+        }
+    }
+
     pub(crate) fn key(self) -> &'static str {
         match self {
             Self::Text => "text",
@@ -46,6 +65,7 @@ pub struct PhotoIndexProgress {
     pub skipped: u64,
     pub total: u64,
     pub cursor: u64,
+    pub has_records: bool,
     pub downloaded_bytes: u64,
     pub package_bytes: u64,
     pub issue: Option<String>,
@@ -59,6 +79,7 @@ impl Default for PhotoIndexProgress {
             skipped: 0,
             total: 0,
             cursor: 0,
+            has_records: false,
             downloaded_bytes: 0,
             package_bytes: 0,
             issue: None,

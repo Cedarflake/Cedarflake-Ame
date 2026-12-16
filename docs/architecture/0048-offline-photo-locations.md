@@ -36,7 +36,7 @@ under its [public-domain terms](https://www.naturalearthdata.com/about/terms-of-
   results. A saved place condition retains its selected area independently.
 
 The Places album and the gallery [filter dialog](https://m3.material.io/components/dialogs/overview)
-share a paged location view, map and index controls. The album uses the ordinary gallery for the
+share a paged location view and map. Settings manages indexing and removal. The album uses the ordinary gallery for the
 selected area. The filter keeps the surrounding query and requires confirmation. Flutter's installed [InteractiveViewer](https://api.flutter.dev/flutter/widgets/InteractiveViewer-class.html)
 and TransformationController own map gestures and zoom. The SDK provides no offline basemap.
 A [CustomPainter](https://api.flutter.dev/flutter/rendering/CustomPainter-class.html) draws only
@@ -49,7 +49,7 @@ controls and preceding labels. The selected place has priority.
 
 Name coverage and coastlines are approximate. A nearby city can be in another jurisdiction.
 Photos without GPS stay available in ordinary browsing. Check signed values, malformed EXIF,
-scope intersection, later observations, source replacement, pause, erasure, offline interaction
+scope intersection, later observations, source replacement, disabling, erasure, offline interaction
 and rule replay. Original media and device location remain outside this index's write authority.
 
 Replacing the gazetteer, grid or distance threshold requires a new pipeline identity. Preserve

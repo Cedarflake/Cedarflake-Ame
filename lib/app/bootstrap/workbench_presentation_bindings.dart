@@ -10,13 +10,10 @@ import "../../features/library/application/library_places.dart";
 import "../../features/diagnostics/presentation/diagnostic_feedback.dart";
 import "../../features/library/presentation/library_workbench_destinations.dart";
 import "../../features/library/presentation/widgets/library_album_picker.dart";
-import "../../features/library/presentation/widgets/library_photo_text_dialog.dart";
-import "../../features/library/presentation/widgets/library_people_dialog.dart";
-import "../../features/library/presentation/widgets/library_places_dialog.dart";
-import "../../features/library/presentation/widgets/library_quality_dialog.dart";
 import "../../features/settings/presentation/default_album_picker.dart";
 import "../../features/settings/presentation/pages/ame_settings_page.dart";
 import "../../features/settings/presentation/widgets/organization_record_feedback.dart";
+import "../../features/settings/presentation/widgets/analysis_settings_tool.dart";
 import "../presentation/ame_localizations.dart";
 
 List<Override> workbenchPresentationBindings() => [
@@ -25,52 +22,7 @@ List<Override> workbenchPresentationBindings() => [
         AmeSettingsPage(
           hasLibraryRoots: hasLibraryRoots,
           libraryRootIds: libraryRootIds,
-          analysisTools: [
-            (
-              key: const Key("settings-photo-text"),
-              icon: Symbols.text_snippet_rounded,
-              title: context.l10n.photoTextTitle,
-              subtitle: context.l10n.photoTextSettingsHelp,
-              open: (context) => showLibraryPhotoText(context),
-            ),
-            if (ProviderScope.containerOf(
-                  context,
-                  listen: false,
-                ).read(libraryQualityIndexProvider)
-                case final quality?)
-              (
-                key: const Key("settings-quality"),
-                icon: Symbols.center_focus_strong_rounded,
-                title: context.l10n.qualityTitle,
-                subtitle: context.l10n.qualitySettings,
-                open: (context) => showLibraryQuality(context, quality),
-              ),
-            if (ProviderScope.containerOf(
-                  context,
-                  listen: false,
-                ).read(libraryPlacesProvider)
-                case final places?)
-              (
-                key: const Key("settings-places"),
-                icon: Symbols.map_rounded,
-                title: context.l10n.placeTitle,
-                subtitle: context.l10n.placeSettings,
-                open: (context) => showLibraryPlaces(context, places),
-              ),
-            if (ProviderScope.containerOf(
-                  context,
-                  listen: false,
-                ).read(libraryPeopleProvider)
-                case final people?)
-              (
-                key: const Key("settings-people"),
-                icon: Symbols.people_rounded,
-                title: context.l10n.peopleTitle,
-                subtitle: context.l10n.peopleSettings,
-                open: (context) =>
-                    showLibraryPeople(context, people, browse: false),
-              ),
-          ],
+          analysisTools: _analysisTools(context),
         ),
   ),
   libraryRecordFeedbackProvider.overrideWithValue(
@@ -80,6 +32,63 @@ List<Override> workbenchPresentationBindings() => [
   ),
   defaultAlbumPickerProvider.overrideWithValue(_pickDefaultAlbum),
 ];
+
+List<AnalysisSettingsTool> _analysisTools(BuildContext context) {
+  final strings = context.l10n;
+  final container = ProviderScope.containerOf(context, listen: false);
+  return [
+    if (container.read(libraryTextIndexProvider) case final text?)
+      AnalysisSettingsTool(
+        id: "photo-text",
+        icon: Symbols.text_snippet_rounded,
+        title: strings.photoTextTitle,
+        automatic: strings.automaticText,
+        help: strings.photoTextSettingsHelp,
+        confirm: strings.photoTextRemoval,
+        impact: strings.photoTextRemovalBody,
+        clear: strings.photoTextClear,
+        control: text,
+        downloadHint: () => text.bundled ? null : strings.textDownloadHint,
+      ),
+    if (container.read(libraryPeopleProvider)?.index case final people?)
+      AnalysisSettingsTool(
+        id: "people",
+        icon: Symbols.people_rounded,
+        title: strings.peopleTitle,
+        automatic: strings.automaticPeople,
+        help: strings.peopleSettings,
+        confirm: strings.peopleConfirm,
+        impact: strings.peopleClearBody,
+        clear: strings.peopleClear,
+        control: people,
+        downloadHint: () => people.bundled ? null : strings.peopleDownloadHint,
+      ),
+    if (container.read(libraryPlacesProvider)?.index case final places?)
+      AnalysisSettingsTool(
+        id: "places",
+        icon: Symbols.map_rounded,
+        title: strings.placeTitle,
+        automatic: strings.automaticPlaces,
+        help: strings.placeSettings,
+        confirm: strings.placeConfirm,
+        impact: strings.placeClearBody,
+        clear: strings.placeClear,
+        control: places,
+      ),
+    if (container.read(libraryQualityIndexProvider) case final quality?)
+      AnalysisSettingsTool(
+        id: "quality",
+        icon: Symbols.center_focus_strong_rounded,
+        title: strings.qualityTitle,
+        automatic: strings.automaticQuality,
+        help: strings.qualitySettings,
+        confirm: strings.qualityRemoval,
+        impact: strings.qualityRemovalBody,
+        clear: strings.qualityErase,
+        control: quality,
+      ),
+  ];
+}
 
 Future<DefaultAlbumSelection?> _pickDefaultAlbum(
   BuildContext context,

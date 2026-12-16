@@ -30,6 +30,46 @@ fn distribution_pins_match_runtime_files_and_compiled_notices() {
 }
 
 #[test]
+fn text_and_person_packages_match_the_managed_models_and_attributions() {
+    use super::super::vision::ModelSource;
+    use crate::domain::photo_index::PhotoIndexKind;
+    let distribution: serde_json::Value =
+        serde_json::from_str(include_str!("../model_distribution.json")).unwrap();
+    let families = distribution["photoIndexes"].as_array().unwrap();
+    assert_eq!(families.len(), 2);
+    for kind in [PhotoIndexKind::People, PhotoIndexKind::Text] {
+        let source = ModelSource::for_kind(kind, true).unwrap();
+        let family = families
+            .iter()
+            .find(|p| p["package"] == source.directory())
+            .unwrap();
+        assert_eq!(
+            family["bundleDirectory"],
+            format!("data/classification-models/{}", source.directory())
+        );
+        let entries = family["files"].as_array().unwrap();
+        assert_eq!(entries.len(), source.files().len());
+        for artifact in source.files() {
+            let file = entries.iter().find(|f| f["name"] == artifact.name).unwrap();
+            let url = format!(
+                "{}/{}",
+                family["baseUrl"].as_str().unwrap(),
+                file["remote"].as_str().unwrap()
+            );
+            assert_eq!(url, source.url(artifact.name).unwrap());
+            assert_eq!(file["length"], artifact.length);
+            assert_eq!(file["sha256"], artifact.digest);
+        }
+        let notices = family["notices"].as_array().unwrap();
+        for (name, bytes) in HttpsModelDownload::for_vision(source).notices() {
+            let file = notices.iter().find(|f| f["name"] == name).unwrap();
+            assert_eq!(file["length"], bytes.len() as u64);
+            assert_eq!(file["sha256"], format!("{:x}", Sha256::digest(bytes)));
+        }
+    }
+}
+
+#[test]
 fn bundled_preparation_only_reads_and_pins_verified_files() {
     let directory = tempfile::tempdir().unwrap();
     let models = directory.path().join("bundled");
@@ -49,6 +89,7 @@ fn bundled_preparation_only_reads_and_pins_verified_files() {
         directory.path(),
         &[&artifact],
         &[],
+        NOTICES,
         &AtomicBool::new(false),
         &mut |progress| updates.push(progress),
     )
@@ -74,6 +115,7 @@ fn bundled_preparation_only_reads_and_pins_verified_files() {
             directory.path(),
             &[&artifact],
             &[],
+            NOTICES,
             &AtomicBool::new(false),
             &mut |_| {}
         )

@@ -6,23 +6,23 @@ use super::classification_image_input::pixels;
 use super::classification_runtime::vision::VisionSession;
 use super::{PreviewPublicationGuard, open_viewer_source_guard};
 use crate::domain::exact_duplicates::{FingerprintCandidate, MAX_FINGERPRINT_SOURCE_BYTES};
-use crate::domain::photo_index::{PhotoIndexKind, PhotoObservation};
+use crate::domain::photo_index::{IndexPolicy, PhotoIndexKind, PhotoObservation};
 use crate::domain::{ExpectedFileState, ScanError};
 use crate::ports::photo_index::PhotoAnalyzer;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
 pub(crate) struct LocalPhotoAnalyzer {
-    kind: PhotoIndexKind,
+    policy: IndexPolicy,
     models: PathBuf,
     data: PathBuf,
     worker: Option<VisionSession>,
 }
 
 impl LocalPhotoAnalyzer {
-    pub(crate) fn new(kind: PhotoIndexKind, models: PathBuf, data: PathBuf) -> Self {
+    pub(crate) fn new(policy: IndexPolicy, models: PathBuf, data: PathBuf) -> Self {
         Self {
-            kind,
+            policy,
             models,
             data,
             worker: None,
@@ -39,11 +39,14 @@ impl PhotoAnalyzer for LocalPhotoAnalyzer {
         cancel: &AtomicBool,
         progress: &mut dyn FnMut(u64, u64),
     ) -> Result<(), ScanError> {
-        if matches!(self.kind, PhotoIndexKind::Quality | PhotoIndexKind::Places) {
+        if matches!(
+            self.policy.kind,
+            PhotoIndexKind::Quality | PhotoIndexKind::Places
+        ) {
             return Ok(());
         }
         VisionSession::prepare(
-            self.kind,
+            self.policy,
             &self.models,
             &self.data,
             install,
@@ -87,11 +90,11 @@ impl PhotoAnalyzer for LocalPhotoAnalyzer {
         candidate: &FingerprintCandidate,
         cancel: &AtomicBool,
     ) -> Result<PhotoObservation, ScanError> {
-        if self.kind == PhotoIndexKind::Places {
+        if self.policy.kind == PhotoIndexKind::Places {
             let source = self.revalidate(candidate)?;
             return location::inspect(source.source_file()).map(PhotoObservation::Location);
         }
-        if self.kind == PhotoIndexKind::Quality {
+        if self.policy.kind == PhotoIndexKind::Quality {
             let size = (candidate.location.width, candidate.location.height);
             let image = {
                 let source = self.revalidate(candidate)?;
@@ -112,7 +115,7 @@ impl PhotoAnalyzer for LocalPhotoAnalyzer {
         };
         if self.worker.is_none() {
             self.worker = Some(VisionSession::start(
-                self.kind,
+                self.policy.kind,
                 &self.models,
                 &self.data,
                 cancel,

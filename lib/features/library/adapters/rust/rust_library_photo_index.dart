@@ -16,8 +16,12 @@ class RustLibraryPhotoIndex implements LibraryPhotoIndexService {
   Future<LibraryIndexProgress> counts(LibraryPhotoIndex kind) async =>
       _progress(await native.photoIndexCounts(kind: _kind(kind)));
   @override
-  Future<bool> enabled(LibraryPhotoIndex kind) =>
-      native.photoIndexEnabled(kind: _kind(kind));
+  Future<LibraryIndexConfiguration> configuration(
+    LibraryPhotoIndex kind,
+  ) async {
+    final config = await native.photoIndexConfiguration(kind: _kind(kind));
+    return (enabled: config.enabled, bundled: config.bundled);
+  }
 
   @override
   Future<LibraryIndexJob> start(
@@ -94,6 +98,7 @@ LibraryIndexProgress _progress(model.PhotoIndexProgress data) {
     total: data.total.toInt(),
     skipped: data.skipped.toInt(),
     cursor: data.cursor.toInt(),
+    hasRecords: data.hasRecords,
     downloaded: data.downloadedBytes.toInt(),
     packageSize: data.packageBytes.toInt(),
   );
