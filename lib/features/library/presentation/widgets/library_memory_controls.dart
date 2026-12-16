@@ -248,8 +248,11 @@ class _PlaybackOptionsState extends State<_PlaybackOptions> {
           SwitchListTile(
             shape: AmeChoiceTileStyle.shape,
             overlayColor: AmeChoiceTileStyle.controlOverlay,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-            title: Text(strings.slideshowShuffle),
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              strings.slideshowShuffle,
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
             value: _shuffle,
             onChanged: (value) => setState(() => _shuffle = value),
           ),
