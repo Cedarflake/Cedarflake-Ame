@@ -76,8 +76,10 @@ impl FileSelectionDraft {
         &self,
         template: String,
         rename: bool,
+        after: u32,
+        limit: u32,
     ) -> Result<Vec<FileNamingExample>, ScanError> {
-        self.inner.naming_examples(template, rename)
+        self.inner.naming_examples(template, rename, after, limit)
     }
     pub fn execute(
         &self,

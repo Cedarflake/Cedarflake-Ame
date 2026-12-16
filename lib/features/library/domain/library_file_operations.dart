@@ -95,7 +95,11 @@ class LibraryDuplicateCleanupSummary {
   final int keptFiles;
 }
 
-typedef LibraryFileNamingExample = ({String original, String destination});
+typedef LibraryFileNamingExample = ({
+  String original,
+  String sourcePath,
+  String destination,
+});
 
 class LibraryFileCommand {
   const LibraryFileCommand(

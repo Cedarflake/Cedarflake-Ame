@@ -45,6 +45,7 @@ enum Part {
     Month,
     Day,
     Number(usize),
+    Letters(u8),
     Stem,
     Folder(Rule),
 }
@@ -75,10 +76,9 @@ impl FileTemplate {
         if parts.len() > MAX_DEPTH
             || (rename
                 && (parts.len() != 1
-                    || !parts
-                        .iter()
-                        .flatten()
-                        .any(|part| matches!(part, Part::Number(_) | Part::Stem))))
+                    || !parts.iter().flatten().any(|part| {
+                        matches!(part, Part::Number(_) | Part::Letters(_) | Part::Stem)
+                    })))
         {
             return Err(invalid());
         }
@@ -113,12 +113,17 @@ impl FileTemplate {
                     Part::Month => value.push_str(&date()?[5..7]),
                     Part::Day => value.push_str(&date()?[8..10]),
                     Part::Number(width) => value.push_str(&format!("{ordinal:0width$}")),
+                    Part::Letters(base) => value.push_str(&letters(ordinal, *base)?),
                     Part::Stem => value.push_str(stem),
                     Part::Folder(rule) => value.push_str(&folder(*rule)?),
                 }
                 if value.len() > 1020 {
                     return Err(invalid());
                 }
+            }
+            // A bare alphabetic sequence eventually reaches DOS device names.
+            if matches!(parts.as_slice(), [Part::Letters(_)]) && !supported_name(&value) {
+                value.push('_');
             }
             if self.rename
                 && let Some(extension) = file.extension().and_then(|s| s.to_str())
@@ -139,6 +144,19 @@ impl FileTemplate {
         }
         Ok(result)
     }
+}
+
+fn letters(mut ordinal: u64, base: u8) -> Result<String, ScanError> {
+    if ordinal == 0 {
+        return Err(invalid());
+    }
+    let mut digits = Vec::with_capacity(14);
+    while ordinal > 0 {
+        ordinal -= 1;
+        digits.push(char::from(base + (ordinal % 26) as u8));
+        ordinal /= 26;
+    }
+    Ok(digits.into_iter().rev().collect())
 }
 
 fn parse_component(mut text: &str) -> Result<Vec<Part>, ScanError> {
@@ -163,6 +181,8 @@ fn parse_component(mut text: &str) -> Result<Vec<Part>, ScanError> {
             "MM" => Part::Month,
             "DD" => Part::Day,
             "name" => Part::Stem,
+            "abc" => Part::Letters(b'a'),
+            "ABC" => Part::Letters(b'A'),
             "source" => Part::Folder(Rule::Source),
             "album" => Part::Folder(Rule::Album),
             "category" => Part::Folder(Rule::Category),
@@ -211,6 +231,47 @@ mod tests {
                 [name]
             );
         }
+    }
+
+    #[test]
+    fn file_template_letters_use_the_frozen_one_based_ordinal() {
+        let names = FileTemplate::parse("旅_[abc]-[ABC]", true).unwrap();
+        for (ordinal, expected) in [
+            (1, "a"),
+            (26, "z"),
+            (27, "aa"),
+            (52, "az"),
+            (53, "ba"),
+            (702, "zz"),
+            (703, "aaa"),
+        ] {
+            assert_eq!(
+                names
+                    .render("x.jpg", ordinal, None, |_| Err(unavailable()))
+                    .unwrap(),
+                [format!(
+                    "旅_{expected}-{}.jpg",
+                    expected.to_ascii_uppercase()
+                )]
+            );
+        }
+        let folder = FileTemplate::parse("[YYYY]/[ABC]", false).unwrap();
+        assert_eq!(
+            folder
+                .render(
+                    "x.jpg",
+                    3 * 676 + 15 * 26 + 14,
+                    Some("2025-12-01"),
+                    |_| Err(unavailable())
+                )
+                .unwrap(),
+            ["2025", "CON_", "x.jpg"]
+        );
+        assert!(
+            names
+                .render("x.jpg", 0, None, |_| Err(unavailable()))
+                .is_err()
+        );
     }
 
     #[test]

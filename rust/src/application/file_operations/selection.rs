@@ -137,8 +137,10 @@ impl FileOperationSelectionSession {
         &self,
         pattern: String,
         rename: bool,
+        after: u32,
+        limit: u32,
     ) -> Result<Vec<crate::domain::file_operation_selection::FileNamingExample>, ScanError> {
-        self.with_selection(|selected| templates::examples(selected, pattern, rename))
+        self.with_selection(|selected| templates::examples(selected, pattern, rename, after, limit))
     }
 
     pub(crate) fn execute(

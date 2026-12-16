@@ -9,6 +9,11 @@ use super::super::super::{database_error, gallery};
 pub(super) fn selected(scope: &Scope) -> Result<gallery::BuiltGalleryQuery, ScanError> {
     let mut clauses = Vec::new();
     let mut parameters = Vec::new();
+    // Number gallery files in the same order used for browsing, including semantic ranks.
+    let order = match scope {
+        Scope::Gallery { query, .. } => gallery::selection_order(query),
+        _ => "locations.root_id, locations.location_id".to_string(),
+    };
     let source = match scope {
         Scope::DuplicateCleanup { .. } | Scope::GalleryCleanup { .. } => return Err(stale_selection()),
         Scope::Gallery {
@@ -31,7 +36,7 @@ pub(super) fn selected(scope: &Scope) -> Result<gallery::BuiltGalleryQuery, Scan
                         locations.source_generation, root_state.generation, locations.file_size
                         FROM ({}) AS locations JOIN library_change_root_state AS root_state
                           ON root_state.root_id = locations.root_id
-                        WHERE root_state.is_active = 1 ORDER BY locations.root_id, locations.location_id", members.sql),
+                        WHERE root_state.is_active = 1 ORDER BY {order}", members.sql),
                     parameters: members.parameters,
                 });
             }
@@ -73,7 +78,7 @@ pub(super) fn selected(scope: &Scope) -> Result<gallery::BuiltGalleryQuery, Scan
     Ok(gallery::BuiltGalleryQuery {
         sql: format!("SELECT locations.asset_id, locations.location_id, locations.source_generation, root_state.generation, locations.file_size
             {source} JOIN library_change_root_state AS root_state ON root_state.root_id = locations.root_id
-            WHERE {} ORDER BY locations.root_id, locations.location_id", clauses.join(" AND ")),
+            WHERE {} ORDER BY {order}", clauses.join(" AND ")),
         parameters,
     })
 }

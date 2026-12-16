@@ -31,6 +31,8 @@ abstract interface class LibraryFileSelectionDraft {
   Future<List<LibraryFileNamingExample>> namingExamples(
     String template, {
     required bool rename,
+    required int after,
+    required int limit,
   });
   Future<LibraryFileTask> execute(String batchId, LibraryFileCommand command);
   Future<LibraryFileProgress> progress();

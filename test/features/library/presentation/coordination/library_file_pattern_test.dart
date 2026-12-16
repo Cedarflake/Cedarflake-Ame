@@ -1,0 +1,44 @@
+import "package:cedarflake_ame/features/library/presentation/coordination/library_file_pattern.dart";
+import "package:flutter_test/flutter_test.dart";
+
+void main() {
+  test(
+    "joining changes only one gap and preserves date and folder components",
+    () {
+      final date = LibraryFilePattern.parse(LibraryFilePattern.numberedDate);
+      final draft = date.append("旅", rename: true).move(2, 0).connect(1, "-");
+      expect(draft.pattern, "旅_[YYYY]-[MM]-[DD]-[NNN]");
+      expect(
+        draft.connect(0, "").replace(2, "[abc]").pattern,
+        "旅[YYYY]-[MM]-[DD]-[abc]",
+      );
+      final archive = LibraryFilePattern.parse("旅/[YYYY]-[MM]/[name]");
+      expect(archive.depth, 3);
+      expect(archive.remove(1).pattern, "旅/[MM]/[name]");
+      expect(archive.connect(1, "/").depth, 4);
+      expect(archive.remove(0).pattern, "[YYYY]-[MM]/[name]");
+    },
+  );
+
+  test(
+    "manual edits and composed patterns round trip without altering literals",
+    () {
+      for (final pattern in [
+        "",
+        "旅_[YYYY]-[MM]-[DD]_[NNN]",
+        "[ABC] [abc]",
+        "[name] -- draft [NN]",
+        r"旅\[album]\[name]",
+        "[category]/作品_[YYYY].[MM]/原图",
+        "[name][source]",
+        "../[name]",
+        "/a//",
+      ]) {
+        expect(LibraryFilePattern.parse(pattern).pattern, pattern);
+      }
+      expect(LibraryFilePattern.validLiteral("./[source]"), isFalse);
+      expect(LibraryFilePattern.validLiteral(r"..\x"), isFalse);
+      expect(LibraryFilePattern.validLiteral(" - "), isTrue);
+    },
+  );
+}

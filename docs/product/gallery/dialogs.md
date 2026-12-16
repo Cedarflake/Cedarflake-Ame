@@ -33,9 +33,13 @@ framework date picker retain their own interaction owners; they are not converte
   sentence in a header button or show an empty-result message when the read failed. Retain usable
   rows on a refresh failure, with the retry explanation below those rows.
 - Show counts when they explain batch scope or a consequence. Single-file rename has no redundant
-  count. Multiple files use an inline pattern editor in the same confirmation, with a field menu,
-  examples drawn from the prepared selection and the collision policy. The custom folder choice
-  in Copy and Move uses this editor for directory levels.
+  count. Put a batch count in the title and align destination and structure controls beside their
+  labels when space permits. In a wide window put template controls on the left and the scrollable
+  preview on the right, with a stable header and actions outside the list. At smaller widths or
+  enlarged text sizes, place the preview below the fields. Preserve the visible position while
+  editing. The composer has presets, draggable fields, keyboard move actions and an editable
+  separator at each join. Copy and Move add a subfolder choice to each join. Manual input edits
+  the same pattern. Keep the collision policy beside the preview.
 - Preparation uses a centered, icon-only loading indicator in the content area. A failed read shows
   its explanation there instead of leaving unavailable form controls and consequences underneath.
 - Size short confirmations and error states to their content. Keep related controls compact; do not

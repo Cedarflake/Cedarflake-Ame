@@ -122,9 +122,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileTemplateName => 'ファイル名のパターン';
 
   @override
-  String get fileTemplateSample => '名前の例';
-
-  @override
   String get fileTemplateInsert => '項目を挿入';
 
   @override
@@ -149,7 +146,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileTemplateCategory => '分類';
 
   @override
-  String get fileTemplateNameHelp => '[name] は元の名前、[NNN] は3桁の連番です。拡張子は保持されます。';
+  String get fileTemplateNameHelp =>
+      '[name] は元の名前、[NNN] は数字、[abc] と [ABC] は英字の連番です。拡張子は保持されます。';
 
   @override
   String get fileTemplatePathHelp => '/ で区切り、最大8階層まで指定できます。日付はライブラリの日付に従います。';
@@ -164,10 +162,103 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileTemplateMissing => '日付、アルバム、分類がない画像があります。パターンを変更してください。';
 
   @override
-  String get fileTemplateChanged => '名前が変わりました。もう一度例を確認してください。';
+  String get fileTemplateChanged => 'ファイル名またはパスが変わりました。プレビューをもう一度確認してください。';
 
   @override
   String get fileTemplateNeedsName => '[name] または [NNN] などの連番を含めてください。';
+
+  @override
+  String get filePartsAdd => '追加';
+
+  @override
+  String get filePartsLower => 'アルファベット（a、b、c）';
+
+  @override
+  String get filePartsUpper => 'アルファベット（A、B、C）';
+
+  @override
+  String get filePartsLetters => 'アルファベット';
+
+  @override
+  String get filePartsSequence => '連番';
+
+  @override
+  String get filePartsPresets => 'プリセット';
+
+  @override
+  String get filePartsEdit => '直接入力';
+
+  @override
+  String get filePartsCompose => '項目を組み合わせる';
+
+  @override
+  String get filePartsText => '任意の文字';
+
+  @override
+  String get filePartsTextEdit => '文字を編集';
+
+  @override
+  String get filePartsHint => '項目をクリックすると変更や移動ができます。項目の間の記号をクリックすると区切りを変更できます。';
+
+  @override
+  String get filePartsLevelHint => '項目の間の記号をクリックすると、サブフォルダーと区切り文字を切り替えられます。';
+
+  @override
+  String get filePartsBefore => '前に移動';
+
+  @override
+  String get filePartsAfter => '後ろに移動';
+
+  @override
+  String get filePartsRemove => '削除';
+
+  @override
+  String get filePartsSeparator => '区切り文字';
+
+  @override
+  String get filePartsNone => 'なし';
+
+  @override
+  String get filePartsSpace => 'スペース';
+
+  @override
+  String get filePartsUnderscore => 'アンダースコア';
+
+  @override
+  String get filePartsDash => 'ハイフン';
+
+  @override
+  String get filePartsPeriod => 'ピリオド';
+
+  @override
+  String get filePartsNext => 'サブフォルダー';
+
+  @override
+  String get filePartsOriginal => '元のファイル名';
+
+  @override
+  String get filePartsResult => '新しいファイル名';
+
+  @override
+  String get filePartsPath => '保存先のプレビュー';
+
+  @override
+  String get filePartsNeedsName => '元のファイル名または連番を追加してください。';
+
+  @override
+  String get filePartsInvalid => 'ファイル名に使用できない文字が含まれていないか確認してください。';
+
+  @override
+  String get filePartsNumber => '連番の桁数';
+
+  @override
+  String get filePartsCustom => 'カスタム';
+
+  @override
+  String get filePartsDepth => 'フォルダーの階層は 8 段階までです。';
+
+  @override
+  String get filePartsEmpty => '文字や日付などの項目を追加';
 
   @override
   String get onThisDay => '過去の今日';

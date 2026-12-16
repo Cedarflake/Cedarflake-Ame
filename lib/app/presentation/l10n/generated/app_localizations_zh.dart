@@ -121,9 +121,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileTemplateName => '文件名模板';
 
   @override
-  String get fileTemplateSample => '命名示例';
-
-  @override
   String get fileTemplateInsert => '插入字段';
 
   @override
@@ -148,7 +145,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileTemplateCategory => '分类';
 
   @override
-  String get fileTemplateNameHelp => '用 [name] 保留原名，或用 [NNN] 添加三位序号。扩展名自动保留。';
+  String get fileTemplateNameHelp =>
+      '[name] 代表原名，[NNN] 代表数字序号，[abc] 和 [ABC] 代表字母序号。扩展名自动保留。';
 
   @override
   String get fileTemplatePathHelp => '用 / 分隔文件夹，最多 8 层。日期沿用图库日期。';
@@ -163,10 +161,103 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileTemplateMissing => '部分图片缺少所需的日期、相册或分类。请调整模板。';
 
   @override
-  String get fileTemplateChanged => '命名结果有变化，请重新查看示例后确认。';
+  String get fileTemplateChanged => '文件名或路径有变化，请重新查看预览。';
 
   @override
   String get fileTemplateNeedsName => '请在文件名中加入 [name] 或序号，例如 [NNN]。';
+
+  @override
+  String get filePartsAdd => '添加';
+
+  @override
+  String get filePartsLower => '字母序号（a、b、c）';
+
+  @override
+  String get filePartsUpper => '字母序号（A、B、C）';
+
+  @override
+  String get filePartsLetters => '字母序号';
+
+  @override
+  String get filePartsSequence => '数字序号';
+
+  @override
+  String get filePartsPresets => '常用组合';
+
+  @override
+  String get filePartsEdit => '手动输入';
+
+  @override
+  String get filePartsCompose => '拼接字段';
+
+  @override
+  String get filePartsText => '自定义文字';
+
+  @override
+  String get filePartsTextEdit => '编辑文字';
+
+  @override
+  String get filePartsHint => '点击字段可替换或移动，点击中间的符号可更换连接符。';
+
+  @override
+  String get filePartsLevelHint => '点选字段间的符号，可切换下一级文件夹或连接符。';
+
+  @override
+  String get filePartsBefore => '前移';
+
+  @override
+  String get filePartsAfter => '后移';
+
+  @override
+  String get filePartsRemove => '移除';
+
+  @override
+  String get filePartsSeparator => '连接符';
+
+  @override
+  String get filePartsNone => '无';
+
+  @override
+  String get filePartsSpace => '空格';
+
+  @override
+  String get filePartsUnderscore => '下划线';
+
+  @override
+  String get filePartsDash => '短横线';
+
+  @override
+  String get filePartsPeriod => '点';
+
+  @override
+  String get filePartsNext => '下一级文件夹';
+
+  @override
+  String get filePartsOriginal => '原文件名';
+
+  @override
+  String get filePartsResult => '新文件名';
+
+  @override
+  String get filePartsPath => '目标路径预览';
+
+  @override
+  String get filePartsNeedsName => '请添加原文件名或序号。';
+
+  @override
+  String get filePartsInvalid => '请检查文字和连接符，文件名中不能使用特殊符号或路径分隔符。';
+
+  @override
+  String get filePartsNumber => '序号位数';
+
+  @override
+  String get filePartsCustom => '自定义';
+
+  @override
+  String get filePartsDepth => '最多可以设置 8 层文件夹。';
+
+  @override
+  String get filePartsEmpty => '添加文字、日期或其他字段';
 
   @override
   String get onThisDay => '往年今日';

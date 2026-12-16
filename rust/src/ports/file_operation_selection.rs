@@ -7,7 +7,7 @@ use crate::domain::{AssetLocationView, ScanError};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum TemplateRead {
-    Examples,
+    Examples { after: u32, limit: u32 },
     Freeze,
 }
 

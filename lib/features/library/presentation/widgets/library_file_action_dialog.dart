@@ -170,13 +170,96 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
             ? _reviewedTemplate != null
             : !rename || _name.text.trim().isNotEmpty);
     final label = LibraryFileStrings.action(context.l10n, widget.action);
+    final title = context.l10n.photoOperation(label);
+    final count = _summary?.files ?? 0;
     final preparationFailed = _summary == null && _failure != null;
+    final generation = _templateGeneration;
+    final window = MediaQuery.sizeOf(context);
+    final wide =
+        custom &&
+        count > 0 &&
+        window.width >= 900 &&
+        MediaQuery.textScalerOf(context).scale(14) < 20;
+    final options = destination
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _FileField(
+                label: context.l10n.destinationFolder,
+                child: _directory == null
+                    ? Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton.icon(
+                          onPressed: _picking ? null : _pick,
+                          icon: const Icon(Symbols.folder_open_rounded),
+                          label: Text(context.l10n.chooseFolder),
+                        ),
+                      )
+                    : AmeDialogPath(
+                        path: displayLibraryPath(_directory!),
+                        trailing: TextButton(
+                          onPressed: _picking ? null : _pick,
+                          child: Text(context.l10n.change),
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 4),
+              _FileField(
+                label: context.l10n.folderStructure,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: AmeChoice<LibraryFileOrganizationRule>.menu(
+                    value: _rule,
+                    entries: [
+                      for (final rule in LibraryFileOrganizationRule.values)
+                        AmeChoiceEntry(
+                          value: rule,
+                          label: LibraryFileStrings.rule(context.l10n, rule),
+                        ),
+                    ],
+                    onSelected: (value) {
+                      if (value != null && value != _rule) {
+                        setState(() {
+                          _rule = value;
+                          _reviewedTemplate = null;
+                          _templateGeneration++;
+                        });
+                      }
+                    },
+                  ),
+                ),
+              ),
+              AmeDisclosure(
+                child: _rule == LibraryFileOrganizationRule.direct || custom
+                    ? null
+                    : SizedBox(
+                        width: double.infinity,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            LibraryFileStrings.ruleDescription(
+                              context.l10n,
+                              _rule,
+                            ),
+                          ),
+                        ),
+                      ),
+              ),
+            ],
+          )
+        : null;
     return AmeDialog(
+      contentWidth: wide ? 944 : 440,
       isLoading: _summary == null && _failure == null,
       loadingLabel: context.l10n.readingPhotos,
-      title: deletion && _summary != null
-          ? LibraryFileStrings.deletionTitle(context.l10n, _summary!)
-          : context.l10n.photoOperation(label),
+      title: switch (widget.action) {
+        LibraryFileAction.recycle when _summary != null =>
+          LibraryFileStrings.deletionTitle(context.l10n, _summary!),
+        _ when (destination || rename) && count > 1 =>
+          "$title · ${context.l10n.fileCount(count)}",
+        _ => title,
+      },
       content: preparationFailed
           ? AmeDialogError(
               LibraryFileStrings.failure(
@@ -190,98 +273,22 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (_summary case final summary?
-                    when (destination || rename) && summary.files > 1) ...[
-                  Text(context.l10n.fileCount(summary.files)),
-                  const SizedBox(height: 16),
-                ],
-                if (destination) ...[
-                  AmeDialogField(
-                    label: context.l10n.destinationFolder,
-                    child: _directory == null
-                        ? Align(
-                            alignment: Alignment.centerLeft,
-                            child: TextButton.icon(
-                              onPressed: _picking ? null : _pick,
-                              icon: const Icon(Symbols.folder_open_rounded),
-                              label: Text(context.l10n.chooseFolder),
-                            ),
-                          )
-                        : AmeDialogPath(
-                            path: displayLibraryPath(_directory!),
-                            trailing: TextButton(
-                              onPressed: _picking ? null : _pick,
-                              child: Text(context.l10n.change),
-                            ),
-                          ),
-                  ),
-                  const SizedBox(height: 16),
-                  AmeDialogField(
-                    label: context.l10n.folderStructure,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: AmeChoice<LibraryFileOrganizationRule>.menu(
-                        value: _rule,
-                        entries: [
-                          for (final rule in LibraryFileOrganizationRule.values)
-                            AmeChoiceEntry(
-                              value: rule,
-                              label: LibraryFileStrings.rule(
-                                context.l10n,
-                                rule,
-                              ),
-                            ),
-                        ],
-                        onSelected: (value) {
-                          if (value != null && value != _rule) {
-                            setState(() {
-                              _rule = value;
-                              _reviewedTemplate = null;
-                              _templateGeneration++;
-                            });
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-                  AmeDisclosure(
-                    child: _rule == LibraryFileOrganizationRule.direct || custom
-                        ? null
-                        : SizedBox(
-                            width: double.infinity,
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Text(
-                                LibraryFileStrings.ruleDescription(
-                                  context.l10n,
-                                  _rule,
-                                ),
-                              ),
-                            ),
-                          ),
-                  ),
-                ],
-                AmeDisclosure(
-                  child: custom && _summary != null
-                      ? Padding(
-                          padding: EdgeInsets.only(top: destination ? 16 : 0),
-                          child: LibraryFileTemplateField(
-                            key: ValueKey(_templateGeneration),
-                            session: widget.session,
-                            rename: batchRename,
-                            onReviewed: (pattern) {
-                              if (mounted &&
-                                  (batchRename ||
-                                      _rule ==
-                                          LibraryFileOrganizationRule
-                                              .template)) {
-                                setState(() => _reviewedTemplate = pattern);
-                              }
-                            },
-                          ),
-                        )
-                      : null,
-                ),
+                if (custom && _summary != null)
+                  LibraryFileTemplateField(
+                    key: ValueKey(_templateGeneration),
+                    session: widget.session,
+                    rename: batchRename,
+                    count: count,
+                    wide: wide,
+                    destination: options,
+                    onReviewed: (pattern) {
+                      if (mounted && generation == _templateGeneration) {
+                        setState(() => _reviewedTemplate = pattern);
+                      }
+                    },
+                  )
+                else
+                  ?options,
                 if (rename && !batchRename) ...[
                   TextField(
                     controller: _name,
@@ -361,6 +368,28 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                 : null,
             child: Text(_permanent ? context.l10n.deletePermanently : label),
           ),
+      ],
+    );
+  }
+}
+
+class _FileField extends StatelessWidget {
+  const _FileField({required this.label, required this.child});
+  final String label;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    if (scale > 1.3 || MediaQuery.sizeOf(context).width < 540) {
+      return AmeDialogField(label: label, child: child);
+    }
+    return Row(
+      children: [
+        SizedBox(
+          width: 132 * scale,
+          child: Text(label, style: Theme.of(context).textTheme.labelLarge),
+        ),
+        Expanded(child: child),
       ],
     );
   }

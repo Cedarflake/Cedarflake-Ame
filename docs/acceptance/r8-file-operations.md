@@ -10,16 +10,22 @@ route; hosted Windows checks provide repeatable integration coverage.
 ## R11 - Templates
 
 A Windows Sandbox run on four disposable PNGs exercised four-level filing, including dates and
-non-ASCII names, and sequence-based rename in place. The sample was limited to three names.
+non-ASCII names, and sequence-based rename in place. A second request loaded the fourth
+destination and preserved its letter and number across the preview boundary.
 Traversal and an unreviewed pattern were rejected. Sampling created no files. Both operations
 published four results, preserving the contents and sizes of the four files. A collision and an
 unrelated sibling retained their original bytes.
 
 The migration regression exercises a rejected upgrade, retry and reopening with retained export
-history and skips. The dialog test rejects submission during an edit and ignores a late result
-from the previous pattern. In the x64 Windows client, selecting two photos showed two live
-examples for both batch rename and four-level copy. The form rejected traversal and cancellation
-preserved every source name.
+history and skips. The selection checks cover ascending and descending gallery order and a source
+change on a later preview page. The widget check jumps to the tail of a simulated 70,137-file
+selection, delays that window during a template edit and then narrows the dialog. It verifies
+bounded reads, confirmation timing, the retained scroll offset and late-result rejection.
+
+The x64 Windows client previewed two photos and a separate 163-file selection. The latter put
+template controls beside the scrolling preview. The last result changed from a hyphen to a space
+before `fg` without resetting the list. Folder levels and manual input shared the same preview.
+The form rejected traversal and closing the dialog preserved every source name.
 
 ## Disposable data and execution boundaries
 

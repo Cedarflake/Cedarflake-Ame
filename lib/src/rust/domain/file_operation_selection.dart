@@ -66,19 +66,26 @@ class DuplicateCleanupSummary {
 }
 
 class FileNamingExample {
+  final String sourcePath;
   final String original;
   final String destination;
 
-  const FileNamingExample({required this.original, required this.destination});
+  const FileNamingExample({
+    required this.sourcePath,
+    required this.original,
+    required this.destination,
+  });
 
   @override
-  int get hashCode => original.hashCode ^ destination.hashCode;
+  int get hashCode =>
+      sourcePath.hashCode ^ original.hashCode ^ destination.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is FileNamingExample &&
           runtimeType == other.runtimeType &&
+          sourcePath == other.sourcePath &&
           original == other.original &&
           destination == other.destination;
 }

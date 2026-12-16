@@ -269,14 +269,23 @@ selection toolbar, Rename operates on the selected files in their current direct
 single file keeps the literal name editor. Multiple files use a pattern that includes the
 original stem or a sequence number, with extensions preserved.
 
+Build a pattern by adding fields and literal text. Move or replace individual fields and choose
+separators independently, including no separator and the next folder level. Presets and manual
+editing share the same pattern and preview. A composite date preserves its internal hyphens.
+
 Use `[YYYY]`, `[MM]` and `[DD]` for the effective gallery date, `[source]` for the registered root,
 `[album]` for the unambiguous album, `[category]` for the effective category and `[name]` for the
 original stem. One to eight Ns in brackets set the minimum digit count of the sequence in the
-frozen selection. Invalid components, missing required values and stale samples stop the request
+frozen selection. `[abc]` and `[ABC]` use the same ordinal as letters, continuing with `aa` or
+`AA` after `z` or `Z`. A bare sequence that would create a Windows device name receives a
+trailing underscore. Invalid components, missing required values and stale samples stop the request
 before execution. Existing filenames use the numbered collision policy.
 
-The confirmation shows up to three examples inline. Editing the pattern withdraws the previous
-examples and disables confirmation until the current results arrive. The examples are read-only.
+Freeze the sequence in gallery order at selection time. Keep the usual root and location tie
+breakers. Both the preview and the operation use those ordinals. A scrollable preview reads
+bounded windows of the selection and reveals the source path for matching filenames. An edit
+withdraws confirmation until the new results arrive. Check every reviewed source and destination
+again when freezing the plan, including files that have scrolled out of view.
 Only the confirmed R8 workflow may create directories, rename or transfer files.
 
 ## On this day

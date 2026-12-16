@@ -126,9 +126,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fileTemplateName => 'File name pattern';
 
   @override
-  String get fileTemplateSample => 'Naming examples';
-
-  @override
   String get fileTemplateInsert => 'Insert field';
 
   @override
@@ -154,7 +151,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fileTemplateNameHelp =>
-      'Use [name] for the original name or [NNN] for a three-digit sequence. Extensions are kept.';
+      'Use [name] for the original name, [NNN] for numbers or [abc] and [ABC] for letters. Extensions are kept.';
 
   @override
   String get fileTemplatePathHelp =>
@@ -174,11 +171,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fileTemplateChanged =>
-      'The names have changed. Review the examples again.';
+      'A filename or path changed. Check the updated preview.';
 
   @override
   String get fileTemplateNeedsName =>
       'Include [name] or a sequence such as [NNN].';
+
+  @override
+  String get filePartsAdd => 'Add';
+
+  @override
+  String get filePartsLower => 'Letters (a, b, c)';
+
+  @override
+  String get filePartsUpper => 'Letters (A, B, C)';
+
+  @override
+  String get filePartsLetters => 'Letters';
+
+  @override
+  String get filePartsSequence => 'Numbers';
+
+  @override
+  String get filePartsPresets => 'Presets';
+
+  @override
+  String get filePartsEdit => 'Edit template';
+
+  @override
+  String get filePartsCompose => 'Use fields';
+
+  @override
+  String get filePartsText => 'Custom text';
+
+  @override
+  String get filePartsTextEdit => 'Edit text';
+
+  @override
+  String get filePartsHint =>
+      'Select a field to replace or move it. Select a symbol to change the separator.';
+
+  @override
+  String get filePartsLevelHint =>
+      'Select a symbol between fields to start a subfolder or join names.';
+
+  @override
+  String get filePartsBefore => 'Move earlier';
+
+  @override
+  String get filePartsAfter => 'Move later';
+
+  @override
+  String get filePartsRemove => 'Remove';
+
+  @override
+  String get filePartsSeparator => 'Separator';
+
+  @override
+  String get filePartsNone => 'None';
+
+  @override
+  String get filePartsSpace => 'Space';
+
+  @override
+  String get filePartsUnderscore => 'Underscore';
+
+  @override
+  String get filePartsDash => 'Hyphen';
+
+  @override
+  String get filePartsPeriod => 'Period';
+
+  @override
+  String get filePartsNext => 'Subfolder';
+
+  @override
+  String get filePartsOriginal => 'Original name';
+
+  @override
+  String get filePartsResult => 'New name';
+
+  @override
+  String get filePartsPath => 'Destination preview';
+
+  @override
+  String get filePartsNeedsName => 'Add the original name or a number.';
+
+  @override
+  String get filePartsInvalid =>
+      'Check the text and separators for characters not allowed in a file name.';
+
+  @override
+  String get filePartsNumber => 'Number of digits';
+
+  @override
+  String get filePartsCustom => 'Custom';
+
+  @override
+  String get filePartsDepth => 'Use up to eight folder levels.';
+
+  @override
+  String get filePartsEmpty => 'Add text, a date or another field';
 
   @override
   String get onThisDay => 'On this day';

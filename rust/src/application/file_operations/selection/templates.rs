@@ -8,27 +8,35 @@ use crate::ports::file_operation_selection::TemplateRead;
 pub(super) struct TemplateReview {
     pattern: String,
     rename: bool,
-    examples: Vec<FileNamingExample>,
 }
 
 pub(super) fn examples(
     selected: &mut SelectedFiles,
     pattern: String,
     rename: bool,
+    after: u32,
+    limit: u32,
 ) -> Result<Vec<FileNamingExample>, ScanError> {
-    selected.review = None;
+    if !(1..=96).contains(&limit) {
+        return Err(changed());
+    }
+    if after == 0 {
+        selected.review = None;
+    } else if !selected
+        .review
+        .as_ref()
+        .is_some_and(|review| review.pattern == pattern && review.rename == rename)
+    {
+        return Err(changed());
+    }
     let template = FileTemplate::parse(&pattern, rename)?;
     let examples = selected
         .repository
-        .resolve_template(&template, TemplateRead::Examples)?;
+        .resolve_template(&template, TemplateRead::Examples { after, limit })?;
     if examples.is_empty() {
         return Err(changed());
     }
-    selected.review = Some(TemplateReview {
-        pattern,
-        rename,
-        examples: examples.clone(),
-    });
+    selected.review = Some(TemplateReview { pattern, rename });
     Ok(examples)
 }
 
@@ -45,12 +53,9 @@ pub(super) fn freeze(
         return Err(changed());
     }
     let template = FileTemplate::parse(pattern, rename)?;
-    let actual = selected
+    selected
         .repository
         .resolve_template(&template, TemplateRead::Freeze)?;
-    if actual != review.examples {
-        return Err(changed());
-    }
     Ok(())
 }
 fn changed() -> ScanError {

@@ -81,6 +81,7 @@ pub struct FileOperationPreparationProgress {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FileNamingExample {
+    pub source_path: String,
     pub original: String,
     pub destination: String,
 }

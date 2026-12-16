@@ -10,8 +10,6 @@ use rusqlite::{Connection, params};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-const SAMPLE_SIZE: usize = 3;
-
 pub(in super::super) fn resolve_template(
     connection: &Connection,
     template: &FileTemplate,
@@ -19,22 +17,27 @@ pub(in super::super) fn resolve_template(
     cancelled: &AtomicBool,
 ) -> Result<Vec<FileNamingExample>, ScanError> {
     let tx = connection.unchecked_transaction().map_err(database_error)?;
-    let mut after = 0_i64;
-    let mut examples = Vec::with_capacity(SAMPLE_SIZE);
-    let limit = if read == TemplateRead::Examples {
-        SAMPLE_SIZE
-    } else {
-        FILE_OPERATION_PAGE_SIZE
+    let (mut after, limit) = match read {
+        TemplateRead::Examples { after, limit } => {
+            if after == 0 {
+                tx.execute("DELETE FROM temp.reviewed_file_paths", [])
+                    .map_err(database_error)?;
+            }
+            (i64::from(after), limit as usize)
+        }
+        TemplateRead::Freeze => (0, FILE_OPERATION_PAGE_SIZE),
     };
+    let mut examples = Vec::with_capacity(limit);
     loop {
         let mut rows = tx
             .prepare_cached(
                 "SELECT s.ordinal,s.asset_id,s.location_id,s.source_generation,
-             a.absolute_path,COALESCE(a.capture_local_time,a.file_local_time)
+             a.absolute_path,COALESCE(a.capture_local_time,a.file_local_time),p.original,p.destination
              FROM temp.file_operation_selection s
              LEFT JOIN asset_locations a ON a.location_id=s.location_id AND a.asset_id=s.asset_id
              AND a.source_generation=s.source_generation
              AND EXISTS(SELECT 1 FROM library_roots r WHERE r.active_scan_id=a.scan_id)
+             LEFT JOIN temp.reviewed_file_paths p ON p.ordinal=s.ordinal
              WHERE s.ordinal>?1 ORDER BY s.ordinal LIMIT ?2",
             )
             .map_err(database_error)?;
@@ -47,6 +50,8 @@ pub(in super::super) fn resolve_template(
                     row.get::<_, i64>(3)?,
                     row.get::<_, Option<String>>(4)?,
                     row.get::<_, Option<String>>(5)?,
+                    row.get::<_, Option<String>>(6)?,
+                    row.get::<_, Option<String>>(7)?,
                 ))
             })
             .map_err(database_error)?
@@ -55,7 +60,17 @@ pub(in super::super) fn resolve_template(
         if page.is_empty() {
             break;
         }
-        for (ordinal, asset_id, location_id, generation, path, date) in page {
+        for (
+            ordinal,
+            asset_id,
+            location_id,
+            generation,
+            path,
+            date,
+            reviewed_name,
+            reviewed_path,
+        ) in page
+        {
             if cancelled.load(Ordering::Acquire) {
                 return Err(ScanError::new(
                     "file_operation_selection_closed",
@@ -67,7 +82,8 @@ pub(in super::super) fn resolve_template(
                 location_id,
                 source_generation: sqlite_unsigned(generation, "source generation")?,
             };
-            let file = Path::new(path.as_deref().ok_or_else(stale_selection)?)
+            let source = path.ok_or_else(stale_selection)?;
+            let file = Path::new(&source)
                 .file_name()
                 .and_then(|s| s.to_str())
                 .ok_or_else(file_template::invalid)?;
@@ -80,13 +96,32 @@ pub(in super::super) fn resolve_template(
                     _ => Err(file_template::unavailable()),
                 },
             )?;
-            if examples.len() < SAMPLE_SIZE {
+            let destination = components.join("\\");
+            if reviewed_name
+                .as_deref()
+                .is_some_and(|value| value != source)
+                || reviewed_path
+                    .as_ref()
+                    .is_some_and(|value| value != &destination)
+            {
+                return Err(ScanError::new(
+                    "file_template_changed",
+                    "A reviewed filename or destination changed",
+                ));
+            }
+            if matches!(read, TemplateRead::Examples { .. }) {
+                if reviewed_path.is_none() {
+                    tx.prepare_cached("INSERT INTO temp.reviewed_file_paths VALUES (?1,?2,?3)")
+                        .map_err(database_error)?
+                        .execute(params![ordinal, source, destination])
+                        .map_err(database_error)?;
+                }
                 examples.push(FileNamingExample {
                     original: file.into(),
-                    destination: components.join("\\"),
+                    source_path: source,
+                    destination,
                 });
-            }
-            if read == TemplateRead::Freeze {
+            } else {
                 let json =
                     serde_json::to_string(&components).map_err(|_| file_template::invalid())?;
                 tx.execute(
@@ -99,7 +134,7 @@ pub(in super::super) fn resolve_template(
             }
             after = ordinal;
         }
-        if read == TemplateRead::Examples {
+        if matches!(read, TemplateRead::Examples { .. }) {
             break;
         }
     }

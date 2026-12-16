@@ -24,6 +24,7 @@ mod semantic;
 mod time_anchor;
 mod timeline;
 
+pub(super) use ordering::selection_order;
 pub(super) use organization_groups::uses_grouped_organization;
 pub(super) use scroll_sections::project_name_sections;
 pub(super) use timeline::load_gallery_timeline;

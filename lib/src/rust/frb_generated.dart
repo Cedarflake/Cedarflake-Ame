@@ -320,6 +320,8 @@ abstract class RustLibApi extends BaseApi {
     required FileSelectionDraft that,
     required String template,
     required bool rename,
+    required int after,
+    required int limit,
   });
 
   Future<FileOperationSelectionSummary>
@@ -2505,6 +2507,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required FileSelectionDraft that,
     required String template,
     required bool rename,
+    required int after,
+    required int limit,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -2516,6 +2520,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
           sse_encode_String(template, serializer);
           sse_encode_bool(rename, serializer);
+          sse_encode_u_32(after, serializer);
+          sse_encode_u_32(limit, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -2529,7 +2535,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         ),
         constMeta:
             kCrateApiFileOperationsFileSelectionDraftNamingExamplesConstMeta,
-        argValues: [that, template, rename],
+        argValues: [that, template, rename, after, limit],
         apiImpl: this,
       ),
     );
@@ -2539,7 +2545,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   get kCrateApiFileOperationsFileSelectionDraftNamingExamplesConstMeta =>
       const TaskConstMeta(
         debugName: "FileSelectionDraft_naming_examples",
-        argNames: ["that", "template", "rename"],
+        argNames: ["that", "template", "rename", "after", "limit"],
       );
 
   @override
@@ -9863,11 +9869,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   FileNamingExample dco_decode_file_naming_example(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
     return FileNamingExample(
-      original: dco_decode_String(arr[0]),
-      destination: dco_decode_String(arr[1]),
+      sourcePath: dco_decode_String(arr[0]),
+      original: dco_decode_String(arr[1]),
+      destination: dco_decode_String(arr[2]),
     );
   }
 
@@ -14995,9 +15002,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_sourcePath = sse_decode_String(deserializer);
     var var_original = sse_decode_String(deserializer);
     var var_destination = sse_decode_String(deserializer);
     return FileNamingExample(
+      sourcePath: var_sourcePath,
       original: var_original,
       destination: var_destination,
     );
@@ -20985,6 +20994,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.sourcePath, serializer);
     sse_encode_String(self.original, serializer);
     sse_encode_String(self.destination, serializer);
   }
@@ -24540,11 +24550,15 @@ class FileSelectionDraftImpl extends RustOpaque implements FileSelectionDraft {
   Future<List<FileNamingExample>> namingExamples({
     required String template,
     required bool rename,
+    required int after,
+    required int limit,
   }) => RustLib.instance.api
       .crateApiFileOperationsFileSelectionDraftNamingExamples(
         that: this,
         template: template,
         rename: rename,
+        after: after,
+        limit: limit,
       );
 
   Future<FileOperationSelectionSummary> prepare() => RustLib.instance.api

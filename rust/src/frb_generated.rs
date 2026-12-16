@@ -1751,6 +1751,8 @@ fn wire__crate__api__file_operations__FileSelectionDraft_naming_examples_impl(
             >>::sse_decode(&mut deserializer);
             let api_template = <String>::sse_decode(&mut deserializer);
             let api_rename = <bool>::sse_decode(&mut deserializer);
+            let api_after = <u32>::sse_decode(&mut deserializer);
+            let api_limit = <u32>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::domain::ScanError>((move || {
@@ -1773,6 +1775,8 @@ fn wire__crate__api__file_operations__FileSelectionDraft_naming_examples_impl(
                             &*api_that_guard,
                             api_template,
                             api_rename,
+                            api_after,
+                            api_limit,
                         )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -9026,9 +9030,11 @@ impl SseDecode for crate::domain::FileIdentityEvidence {
 impl SseDecode for crate::domain::file_operation_selection::FileNamingExample {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_sourcePath = <String>::sse_decode(deserializer);
         let mut var_original = <String>::sse_decode(deserializer);
         let mut var_destination = <String>::sse_decode(deserializer);
         return crate::domain::file_operation_selection::FileNamingExample {
+            source_path: var_sourcePath,
             original: var_original,
             destination: var_destination,
         };
@@ -15428,6 +15434,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::FileIdentityEvidence>
 impl flutter_rust_bridge::IntoDart for crate::domain::file_operation_selection::FileNamingExample {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
+            self.source_path.into_into_dart().into_dart(),
             self.original.into_into_dart().into_dart(),
             self.destination.into_into_dart().into_dart(),
         ]
@@ -20814,6 +20821,7 @@ impl SseEncode for crate::domain::FileIdentityEvidence {
 impl SseEncode for crate::domain::file_operation_selection::FileNamingExample {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.source_path, serializer);
         <String>::sse_encode(self.original, serializer);
         <String>::sse_encode(self.destination, serializer);
     }

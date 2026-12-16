@@ -303,12 +303,6 @@ abstract class AppLocalizations {
   /// **'文件名模板'**
   String get fileTemplateName;
 
-  /// No description provided for @fileTemplateSample.
-  ///
-  /// In zh, this message translates to:
-  /// **'命名示例'**
-  String get fileTemplateSample;
-
   /// No description provided for @fileTemplateInsert.
   ///
   /// In zh, this message translates to:
@@ -360,7 +354,7 @@ abstract class AppLocalizations {
   /// No description provided for @fileTemplateNameHelp.
   ///
   /// In zh, this message translates to:
-  /// **'用 [name] 保留原名，或用 [NNN] 添加三位序号。扩展名自动保留。'**
+  /// **'[name] 代表原名，[NNN] 代表数字序号，[abc] 和 [ABC] 代表字母序号。扩展名自动保留。'**
   String get fileTemplateNameHelp;
 
   /// No description provided for @fileTemplatePathHelp.
@@ -390,7 +384,7 @@ abstract class AppLocalizations {
   /// No description provided for @fileTemplateChanged.
   ///
   /// In zh, this message translates to:
-  /// **'命名结果有变化，请重新查看示例后确认。'**
+  /// **'文件名或路径有变化，请重新查看预览。'**
   String get fileTemplateChanged;
 
   /// No description provided for @fileTemplateNeedsName.
@@ -398,6 +392,192 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'请在文件名中加入 [name] 或序号，例如 [NNN]。'**
   String get fileTemplateNeedsName;
+
+  /// No description provided for @filePartsAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加'**
+  String get filePartsAdd;
+
+  /// No description provided for @filePartsLower.
+  ///
+  /// In zh, this message translates to:
+  /// **'字母序号（a、b、c）'**
+  String get filePartsLower;
+
+  /// No description provided for @filePartsUpper.
+  ///
+  /// In zh, this message translates to:
+  /// **'字母序号（A、B、C）'**
+  String get filePartsUpper;
+
+  /// No description provided for @filePartsLetters.
+  ///
+  /// In zh, this message translates to:
+  /// **'字母序号'**
+  String get filePartsLetters;
+
+  /// No description provided for @filePartsSequence.
+  ///
+  /// In zh, this message translates to:
+  /// **'数字序号'**
+  String get filePartsSequence;
+
+  /// No description provided for @filePartsPresets.
+  ///
+  /// In zh, this message translates to:
+  /// **'常用组合'**
+  String get filePartsPresets;
+
+  /// No description provided for @filePartsEdit.
+  ///
+  /// In zh, this message translates to:
+  /// **'手动输入'**
+  String get filePartsEdit;
+
+  /// No description provided for @filePartsCompose.
+  ///
+  /// In zh, this message translates to:
+  /// **'拼接字段'**
+  String get filePartsCompose;
+
+  /// No description provided for @filePartsText.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义文字'**
+  String get filePartsText;
+
+  /// No description provided for @filePartsTextEdit.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑文字'**
+  String get filePartsTextEdit;
+
+  /// No description provided for @filePartsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击字段可替换或移动，点击中间的符号可更换连接符。'**
+  String get filePartsHint;
+
+  /// No description provided for @filePartsLevelHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点选字段间的符号，可切换下一级文件夹或连接符。'**
+  String get filePartsLevelHint;
+
+  /// No description provided for @filePartsBefore.
+  ///
+  /// In zh, this message translates to:
+  /// **'前移'**
+  String get filePartsBefore;
+
+  /// No description provided for @filePartsAfter.
+  ///
+  /// In zh, this message translates to:
+  /// **'后移'**
+  String get filePartsAfter;
+
+  /// No description provided for @filePartsRemove.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除'**
+  String get filePartsRemove;
+
+  /// No description provided for @filePartsSeparator.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接符'**
+  String get filePartsSeparator;
+
+  /// No description provided for @filePartsNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'无'**
+  String get filePartsNone;
+
+  /// No description provided for @filePartsSpace.
+  ///
+  /// In zh, this message translates to:
+  /// **'空格'**
+  String get filePartsSpace;
+
+  /// No description provided for @filePartsUnderscore.
+  ///
+  /// In zh, this message translates to:
+  /// **'下划线'**
+  String get filePartsUnderscore;
+
+  /// No description provided for @filePartsDash.
+  ///
+  /// In zh, this message translates to:
+  /// **'短横线'**
+  String get filePartsDash;
+
+  /// No description provided for @filePartsPeriod.
+  ///
+  /// In zh, this message translates to:
+  /// **'点'**
+  String get filePartsPeriod;
+
+  /// No description provided for @filePartsNext.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一级文件夹'**
+  String get filePartsNext;
+
+  /// No description provided for @filePartsOriginal.
+  ///
+  /// In zh, this message translates to:
+  /// **'原文件名'**
+  String get filePartsOriginal;
+
+  /// No description provided for @filePartsResult.
+  ///
+  /// In zh, this message translates to:
+  /// **'新文件名'**
+  String get filePartsResult;
+
+  /// No description provided for @filePartsPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标路径预览'**
+  String get filePartsPath;
+
+  /// No description provided for @filePartsNeedsName.
+  ///
+  /// In zh, this message translates to:
+  /// **'请添加原文件名或序号。'**
+  String get filePartsNeedsName;
+
+  /// No description provided for @filePartsInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请检查文字和连接符，文件名中不能使用特殊符号或路径分隔符。'**
+  String get filePartsInvalid;
+
+  /// No description provided for @filePartsNumber.
+  ///
+  /// In zh, this message translates to:
+  /// **'序号位数'**
+  String get filePartsNumber;
+
+  /// No description provided for @filePartsCustom.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义'**
+  String get filePartsCustom;
+
+  /// No description provided for @filePartsDepth.
+  ///
+  /// In zh, this message translates to:
+  /// **'最多可以设置 8 层文件夹。'**
+  String get filePartsDepth;
+
+  /// No description provided for @filePartsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加文字、日期或其他字段'**
+  String get filePartsEmpty;
 
   /// No description provided for @onThisDay.
   ///

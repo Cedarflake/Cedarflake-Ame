@@ -84,3 +84,17 @@ pub(super) fn gallery_order_expressions(query: &GalleryQuery) -> GalleryOrderExp
         },
     }
 }
+
+pub(in super::super) fn selection_order(query: &GalleryQuery) -> String {
+    let order = gallery_order_expressions(query);
+    let direction = super::gallery_direction_sql(query.order_direction());
+    let number = if query.semantic_results.is_some() && super::groups::is_filtered(query) {
+        "locations.semantic_rank"
+    } else {
+        &order.number
+    };
+    format!(
+        "{} ASC, {} {direction}, {number} {direction}, locations.root_id, locations.location_id",
+        order.missing, order.text
+    )
+}

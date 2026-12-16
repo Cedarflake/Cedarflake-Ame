@@ -60,6 +60,8 @@ impl SqliteFileOperationSelection {
                ordinal INTEGER PRIMARY KEY, asset_id TEXT NOT NULL, location_id TEXT NOT NULL UNIQUE,
                source_generation INTEGER NOT NULL, root_generation INTEGER NOT NULL, file_size INTEGER NOT NULL,
                destination_folder TEXT, destination_year TEXT, skip_reason TEXT, template_path TEXT);
+             CREATE TEMP TABLE reviewed_file_paths(
+               ordinal INTEGER PRIMARY KEY, original TEXT NOT NULL, destination TEXT NOT NULL);
              CREATE INDEX temp.file_operation_selection_asset ON file_operation_selection(asset_id);"
         ).map_err(database_error)?;
         let sql_cancelled = Arc::clone(&cancelled);

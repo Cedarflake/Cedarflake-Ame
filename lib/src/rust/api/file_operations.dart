@@ -96,6 +96,8 @@ abstract class FileSelectionDraft implements RustOpaqueInterface {
   Future<List<FileNamingExample>> namingExamples({
     required String template,
     required bool rename,
+    required int after,
+    required int limit,
   });
 
   Future<FileOperationSelectionSummary> prepare();

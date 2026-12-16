@@ -1,25 +1,31 @@
-import "dart:async";
-
 import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../../app/presentation/ame_dialog.dart";
-import "../../../../app/presentation/ame_disclosure.dart";
 import "../../../../app/presentation/ame_localizations.dart";
-import "../../../../app/presentation/ame_menu.dart";
 import "../../application/library_file_selection.dart";
-import "../../domain/library_file_operations.dart";
+import "../coordination/library_file_pattern.dart";
+import "../coordination/library_file_preview.dart";
 import "../library_file_strings.dart";
+import "library_file_pattern_composer.dart";
+import "library_file_pattern_menu.dart";
+import "library_file_preview_table.dart";
 
 class LibraryFileTemplateField extends StatefulWidget {
   const LibraryFileTemplateField({
     required this.session,
     required this.rename,
     required this.onReviewed,
+    required this.wide,
+    required this.count,
+    this.destination,
     super.key,
   });
   final LibraryFileSelectionSession session;
   final bool rename;
+  final int count;
+  final bool wide;
+  final Widget? destination;
   final ValueChanged<String?> onReviewed;
   @override
   State<LibraryFileTemplateField> createState() =>
@@ -28,56 +34,44 @@ class LibraryFileTemplateField extends StatefulWidget {
 
 class _LibraryFileTemplateFieldState extends State<LibraryFileTemplateField> {
   late final _controller = TextEditingController(
-    text: widget.rename ? "[YYYY]-[MM]-[DD]_[NNN]" : "[YYYY]/[MM]",
+    text: widget.rename
+        ? LibraryFilePattern.numberedDate
+        : LibraryFilePattern.yearMonth,
   );
+  late LibraryFilePattern _draft = LibraryFilePattern.parse(_controller.text);
+  bool _manual = false;
+  late final _preview = LibraryFilePreview(
+    widget.session,
+    rename: widget.rename,
+    count: widget.count,
+    onReviewed: widget.onReviewed,
+  );
+  void _compose(LibraryFilePattern value) {
+    _draft = value;
+    _controller.text = value.pattern;
+    _preview.edit(value.pattern);
+  }
+
+  void _toggleMode() {
+    setState(() {
+      if (_manual && _draft.pattern != _controller.text) {
+        _draft = LibraryFilePattern.parse(_controller.text);
+      }
+      _manual = !_manual;
+    });
+  }
+
   final _focus = FocusNode();
-  Timer? _timer;
-  int _revision = 0;
-  List<LibraryFileNamingExample> _examples = const [];
-  LibraryFileFailure? _failure;
+  final _previewKey = GlobalKey();
   @override
   void initState() {
     super.initState();
-    unawaited(_readExamples());
+    _preview.addListener(_refresh);
+    _preview.edit(_controller.text, initial: true);
   }
 
-  void _change(String text) {
-    ++_revision;
-    _timer?.cancel();
-    widget.onReviewed(null);
-    setState(() {
-      _examples = const [];
-      _failure = null;
-    });
-    if (text.isNotEmpty) {
-      _timer = Timer(const Duration(milliseconds: 190), _readExamples);
-    }
-  }
-
-  Future<void> _readExamples() async {
-    final revision = _revision;
-    final pattern = _controller.text;
-    try {
-      final examples = await widget.session.namingExamples(
-        pattern,
-        rename: widget.rename,
-      );
-      if (!mounted || revision != _revision) return;
-      setState(() => _examples = examples);
-      if (examples.isNotEmpty) widget.onReviewed(pattern);
-    } on Object catch (error) {
-      if (!mounted || revision != _revision) return;
-      setState(
-        () => _failure = error is LibraryFileFailure
-            ? error
-            : LibraryFileFailure(
-                "file_operation_preparation_failed",
-                error.toString(),
-              ),
-      );
-    }
-  }
-
+  void _refresh() => setState(() {});
+  void _change(String text) => _preview.edit(text, typing: true);
   void _insert(String field) {
     final selection = _controller.selection;
     final start = selection.isValid ? selection.start : _controller.text.length;
@@ -93,7 +87,7 @@ class _LibraryFileTemplateFieldState extends State<LibraryFileTemplateField> {
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _preview.dispose();
     _controller.dispose();
     _focus.dispose();
     super.dispose();
@@ -103,119 +97,113 @@ class _LibraryFileTemplateFieldState extends State<LibraryFileTemplateField> {
   Widget build(BuildContext context) {
     final strings = context.l10n;
     final theme = Theme.of(context);
-    final entries = {
-      "[YYYY]": strings.fileTemplateYear,
-      "[MM]": strings.fileTemplateMonth,
-      "[DD]": strings.fileTemplateDay,
-      "[NNN]": strings.fileTemplateCounter,
-      "[name]": strings.fileTemplateOriginal,
-      "[album]": strings.albumName,
-      "[source]": strings.fileTemplateSource,
-      "[category]": strings.fileTemplateCategory,
-    };
-    final labels = [
-      for (final entry in entries.entries) "${entry.value}  ${entry.key}",
-    ];
-    final failure = _failure;
-    final fieldError =
-        failure?.code == "file_template_invalid" ||
-        failure?.code == "file_template_missing";
+    final entries = patternFields(strings)..remove(filePatternLiteral);
+    final failure = _preview.failure;
     final missingName =
         widget.rename &&
-        !_controller.text.contains(RegExp(r"\[(name|N{1,8})\]"));
-    return Column(
+        !_controller.text.contains(RegExp(r"\[(name|abc|ABC|N{1,8})\]"));
+    final error = switch (failure?.code) {
+      null => null,
+      "file_template_invalid" when missingName =>
+        _manual ? strings.fileTemplateNeedsName : strings.filePartsNeedsName,
+      "file_template_invalid" when !_manual => strings.filePartsInvalid,
+      _ => LibraryFileStrings.failure(strings, failure),
+    };
+    final edit = TextButton.icon(
+      key: const Key("file-toggle-mode"),
+      onPressed: _toggleMode,
+      icon: Icon(
+        _manual ? Symbols.widgets_rounded : Symbols.edit_rounded,
+        size: 18,
+      ),
+      label: Text(_manual ? strings.filePartsCompose : strings.filePartsEdit),
+    );
+    final title = widget.rename
+        ? strings.fileTemplateName
+        : strings.fileTemplatePath;
+    final editor = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          key: const Key("file-template-field"),
-          controller: _controller,
-          focusNode: _focus,
-          autofocus: widget.rename,
-          onChanged: _change,
-          decoration: InputDecoration(
-            labelText: widget.rename
-                ? strings.fileTemplateName
-                : strings.fileTemplatePath,
-            helperText: widget.rename
-                ? strings.fileTemplateNameHelp
-                : strings.fileTemplatePathHelp,
-            helperMaxLines: 5,
-            errorText: fieldError
-                ? (missingName
-                      ? strings.fileTemplateNeedsName
-                      : LibraryFileStrings.failure(strings, failure))
-                : null,
-            errorMaxLines: 5,
-            suffixIcon: AmePopupMenuButton<String>(
-              labels: labels,
-              items: [
-                for (final (index, field) in entries.keys.indexed)
-                  PopupMenuItem(
-                    value: field,
-                    child: AmeMenuItemContent(
-                      label: labels[index],
-                      icon: switch (field) {
-                        "[YYYY]" ||
-                        "[MM]" ||
-                        "[DD]" => Symbols.calendar_today_rounded,
-                        "[name]" => Symbols.image_rounded,
-                        "[NNN]" => Symbols.tag_rounded,
-                        "[album]" => Symbols.photo_album_rounded,
-                        "[source]" => Symbols.folder_rounded,
-                        _ => Symbols.category_rounded,
-                      },
+        if (widget.destination case final options?) ...[
+          options,
+          const SizedBox(height: 12),
+        ],
+        if (_manual)
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(title, style: theme.textTheme.labelLarge),
+              edit,
+            ],
+          ),
+        if (_manual)
+          TextField(
+            key: const Key("file-template-field"),
+            controller: _controller,
+            focusNode: _focus,
+            autofocus: true,
+            onChanged: _change,
+            decoration: InputDecoration(
+              errorText: failure?.code.startsWith("file_template_") == true
+                  ? error
+                  : null,
+              errorMaxLines: 3,
+              helperText: widget.rename
+                  ? strings.fileTemplateNameHelp
+                  : strings.fileTemplatePathHelp,
+              helperMaxLines: 5,
+              suffixIcon: FilePatternMenu(
+                options: {
+                  for (final entry in entries.entries)
+                    entry.key: (
+                      label: "${entry.value.label}  ${entry.key}",
+                      icon: entry.value.icon,
                     ),
-                  ),
-              ],
-              onSelected: _insert,
-              builder: (context, openMenu) => IconButton(
-                tooltip: strings.fileTemplateInsert,
-                onPressed: openMenu,
-                icon: const Icon(Symbols.add_rounded),
+                },
+                onSelected: _insert,
+                builder: (_, open) => IconButton(
+                  tooltip: strings.fileTemplateInsert,
+                  onPressed: open,
+                  icon: const Icon(Symbols.add_rounded),
+                ),
               ),
             ),
+          )
+        else
+          LibraryFilePatternComposer(
+            edit: edit,
+            draft: _draft,
+            rename: widget.rename,
+            onChange: _compose,
           ),
-        ),
-        AmeDisclosure(
-          child: _examples.isEmpty
-              ? null
-              : Padding(
-                  padding: const EdgeInsets.only(top: 16),
-                  child: AmeDialogField(
-                    label: strings.fileTemplateSample,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final example in _examples)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: SelectableText(
-                              widget.rename
-                                  ? "${example.original}  →  ${example.destination}"
-                                  : example.destination,
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                          ),
-                        const SizedBox(height: 4),
-                        Text(
-                          strings.fileTemplateConflict,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-        ),
         AmeDialogError.transition(
-          failure == null || fieldError
+          _manual && failure?.code.startsWith("file_template_") == true
               ? null
-              : LibraryFileStrings.failure(strings, failure),
+              : error,
         ),
       ],
+    );
+    final results = LibraryFilePreviewTable(
+      key: _previewKey,
+      preview: _preview,
+      wide: widget.wide,
+    );
+    if (widget.wide) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(flex: 45, child: editor),
+          const SizedBox(width: 32),
+          Expanded(flex: 55, child: results),
+        ],
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [editor, const SizedBox(height: 8), results],
     );
   }
 }

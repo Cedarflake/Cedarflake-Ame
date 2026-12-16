@@ -167,13 +167,21 @@ class _Draft implements LibraryFileSelectionDraft {
   Future<List<LibraryFileNamingExample>> namingExamples(
     String template, {
     required bool rename,
+    required int after,
+    required int limit,
   }) => fileOperationCall(
     () async => [
       for (final item in await value.namingExamples(
         template: template,
         rename: rename,
+        after: after,
+        limit: limit,
       ))
-        (original: item.original, destination: item.destination),
+        (
+          original: item.original,
+          sourcePath: item.sourcePath,
+          destination: item.destination,
+        ),
     ],
   );
 
