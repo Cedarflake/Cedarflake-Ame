@@ -11,6 +11,38 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get filePatternSave => 'テンプレートを保存';
+
+  @override
+  String get filePatternName => 'テンプレート名';
+
+  @override
+  String get filePatternReplace => 'テンプレートを置き換え';
+
+  @override
+  String get filePatternConflict => '同名のテンプレートを現在の内容で置き換えます。';
+
+  @override
+  String get filePatternDelete => 'テンプレートを削除';
+
+  @override
+  String filePatternDeleteConfirm(String name) {
+    return '「$name」を削除しますか？';
+  }
+
+  @override
+  String get filePatternSaveFailed => 'テンプレートを保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get filePatternDeleteFailed => 'テンプレートを削除できませんでした。もう一度お試しください。';
+
+  @override
+  String get filePatternReadFailed => '保存済みのテンプレートを読み込めませんでした';
+
+  @override
+  String get filePatternLimit => '保存数が上限に達しました。既存のテンプレートを削除するか置き換えてください。';
+
+  @override
   String get qualityTitle => '画質チェック';
 
   @override
@@ -266,7 +298,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileTemplateNeedsName => '[name] または [NNN] などの連番を含めてください。';
 
   @override
-  String get filePartsAdd => '追加';
+  String get filePartsAdd => '項目を追加';
 
   @override
   String get filePartsLower => 'アルファベット（a、b、c）';
@@ -281,7 +313,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filePartsSequence => '連番';
 
   @override
-  String get filePartsPresets => 'プリセット';
+  String get filePartsPresets => 'テンプレート';
 
   @override
   String get filePartsEdit => '直接入力';

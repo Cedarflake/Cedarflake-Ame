@@ -13,6 +13,7 @@ import "package:cedarflake_ame/features/library/application/library_organization
 import "package:cedarflake_ame/features/library/application/library_duplicate_review_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_similar_review_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_file_selection.dart";
+import "package:cedarflake_ame/features/library/application/library_file_templates.dart";
 import "package:cedarflake_ame/features/library/application/library_file_publication.dart";
 import "package:cedarflake_ame/features/library/application/library_file_selection_scope.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_file_operations.dart";
@@ -282,7 +283,12 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [libraryFileOperationsProvider.overrideWithValue(backend)],
+          overrides: [
+            libraryFileOperationsProvider.overrideWithValue(backend),
+            libraryFileTemplateStoreProvider.overrideWithValue(
+              MemoryPreferenceStore(),
+            ),
+          ],
           child: LocalizedTestApp(
             home: Scaffold(
               body: LibraryFileMenu(
@@ -373,7 +379,12 @@ void main() {
           );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [libraryFileOperationsProvider.overrideWithValue(backend)],
+        overrides: [
+          libraryFileOperationsProvider.overrideWithValue(backend),
+          libraryFileTemplateStoreProvider.overrideWithValue(
+            MemoryPreferenceStore(),
+          ),
+        ],
         child: LocalizedTestApp(
           home: Scaffold(
             body: LibraryFileMenu(
@@ -395,6 +406,8 @@ void main() {
     await tester.tap(find.text("重命名"));
     await tester.pumpAndSettle();
     Future<void> chooseField(String id) async {
+      await tester.ensureVisible(find.byKey(Key(id)));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(Key(id)));
       await tester.pumpAndSettle();
     }

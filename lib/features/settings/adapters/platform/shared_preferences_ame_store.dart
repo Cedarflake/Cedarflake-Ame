@@ -5,6 +5,7 @@ import "package:shared_preferences/shared_preferences.dart";
 import "../../../../app/window/ame_window_placement.dart";
 import "../../../library/domain/library_view_preferences.dart";
 import "../../../library/application/ports/library_view_preference_store.dart";
+import "../../../library/application/ports/library_file_template_store.dart";
 import "../../../library/domain/library_models.dart";
 import "../../domain/ame_preferences.dart";
 import "../../application/ports/ame_preference_store.dart";
@@ -14,6 +15,7 @@ class SharedPreferencesAmeStore
     implements
         AmePreferenceStore,
         AmeWindowPreferenceStore,
+        LibraryFileTemplateStore,
         LibraryViewPreferenceStore {
   SharedPreferencesAmeStore({SharedPreferencesAsync? preferences})
     : _preferences = preferences ?? SharedPreferencesAsync();
@@ -203,6 +205,27 @@ class SharedPreferencesAmeStore
       }),
     );
   }
+
+  String _templateKey(bool rename) =>
+      rename ? "ame.library.fileNames.v1" : "ame.library.folders.v1";
+
+  @override
+  Future<Map<String, String>> loadFileTemplates({required bool rename}) async {
+    await _writeQueue;
+    final encoded = await _preferences.getString(_templateKey(rename));
+    if (encoded == null) return const {};
+    final entries = _decodeObject(encoded);
+    if (entries == null || entries.values.any((entry) => entry is! String)) {
+      throw const FormatException("Unreadable file templates");
+    }
+    return Map<String, String>.from(entries);
+  }
+
+  @override
+  Future<void> saveFileTemplates(
+    Map<String, String> entries, {
+    required bool rename,
+  }) => _write(_templateKey(rename), jsonEncode(entries));
 
   Future<void> _write(String key, String value) {
     final operation = _writeQueue.then(

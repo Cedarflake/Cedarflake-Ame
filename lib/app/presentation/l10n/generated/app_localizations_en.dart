@@ -11,6 +11,41 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get filePatternSave => 'Save template';
+
+  @override
+  String get filePatternName => 'Template name';
+
+  @override
+  String get filePatternReplace => 'Replace template';
+
+  @override
+  String get filePatternConflict =>
+      'A template with this name already exists. Replace it with the current pattern?';
+
+  @override
+  String get filePatternDelete => 'Delete template';
+
+  @override
+  String filePatternDeleteConfirm(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get filePatternSaveFailed => 'Couldn’t save the template. Try again.';
+
+  @override
+  String get filePatternDeleteFailed =>
+      'Couldn’t delete the template. Try again.';
+
+  @override
+  String get filePatternReadFailed => 'Couldn’t load saved templates';
+
+  @override
+  String get filePatternLimit =>
+      'No more templates can be added. Delete or replace a saved template.';
+
+  @override
   String get qualityTitle => 'Photo quality';
 
   @override
@@ -280,7 +315,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Include [name] or a sequence such as [NNN].';
 
   @override
-  String get filePartsAdd => 'Add';
+  String get filePartsAdd => 'Add field';
 
   @override
   String get filePartsLower => 'Letters (a, b, c)';
@@ -295,7 +330,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filePartsSequence => 'Numbers';
 
   @override
-  String get filePartsPresets => 'Presets';
+  String get filePartsPresets => 'Templates';
 
   @override
   String get filePartsEdit => 'Edit template';

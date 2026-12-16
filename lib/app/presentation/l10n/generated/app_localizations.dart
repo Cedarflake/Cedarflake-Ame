@@ -99,6 +99,66 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @filePatternSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存模板'**
+  String get filePatternSave;
+
+  /// No description provided for @filePatternName.
+  ///
+  /// In zh, this message translates to:
+  /// **'模板名称'**
+  String get filePatternName;
+
+  /// No description provided for @filePatternReplace.
+  ///
+  /// In zh, this message translates to:
+  /// **'替换模板'**
+  String get filePatternReplace;
+
+  /// No description provided for @filePatternConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'已有同名模板，替换后会使用本次设置。'**
+  String get filePatternConflict;
+
+  /// No description provided for @filePatternDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除模板'**
+  String get filePatternDelete;
+
+  /// No description provided for @filePatternDeleteConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除模板“{name}”？'**
+  String filePatternDeleteConfirm(String name);
+
+  /// No description provided for @filePatternSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能保存模板，请重试。'**
+  String get filePatternSaveFailed;
+
+  /// No description provided for @filePatternDeleteFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能删除模板，请重试。'**
+  String get filePatternDeleteFailed;
+
+  /// No description provided for @filePatternReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取已保存的模板'**
+  String get filePatternReadFailed;
+
+  /// No description provided for @filePatternLimit.
+  ///
+  /// In zh, this message translates to:
+  /// **'模板数量已达上限，请先删除一个模板或替换已有模板。'**
+  String get filePatternLimit;
+
   /// No description provided for @qualityTitle.
   ///
   /// In zh, this message translates to:
@@ -582,7 +642,7 @@ abstract class AppLocalizations {
   /// No description provided for @filePartsAdd.
   ///
   /// In zh, this message translates to:
-  /// **'添加'**
+  /// **'添加字段'**
   String get filePartsAdd;
 
   /// No description provided for @filePartsLower.
@@ -612,7 +672,7 @@ abstract class AppLocalizations {
   /// No description provided for @filePartsPresets.
   ///
   /// In zh, this message translates to:
-  /// **'常用组合'**
+  /// **'常用模板'**
   String get filePartsPresets;
 
   /// No description provided for @filePartsEdit.

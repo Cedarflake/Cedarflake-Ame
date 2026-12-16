@@ -286,6 +286,12 @@ breakers. Both the preview and the operation use those ordinals. A scrollable pr
 bounded windows of the selection and reveals the source path for matching filenames. An edit
 withdraws confirmation until the new results arrive. Check every reviewed source and destination
 again when freezing the plan, including files that have scrolled out of view.
+Save a named pattern from a successful preview. Copy and Move share folder templates.
+Rename has a separate list of filename templates. Replacing an existing name and removing
+a saved template require explicit confirmation. Store only the name and pattern in local
+preferences. Applying a template refreshes the preview with the current selection and
+leaves the destination unchanged.
+
 Only the confirmed R8 workflow may create directories, rename or transfer files.
 
 ## On this day

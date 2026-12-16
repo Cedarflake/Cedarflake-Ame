@@ -27,6 +27,13 @@ template controls beside the scrolling preview. The last result changed from a h
 before `fg` without resetting the list. Folder levels and manual input shared the same preview.
 The form rejected traversal and closing the dialog preserved every source name.
 
+With 163 disposable photos in Windows Sandbox the preview followed the editor height, showing
+five rows for rename, eight for folder composition and nine for manual input. The last visible
+row aligned with Save template. Scrolling to the last field in the menu left the preview in
+place. A folder pattern saved in Copy
+reopened from Move and stayed out of Rename. Removing it retired the stored entry while
+keeping the current draft editable. Closing the dialogs left the original selection intact.
+
 ## Disposable data and execution boundaries
 
 Stage client binaries and sample copies from the established `build/test` corpus in a leased

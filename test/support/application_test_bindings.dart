@@ -23,6 +23,7 @@ import "package:cedarflake_ame/features/library/application/library_rule_albums.
 import "package:cedarflake_ame/features/library/application/library_similar_analysis_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_similar_analysis_scheduler.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_view_preference_store.dart";
+import "package:cedarflake_ame/features/library/application/ports/library_file_template_store.dart";
 import "package:cedarflake_ame/features/library/domain/library_view_preferences.dart";
 import "package:cedarflake_ame/features/settings/application/ports/ame_preference_store.dart";
 import "package:cedarflake_ame/features/settings/domain/ame_preferences.dart";
@@ -39,6 +40,7 @@ List<Override> applicationTestOverrides([List<Override> overrides = const []]) {
     inertDiagnostics(),
     ...libraryPlatformBindings(
       preferenceStore: preferences,
+      templateStore: preferences,
       initialPreferences: const LibraryViewPreferences(),
     ),
     ...settingsBindings(
@@ -90,7 +92,24 @@ List<Override> applicationTestOverrides([List<Override> overrides = const []]) {
 }
 
 class MemoryPreferenceStore
-    implements AmePreferenceStore, LibraryViewPreferenceStore {
+    implements
+        AmePreferenceStore,
+        LibraryViewPreferenceStore,
+        LibraryFileTemplateStore {
+  final _patterns = <bool, Map<String, String>>{};
+
+  @override
+  Future<Map<String, String>> loadFileTemplates({required bool rename}) async =>
+      _patterns[rename] ?? const {};
+
+  @override
+  Future<void> saveFileTemplates(
+    Map<String, String> entries, {
+    required bool rename,
+  }) async {
+    _patterns[rename] = Map.unmodifiable(entries);
+  }
+
   AmePreferences _application = const AmePreferences();
   LibraryViewPreferences _library = const LibraryViewPreferences();
 

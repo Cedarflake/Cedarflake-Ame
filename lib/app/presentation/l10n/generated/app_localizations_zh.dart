@@ -11,6 +11,38 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get filePatternSave => '保存模板';
+
+  @override
+  String get filePatternName => '模板名称';
+
+  @override
+  String get filePatternReplace => '替换模板';
+
+  @override
+  String get filePatternConflict => '已有同名模板，替换后会使用本次设置。';
+
+  @override
+  String get filePatternDelete => '删除模板';
+
+  @override
+  String filePatternDeleteConfirm(String name) {
+    return '删除模板“$name”？';
+  }
+
+  @override
+  String get filePatternSaveFailed => '未能保存模板，请重试。';
+
+  @override
+  String get filePatternDeleteFailed => '未能删除模板，请重试。';
+
+  @override
+  String get filePatternReadFailed => '无法读取已保存的模板';
+
+  @override
+  String get filePatternLimit => '模板数量已达上限，请先删除一个模板或替换已有模板。';
+
+  @override
   String get qualityTitle => '画质检查';
 
   @override
@@ -264,7 +296,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileTemplateNeedsName => '请在文件名中加入 [name] 或序号，例如 [NNN]。';
 
   @override
-  String get filePartsAdd => '添加';
+  String get filePartsAdd => '添加字段';
 
   @override
   String get filePartsLower => '字母序号（a、b、c）';
@@ -279,7 +311,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filePartsSequence => '数字序号';
 
   @override
-  String get filePartsPresets => '常用组合';
+  String get filePartsPresets => '常用模板';
 
   @override
   String get filePartsEdit => '手动输入';

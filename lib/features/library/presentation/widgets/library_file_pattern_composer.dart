@@ -2,7 +2,6 @@ import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
-import "../../../../app/presentation/ame_menu.dart";
 import "../coordination/library_file_pattern.dart";
 import "library_file_pattern_menu.dart";
 
@@ -128,8 +127,8 @@ class LibraryFilePatternComposer extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 156),
         child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      labelPadding: const EdgeInsets.symmetric(horizontal: 5),
       side: BorderSide.none,
       backgroundColor: drop
           ? colors.primaryContainer
@@ -168,46 +167,33 @@ class LibraryFilePatternComposer extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
-          alignment: WrapAlignment.spaceBetween,
+          alignment: WrapAlignment.end,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              rename ? strings.fileTemplateName : strings.fileTemplatePath,
-              style: Theme.of(context).textTheme.labelLarge,
+            FilePatternMenu(
+              options: patternFields(strings),
+              onSelected: (v) => _choose(context, v),
+              builder: (context, open) => TextButton.icon(
+                key: const Key("file-add-field"),
+                onPressed: open,
+                icon: const Icon(Symbols.add_rounded, size: 18),
+                label: Text(strings.filePartsAdd),
+              ),
             ),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                LibraryFilePatternPresets(rename: rename, onChange: onChange),
-                FilePatternMenu(
-                  options: patternFields(strings),
-                  onSelected: (v) => _choose(context, v),
-                  builder: (context, open) => TextButton.icon(
-                    key: const Key("file-add-field"),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    onPressed: open,
-                    icon: const Icon(Symbols.add_rounded, size: 18),
-                    label: Text(strings.filePartsAdd),
-                  ),
-                ),
-                edit,
-              ],
-            ),
+            edit,
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 8),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 2,
+          spacing: 4,
           runSpacing: 8,
           children: [
             for (final (i, _) in draft.fields.indexed)
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 runSpacing: 4,
+                spacing: 4,
                 children: [
                   if (i > 0)
                     FilePatternJoin(
@@ -235,62 +221,6 @@ class LibraryFilePatternComposer extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class LibraryFilePatternPresets extends StatelessWidget {
-  const LibraryFilePatternPresets({
-    required this.rename,
-    required this.onChange,
-    super.key,
-  });
-  final bool rename;
-  final ValueChanged<LibraryFilePattern> onChange;
-  @override
-  Widget build(BuildContext context) {
-    final strings = context.l10n;
-    final choices = rename
-        ? [
-            LibraryFilePattern.numberedDate,
-            "[name]_[NNN]",
-            "[name]_[abc]",
-            "${LibraryFilePattern.date}_[name]",
-            "[source]_[NNN]",
-          ]
-        : [
-            LibraryFilePattern.yearMonth,
-            "[YYYY]/[MM]/[DD]",
-            "[album]/[YYYY]/[MM]",
-            "[category]/[YYYY]",
-            "[source]/[YYYY]/[MM]",
-          ];
-    final fields = patternFields(strings);
-    final entries = {
-      for (final choice in choices)
-        choice: LibraryFilePattern.parse(choice).fields
-            .map(
-              (f) => f == "[abc]" ? strings.filePartsLetters : fields[f]!.label,
-            )
-            .join(rename ? " + " : " › "),
-    };
-    return AmePopupMenuButton<String>(
-      labels: entries.values,
-      hasContentIcon: false,
-      items: [
-        for (final entry in entries.entries)
-          PopupMenuItem(value: entry.key, child: Text(entry.value)),
-      ],
-      onSelected: (value) => onChange(LibraryFilePattern.parse(value)),
-      builder: (_, open) => TextButton.icon(
-        onPressed: open,
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-        ),
-        iconAlignment: IconAlignment.end,
-        icon: const Icon(Symbols.arrow_drop_down_rounded, size: 18),
-        label: Text(strings.filePartsPresets),
-      ),
     );
   }
 }

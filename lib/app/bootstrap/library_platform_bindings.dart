@@ -7,6 +7,8 @@ import "../../features/library/application/directory_picker.dart";
 import "../../features/library/application/library_platform_actions.dart";
 import "../../features/library/application/library_image_clipboard.dart";
 import "../../features/library/application/library_view_preferences.dart";
+import "../../features/library/application/library_file_templates.dart";
+import "../../features/library/application/ports/library_file_template_store.dart";
 import "../../features/library/application/ports/directory_picker.dart";
 import "../../features/library/application/ports/library_platform_actions.dart";
 import "../../features/library/application/ports/library_image_clipboard.dart";
@@ -16,6 +18,7 @@ import "platform_dialog_language.dart";
 
 List<Override> libraryPlatformBindings({
   required LibraryViewPreferenceStore preferenceStore,
+  required LibraryFileTemplateStore templateStore,
   required LibraryViewPreferences initialPreferences,
   DirectoryPicker? directoryPicker,
   LibraryPlatformActions platformActions =
@@ -32,6 +35,7 @@ List<Override> libraryPlatformBindings({
   libraryPlatformActionsProvider.overrideWithValue(platformActions),
   libraryImageClipboardProvider.overrideWithValue(imageClipboard),
   libraryViewPreferenceStoreProvider.overrideWithValue(preferenceStore),
+  libraryFileTemplateStoreProvider.overrideWithValue(templateStore),
   initialLibraryViewPreferencesProvider.overrideWithValue(initialPreferences),
 ];
 
@@ -40,4 +44,5 @@ final libraryPlatformRequirements = <ProviderListenable<Object?>>[
   libraryPlatformActionsProvider,
   libraryImageClipboardProvider,
   libraryViewPreferenceStoreProvider,
+  libraryFileTemplateStoreProvider,
 ];

@@ -183,6 +183,7 @@ Future<void> main() async {
             ...updateBindings.overrides,
             ...libraryPlatformBindings(
               preferenceStore: preferenceStores.library,
+              templateStore: preferenceStores.templates,
               initialPreferences: viewPreferences,
             ),
             ...settingsBindings(

@@ -71,6 +71,11 @@ state and submits intents without owning task handles or publication. Album pref
 live in `tool/dependency-boundaries/dart_boundary_policy.json`; this admits no other library internals
 or cross-feature widget imports.
 
+The shared Settings preferences adapter implements the library's `LibraryFileTemplateStore`.
+It serializes named file and folder patterns on the same write queue as window and view
+preferences. The library owns validation and preview. A saved pattern carries no destination,
+file selection or authority to run an operation.
+
 The Settings preview-cleanup confirmation consumes `libraryPlatformActionsProvider` only to open
 the displayed retired preview directory. Cleanup authority remains with the storage application;
 the shared dialog location component receives a callback and has no feature or filesystem dependency.

@@ -1,17 +1,24 @@
+import "dart:async";
+import "dart:math" as math;
+
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
+import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../application/library_file_selection.dart";
+import "../../application/library_file_templates.dart";
 import "../coordination/library_file_pattern.dart";
 import "../coordination/library_file_preview.dart";
 import "../library_file_strings.dart";
 import "library_file_pattern_composer.dart";
 import "library_file_pattern_menu.dart";
 import "library_file_preview_table.dart";
+import "library_file_presets.dart";
 
-class LibraryFileTemplateField extends StatefulWidget {
+class LibraryFileTemplateField extends ConsumerStatefulWidget {
   const LibraryFileTemplateField({
     required this.session,
     required this.rename,
@@ -28,11 +35,40 @@ class LibraryFileTemplateField extends StatefulWidget {
   final Widget? destination;
   final ValueChanged<String?> onReviewed;
   @override
-  State<LibraryFileTemplateField> createState() =>
+  ConsumerState<LibraryFileTemplateField> createState() =>
       _LibraryFileTemplateFieldState();
 }
 
-class _LibraryFileTemplateFieldState extends State<LibraryFileTemplateField> {
+class _LibraryFileTemplateFieldState
+    extends ConsumerState<LibraryFileTemplateField> {
+  late final _templates = LibraryFileTemplates(
+    ref.read(libraryFileTemplateStoreProvider),
+    rename: widget.rename,
+  );
+  bool _couldNotLoad = false;
+
+  Future<void> _loadTemplates() async {
+    if (_couldNotLoad) setState(() => _couldNotLoad = false);
+    try {
+      await _templates.load();
+      if (mounted) setState(() {});
+    } on Object {
+      if (mounted) setState(() => _couldNotLoad = true);
+    }
+  }
+
+  Future<void> _editPreset({String? remove}) async {
+    final changed = await showDialog<bool>(
+      context: context,
+      builder: (_) => FilePresetDialog(
+        templates: _templates,
+        pattern: _controller.text,
+        remove: remove,
+      ),
+    );
+    if (mounted && changed == true) setState(() {});
+  }
+
   late final _controller = TextEditingController(
     text: widget.rename
         ? LibraryFilePattern.numberedDate
@@ -48,7 +84,10 @@ class _LibraryFileTemplateFieldState extends State<LibraryFileTemplateField> {
   );
   void _compose(LibraryFilePattern value) {
     _draft = value;
-    _controller.text = value.pattern;
+    _controller.value = TextEditingValue(
+      text: value.pattern,
+      selection: TextSelection.collapsed(offset: value.pattern.length),
+    );
     _preview.edit(value.pattern);
   }
 
@@ -66,6 +105,7 @@ class _LibraryFileTemplateFieldState extends State<LibraryFileTemplateField> {
   @override
   void initState() {
     super.initState();
+    unawaited(_loadTemplates());
     _preview.addListener(_refresh);
     _preview.edit(_controller.text, initial: true);
   }
@@ -129,16 +169,43 @@ class _LibraryFileTemplateFieldState extends State<LibraryFileTemplateField> {
           options,
           const SizedBox(height: 12),
         ],
-        if (_manual)
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(title, style: theme.textTheme.labelLarge),
+            LibraryFilePatternPresets(
+              templates: _templates,
+              onChange: _compose,
+              onRemove: (name) => _editPreset(remove: name),
+            ),
+          ],
+        ),
+        if (_manual) ...[
           Wrap(
-            alignment: WrapAlignment.spaceBetween,
+            alignment: WrapAlignment.end,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(title, style: theme.textTheme.labelLarge),
+              FilePatternMenu(
+                options: {
+                  for (final entry in entries.entries)
+                    entry.key: (
+                      label: "${entry.value.label}  ${entry.key}",
+                      icon: entry.value.icon,
+                    ),
+                },
+                onSelected: _insert,
+                builder: (_, open) => TextButton.icon(
+                  key: const Key("file-add-field"),
+                  onPressed: open,
+                  icon: const Icon(Symbols.add_rounded, size: 18),
+                  label: Text(strings.fileTemplateInsert),
+                ),
+              ),
               edit,
             ],
           ),
-        if (_manual)
+          const SizedBox(height: 8),
           TextField(
             key: const Key("file-template-field"),
             controller: _controller,
@@ -154,24 +221,9 @@ class _LibraryFileTemplateFieldState extends State<LibraryFileTemplateField> {
                   ? strings.fileTemplateNameHelp
                   : strings.fileTemplatePathHelp,
               helperMaxLines: 5,
-              suffixIcon: FilePatternMenu(
-                options: {
-                  for (final entry in entries.entries)
-                    entry.key: (
-                      label: "${entry.value.label}  ${entry.key}",
-                      icon: entry.value.icon,
-                    ),
-                },
-                onSelected: _insert,
-                builder: (_, open) => IconButton(
-                  tooltip: strings.fileTemplateInsert,
-                  onPressed: open,
-                  icon: const Icon(Symbols.add_rounded),
-                ),
-              ),
             ),
-          )
-        else
+          ),
+        ] else
           LibraryFilePatternComposer(
             edit: edit,
             draft: _draft,
@@ -190,20 +242,89 @@ class _LibraryFileTemplateFieldState extends State<LibraryFileTemplateField> {
       preview: _preview,
       wide: widget.wide,
     );
+    final reviewed =
+        _templates.ready &&
+        _controller.text.isNotEmpty &&
+        !_preview.pending &&
+        failure == null;
+    final save = Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: _couldNotLoad
+            ? Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  AmeDialogError(strings.filePatternReadFailed),
+                  TextButton(
+                    onPressed: _loadTemplates,
+                    child: Text(strings.retry),
+                  ),
+                ],
+              )
+            : TextButton.icon(
+                key: const Key("file-save-template"),
+                onPressed: reviewed ? _editPreset : null,
+                icon: const Icon(Symbols.bookmark_add_rounded, size: 18),
+                label: Text(strings.filePatternSave),
+              ),
+      ),
+    );
     if (widget.wide) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      // The dialog measures its content before layout. Only the editor contributes
+      // an intrinsic height. Lay out the lazy preview once that height is known.
+      return Stack(
         children: [
-          Expanded(flex: 45, child: editor),
-          const SizedBox(width: 32),
-          Expanded(flex: 55, child: results),
+          FileTemplateColumns(
+            editor: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: math.max(
+                  264,
+                  MediaQuery.sizeOf(context).height - 248,
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Flexible(
+                    child: AmeScrollMotion(
+                      child: SingleChildScrollView(
+                        primary: true,
+                        child: editor,
+                      ),
+                    ),
+                  ),
+                  save,
+                ],
+              ),
+            ),
+          ),
+          Positioned.fill(child: FileTemplateColumns(preview: results)),
         ],
       );
     }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [editor, const SizedBox(height: 8), results],
+      children: [editor, save, const SizedBox(height: 8), results],
     );
   }
+}
+
+class FileTemplateColumns extends StatelessWidget {
+  const FileTemplateColumns({this.editor, this.preview, super.key});
+
+  final Widget? editor;
+  final Widget? preview;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(flex: 45, child: editor ?? const SizedBox.shrink()),
+      const SizedBox(width: 32),
+      Expanded(flex: 55, child: preview ?? const SizedBox.shrink()),
+    ],
+  );
 }

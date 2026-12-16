@@ -16,6 +16,7 @@ import "../../domain/library_file_operations.dart";
 import "../library_file_strings.dart";
 import "library_path_text.dart";
 import "library_file_template_field.dart";
+import "library_file_pattern_menu.dart";
 
 class LibraryFileActionSubmission {
   const LibraryFileActionSubmission(this.completion);
@@ -211,6 +212,7 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                   alignment: AlignmentDirectional.centerEnd,
                   child: AmeChoice<LibraryFileOrganizationRule>.menu(
                     value: _rule,
+                    maximumHeight: filePatternMenuHeight(context),
                     entries: [
                       for (final rule in LibraryFileOrganizationRule.values)
                         AmeChoiceEntry(
@@ -249,6 +251,32 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
             ],
           )
         : null;
+    final actions = <Widget>[
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(
+          preparationFailed ? context.l10n.back : context.l10n.cancel,
+        ),
+      ),
+      if (!preparationFailed)
+        FilledButton(
+          onPressed: canSubmit
+              ? () => Navigator.pop(
+                  context,
+                  LibraryFileCommand(
+                    _permanent
+                        ? LibraryFileAction.deletePermanently
+                        : widget.action,
+                    directory: _directory,
+                    name: rename && !batchRename ? _name.text.trim() : null,
+                    template: custom ? _reviewedTemplate : null,
+                    rule: custom ? LibraryFileOrganizationRule.template : _rule,
+                  ),
+                )
+              : null,
+          child: Text(_permanent ? context.l10n.deletePermanently : label),
+        ),
+    ];
     return AmeDialog(
       contentWidth: wide ? 944 : 440,
       isLoading: _summary == null && _failure == null,
@@ -341,34 +369,54 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                 ),
               ],
             ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(
-            preparationFailed ? context.l10n.back : context.l10n.cancel,
-          ),
+      actions: custom && count > 0 && !preparationFailed
+          ? [_PreviewActions(wide: wide, actions: actions)]
+          : actions,
+    );
+  }
+}
+
+class _PreviewActions extends StatelessWidget {
+  const _PreviewActions({required this.wide, required this.actions});
+  final bool wide;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final hint = Text(
+      context.l10n.fileTemplateConflict,
+      key: const Key("file-preview-conflict"),
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+    if (!wide) {
+      return SizedBox(
+        width: 440,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            hint,
+            Wrap(alignment: WrapAlignment.end, spacing: 8, children: actions),
+          ],
         ),
-        if (!preparationFailed)
-          FilledButton(
-            onPressed: canSubmit
-                ? () => Navigator.pop(
-                    context,
-                    LibraryFileCommand(
-                      _permanent
-                          ? LibraryFileAction.deletePermanently
-                          : widget.action,
-                      directory: _directory,
-                      name: rename && !batchRename ? _name.text.trim() : null,
-                      template: custom ? _reviewedTemplate : null,
-                      rule: custom
-                          ? LibraryFileOrganizationRule.template
-                          : _rule,
-                    ),
-                  )
-                : null,
-            child: Text(_permanent ? context.l10n.deletePermanently : label),
-          ),
-      ],
+      );
+    }
+    return SizedBox(
+      width: 944,
+      child: FileTemplateColumns(
+        preview: Row(
+          spacing: 8,
+          children: [
+            Expanded(child: hint),
+            ...actions,
+          ],
+        ),
+      ),
     );
   }
 }

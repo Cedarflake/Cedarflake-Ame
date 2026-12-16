@@ -24,6 +24,7 @@ class AmeChoice<T> extends StatefulWidget {
     required this.entries,
     required this.onSelected,
     this.enabled = true,
+    this.maximumHeight,
     double width = 176,
     this.selectedLabel,
     this.label,
@@ -37,6 +38,7 @@ class AmeChoice<T> extends StatefulWidget {
     required this.entries,
     required this.onSelected,
     this.enabled = true,
+    this.maximumHeight,
     this.selectedLabel,
     super.key,
   }) : width = null,
@@ -48,6 +50,7 @@ class AmeChoice<T> extends StatefulWidget {
   final ValueChanged<T?> onSelected;
   final bool enabled;
   final double? width;
+  final double? maximumHeight;
   final String? selectedLabel;
   final String? label;
   final bool _isMenu;
@@ -67,6 +70,7 @@ class _AmeChoiceState<T> extends State<AmeChoice<T>> {
     return AmePopupMenuButton<T>(
       labels: widget.entries.map((entry) => entry.label),
       menuWidth: widget.width,
+      maximumHeight: widget.maximumHeight,
       initialValue: widget.value,
       hasContentIcon: !widget._isMenu,
       leadingIconWidth: widget._isMenu

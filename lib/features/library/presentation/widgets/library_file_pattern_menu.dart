@@ -1,3 +1,5 @@
+import "dart:math" as math;
+
 import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 import "../../../../app/presentation/ame_dialog.dart";
@@ -8,6 +10,12 @@ import "../../../../app/presentation/ame_menu_choice.dart";
 import "../coordination/library_file_pattern.dart";
 
 typedef PatternOption = ({String label, IconData icon});
+double filePatternMenuHeight(BuildContext context, {double rows = 6.5}) =>
+    math.min(
+      AmeMenuMetrics.itemHeight * rows + AmeMenuMetrics.menuPadding.vertical,
+      MediaQuery.sizeOf(context).height * 0.5,
+    );
+
 const filePatternLiteral = "literal";
 
 Map<String, PatternOption> patternFields(AppLocalizations strings) => {
@@ -61,8 +69,8 @@ class FilePatternMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AmePopupMenuButton<String>(
+    maximumHeight: filePatternMenuHeight(context),
     labels: options.values.map((e) => e.label),
-    leadingIconWidth: AmeMenuMetrics.iconSize,
     items: [
       for (final (index, entry) in options.entries.indexed) ...[
         if (index == dividerAt)
@@ -173,6 +181,7 @@ class FilePatternJoin extends StatelessWidget {
       _ => filePatternLiteral,
     };
     return AmePopupMenuButton<String>(
+      maximumHeight: filePatternMenuHeight(context, rows: 7),
       leadingIconWidth: AmeMenuMetrics.selectionIndicatorSlotWidth,
       labels: options.values,
       hasContentIcon: false,
@@ -202,10 +211,16 @@ class FilePatternJoin extends StatelessWidget {
       },
       builder: (context, open) => AmeTooltip(
         message: "${strings.filePartsSeparator} · ${options[selected]}",
-        child: TextButton(
-          style: TextButton.styleFrom(
-            minimumSize: const Size(36, 36),
-            padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(38, 30),
+            padding: const EdgeInsetsDirectional.only(start: 6, end: 3),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(8)),
+            ),
+            side: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           onPressed: open,
@@ -213,7 +228,16 @@ class FilePatternJoin extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (level)
-                const Icon(Symbols.chevron_right_rounded, size: 20)
+                const Icon(Symbols.subdirectory_arrow_right_rounded, size: 17)
+              else if (current == "-")
+                const Icon(Symbols.remove_rounded, size: 16, weight: 600)
+              else if (current == "_")
+                const Icon(Symbols.minimize_rounded, size: 16, weight: 600)
+              else if (current == ".")
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 5),
+                  child: Icon(Symbols.circle_rounded, size: 5, fill: 1),
+                )
               else if (current == " ")
                 const Icon(Symbols.space_bar_rounded, size: 18)
               else if (current.isEmpty)
@@ -225,10 +249,14 @@ class FilePatternJoin extends StatelessWidget {
                     current,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                 ),
-              if (!level) const Icon(Symbols.arrow_drop_down_rounded, size: 16),
+              const Icon(Symbols.arrow_drop_down_rounded, size: 15),
             ],
           ),
         ),

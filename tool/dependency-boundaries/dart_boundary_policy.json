@@ -123,6 +123,11 @@
     },
     {
       "source": "lib/features/settings/adapters/platform/shared_preferences_ame_store.dart",
+      "target": "lib/features/library/application/ports/library_file_template_store.dart",
+      "contract": "LibraryFileTemplateStore"
+    },
+    {
+      "source": "lib/features/settings/adapters/platform/shared_preferences_ame_store.dart",
       "target": "lib/features/library/application/ports/library_view_preference_store.dart",
       "contract": "LibraryViewPreferenceStore"
     },

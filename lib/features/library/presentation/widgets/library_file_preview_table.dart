@@ -35,7 +35,9 @@ class _LibraryFilePreviewTableState extends State<LibraryFilePreviewTable> {
   }
 
   void _rememberRow() {
-    if (_scroll.hasClients && _scroll.positions.length == 1) {
+    if (widget.preview.count > 0 &&
+        _scroll.hasClients &&
+        _scroll.positions.length == 1) {
       final viewport = _scroll.position;
       if (viewport.hasPixels && viewport.hasViewportDimension) {
         widget.preview.visibleRange(
@@ -55,18 +57,44 @@ class _LibraryFilePreviewTableState extends State<LibraryFilePreviewTable> {
 
   @override
   Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    _rowHeight = 32.0 * scale.clamp(1.0, 3.0);
+    final heading = (scale * 24).clamp(48.0, 96.0);
+    final rows = ((MediaQuery.sizeOf(context).height - 475) / _rowHeight)
+        .floor()
+        .clamp(3, 7);
+    // Keep the same scrollable alive when the columns stack. In that layout
+    // a finite height also shields the viewport from dialog intrinsic sizing.
+    return SizedBox(
+      width: widget.wide ? null : LibraryFilePreviewTable.preferredWidth,
+      height: widget.wide
+          ? null
+          : heading + _rowHeight * widget.preview.count.clamp(1, rows),
+      child: LayoutBuilder(
+        builder: (context, size) =>
+            _table(context, size.maxHeight - heading, heading, scale),
+      ),
+    );
+  }
+
+  Widget _table(
+    BuildContext context,
+    double available,
+    double heading,
+    double scale,
+  ) {
     final strings = context.l10n;
     final theme = Theme.of(context);
     final soft = theme.colorScheme.onSurfaceVariant;
     final label = theme.textTheme.labelLarge?.copyWith(color: soft);
     final preview = widget.preview;
-    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    final rowHeight = 34.0 * scale.clamp(1.0, 3.0);
-    _rowHeight = rowHeight;
-    final height = MediaQuery.sizeOf(context).height;
-    final maxRows = ((height - (widget.wide ? 300 : 475)) / rowHeight)
-        .floor()
-        .clamp(3, 6);
+    final rowHeight = _rowHeight;
+    final maxRows = (available / rowHeight).floor().clamp(
+      1,
+      LibraryFilePreview.pageSize,
+    );
+    final spare = available - maxRows * rowHeight;
+    final alignmentGap = (heading - rowHeight).clamp(0.0, heading) / 2;
     final total = preview.count;
     final numbered = total > maxRows;
     final numberWidth = (14 + total.toString().length * 8) * scale;
@@ -112,25 +140,24 @@ class _LibraryFilePreviewTableState extends State<LibraryFilePreviewTable> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(
-            end: 16,
-            top: 12,
-            bottom: 8,
-          ),
-          child: pair(
-            original: Text(strings.filePartsOriginal, style: label),
-            result: Text(
-              preview.rename ? strings.filePartsResult : strings.filePartsPath,
-              style: label,
+        SizedBox(
+          height: heading,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 16),
+            child: pair(
+              original: Text(strings.filePartsOriginal, style: label),
+              result: Text(
+                preview.rename
+                    ? strings.filePartsResult
+                    : strings.filePartsPath,
+                style: label,
+              ),
             ),
           ),
         ),
+        SizedBox(height: (spare - alignmentGap).clamp(0.0, double.infinity)),
         SizedBox(
-          // Intrinsic sizing must stop before the lazy viewport. The column
-          // supplies the actual width during layout.
-          width: LibraryFilePreviewTable.preferredWidth,
-          height: rowHeight * total.clamp(1, maxRows),
+          height: rowHeight * maxRows,
           child: AmeLoadingContent(
             isLoading: preview.pending,
             semanticsLabel: strings.readingPhotos,
@@ -164,11 +191,6 @@ class _LibraryFilePreviewTableState extends State<LibraryFilePreviewTable> {
               ),
             ),
           ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          strings.fileTemplateConflict,
-          style: theme.textTheme.bodySmall?.copyWith(color: soft),
         ),
       ],
     );

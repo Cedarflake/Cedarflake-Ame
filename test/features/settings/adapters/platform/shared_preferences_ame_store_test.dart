@@ -3,6 +3,7 @@ import "dart:convert";
 import "package:cedarflake_ame/features/settings/adapters/platform/shared_preferences_ame_store.dart";
 import "package:cedarflake_ame/app/window/ame_window_placement.dart";
 import "package:cedarflake_ame/features/library/domain/library_view_preferences.dart";
+import "package:cedarflake_ame/features/library/application/library_file_templates.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/settings/domain/ame_preferences.dart";
 import "package:cedarflake_ame/features/settings/domain/album_preferences.dart";
@@ -12,6 +13,37 @@ import "package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import "package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart";
 
 void main() {
+  test(
+    "named folder and filename patterns reopen separately and require explicit replacement",
+    () async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      LibraryFileTemplates reopen(bool rename) =>
+          LibraryFileTemplates(SharedPreferencesAmeStore(), rename: rename);
+      final paths = reopen(false);
+      final names = reopen(true);
+      await paths.load();
+      await names.load();
+      await paths.save("展览", "画展/[YYYY]/[MM]-[DD]", replace: false);
+      await names.save("展览", "[name]_[abc]", replace: false);
+      final folders = reopen(false);
+      await folders.load();
+      expect(folders.entries, {"展览": "画展/[YYYY]/[MM]-[DD]"});
+      expect(
+        () => folders.save("展览", "[YYYY]", replace: false),
+        throwsStateError,
+      );
+      await folders.save("展览", "[YYYY]", replace: true);
+      await paths.load();
+      expect(paths.entries, {"展览": "[YYYY]"});
+      await folders.remove("展览");
+      await paths.load();
+      await names.load();
+      expect(paths.entries, isEmpty);
+      expect(names.entries, {"展览": "[name]_[abc]"});
+    },
+  );
+
   test("saves and reopens each language choice by its stored value", () async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
