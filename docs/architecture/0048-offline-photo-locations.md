@@ -21,7 +21,11 @@ Use [Natural Earth 5.1.2](https://github.com/nvkelso/natural-earth-vector/releas
 under its [public-domain terms](https://www.naturalearthdata.com/about/terms-of-use/).
 
 - Derive the outline from [1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/).
-  The bundled polygon rings use integer millidegrees. The map depicts land without political boundaries.
+  Supplement it with the [1:10m rivers](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/)
+  and [lakes](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/) for inland views.
+  Keep features spanning at least 1.3° for rivers or 0.33° for lakes. Simplify lines to 0.06°
+  and rings to 0.05°, omit parts smaller than 0.23° and store integer millidegrees.
+  The physical map omits political boundaries.
 - Derive the local gazetteer from [1:10m populated places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/).
   Retain identifiers, coordinates and English, Chinese and Japanese labels. Search a latitude band,
   then compare great-circle distances. A place within 35 km is an approximate nearby settlement.
@@ -31,12 +35,15 @@ under its [public-domain terms](https://www.naturalearthdata.com/about/terms-of-
   the latest results each time it opens. Clearing the index removes stored fixes and grouping
   results. A saved place condition retains its selected area independently.
 
-The [Material dialog](https://m3.material.io/components/dialogs/overview) uses the same indexing
-controls as photo quality checks. Flutter's installed [InteractiveViewer](https://api.flutter.dev/flutter/widgets/InteractiveViewer-class.html)
+The Places album and the gallery [filter dialog](https://m3.material.io/components/dialogs/overview)
+share a paged location view, map and index controls. The album uses the ordinary gallery for the
+selected area. The filter keeps the surrounding query and requires confirmation. Flutter's installed [InteractiveViewer](https://api.flutter.dev/flutter/widgets/InteractiveViewer-class.html)
 and TransformationController own map gestures and zoom. The SDK provides no offline basemap.
 A [CustomPainter](https://api.flutter.dev/flutter/rendering/CustomPainter-class.html) draws only
 the bundled land outline. Material buttons on that projection and a scrollable list offer the
-same places, including those obscured by nearby pins.
+same places, including those obscured by nearby pins. Fit the visible groups when opening or
+changing pages. Preserve manual zoom across layout changes. Place labels yield to markers, map
+controls and preceding labels. The selected place has priority.
 
 ## Consequences and verification
 

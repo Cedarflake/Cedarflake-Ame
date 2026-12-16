@@ -45,6 +45,64 @@ class LibraryPhotoIndexControls extends StatelessWidget {
   final LibraryIndexLabels labels;
   final VoidCallback? onCleared;
 
+  @override
+  Widget build(BuildContext context) {
+    final presentation = LibraryIndexPresentation(
+      index: index,
+      labels: labels,
+      ready: ready,
+      hasRetainedData: hasRetainedData,
+      onCleared: onCleared,
+    );
+    final controls = presentation.actions(context);
+    return AmeDialog(
+      title: title,
+      contentWidth: contentWidth,
+      content: AmeDialogBody(
+        error: error,
+        children: [
+          ...children,
+          if (ready) presentation.progress(context) else Text(labels.prepare),
+        ],
+      ),
+      actions: controls.isEmpty
+          ? actions
+          : [
+              OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                spacing: 12,
+                overflowSpacing: 4,
+                overflowAlignment: OverflowBarAlignment.end,
+                children: [
+                  Wrap(spacing: 8, runSpacing: 4, children: controls),
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: actions,
+                  ),
+                ],
+              ),
+            ],
+    );
+  }
+}
+
+class LibraryIndexPresentation {
+  const LibraryIndexPresentation({
+    required this.index,
+    required this.labels,
+    required this.ready,
+    this.hasRetainedData = false,
+    this.onCleared,
+  });
+
+  final LibraryPhotoIndexController index;
+  final LibraryIndexLabels labels;
+  final bool ready;
+  final bool hasRetainedData;
+  final VoidCallback? onCleared;
+
   Future<void> _clear(BuildContext context) async {
     final accepted = await showDialog<bool>(
       context: context,
@@ -69,7 +127,7 @@ class LibraryPhotoIndexControls extends StatelessWidget {
     if (context.mounted && index.erased != previous) onCleared?.call();
   }
 
-  Widget _progress(BuildContext context) {
+  Widget progress(BuildContext context) {
     final strings = context.l10n;
     final p = index.status;
     final missing = !index.enabled && p.cursor == 0;
@@ -110,7 +168,7 @@ class LibraryPhotoIndexControls extends StatelessWidget {
     );
   }
 
-  List<Widget> _controls(BuildContext context) {
+  List<Widget> actions(BuildContext context) {
     final strings = context.l10n;
     final p = index.status;
     if (!ready || p.stage == LibraryIndexStage.stopping) return const [];
@@ -143,40 +201,5 @@ class LibraryPhotoIndexControls extends StatelessWidget {
           child: Text(labels.clear),
         ),
     ];
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final controls = _controls(context);
-    return AmeDialog(
-      title: title,
-      contentWidth: contentWidth,
-      content: AmeDialogBody(
-        error: error,
-        children: [
-          ...children,
-          if (ready) _progress(context) else Text(labels.prepare),
-        ],
-      ),
-      actions: controls.isEmpty
-          ? actions
-          : [
-              OverflowBar(
-                alignment: MainAxisAlignment.spaceBetween,
-                spacing: 12,
-                overflowSpacing: 4,
-                overflowAlignment: OverflowBarAlignment.end,
-                children: [
-                  Wrap(spacing: 8, runSpacing: 4, children: controls),
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: actions,
-                  ),
-                ],
-              ),
-            ],
-    );
   }
 }

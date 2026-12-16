@@ -27,6 +27,7 @@ sealed class LibraryGalleryCollection {
           a.description == b.description,
     (LibraryAllCollection(), LibraryAllCollection()) => true,
     (LibraryFavoritesCollection(), LibraryFavoritesCollection()) => true,
+    (LibraryPlacesCollection(), LibraryPlacesCollection()) => true,
     (LibraryPersonCollection a, LibraryPersonCollection b) =>
       a.personId == b.personId && a.cursor == b.cursor,
     (LibraryOnThisDayCollection a, LibraryOnThisDayCollection b) =>
@@ -54,6 +55,7 @@ sealed class LibraryGalleryCollection {
   int get hashCode => switch (this) {
     LibraryAllCollection() => runtimeType.hashCode,
     LibraryFavoritesCollection() => runtimeType.hashCode,
+    LibraryPlacesCollection() => runtimeType.hashCode,
     LibraryPersonCollection(:final personId, :final cursor) => Object.hash(
       runtimeType,
       personId,
@@ -86,6 +88,14 @@ final class LibraryAllCollection extends LibraryGalleryCollection {
 
 final class LibraryFavoritesCollection extends LibraryGalleryCollection {
   const LibraryFavoritesCollection();
+}
+
+/// Albums presents the map. The existing metadata filter owns the selected area.
+final class LibraryPlacesCollection extends LibraryGalleryCollection {
+  const LibraryPlacesCollection();
+
+  @override
+  LibraryGalleryCollection get source => const LibraryAllCollection();
 }
 
 final class LibraryPersonCollection extends LibraryGalleryCollection {

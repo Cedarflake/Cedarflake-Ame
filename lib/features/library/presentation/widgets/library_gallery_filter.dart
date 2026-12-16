@@ -68,16 +68,29 @@ class LibraryGalleryFilter extends StatefulWidget {
 class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
   LibraryGalleryQuery get query => widget.query;
 
+  // In the Places album the map owns the area, even when other filters are cleared.
+  LibraryMetadataFilter get _editableFilter =>
+      query.collection is LibraryPlacesCollection
+      ? query.metadataFilter.copyWith(clearPlace: true)
+      : query.metadataFilter;
+
+  void _setMetadata(LibraryMetadataFilter filter) {
+    final scoped = query.collection is LibraryPlacesCollection
+        ? filter.copyWith(place: query.metadataFilter.place)
+        : filter;
+    if (scoped != query.metadataFilter) {
+      widget.onChanged(query.copyWith(metadataFilter: scoped));
+    }
+  }
+
   Future<void> _editMetadata() async {
     final openingQuery = query;
     final filter = await showLibraryMetadataFilterSheet(
       context,
-      query.metadataFilter,
+      _editableFilter,
     );
     if (!mounted || filter == null || query != openingQuery) return;
-    if (filter != query.metadataFilter) {
-      widget.onChanged(query.copyWith(metadataFilter: filter));
-    }
+    _setMetadata(filter);
   }
 
   Future<void> _applyIndex(Future<LibraryMetadataFilter?> result) async {
@@ -87,7 +100,7 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
         filter != null &&
         query == opening &&
         filter != query.metadataFilter) {
-      widget.onChanged(query.copyWith(metadataFilter: filter));
+      _setMetadata(filter);
     }
   }
 
@@ -116,9 +129,9 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
 
   @override
   Widget build(BuildContext context) {
-    final summary = LibraryMetadataFilterSummary(query.metadataFilter);
+    final summary = LibraryMetadataFilterSummary(_editableFilter);
     final conditions = summary.conditions(context.l10n);
-    final active = query.metadataFilter.isActive;
+    final active = _editableFilter.isActive;
     final canSave =
         widget.search?.storable != null && widget.search?.readQuery() == query;
     final canUpdate = canSave && query.collection is LibraryRuleCollection;
@@ -309,7 +322,7 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
         unawaited(_editMetadata());
       case _UpdateMetadata(:final openingQuery, :final filter):
         if (query == openingQuery) {
-          widget.onChanged(query.copyWith(metadataFilter: filter));
+          _setMetadata(filter);
         }
       case final _FilterChoice choice:
         widget.onChanged(switch (choice) {

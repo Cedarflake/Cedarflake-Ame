@@ -10,10 +10,12 @@ String libraryPlaceLabel(AppLocalizations strings, LibraryPlace place) {
   if (place.english.isEmpty) {
     return formatLibraryCoordinates(place.center, digits: 2);
   }
-  final name = switch (strings.localeName.split("_").first) {
-    "zh" when place.chinese.isNotEmpty => place.chinese,
-    "ja" when place.japanese.isNotEmpty => place.japanese,
-    _ => place.english,
-  };
-  return strings.placeNear(name);
+  return strings.placeNear(libraryPlaceName(strings, place));
 }
+
+String libraryPlaceName(AppLocalizations strings, LibraryPlace place) =>
+    switch (strings.localeName.split("_").first) {
+      "zh" when place.chinese.isNotEmpty => place.chinese,
+      "ja" when place.japanese.isNotEmpty => place.japanese,
+      _ => place.english,
+    };

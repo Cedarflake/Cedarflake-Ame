@@ -247,7 +247,7 @@ the sidebar. Each browsing destination retains its own query. Primary-sidebar sw
 position and selection. Organization mode has its own return context under Organize.
 The accepted narrow-window sidebar rule, tonal surfaces,
 resizing and transition remain shared.
-The Albums sidebar always starts with Favorites, On this day and People. The sections below
+The Albums sidebar always starts with Favorites, On this day, People and Places. The sections below
 them are manual albums, rule albums and smart albums, in that order. Keep empty sections visible.
 Show a zero count and an empty row only when the first page confirms there are no entries.
 The manual `相册` heading keeps its `新建相册` action and the existing creation rules.
@@ -255,6 +255,11 @@ The manual `相册` heading keeps its `新建相册` action and the existing cre
 Opening People shows a local opt-in or the available groups with photo counts. Selecting one opens
 the group in the shared gallery. The pencil edits a name and leaving the name blank removes it.
 Person groups cannot be saved as rule albums.
+
+Places uses the full content pane. Show the offline map, a list of nearby locations and the
+photo wall for the selected location. The gallery filter and this album share one location index.
+Keep the selected area when refining the wall and drop it on leaving Places for another album.
+A saved rule retains the area and reopens with current matches.
 The brand mark is larger than its wordmark and its visible left edge aligns with the navigation
 background. Account for the artwork's transparent padding when sizing the mark: its visible
 silhouette is approximately 32 pixels beside the 22-pixel wordmark. Navigation icons and section

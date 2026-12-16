@@ -73,6 +73,7 @@ import "../library_workbench_destinations.dart";
 import "../widgets/library_album_navigation.dart";
 import "../widgets/library_memory_navigation.dart";
 import "../widgets/library_people_navigation.dart";
+import "../widgets/library_places_album.dart";
 import "../widgets/library_rule_navigation.dart";
 import "../widgets/library_memory_controls.dart";
 import "../widgets/library_albums_sidebar.dart";
@@ -570,7 +571,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
               _browseWorkspaces.pendingQuery == null &&
               workspace.isBrowsing &&
               (workspace != LibraryWorkspace.albums ||
-                  state.query.collection is! LibraryAllCollection)
+                  _hasAlbumPhotos(state.query))
           ? {
               const SingleActivator(
                 LogicalKeyboardKey.keyA,
@@ -606,9 +607,9 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                       isSearchEnabled:
                           workspace.isBrowsing &&
                           (workspace != LibraryWorkspace.albums ||
-                              (_browseWorkspaces.pendingQuery ?? state.query)
-                                      .collection
-                                  is! LibraryAllCollection) &&
+                              _hasAlbumPhotos(
+                                _browseWorkspaces.pendingQuery ?? state.query,
+                              )) &&
                           canEditLibrarySearch(state),
                       isSearchSuspended: _browseWorkspaces.pendingQuery != null,
                       searchController: _searchController,
@@ -784,6 +785,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     final workspace = ref.watch(libraryWorkbenchControllerProvider);
     final selection = _selection;
     final quality = ref.watch(libraryQualityIndexProvider);
+    final places = ref.watch(libraryPlacesProvider);
     final folderController = ref.read(libraryFolderControllerProvider.notifier);
     final collection = state.query.collection;
     final favorites = LibraryCollectionNavigation(
@@ -884,6 +886,26 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                       preserveGalleryPosition: false,
                     ),
                   ),
+                ),
+              if (workspace == LibraryWorkspace.albums)
+                LibraryPlacesNavigation(
+                  selected: collection is LibraryPlacesCollection,
+                  onTap:
+                      places != null &&
+                          !awaitingWorkspace &&
+                          LibraryBrowseAdmission(state).canBrowse
+                      ? () {
+                          if (collection is LibraryPlacesCollection) return;
+                          final next = LibraryGalleryQuery(
+                            collection: const LibraryPlacesCollection(),
+                            duplicateMode: state.query.duplicateMode,
+                          );
+                          _search.adopt(next);
+                          unawaited(
+                            _applyQuery(next, preserveGalleryPosition: false),
+                          );
+                        }
+                      : null,
                 ),
             ],
           ),
@@ -1017,147 +1039,180 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
               (workspace != LibraryWorkspace.albums ||
                   collection is! LibraryAllCollection) &&
               state.catalogRevision != null,
-          builder: (context, resultOpacity) => LibraryGalleryViewport(
-            header: ExcludeFocus(
-              excluding: awaitingWorkspace,
-              child: IgnorePointer(
-                ignoring: awaitingWorkspace,
-                child: LibraryGalleryHeader(
-                  hasPublishedResults: state.catalogRevision != null,
-                  resultOpacity: resultOpacity,
-                  groupFilter: state.query.groupFilter,
-                  isReviewing: _review.isActive && !awaitingWorkspace,
-                  reviewScope: workspace == LibraryWorkspace.review
-                      ? LibraryReviewScope(
-                          label: galleryTitle,
-                          query: state.query,
-                          enabled: _review.isActive && tools.canBrowse,
-                          onChanged: (query) => unawaited(
-                            _applyQuery(query, preserveGalleryPosition: false),
-                          ),
-                        )
-                      : null,
-                  reviewToolbar: _review.isActive && !awaitingWorkspace
-                      ? LibraryReviewToolbar(
-                          mode: _review,
-                          counts: state.organizationCounts,
-                          onExit: _browseWorkspaces.exitReview,
-                        )
-                      : null,
-                  reviewCounts: _review.isActive && !awaitingWorkspace
-                      ? state.organizationCounts
-                      : null,
-                  onExitReview: _browseWorkspaces.exitReview,
-                  selectionToolbar: state.catalogRevision == null
-                      ? null
-                      : LibrarySelectionActions(
-                          selection: _selection,
-                          query: state.query,
-                          catalogRevision: state.catalogRevision!,
-                          onCancel: _clearSelection,
-                          enabled:
-                              _selection.selectedCount(_totalItems(state)) >
-                                  0 &&
-                              LibraryBrowseAdmission(state).canBrowse &&
-                              !state.isRefreshingQuery,
-                          onCommitted: () {
-                            if (mounted &&
-                                _selection.sharesIntentWith(selection) &&
-                                _selectionStableQueryId ==
-                                    _stableQueryId(state)) {
-                              _clearSelection();
-                            }
-                          },
-                        ),
-                  filter: LibraryGalleryFilter(
-                    qualityIndex: quality,
-                    places: ref.watch(libraryPlacesProvider),
-                    search:
-                        _review.isActive ||
-                            ref.watch(libraryRuleStoreProvider) == null
+          builder: (context, resultOpacity) {
+            final gallery = LibraryGalleryViewport(
+              header: ExcludeFocus(
+                excluding: awaitingWorkspace,
+                child: IgnorePointer(
+                  ignoring: awaitingWorkspace,
+                  child: LibraryGalleryHeader(
+                    hasPublishedResults: state.catalogRevision != null,
+                    resultOpacity: resultOpacity,
+                    groupFilter: state.query.groupFilter,
+                    isReviewing: _review.isActive && !awaitingWorkspace,
+                    reviewScope: workspace == LibraryWorkspace.review
+                        ? LibraryReviewScope(
+                            label: galleryTitle,
+                            query: state.query,
+                            enabled: _review.isActive && tools.canBrowse,
+                            onChanged: (query) => unawaited(
+                              _applyQuery(
+                                query,
+                                preserveGalleryPosition: false,
+                              ),
+                            ),
+                          )
+                        : null,
+                    reviewToolbar: _review.isActive && !awaitingWorkspace
+                        ? LibraryReviewToolbar(
+                            mode: _review,
+                            counts: state.organizationCounts,
+                            onExit: _browseWorkspaces.exitReview,
+                          )
+                        : null,
+                    reviewCounts: _review.isActive && !awaitingWorkspace
+                        ? state.organizationCounts
+                        : null,
+                    onExitReview: _browseWorkspaces.exitReview,
+                    selectionToolbar: state.catalogRevision == null
                         ? null
-                        : _search,
-                    scopeLabel: galleryTitle,
-                    query: state.query,
-                    onChanged: _changeGalleryFilter,
+                        : LibrarySelectionActions(
+                            selection: _selection,
+                            query: state.query,
+                            catalogRevision: state.catalogRevision!,
+                            onCancel: _clearSelection,
+                            enabled:
+                                _selection.selectedCount(_totalItems(state)) >
+                                    0 &&
+                                LibraryBrowseAdmission(state).canBrowse &&
+                                !state.isRefreshingQuery,
+                            onCommitted: () {
+                              if (mounted &&
+                                  _selection.sharesIntentWith(selection) &&
+                                  _selectionStableQueryId ==
+                                      _stableQueryId(state)) {
+                                _clearSelection();
+                              }
+                            },
+                          ),
+                    filter: LibraryGalleryFilter(
+                      qualityIndex: quality,
+                      places: collection is LibraryPlacesCollection
+                          ? null
+                          : places,
+                      search:
+                          _review.isActive ||
+                              ref.watch(libraryRuleStoreProvider) == null
+                          ? null
+                          : _search,
+                      scopeLabel: galleryTitle,
+                      query: state.query,
+                      onChanged: _changeGalleryFilter,
+                    ),
+                    galleryTitle: galleryTitle,
+                    semanticSummary: state.query.semanticResults == null
+                        ? null
+                        : LibrarySearchStrings.coverage(
+                            context.l10n,
+                            state.query.semanticResults!,
+                          ),
+                    semanticNotice: state.query.semanticResults == null
+                        ? null
+                        : LibrarySearchStrings.notice(
+                            state.query.semanticResults!,
+                          )?.resolve(context.l10n),
+                    totalItems:
+                        collection is LibrarySmartAlbumCollection ||
+                            state.query.semanticResults != null
+                        ? _totalItems(state)
+                        : state.timeline?.totalSourceItems ??
+                              _totalItems(state),
+                    mergedItems:
+                        collection is! LibrarySmartAlbumCollection &&
+                            state.query.duplicateMode ==
+                                LibraryGalleryDuplicateMode.merged
+                        ? state.timeline?.totalItems
+                        : null,
+                    selectedCount: _selection.selectedCount(_totalItems(state)),
+                    isSelecting: _isSelecting && !awaitingWorkspace,
+                    layoutShape: _layoutShape,
+                    thumbnailSize: _thumbnailSize,
+                    sortKey: state.query.sortKey,
+                    sortDirection: state.query.sortDirection,
+                    onBeginSelection: () => setState(() => _isSelecting = true),
+                    onCancelSelection: _clearSelection,
+                    onSelectAll: () => _selectAll(state),
+                    onLayoutShapeChanged: _changeLayoutShape,
+                    onThumbnailSizeChanged: _changeThumbnailSize,
+                    onSortKeyChanged: (value) => _changeSortKey(state, value),
+                    onSortDirectionChanged: (value) =>
+                        _changeSortDirection(state, value),
                   ),
-                  galleryTitle: galleryTitle,
-                  semanticSummary: state.query.semanticResults == null
+                ),
+              ),
+              failure: switch (state.queryActivity) {
+                LibraryQueryFailed failure => LibraryQueryFailureBanner(
+                  onRetry: !LibraryBrowseAdmission(state).canBrowse
                       ? null
-                      : LibrarySearchStrings.coverage(
-                          context.l10n,
-                          state.query.semanticResults!,
+                      : () => unawaited(
+                          _retryGalleryQuery(failure.requestedQuery),
                         ),
-                  semanticNotice: state.query.semanticResults == null
-                      ? null
-                      : LibrarySearchStrings.notice(
-                          state.query.semanticResults!,
-                        )?.resolve(context.l10n),
-                  totalItems:
-                      collection is LibrarySmartAlbumCollection ||
-                          state.query.semanticResults != null
-                      ? _totalItems(state)
-                      : state.timeline?.totalSourceItems ?? _totalItems(state),
-                  mergedItems:
-                      collection is! LibrarySmartAlbumCollection &&
-                          state.query.duplicateMode ==
-                              LibraryGalleryDuplicateMode.merged
-                      ? state.timeline?.totalItems
-                      : null,
-                  selectedCount: _selection.selectedCount(_totalItems(state)),
-                  isSelecting: _isSelecting && !awaitingWorkspace,
-                  layoutShape: _layoutShape,
-                  thumbnailSize: _thumbnailSize,
-                  sortKey: state.query.sortKey,
-                  sortDirection: state.query.sortDirection,
-                  onBeginSelection: () => setState(() => _isSelecting = true),
-                  onCancelSelection: _clearSelection,
-                  onSelectAll: () => _selectAll(state),
-                  onLayoutShapeChanged: _changeLayoutShape,
-                  onThumbnailSizeChanged: _changeThumbnailSize,
-                  onSortKeyChanged: (value) => _changeSortKey(state, value),
-                  onSortDirectionChanged: (value) =>
-                      _changeSortDirection(state, value),
+                ),
+                _ => null,
+              },
+              notice: _destination == LibraryWorkspace.review
+                  ? LibraryReviewModeNotice(mode: _review)
+                  : null,
+              isEmpty: state.assets.isEmpty,
+              hasPublishedResults: state.catalogRevision != null,
+              isLoading:
+                  _review.busy ||
+                  (state.assets.isEmpty &&
+                      (state.status == LibraryStatus.refreshing ||
+                          state.isLoadingTimeline)) ||
+                  state.isRefreshingQuery ||
+                  state.isLoadingPage ||
+                  state.isLoadingPreviousPage ||
+                  state.isLoadingTimeAnchor ||
+                  state.isLoadingVisibleRange,
+              body: ExcludeFocus(
+                excluding: awaitingWorkspace,
+                child: IgnorePointer(
+                  ignoring: awaitingWorkspace,
+                  child: FadeTransition(
+                    opacity: resultOpacity,
+                    child: state.catalogRevision != null || !awaitingWorkspace
+                        ? _buildGalleryBody(state, controller, layoutManifest)
+                        : const SizedBox.shrink(),
+                  ),
                 ),
               ),
-            ),
-            failure: switch (state.queryActivity) {
-              LibraryQueryFailed failure => LibraryQueryFailureBanner(
-                onRetry: !LibraryBrowseAdmission(state).canBrowse
-                    ? null
-                    : () =>
-                          unawaited(_retryGalleryQuery(failure.requestedQuery)),
-              ),
-              _ => null,
-            },
-            notice: _destination == LibraryWorkspace.review
-                ? LibraryReviewModeNotice(mode: _review)
-                : null,
-            isEmpty: state.assets.isEmpty,
-            hasPublishedResults: state.catalogRevision != null,
-            isLoading:
-                _review.busy ||
-                (state.assets.isEmpty &&
-                    (state.status == LibraryStatus.refreshing ||
-                        state.isLoadingTimeline)) ||
-                state.isRefreshingQuery ||
-                state.isLoadingPage ||
-                state.isLoadingPreviousPage ||
-                state.isLoadingTimeAnchor ||
-                state.isLoadingVisibleRange,
-            body: ExcludeFocus(
-              excluding: awaitingWorkspace,
-              child: IgnorePointer(
-                ignoring: awaitingWorkspace,
-                child: FadeTransition(
-                  opacity: resultOpacity,
-                  child: state.catalogRevision != null || !awaitingWorkspace
-                      ? _buildGalleryBody(state, controller, layoutManifest)
-                      : const SizedBox.shrink(),
-                ),
-              ),
-            ),
-          ),
+            );
+            if (collection is! LibraryPlacesCollection ||
+                places == null ||
+                workspace != LibraryWorkspace.albums ||
+                awaitingWorkspace) {
+              return gallery;
+            }
+            return LibraryPlacesAlbum(
+              places: places,
+              query: state.query,
+              gallery: gallery,
+              failure: gallery.failure,
+              onChanged: (query) {
+                if (!mounted ||
+                    _destination != LibraryWorkspace.albums ||
+                    library.query.collection is! LibraryPlacesCollection) {
+                  return;
+                }
+                if (_search.active) {
+                  unawaited(_search.changeFilters(query));
+                } else {
+                  unawaited(_applyQuery(query, preserveGalleryPosition: false));
+                }
+              },
+            );
+          },
         ),
       ),
       duplicatesBuilder: (_) => LibraryDuplicatesPage(tools: tools),
@@ -1450,6 +1505,12 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     _closeViewer();
     _showMemories(ref.read(memoryCollectionProvider));
   }
+
+  bool _hasAlbumPhotos(LibraryGalleryQuery query) => switch (query.collection) {
+    LibraryAllCollection() => false,
+    LibraryPlacesCollection() => query.metadataFilter.place != null,
+    _ => true,
+  };
 
   void _showMemories(LibraryOnThisDayCollection collection) {
     if (!mounted || _destination != LibraryWorkspace.albums) return;

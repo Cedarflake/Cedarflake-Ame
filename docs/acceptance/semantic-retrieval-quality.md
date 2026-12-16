@@ -113,6 +113,12 @@ text recognition and quality checks off. Fixtures cover invalid coordinates, sta
 and observations added after a filter was applied. City labels are approximate under
 [ADR 0048](../architecture/0048-offline-photo-locations.md).
 
+Two additional offline libraries contained twelve tagged copies each, covering eight cities
+across China and eight in Sichuan respectively. In Albums, the map fitted each distribution
+automatically. The list and pins changed the photo wall, returning from the viewer kept the
+selected place, and switching to Favorites cleared the area filter. The gallery filter reused
+the existing location index. Checks included 1240 × 820, 1100 × 700 and 840 × 710 windows.
+
 ## People
 
 A Windows x64 Debug client ran offline in a fresh Sandbox with CPU inference and the

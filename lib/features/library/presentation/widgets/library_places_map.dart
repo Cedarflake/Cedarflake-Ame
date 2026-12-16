@@ -1,6 +1,3 @@
-import "dart:convert";
-
-import "package:flutter/services.dart";
 import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -8,7 +5,9 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../../../app/presentation/ame_progress.dart";
 import "../../domain/library_place.dart";
+import "../coordination/library_place_camera.dart";
 import "../library_place_strings.dart";
+import "library_place_geography.dart";
 
 class LibraryPlacesMap extends StatefulWidget {
   const LibraryPlacesMap({
@@ -27,8 +26,108 @@ class LibraryPlacesMap extends StatefulWidget {
 }
 
 class _LibraryPlacesMapState extends State<LibraryPlacesMap> {
-  final _view = TransformationController();
-  late Future<Path> _coast = _coastline();
+  late Future<LibraryPlaceGeography> _geography = LibraryPlaceGeography.load();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final strings = context.l10n;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: ColoredBox(
+        color: colors.surfaceContainerHighest,
+        child: FutureBuilder<LibraryPlaceGeography>(
+          future: _geography,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: TextButton.icon(
+                  onPressed: () =>
+                      setState(() => _geography = LibraryPlaceGeography.load()),
+                  icon: const Icon(Symbols.refresh_rounded),
+                  label: Text(strings.retry),
+                ),
+              );
+            }
+            final geography = snapshot.data;
+            if (geography == null) {
+              return const Center(child: AmeCircularProgress());
+            }
+            return LayoutBuilder(
+              builder: (context, space) => _MapViewport(
+                geography: geography,
+                map: widget,
+                size: space.biggest,
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _MapViewport extends StatefulWidget {
+  const _MapViewport({
+    required this.geography,
+    required this.map,
+    required this.size,
+  });
+  final LibraryPlaceGeography geography;
+  final LibraryPlacesMap map;
+  final Size size;
+
+  @override
+  State<_MapViewport> createState() => _MapViewportState();
+}
+
+class _MapViewportState extends State<_MapViewport> {
+  late final _view = TransformationController(
+    LibraryPlaceCamera.fit(widget.size, widget.map.groups),
+  );
+  bool _manual = false;
+
+  @override
+  void didUpdateWidget(_MapViewport oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final size = widget.size;
+    final previous = oldWidget.map.groups;
+    final groups = widget.map.groups;
+    final moved =
+        !identical(previous, groups) &&
+        (previous.length != groups.length ||
+            previous.indexed.any(
+              (pair) => pair.$2.area.id != groups[pair.$1].area.id,
+            ));
+    if (moved || (oldWidget.size != size && !_manual)) {
+      _manual = false;
+      _view.value = LibraryPlaceCamera.fit(size, groups);
+    } else if (oldWidget.size != size &&
+        !oldWidget.size.isEmpty &&
+        !size.isEmpty) {
+      final point = _view.toScene(oldWidget.size.center(Offset.zero));
+      _view.value = LibraryPlaceCamera.at(
+        size,
+        Offset(
+          point.dx * size.width / oldWidget.size.width,
+          point.dy * size.height / oldWidget.size.height,
+        ),
+        _view.value.getMaxScaleOnAxis(),
+      );
+    }
+    final selection = widget.map.selection;
+    if (selection != null && selection.id != oldWidget.map.selection?.id) {
+      final point = LibraryPlaceCamera.project(selection.center, size);
+      final position = MatrixUtils.transformPoint(_view.value, point);
+      if (!(Offset.zero & size).deflate(22).contains(position)) {
+        _view.value = LibraryPlaceCamera.at(
+          size,
+          point,
+          _view.value.getMaxScaleOnAxis(),
+        );
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -36,43 +135,47 @@ class _LibraryPlacesMapState extends State<LibraryPlacesMap> {
     super.dispose();
   }
 
-  Offset _project(LibraryCoordinates point, Size size) => Offset(
-    (point.longitudeE5 + 18000000) / 36000000 * size.width,
-    (9000000 - point.latitudeE5) / 18000000 * size.height,
-  );
+  void _reset() {
+    _manual = true;
+    _view.value = Matrix4.identity();
+  }
 
   void _zoom(Size size, double ratio) {
-    final scale = (_view.value.getMaxScaleOnAxis() * ratio).clamp(1.0, 24.0);
-    final center = size.center(Offset.zero);
-    final point = _view.toScene(center);
-    final dx = (center.dx - point.dx * scale).clamp(
-      size.width * (1 - scale),
-      0.0,
+    _manual = true;
+    _view.value = LibraryPlaceCamera.at(
+      size,
+      _view.toScene(size.center(Offset.zero)),
+      _view.value.getMaxScaleOnAxis() * ratio,
     );
-    final dy = (center.dy - point.dy * scale).clamp(
-      size.height * (1 - scale),
-      0.0,
-    );
-    _view.value = Matrix4.identity()
-      ..translateByDouble(dx, dy, 0, 1)
-      ..scaleByDouble(scale, scale, scale, 1);
   }
 
   Widget _markers(Size size) {
     final colors = Theme.of(context).colorScheme;
     final strings = context.l10n;
-    final bounds = (Offset.zero & size).inflate(12);
-    final selection = widget.selection;
-    final pins = <Widget>[];
-    Widget? selectedPin;
-    for (final group in widget.groups.reversed) {
+    final bounds = Offset.zero & size;
+    final selection = widget.map.selection;
+    final positions = <int, Offset>{};
+    for (final group in widget.map.groups) {
       final point = MatrixUtils.transformPoint(
         _view.value,
-        _project(group.area.center, size),
+        LibraryPlaceCamera.project(group.area.center, size),
       );
-      if (!bounds.contains(point)) {
-        continue;
-      }
+      if (bounds.inflate(12).contains(point)) positions[group.area.id] = point;
+    }
+    final occupied = [
+      Rect.fromLTWH(size.width - 136, size.height - 56, 136, 56),
+      for (final point in positions.values)
+        Rect.fromLTWH(point.dx - 14, point.dy - 26, 28, 30),
+    ];
+    final pins = <Widget>[];
+    final names = <Widget>[];
+    final groups = widget.map.groups;
+    for (final group in [
+      ...groups.where((g) => g.area.id == selection?.id),
+      ...groups.where((g) => g.area.id != selection?.id),
+    ]) {
+      final point = positions[group.area.id];
+      if (point == null) continue;
       final selected = group.area.id == selection?.id;
       final label = libraryPlaceLabel(strings, group.area);
       final marker = Positioned(
@@ -84,7 +187,7 @@ class _LibraryPlacesMapState extends State<LibraryPlacesMap> {
           child: IconButton(
             isSelected: selected,
 
-            onPressed: () => widget.select(group.area),
+            onPressed: () => widget.map.select(group.area),
             style: IconButton.styleFrom(
               fixedSize: const Size.square(40),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -98,137 +201,126 @@ class _LibraryPlacesMapState extends State<LibraryPlacesMap> {
           ),
         ),
       );
-      if (selected) {
-        selectedPin = marker;
-      } else {
-        pins.add(marker);
+      pins.add(marker);
+      if ((_view.value.getMaxScaleOnAxis() > 1.15 || selected) &&
+          group.area.english.isNotEmpty) {
+        final name = _name(
+          point,
+          libraryPlaceName(strings, group.area),
+          selected,
+          occupied,
+          bounds,
+        );
+        if (name != null) names.add(name);
       }
     }
-    return Stack(children: [...pins, ?selectedPin]);
+    return Stack(children: [...names, ...pins.reversed]);
+  }
+
+  Widget? _name(
+    Offset point,
+    String label,
+    bool selected,
+    List<Rect> occupied,
+    Rect bounds,
+  ) {
+    final theme = Theme.of(context);
+    final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
+    final width = (label.length * 12 * scale + 6).clamp(30.0, 132.0);
+    final height = 18 * scale + 4;
+    for (final origin in [
+      point.translate(-width / 2, 5),
+      point.translate(-width / 2, -27 - height),
+      point.translate(15, -11 - height / 2),
+      point.translate(-15 - width, -11 - height / 2),
+      point.translate(-15 - width, -26 - height),
+      point.translate(15, -26 - height),
+      point.translate(15, 5),
+      point.translate(-15 - width, 5),
+    ]) {
+      final rect = origin & Size(width, height);
+      if (!bounds.contains(rect.topLeft) ||
+          !bounds.contains(rect.bottomRight) ||
+          occupied.any(rect.overlaps)) {
+        continue;
+      }
+      occupied.add(rect.inflate(2));
+      return Positioned.fromRect(
+        rect: rect,
+        child: IgnorePointer(
+          child: ExcludeSemantics(
+            child: Center(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: selected
+                      ? theme.colorScheme.tertiary
+                      : theme.colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final strings = context.l10n;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: ColoredBox(
-        color: colors.surfaceContainerHighest,
-        child: FutureBuilder<Path>(
-          future: _coast,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return Center(
-                child: TextButton.icon(
-                  onPressed: () => setState(() => _coast = _coastline()),
-                  icon: const Icon(Symbols.refresh_rounded),
-                  label: Text(strings.retry),
-                ),
-              );
-            }
-            final land = snapshot.data;
-            if (land == null) return const Center(child: AmeCircularProgress());
-            return LayoutBuilder(
-              builder: (context, space) {
-                final size = space.biggest;
-                return Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    InteractiveViewer(
-                      key: const Key("places-map"),
-                      transformationController: _view,
-                      maxScale: 24,
-                      child: CustomPaint(
-                        painter: _Land(land, colors.surfaceContainerLowest),
-                      ),
-                    ),
-                    ListenableBuilder(
-                      listenable: _view,
-                      builder: (_, _) => _markers(size),
-                    ),
-                    Positioned(
-                      bottom: 8,
-                      right: 8,
-                      child: Material(
-                        color: colors.surface,
-                        shape: const StadiumBorder(),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AmeTooltip(
-                              message: strings.zoomOut,
-                              child: IconButton(
-                                icon: const Icon(Symbols.remove_rounded),
-                                onPressed: () => _zoom(size, 0.5),
-                              ),
-                            ),
-                            AmeTooltip(
-                              message: strings.placeReset,
-                              child: IconButton(
-                                icon: const Icon(Symbols.public_rounded),
-                                onPressed: () =>
-                                    _view.value = Matrix4.identity(),
-                              ),
-                            ),
-                            AmeTooltip(
-                              message: strings.zoomIn,
-                              child: IconButton(
-                                icon: const Icon(Symbols.add_rounded),
-                                onPressed: () => _zoom(size, 2),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            );
-          },
+    final size = widget.size;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        InteractiveViewer(
+          key: const Key("places-map"),
+          transformationController: _view,
+          maxScale: LibraryPlaceCamera.maxScale,
+          onInteractionUpdate: (_) => _manual = true,
+          child: CustomPaint(
+            painter: LibraryPlaceMapPainter(widget.geography, colors),
+          ),
         ),
-      ),
+        ListenableBuilder(listenable: _view, builder: (_, _) => _markers(size)),
+        Positioned(
+          bottom: 8,
+          right: 8,
+          child: Material(
+            color: colors.surface,
+            shape: const StadiumBorder(),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AmeTooltip(
+                  message: strings.zoomOut,
+                  child: IconButton(
+                    icon: const Icon(Symbols.remove_rounded),
+                    onPressed: () => _zoom(size, 0.5),
+                  ),
+                ),
+                AmeTooltip(
+                  message: strings.placeReset,
+                  child: IconButton(
+                    icon: const Icon(Symbols.public_rounded),
+                    onPressed: _reset,
+                  ),
+                ),
+                AmeTooltip(
+                  message: strings.zoomIn,
+                  child: IconButton(
+                    icon: const Icon(Symbols.add_rounded),
+                    onPressed: () => _zoom(size, 2),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
-}
-
-// The bundled coastline uses millidegrees in an equirectangular projection.
-Future<Path> _coastline() async {
-  final source = await rootBundle.loadString("assets/map/land.json");
-  final polygons = jsonDecode(source) as List<Object?>;
-  final land = Path()..fillType = PathFillType.evenOdd;
-  for (final polygon in polygons.cast<List<Object?>>()) {
-    for (final ring in polygon.cast<List<Object?>>()) {
-      final points = ring.cast<int>();
-      for (var i = 0; i < points.length; i += 2) {
-        final x = (points[i] + 180000) / 360000;
-        final y = (90000 - points[i + 1]) / 180000;
-        if (i == 0) {
-          land.moveTo(x, y);
-        } else {
-          land.lineTo(x, y);
-        }
-      }
-      land.close();
-    }
-  }
-  return land;
-}
-
-class _Land extends CustomPainter {
-  const _Land(this.land, this.fill);
-  final Path land;
-  final Color fill;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width, size.height);
-    canvas.drawPath(land, Paint()..color = fill);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_Land old) => land != old.land || fill != old.fill;
 }

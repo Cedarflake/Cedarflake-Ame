@@ -18,7 +18,8 @@ class LibraryRuleCriteria {
     LibraryGalleryQuery current,
     LibraryGalleryQuery requested,
   ) {
-    if (current.collection is! LibraryRuleCollection ||
+    if ((current.collection is! LibraryRuleCollection &&
+            current.collection is! LibraryPlacesCollection) ||
         requested.collection == current.collection ||
         requested.collection is LibraryRuleCollection) {
       return null;
