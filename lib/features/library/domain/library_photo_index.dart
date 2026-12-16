@@ -66,12 +66,16 @@ class LibraryPhotoLine {
     required this.top,
     required this.right,
     required this.bottom,
+    this.cuts = const [],
+    this.vertical = false,
   });
   final String text;
   final double left;
   final double top;
   final double right;
   final double bottom;
+  final List<int> cuts;
+  final bool vertical;
 }
 
 typedef LibraryPhotoText = ({List<LibraryPhotoLine> lines, bool skipped});

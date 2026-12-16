@@ -11,6 +11,7 @@ mod dispatch;
 pub(crate) mod people;
 mod production;
 mod scheduling;
+pub(crate) mod viewer;
 use scheduling::AnalysisLease;
 
 fn store() -> Result<impl PhotoIndexStore, ScanError> {

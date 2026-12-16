@@ -51,7 +51,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 375717357;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1511845422;
 
 // Section: executor
 
@@ -2757,6 +2757,227 @@ fn wire__crate__api__viewer_source__ViewerSourceReadLease_source_path_impl(
         },
     )
 }
+fn wire__crate__api__viewer_source__ViewerTextRecognition_cancel_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ViewerTextRecognition_cancel",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = Ok::<_, ()>({
+                        crate::api::viewer_source::ViewerTextRecognition::cancel(&*api_that_guard);
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__viewer_source__ViewerTextRecognition_download_progress_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ViewerTextRecognition_download_progress",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = Ok::<_, ()>(
+                        crate::api::viewer_source::ViewerTextRecognition::download_progress(
+                            &*api_that_guard,
+                        ),
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__viewer_source__ViewerTextRecognition_recognize_external_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ViewerTextRecognition_recognize_external",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>,
+            >>::sse_decode(&mut deserializer);
+            let api_photo =
+                <crate::application::viewer_source::external::ExternalPhoto>::sse_decode(
+                    &mut deserializer,
+                );
+            let api_install = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::domain::ScanError>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::viewer_source::ViewerTextRecognition::recognize_external(
+                            &*api_that_guard,
+                            api_photo,
+                            api_install,
+                        )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__viewer_source__ViewerTextRecognition_recognize_library_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ViewerTextRecognition_recognize_library",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>,
+            >>::sse_decode(&mut deserializer);
+            let api_request = <crate::application::viewer_source::ViewerSourceRequest>::sse_decode(
+                &mut deserializer,
+            );
+            let api_install = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::domain::ScanError>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::viewer_source::ViewerTextRecognition::recognize_library(
+                            &*api_that_guard,
+                            api_request,
+                            api_install,
+                        )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__viewer_source__acquire_external_photo_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -3660,6 +3881,39 @@ fn wire__crate__api__organization_cleanup__create_organization_cleanup_task_impl
                 )?;
                 std::result::Result::Ok(output_ok)
             })())
+        },
+    )
+}
+fn wire__crate__api__viewer_source__create_viewer_text_recognition_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "create_viewer_text_recognition",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok =
+                        Ok::<_, ()>(crate::api::viewer_source::create_viewer_text_recognition())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
         },
     )
 }
@@ -7834,6 +8088,9 @@ flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerSourceReadLease>
 );
+flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
+    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>
+);
 
 // Section: dart2rust
 
@@ -7982,6 +8239,16 @@ impl SseDecode for ViewerSourceReadLease {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <RustOpaqueMoi<
             flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerSourceReadLease>,
+        >>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
+    }
+}
+
+impl SseDecode for ViewerTextRecognition {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <RustOpaqueMoi<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>,
         >>::sse_decode(deserializer);
         return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
     }
@@ -8138,6 +8405,18 @@ impl SseDecode
 impl SseDecode
     for RustOpaqueMoi<
         flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerSourceReadLease>,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <usize>::sse_decode(deserializer);
+        return decode_rust_opaque_moi(inner);
+    }
+}
+
+impl SseDecode
+    for RustOpaqueMoi<
+        flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>,
     >
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -13179,6 +13458,8 @@ impl SseDecode for crate::domain::photo_index::PhotoTextLine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_text = <String>::sse_decode(deserializer);
+        let mut var_cuts = <Vec<u16>>::sse_decode(deserializer);
+        let mut var_vertical = <bool>::sse_decode(deserializer);
         let mut var_confidence = <f32>::sse_decode(deserializer);
         let mut var_left = <f32>::sse_decode(deserializer);
         let mut var_top = <f32>::sse_decode(deserializer);
@@ -13186,6 +13467,8 @@ impl SseDecode for crate::domain::photo_index::PhotoTextLine {
         let mut var_bottom = <f32>::sse_decode(deserializer);
         return crate::domain::photo_index::PhotoTextLine {
             text: var_text,
+            cuts: var_cuts,
+            vertical: var_vertical,
             confidence: var_confidence,
             left: var_left,
             top: var_top,
@@ -13363,6 +13646,16 @@ impl SseDecode for crate::domain::photo_quality::QualityIssue {
             3 => crate::domain::photo_quality::QualityIssue::Small,
             _ => unreachable!("Invalid variant for QualityIssue: {}", inner),
         };
+    }
+}
+
+impl SseDecode for (u64, u64, bool) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_field0 = <u64>::sse_decode(deserializer);
+        let mut var_field1 = <u64>::sse_decode(deserializer);
+        let mut var_field2 = <bool>::sse_decode(deserializer);
+        return (var_field0, var_field1, var_field2);
     }
 }
 
@@ -14154,135 +14447,140 @@ fn pde_ffi_dispatcher_primary_impl(
 54 => wire__crate__api__similar_images__SimilarImageAnalysis_run_impl(port, ptr, rust_vec_len, data_len),
 56 => wire__crate__api__viewer_source__ViewerSourceReadLease_close_impl(port, ptr, rust_vec_len, data_len),
 57 => wire__crate__api__viewer_source__ViewerSourceReadLease_source_path_impl(port, ptr, rust_vec_len, data_len),
-58 => wire__crate__api__viewer_source__acquire_external_photo_impl(port, ptr, rust_vec_len, data_len),
-59 => wire__crate__api__viewer_source__acquire_viewer_source_impl(port, ptr, rust_vec_len, data_len),
-60 => wire__crate__api__analysis_settings__analysis_inventory_impl(port, ptr, rust_vec_len, data_len),
-61 => wire__crate__api__analysis_settings__analysis_preferences_impl(port, ptr, rust_vec_len, data_len),
-62 => wire__crate__api__exact_duplicates__analyze_exact_duplicates_impl(port, ptr, rust_vec_len, data_len),
-63 => wire__crate__api__storage__application_preferences_directory_impl(port, ptr, rust_vec_len, data_len),
-64 => wire__crate__api__organization_cleanup__apply_organization_cleanup_impl(port, ptr, rust_vec_len, data_len),
-65 => wire__crate__api__organization_review__begin_organization_review_impl(port, ptr, rust_vec_len, data_len),
-66 => wire__crate__api__storage__cancel_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
-67 => wire__crate__api__exact_duplicates__cancel_exact_duplicate_analysis_impl(port, ptr, rust_vec_len, data_len),
-70 => wire__crate__api__catalog__cancel_retained_library_scan_impl(port, ptr, rust_vec_len, data_len),
-71 => wire__crate__api__analysis_settings__change_analysis_impl(port, ptr, rust_vec_len, data_len),
-72 => wire__crate__api__classification_settings__change_classification_control_impl(port, ptr, rust_vec_len, data_len),
-73 => wire__crate__api__organization_review__change_current_organization_review_impl(port, ptr, rust_vec_len, data_len),
-74 => wire__crate__api__organization__change_organization_impl(port, ptr, rust_vec_len, data_len),
-75 => wire__crate__api__organization__change_organization_album_icon_impl(port, ptr, rust_vec_len, data_len),
-76 => wire__crate__api__organization_review__checkpoint_organization_review_impl(port, ptr, rust_vec_len, data_len),
-77 => wire__crate__api__storage__clear_preview_cache_impl(port, ptr, rust_vec_len, data_len),
-78 => wire__crate__api__storage__clear_retired_preview_cache_impl(port, ptr, rust_vec_len, data_len),
-80 => wire__crate__api__organization__create_organization_album_impl(port, ptr, rust_vec_len, data_len),
-83 => wire__crate__api__classification_settings__current_classification_device_impl(port, ptr, rust_vec_len, data_len),
-84 => wire__crate__api__organization__delete_organization_album_impl(port, ptr, rust_vec_len, data_len),
-86 => wire__crate__api__photo_index__disable_photo_index_impl(port, ptr, rust_vec_len, data_len),
-87 => wire__crate__api__organization_review__end_organization_review_impl(port, ptr, rust_vec_len, data_len),
-88 => wire__crate__api__similar_image_review__exclude_similar_member_impl(port, ptr, rust_vec_len, data_len),
-89 => wire__crate__api__organization_archive__export_organization_archive_impl(port, ptr, rust_vec_len, data_len),
-90 => wire__crate__api__organization__find_organization_album_impl(port, ptr, rust_vec_len, data_len),
-91 => wire__crate__api__initialization__init_app_impl(port, ptr, rust_vec_len, data_len),
-92 => wire__crate__api__classification_settings__initial_classification_categories_impl(port, ptr, rust_vec_len, data_len),
-93 => wire__crate__api__viewer_source__inspect_external_photo_impl(port, ptr, rust_vec_len, data_len),
-94 => wire__crate__api__organization_archive__inspect_organization_archive_impl(port, ptr, rust_vec_len, data_len),
-95 => wire__crate__api__organization_cleanup__inspect_organization_cleanup_impl(port, ptr, rust_vec_len, data_len),
-96 => wire__crate__api__organization__inspect_organization_selection_impl(port, ptr, rust_vec_len, data_len),
-97 => wire__crate__api__rule_album__list_rule_albums_impl(port, ptr, rust_vec_len, data_len),
-98 => wire__crate__api__storage__load_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
-99 => wire__crate__api__classification_settings__load_classification_acceleration_impl(port, ptr, rust_vec_len, data_len),
-100 => wire__crate__api__classification_review__load_classification_annotations_impl(port, ptr, rust_vec_len, data_len),
-101 => wire__crate__api__classification_review__load_classification_items_impl(port, ptr, rust_vec_len, data_len),
-102 => wire__crate__api__classification_settings__load_classification_navigation_impl(port, ptr, rust_vec_len, data_len),
-103 => wire__crate__api__classification_settings__load_classification_settings_impl(port, ptr, rust_vec_len, data_len),
-104 => wire__crate__api__classification_terms__load_classification_terms_impl(port, ptr, rust_vec_len, data_len),
-105 => wire__crate__api__exact_duplicates__load_exact_duplicate_groups_impl(port, ptr, rust_vec_len, data_len),
-106 => wire__crate__api__exact_duplicates__load_exact_duplicate_locations_impl(port, ptr, rust_vec_len, data_len),
-107 => wire__crate__api__exact_duplicate_review__load_exact_duplicate_review_groups_impl(port, ptr, rust_vec_len, data_len),
-108 => wire__crate__api__exact_duplicate_review__load_exact_duplicate_review_locations_impl(port, ptr, rust_vec_len, data_len),
-109 => wire__crate__api__file_operations__load_file_export_history_impl(port, ptr, rust_vec_len, data_len),
-110 => wire__crate__api__file_operations__load_file_operation_history_impl(port, ptr, rust_vec_len, data_len),
-111 => wire__crate__api__exact_duplicates__load_gallery_duplicate_locations_impl(port, ptr, rust_vec_len, data_len),
-112 => wire__crate__api__exact_duplicates__load_gallery_duplicates_impl(port, ptr, rust_vec_len, data_len),
-113 => wire__crate__api__catalog__load_library_asset_by_id_impl(port, ptr, rust_vec_len, data_len),
-114 => wire__crate__api__catalog__load_library_catalog_impl(port, ptr, rust_vec_len, data_len),
-115 => wire__crate__api__catalog__load_library_catalog_around_asset_impl(port, ptr, rust_vec_len, data_len),
-116 => wire__crate__api__catalog__load_library_catalog_around_location_impl(port, ptr, rust_vec_len, data_len),
-117 => wire__crate__api__catalog__load_library_catalog_at_time_impl(port, ptr, rust_vec_len, data_len),
-118 => wire__crate__api__catalog__load_library_folder_page_impl(port, ptr, rust_vec_len, data_len),
-119 => wire__crate__api__catalog__load_library_gallery_group_members_impl(port, ptr, rust_vec_len, data_len),
-120 => wire__crate__api__catalog__load_library_gallery_layout_manifest_chunk_impl(port, ptr, rust_vec_len, data_len),
-121 => wire__crate__api__catalog__load_library_gallery_timeline_impl(port, ptr, rust_vec_len, data_len),
-122 => wire__crate__api__catalog__load_library_query_snapshot_impl(port, ptr, rust_vec_len, data_len),
-123 => wire__crate__api__catalog__load_library_time_snapshot_impl(port, ptr, rust_vec_len, data_len),
-124 => wire__crate__api__organization_review__load_organization_admission_boundary_impl(port, ptr, rust_vec_len, data_len),
-125 => wire__crate__api__organization__load_organization_albums_impl(port, ptr, rust_vec_len, data_len),
-126 => wire__crate__api__organization_conflicts__load_organization_conflict_albums_impl(port, ptr, rust_vec_len, data_len),
-127 => wire__crate__api__organization_conflicts__load_organization_conflict_annotations_impl(port, ptr, rust_vec_len, data_len),
-128 => wire__crate__api__organization_conflicts__load_organization_conflict_status_impl(port, ptr, rust_vec_len, data_len),
-129 => wire__crate__api__organization_review__load_organization_continuation_impl(port, ptr, rust_vec_len, data_len),
-130 => wire__crate__api__organization__load_organization_history_impl(port, ptr, rust_vec_len, data_len),
-131 => wire__crate__api__catalog__load_paused_library_scan_impl(port, ptr, rust_vec_len, data_len),
-132 => wire__crate__api__photo_index__load_photo_coordinates_impl(port, ptr, rust_vec_len, data_len),
-133 => wire__crate__api__photo_index__load_photo_people_impl(port, ptr, rust_vec_len, data_len),
-134 => wire__crate__api__photo_index__load_photo_places_impl(port, ptr, rust_vec_len, data_len),
-135 => wire__crate__api__photo_index__load_photo_text_impl(port, ptr, rust_vec_len, data_len),
-136 => wire__crate__api__catalog__load_recoverable_library_scan_impl(port, ptr, rust_vec_len, data_len),
-137 => wire__crate__api__similar_image_review__load_similar_groups_impl(port, ptr, rust_vec_len, data_len),
-138 => wire__crate__api__similar_image_review__load_similar_members_impl(port, ptr, rust_vec_len, data_len),
-139 => wire__crate__api__storage__load_storage_status_impl(port, ptr, rust_vec_len, data_len),
-140 => wire__crate__api__file_operations__load_unfinished_file_operations_impl(port, ptr, rust_vec_len, data_len),
-141 => wire__crate__api__viewer_source__load_viewer_neighbors_impl(port, ptr, rust_vec_len, data_len),
-142 => wire__crate__api__preview__materialize_library_preview_impl(port, ptr, rust_vec_len, data_len),
-143 => wire__crate__api__application_updates__open_application_updates_impl(port, ptr, rust_vec_len, data_len),
-144 => wire__crate__api__classification__open_classification_session_impl(port, ptr, rust_vec_len, data_len),
-145 => wire__crate__api__file_operations__open_file_selection_impl(port, ptr, rust_vec_len, data_len),
-146 => wire__crate__api__organization_batch__open_gallery_organization_selection_impl(port, ptr, rust_vec_len, data_len),
-147 => wire__crate__api__similar_images__open_similar_image_analysis_impl(port, ptr, rust_vec_len, data_len),
-149 => wire__crate__api__photo_index__photo_index_configuration_impl(port, ptr, rust_vec_len, data_len),
-150 => wire__crate__api__photo_index__photo_index_counts_impl(port, ptr, rust_vec_len, data_len),
-151 => wire__crate__api__photo_index__photo_index_needs_download_impl(port, ptr, rust_vec_len, data_len),
-152 => wire__crate__api__synchronization__poll_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
-153 => wire__crate__api__organization__prepare_organization_selection_impl(port, ptr, rust_vec_len, data_len),
-154 => wire__crate__api__semantic_search__prepare_semantic_search_impl(port, ptr, rust_vec_len, data_len),
-155 => wire__crate__api__file_operations__recover_file_operations_impl(port, ptr, rust_vec_len, data_len),
-156 => wire__crate__api__classification_installation__recover_model_installation_impl(port, ptr, rust_vec_len, data_len),
-157 => wire__crate__api__catalog__relocate_library_root_impl(port, ptr, rust_vec_len, data_len),
-158 => wire__crate__api__classification_terms__remove_classification_term_impl(port, ptr, rust_vec_len, data_len),
-159 => wire__crate__api__catalog__remove_library_root_impl(port, ptr, rust_vec_len, data_len),
-160 => wire__crate__api__rule_album__remove_rule_album_impl(port, ptr, rust_vec_len, data_len),
-161 => wire__crate__api__organization__rename_organization_album_impl(port, ptr, rust_vec_len, data_len),
-162 => wire__crate__api__photo_index__rename_photo_person_impl(port, ptr, rust_vec_len, data_len),
-163 => wire__crate__api__sidebar_order__reorder_sidebar_entry_impl(port, ptr, rust_vec_len, data_len),
-166 => wire__crate__api__classification_terms__reset_all_classification_terms_impl(port, ptr, rust_vec_len, data_len),
-167 => wire__crate__api__classification_terms__reset_classification_term_impl(port, ptr, rust_vec_len, data_len),
-168 => wire__crate__api__rule_album__resolve_rule_album_impl(port, ptr, rust_vec_len, data_len),
-169 => wire__crate__api__organization_archive__restore_organization_archive_impl(port, ptr, rust_vec_len, data_len),
-170 => wire__crate__api__catalog__resume_library_scan_impl(port, ptr, rust_vec_len, data_len),
-171 => wire__crate__api__classification_retry__retry_failed_classification_impl(port, ptr, rust_vec_len, data_len),
-172 => wire__crate__api__semantic_search__retry_semantic_index_impl(port, ptr, rust_vec_len, data_len),
-173 => wire__crate__api__classification_settings__save_classification_acceleration_impl(port, ptr, rust_vec_len, data_len),
-174 => wire__crate__api__classification_settings__save_classification_settings_impl(port, ptr, rust_vec_len, data_len),
-175 => wire__crate__api__classification_terms__save_classification_term_impl(port, ptr, rust_vec_len, data_len),
-176 => wire__crate__api__rule_album__save_rule_album_impl(port, ptr, rust_vec_len, data_len),
-177 => wire__crate__api__catalog__scan_library_impl(port, ptr, rust_vec_len, data_len),
-178 => wire__crate__api__exact_duplicate_review__seek_exact_duplicate_review_groups_impl(port, ptr, rust_vec_len, data_len),
-179 => wire__crate__api__similar_image_review__seek_similar_groups_impl(port, ptr, rust_vec_len, data_len),
-180 => wire__crate__api__classification__select_classification_installation_impl(port, ptr, rust_vec_len, data_len),
-181 => wire__crate__api__semantic_search__semantic_index_status_impl(port, ptr, rust_vec_len, data_len),
-182 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_ignored_impl(port, ptr, rust_vec_len, data_len),
-183 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_preference_impl(port, ptr, rust_vec_len, data_len),
-184 => wire__crate__api__organization__set_organization_favorite_impl(port, ptr, rust_vec_len, data_len),
-185 => wire__crate__api__similar_image_review__set_similar_ignored_impl(port, ptr, rust_vec_len, data_len),
-186 => wire__crate__api__similar_image_review__set_similar_preference_impl(port, ptr, rust_vec_len, data_len),
-187 => wire__crate__api__storage__start_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
-188 => wire__crate__api__synchronization__start_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
-189 => wire__crate__api__photo_index__start_photo_index_impl(port, ptr, rust_vec_len, data_len),
-190 => wire__crate__api__organization__step_organization_history_impl(port, ptr, rust_vec_len, data_len),
-191 => wire__crate__api__synchronization__stop_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
-193 => wire__crate__api__organization__undo_organization_operation_impl(port, ptr, rust_vec_len, data_len),
-194 => wire__crate__api__similar_image_review__undo_similar_exclusion_impl(port, ptr, rust_vec_len, data_len),
-195 => wire__crate__api__storage__update_storage_settings_impl(port, ptr, rust_vec_len, data_len),
-196 => wire__crate__api__file_operations__write_file_export_report_impl(port, ptr, rust_vec_len, data_len),
+58 => wire__crate__api__viewer_source__ViewerTextRecognition_cancel_impl(port, ptr, rust_vec_len, data_len),
+59 => wire__crate__api__viewer_source__ViewerTextRecognition_download_progress_impl(port, ptr, rust_vec_len, data_len),
+60 => wire__crate__api__viewer_source__ViewerTextRecognition_recognize_external_impl(port, ptr, rust_vec_len, data_len),
+61 => wire__crate__api__viewer_source__ViewerTextRecognition_recognize_library_impl(port, ptr, rust_vec_len, data_len),
+62 => wire__crate__api__viewer_source__acquire_external_photo_impl(port, ptr, rust_vec_len, data_len),
+63 => wire__crate__api__viewer_source__acquire_viewer_source_impl(port, ptr, rust_vec_len, data_len),
+64 => wire__crate__api__analysis_settings__analysis_inventory_impl(port, ptr, rust_vec_len, data_len),
+65 => wire__crate__api__analysis_settings__analysis_preferences_impl(port, ptr, rust_vec_len, data_len),
+66 => wire__crate__api__exact_duplicates__analyze_exact_duplicates_impl(port, ptr, rust_vec_len, data_len),
+67 => wire__crate__api__storage__application_preferences_directory_impl(port, ptr, rust_vec_len, data_len),
+68 => wire__crate__api__organization_cleanup__apply_organization_cleanup_impl(port, ptr, rust_vec_len, data_len),
+69 => wire__crate__api__organization_review__begin_organization_review_impl(port, ptr, rust_vec_len, data_len),
+70 => wire__crate__api__storage__cancel_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
+71 => wire__crate__api__exact_duplicates__cancel_exact_duplicate_analysis_impl(port, ptr, rust_vec_len, data_len),
+74 => wire__crate__api__catalog__cancel_retained_library_scan_impl(port, ptr, rust_vec_len, data_len),
+75 => wire__crate__api__analysis_settings__change_analysis_impl(port, ptr, rust_vec_len, data_len),
+76 => wire__crate__api__classification_settings__change_classification_control_impl(port, ptr, rust_vec_len, data_len),
+77 => wire__crate__api__organization_review__change_current_organization_review_impl(port, ptr, rust_vec_len, data_len),
+78 => wire__crate__api__organization__change_organization_impl(port, ptr, rust_vec_len, data_len),
+79 => wire__crate__api__organization__change_organization_album_icon_impl(port, ptr, rust_vec_len, data_len),
+80 => wire__crate__api__organization_review__checkpoint_organization_review_impl(port, ptr, rust_vec_len, data_len),
+81 => wire__crate__api__storage__clear_preview_cache_impl(port, ptr, rust_vec_len, data_len),
+82 => wire__crate__api__storage__clear_retired_preview_cache_impl(port, ptr, rust_vec_len, data_len),
+84 => wire__crate__api__organization__create_organization_album_impl(port, ptr, rust_vec_len, data_len),
+87 => wire__crate__api__viewer_source__create_viewer_text_recognition_impl(port, ptr, rust_vec_len, data_len),
+88 => wire__crate__api__classification_settings__current_classification_device_impl(port, ptr, rust_vec_len, data_len),
+89 => wire__crate__api__organization__delete_organization_album_impl(port, ptr, rust_vec_len, data_len),
+91 => wire__crate__api__photo_index__disable_photo_index_impl(port, ptr, rust_vec_len, data_len),
+92 => wire__crate__api__organization_review__end_organization_review_impl(port, ptr, rust_vec_len, data_len),
+93 => wire__crate__api__similar_image_review__exclude_similar_member_impl(port, ptr, rust_vec_len, data_len),
+94 => wire__crate__api__organization_archive__export_organization_archive_impl(port, ptr, rust_vec_len, data_len),
+95 => wire__crate__api__organization__find_organization_album_impl(port, ptr, rust_vec_len, data_len),
+96 => wire__crate__api__initialization__init_app_impl(port, ptr, rust_vec_len, data_len),
+97 => wire__crate__api__classification_settings__initial_classification_categories_impl(port, ptr, rust_vec_len, data_len),
+98 => wire__crate__api__viewer_source__inspect_external_photo_impl(port, ptr, rust_vec_len, data_len),
+99 => wire__crate__api__organization_archive__inspect_organization_archive_impl(port, ptr, rust_vec_len, data_len),
+100 => wire__crate__api__organization_cleanup__inspect_organization_cleanup_impl(port, ptr, rust_vec_len, data_len),
+101 => wire__crate__api__organization__inspect_organization_selection_impl(port, ptr, rust_vec_len, data_len),
+102 => wire__crate__api__rule_album__list_rule_albums_impl(port, ptr, rust_vec_len, data_len),
+103 => wire__crate__api__storage__load_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
+104 => wire__crate__api__classification_settings__load_classification_acceleration_impl(port, ptr, rust_vec_len, data_len),
+105 => wire__crate__api__classification_review__load_classification_annotations_impl(port, ptr, rust_vec_len, data_len),
+106 => wire__crate__api__classification_review__load_classification_items_impl(port, ptr, rust_vec_len, data_len),
+107 => wire__crate__api__classification_settings__load_classification_navigation_impl(port, ptr, rust_vec_len, data_len),
+108 => wire__crate__api__classification_settings__load_classification_settings_impl(port, ptr, rust_vec_len, data_len),
+109 => wire__crate__api__classification_terms__load_classification_terms_impl(port, ptr, rust_vec_len, data_len),
+110 => wire__crate__api__exact_duplicates__load_exact_duplicate_groups_impl(port, ptr, rust_vec_len, data_len),
+111 => wire__crate__api__exact_duplicates__load_exact_duplicate_locations_impl(port, ptr, rust_vec_len, data_len),
+112 => wire__crate__api__exact_duplicate_review__load_exact_duplicate_review_groups_impl(port, ptr, rust_vec_len, data_len),
+113 => wire__crate__api__exact_duplicate_review__load_exact_duplicate_review_locations_impl(port, ptr, rust_vec_len, data_len),
+114 => wire__crate__api__file_operations__load_file_export_history_impl(port, ptr, rust_vec_len, data_len),
+115 => wire__crate__api__file_operations__load_file_operation_history_impl(port, ptr, rust_vec_len, data_len),
+116 => wire__crate__api__exact_duplicates__load_gallery_duplicate_locations_impl(port, ptr, rust_vec_len, data_len),
+117 => wire__crate__api__exact_duplicates__load_gallery_duplicates_impl(port, ptr, rust_vec_len, data_len),
+118 => wire__crate__api__catalog__load_library_asset_by_id_impl(port, ptr, rust_vec_len, data_len),
+119 => wire__crate__api__catalog__load_library_catalog_impl(port, ptr, rust_vec_len, data_len),
+120 => wire__crate__api__catalog__load_library_catalog_around_asset_impl(port, ptr, rust_vec_len, data_len),
+121 => wire__crate__api__catalog__load_library_catalog_around_location_impl(port, ptr, rust_vec_len, data_len),
+122 => wire__crate__api__catalog__load_library_catalog_at_time_impl(port, ptr, rust_vec_len, data_len),
+123 => wire__crate__api__catalog__load_library_folder_page_impl(port, ptr, rust_vec_len, data_len),
+124 => wire__crate__api__catalog__load_library_gallery_group_members_impl(port, ptr, rust_vec_len, data_len),
+125 => wire__crate__api__catalog__load_library_gallery_layout_manifest_chunk_impl(port, ptr, rust_vec_len, data_len),
+126 => wire__crate__api__catalog__load_library_gallery_timeline_impl(port, ptr, rust_vec_len, data_len),
+127 => wire__crate__api__catalog__load_library_query_snapshot_impl(port, ptr, rust_vec_len, data_len),
+128 => wire__crate__api__catalog__load_library_time_snapshot_impl(port, ptr, rust_vec_len, data_len),
+129 => wire__crate__api__organization_review__load_organization_admission_boundary_impl(port, ptr, rust_vec_len, data_len),
+130 => wire__crate__api__organization__load_organization_albums_impl(port, ptr, rust_vec_len, data_len),
+131 => wire__crate__api__organization_conflicts__load_organization_conflict_albums_impl(port, ptr, rust_vec_len, data_len),
+132 => wire__crate__api__organization_conflicts__load_organization_conflict_annotations_impl(port, ptr, rust_vec_len, data_len),
+133 => wire__crate__api__organization_conflicts__load_organization_conflict_status_impl(port, ptr, rust_vec_len, data_len),
+134 => wire__crate__api__organization_review__load_organization_continuation_impl(port, ptr, rust_vec_len, data_len),
+135 => wire__crate__api__organization__load_organization_history_impl(port, ptr, rust_vec_len, data_len),
+136 => wire__crate__api__catalog__load_paused_library_scan_impl(port, ptr, rust_vec_len, data_len),
+137 => wire__crate__api__photo_index__load_photo_coordinates_impl(port, ptr, rust_vec_len, data_len),
+138 => wire__crate__api__photo_index__load_photo_people_impl(port, ptr, rust_vec_len, data_len),
+139 => wire__crate__api__photo_index__load_photo_places_impl(port, ptr, rust_vec_len, data_len),
+140 => wire__crate__api__photo_index__load_photo_text_impl(port, ptr, rust_vec_len, data_len),
+141 => wire__crate__api__catalog__load_recoverable_library_scan_impl(port, ptr, rust_vec_len, data_len),
+142 => wire__crate__api__similar_image_review__load_similar_groups_impl(port, ptr, rust_vec_len, data_len),
+143 => wire__crate__api__similar_image_review__load_similar_members_impl(port, ptr, rust_vec_len, data_len),
+144 => wire__crate__api__storage__load_storage_status_impl(port, ptr, rust_vec_len, data_len),
+145 => wire__crate__api__file_operations__load_unfinished_file_operations_impl(port, ptr, rust_vec_len, data_len),
+146 => wire__crate__api__viewer_source__load_viewer_neighbors_impl(port, ptr, rust_vec_len, data_len),
+147 => wire__crate__api__preview__materialize_library_preview_impl(port, ptr, rust_vec_len, data_len),
+148 => wire__crate__api__application_updates__open_application_updates_impl(port, ptr, rust_vec_len, data_len),
+149 => wire__crate__api__classification__open_classification_session_impl(port, ptr, rust_vec_len, data_len),
+150 => wire__crate__api__file_operations__open_file_selection_impl(port, ptr, rust_vec_len, data_len),
+151 => wire__crate__api__organization_batch__open_gallery_organization_selection_impl(port, ptr, rust_vec_len, data_len),
+152 => wire__crate__api__similar_images__open_similar_image_analysis_impl(port, ptr, rust_vec_len, data_len),
+154 => wire__crate__api__photo_index__photo_index_configuration_impl(port, ptr, rust_vec_len, data_len),
+155 => wire__crate__api__photo_index__photo_index_counts_impl(port, ptr, rust_vec_len, data_len),
+156 => wire__crate__api__photo_index__photo_index_needs_download_impl(port, ptr, rust_vec_len, data_len),
+157 => wire__crate__api__synchronization__poll_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
+158 => wire__crate__api__organization__prepare_organization_selection_impl(port, ptr, rust_vec_len, data_len),
+159 => wire__crate__api__semantic_search__prepare_semantic_search_impl(port, ptr, rust_vec_len, data_len),
+160 => wire__crate__api__file_operations__recover_file_operations_impl(port, ptr, rust_vec_len, data_len),
+161 => wire__crate__api__classification_installation__recover_model_installation_impl(port, ptr, rust_vec_len, data_len),
+162 => wire__crate__api__catalog__relocate_library_root_impl(port, ptr, rust_vec_len, data_len),
+163 => wire__crate__api__classification_terms__remove_classification_term_impl(port, ptr, rust_vec_len, data_len),
+164 => wire__crate__api__catalog__remove_library_root_impl(port, ptr, rust_vec_len, data_len),
+165 => wire__crate__api__rule_album__remove_rule_album_impl(port, ptr, rust_vec_len, data_len),
+166 => wire__crate__api__organization__rename_organization_album_impl(port, ptr, rust_vec_len, data_len),
+167 => wire__crate__api__photo_index__rename_photo_person_impl(port, ptr, rust_vec_len, data_len),
+168 => wire__crate__api__sidebar_order__reorder_sidebar_entry_impl(port, ptr, rust_vec_len, data_len),
+171 => wire__crate__api__classification_terms__reset_all_classification_terms_impl(port, ptr, rust_vec_len, data_len),
+172 => wire__crate__api__classification_terms__reset_classification_term_impl(port, ptr, rust_vec_len, data_len),
+173 => wire__crate__api__rule_album__resolve_rule_album_impl(port, ptr, rust_vec_len, data_len),
+174 => wire__crate__api__organization_archive__restore_organization_archive_impl(port, ptr, rust_vec_len, data_len),
+175 => wire__crate__api__catalog__resume_library_scan_impl(port, ptr, rust_vec_len, data_len),
+176 => wire__crate__api__classification_retry__retry_failed_classification_impl(port, ptr, rust_vec_len, data_len),
+177 => wire__crate__api__semantic_search__retry_semantic_index_impl(port, ptr, rust_vec_len, data_len),
+178 => wire__crate__api__classification_settings__save_classification_acceleration_impl(port, ptr, rust_vec_len, data_len),
+179 => wire__crate__api__classification_settings__save_classification_settings_impl(port, ptr, rust_vec_len, data_len),
+180 => wire__crate__api__classification_terms__save_classification_term_impl(port, ptr, rust_vec_len, data_len),
+181 => wire__crate__api__rule_album__save_rule_album_impl(port, ptr, rust_vec_len, data_len),
+182 => wire__crate__api__catalog__scan_library_impl(port, ptr, rust_vec_len, data_len),
+183 => wire__crate__api__exact_duplicate_review__seek_exact_duplicate_review_groups_impl(port, ptr, rust_vec_len, data_len),
+184 => wire__crate__api__similar_image_review__seek_similar_groups_impl(port, ptr, rust_vec_len, data_len),
+185 => wire__crate__api__classification__select_classification_installation_impl(port, ptr, rust_vec_len, data_len),
+186 => wire__crate__api__semantic_search__semantic_index_status_impl(port, ptr, rust_vec_len, data_len),
+187 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_ignored_impl(port, ptr, rust_vec_len, data_len),
+188 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_preference_impl(port, ptr, rust_vec_len, data_len),
+189 => wire__crate__api__organization__set_organization_favorite_impl(port, ptr, rust_vec_len, data_len),
+190 => wire__crate__api__similar_image_review__set_similar_ignored_impl(port, ptr, rust_vec_len, data_len),
+191 => wire__crate__api__similar_image_review__set_similar_preference_impl(port, ptr, rust_vec_len, data_len),
+192 => wire__crate__api__storage__start_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
+193 => wire__crate__api__synchronization__start_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
+194 => wire__crate__api__photo_index__start_photo_index_impl(port, ptr, rust_vec_len, data_len),
+195 => wire__crate__api__organization__step_organization_history_impl(port, ptr, rust_vec_len, data_len),
+196 => wire__crate__api__synchronization__stop_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
+198 => wire__crate__api__organization__undo_organization_operation_impl(port, ptr, rust_vec_len, data_len),
+199 => wire__crate__api__similar_image_review__undo_similar_exclusion_impl(port, ptr, rust_vec_len, data_len),
+200 => wire__crate__api__storage__update_storage_settings_impl(port, ptr, rust_vec_len, data_len),
+201 => wire__crate__api__file_operations__write_file_export_report_impl(port, ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -14313,16 +14611,16 @@ fn pde_ffi_dispatcher_sync_impl(
 52 => wire__crate__api__similar_images__SimilarImageAnalysis_cancel_impl(ptr, rust_vec_len, data_len),
 53 => wire__crate__api__similar_images__SimilarImageAnalysis_progress_impl(ptr, rust_vec_len, data_len),
 55 => wire__crate__api__similar_images__SimilarImageAnalysis_suspend_impl(ptr, rust_vec_len, data_len),
-68 => wire__crate__api__catalog__cancel_library_scan_impl(ptr, rust_vec_len, data_len),
-69 => wire__crate__api__storage__cancel_preview_cache_cleanup_impl(ptr, rust_vec_len, data_len),
-79 => wire__crate__api__classification_installation__create_model_installation_impl(ptr, rust_vec_len, data_len),
-81 => wire__crate__api__organization_archive__create_organization_archive_task_impl(ptr, rust_vec_len, data_len),
-82 => wire__crate__api__organization_cleanup__create_organization_cleanup_task_impl(ptr, rust_vec_len, data_len),
-85 => wire__crate__api__diagnostics__diagnostic_storage_versions_impl(ptr, rust_vec_len, data_len),
-148 => wire__crate__api__catalog__pause_library_scan_impl(ptr, rust_vec_len, data_len),
-164 => wire__crate__api__synchronization__reserve_library_synchronization_start_ticket_impl(ptr, rust_vec_len, data_len),
-165 => wire__crate__api__synchronization__reserve_library_synchronization_stop_fence_impl(ptr, rust_vec_len, data_len),
-192 => wire__crate__api__catalog__suspend_library_scan_impl(ptr, rust_vec_len, data_len),
+72 => wire__crate__api__catalog__cancel_library_scan_impl(ptr, rust_vec_len, data_len),
+73 => wire__crate__api__storage__cancel_preview_cache_cleanup_impl(ptr, rust_vec_len, data_len),
+83 => wire__crate__api__classification_installation__create_model_installation_impl(ptr, rust_vec_len, data_len),
+85 => wire__crate__api__organization_archive__create_organization_archive_task_impl(ptr, rust_vec_len, data_len),
+86 => wire__crate__api__organization_cleanup__create_organization_cleanup_task_impl(ptr, rust_vec_len, data_len),
+90 => wire__crate__api__diagnostics__diagnostic_storage_versions_impl(ptr, rust_vec_len, data_len),
+153 => wire__crate__api__catalog__pause_library_scan_impl(ptr, rust_vec_len, data_len),
+169 => wire__crate__api__synchronization__reserve_library_synchronization_start_ticket_impl(ptr, rust_vec_len, data_len),
+170 => wire__crate__api__synchronization__reserve_library_synchronization_stop_fence_impl(ptr, rust_vec_len, data_len),
+197 => wire__crate__api__catalog__suspend_library_scan_impl(ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -14591,6 +14889,26 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<ViewerSourceReadLease>>
     for ViewerSourceReadLease
 {
     fn into_into_dart(self) -> FrbWrapper<ViewerSourceReadLease> {
+        self.into()
+    }
+}
+
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<ViewerTextRecognition> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
+            .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<ViewerTextRecognition>
+{
+}
+
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<ViewerTextRecognition>>
+    for ViewerTextRecognition
+{
+    fn into_into_dart(self) -> FrbWrapper<ViewerTextRecognition> {
         self.into()
     }
 }
@@ -19657,6 +19975,8 @@ impl flutter_rust_bridge::IntoDart for crate::domain::photo_index::PhotoTextLine
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.text.into_into_dart().into_dart(),
+            self.cuts.into_into_dart().into_dart(),
+            self.vertical.into_into_dart().into_dart(),
             self.confidence.into_into_dart().into_dart(),
             self.left.into_into_dart().into_dart(),
             self.top.into_into_dart().into_dart(),
@@ -20978,6 +21298,18 @@ impl SseEncode for ViewerSourceReadLease {
     }
 }
 
+impl SseEncode for ViewerTextRecognition {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <RustOpaqueMoi<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>,
+        >>::sse_encode(
+            flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self),
+            serializer,
+        );
+    }
+}
+
 impl SseEncode
     for RustOpaqueMoi<
         flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DesktopApplicationDownload>,
@@ -21142,6 +21474,19 @@ impl SseEncode
 impl SseEncode
     for RustOpaqueMoi<
         flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerSourceReadLease>,
+    >
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        let (ptr, size) = self.sse_encode_raw();
+        <usize>::sse_encode(ptr, serializer);
+        <i32>::sse_encode(size, serializer);
+    }
+}
+
+impl SseEncode
+    for RustOpaqueMoi<
+        flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>,
     >
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -25227,6 +25572,8 @@ impl SseEncode for crate::domain::photo_index::PhotoTextLine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.text, serializer);
+        <Vec<u16>>::sse_encode(self.cuts, serializer);
+        <bool>::sse_encode(self.vertical, serializer);
         <f32>::sse_encode(self.confidence, serializer);
         <f32>::sse_encode(self.left, serializer);
         <f32>::sse_encode(self.top, serializer);
@@ -25398,6 +25745,15 @@ impl SseEncode for crate::domain::photo_quality::QualityIssue {
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for (u64, u64, bool) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u64>::sse_encode(self.0, serializer);
+        <u64>::sse_encode(self.1, serializer);
+        <bool>::sse_encode(self.2, serializer);
     }
 }
 
@@ -26234,6 +26590,20 @@ mod io {
     ) {
         MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerSourceReadLease>>::decrement_strong_count(ptr as _);
     }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_cedarflake_ame_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>>::increment_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_cedarflake_ame_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>>::decrement_strong_count(ptr as _);
+    }
 }
 #[cfg(not(target_family = "wasm"))]
 pub use io::*;
@@ -26477,6 +26847,20 @@ mod web {
         ptr: *const std::ffi::c_void,
     ) {
         MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerSourceReadLease>>::decrement_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>>::increment_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>>::decrement_strong_count(ptr as _);
     }
 }
 #[cfg(target_family = "wasm")]

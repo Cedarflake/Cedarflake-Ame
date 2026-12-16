@@ -4,6 +4,8 @@ import "../../application/ports/library_photo_index_service.dart";
 import "../../domain/library_photo_index.dart";
 import "../../domain/library_metadata_filter.dart";
 
+import "rust_viewer_text.dart";
+
 class RustLibraryPhotoIndex implements LibraryPhotoIndexService {
   const RustLibraryPhotoIndex();
 
@@ -55,20 +57,7 @@ class RustLibraryPhotoIndex implements LibraryPhotoIndexService {
       location: location,
       generation: generation,
     );
-    if (data == null) return null;
-    return (
-      lines: [
-        for (final line in data.lines)
-          LibraryPhotoLine(
-            text: line.text,
-            left: line.left,
-            top: line.top,
-            right: line.right,
-            bottom: line.bottom,
-          ),
-      ],
-      skipped: data.issue != null,
-    );
+    return data == null ? null : mapPhotoText(data);
   }
 }
 

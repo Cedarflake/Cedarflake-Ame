@@ -23,11 +23,15 @@ Future<void> showLibraryModelDownload(
   required Future<void> Function() start,
   required VoidCallback cancel,
   required bool active,
+  String? confirmLabel,
+  String? backgroundLabel,
   Key? dialogKey,
 }) => showDialog<void>(
   context: context,
   builder: (_) => _ModelDownloadDialog(
     key: dialogKey,
+    confirmLabel: confirmLabel,
+    backgroundLabel: backgroundLabel,
     title: title,
     details: details,
     source: source,
@@ -41,6 +45,8 @@ Future<void> showLibraryModelDownload(
 class _ModelDownloadDialog extends StatefulWidget {
   const _ModelDownloadDialog({
     required this.title,
+    required this.confirmLabel,
+    required this.backgroundLabel,
     required this.details,
     required this.source,
     required this.progress,
@@ -50,6 +56,8 @@ class _ModelDownloadDialog extends StatefulWidget {
     super.key,
   });
   final String title;
+  final String? confirmLabel;
+  final String? backgroundLabel;
   final String details;
   final Listenable source;
   final ModelTransfer Function() progress;
@@ -140,7 +148,7 @@ class _ModelDownloadDialogState extends State<_ModelDownloadDialog> {
               FilledButton(
                 key: const Key("model-background"),
                 onPressed: close,
-                child: Text(strings.modelBackground),
+                child: Text(widget.backgroundLabel ?? strings.modelBackground),
               ),
             ]
           : [
@@ -148,7 +156,11 @@ class _ModelDownloadDialogState extends State<_ModelDownloadDialog> {
               FilledButton(
                 key: const Key("model-confirm"),
                 onPressed: () => unawaited(_start()),
-                child: Text(failed ? strings.retry : strings.downloadAndEnable),
+                child: Text(
+                  failed
+                      ? strings.retry
+                      : widget.confirmLabel ?? strings.downloadAndEnable,
+                ),
               ),
             ],
     );

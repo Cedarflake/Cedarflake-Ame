@@ -125,7 +125,7 @@ fn process(
     };
     check(signals)?;
     let mut result = {
-        let _turn = super::scheduling::ImageTurn::acquire(kind, &signals.cancel)?;
+        let _turn = super::scheduling::ImageTurn::acquire(&signals.cancel)?;
         engine.analyze(&candidate, &signals.cancel)
     };
     check(signals)?;

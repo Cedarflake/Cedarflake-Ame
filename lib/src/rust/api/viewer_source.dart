@@ -7,6 +7,7 @@ import '../application/viewer_source.dart';
 import '../application/viewer_source/external.dart';
 import '../domain.dart';
 import '../domain/media_metadata.dart';
+import '../domain/photo_index.dart';
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -29,9 +30,29 @@ Future<ViewerSourceReadLease> acquireViewerSource({
   request: request,
 );
 
+Future<ViewerTextRecognition> createViewerTextRecognition() =>
+    RustLib.instance.api.crateApiViewerSourceCreateViewerTextRecognition();
+
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerSourceReadLease>>
 abstract class ViewerSourceReadLease implements RustOpaqueInterface {
   Future<void> close();
 
   Future<String> sourcePath();
+}
+
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>>
+abstract class ViewerTextRecognition implements RustOpaqueInterface {
+  Future<void> cancel();
+
+  Future<(BigInt, BigInt, bool)> downloadProgress();
+
+  Future<PhotoText> recognizeExternal({
+    required ExternalPhoto photo,
+    required bool install,
+  });
+
+  Future<PhotoText> recognizeLibrary({
+    required ViewerSourceRequest request,
+    required bool install,
+  });
 }

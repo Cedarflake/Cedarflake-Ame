@@ -39,8 +39,11 @@ location results in Settings. Saved rules can retain a selected area until you r
 If you enable photo quality checks, Ame stores focus, exposure and resolution measurements
 locally. You can turn off checking or clear the results in Settings.
 
-Text recognition stores recognized words and their positions in the local
-catalog for search and copying. You can turn off recognition or clear its results in Settings.
+Automatic text recognition stores words and their positions in the local catalog for search
+and copying. You can turn it off or clear its results in Settings. Extracting text from
+one picture can use an existing result or read the picture locally for that preview. This
+action does not add the picture to your library or turn on automatic recognition. Text you
+copy goes to the Windows clipboard.
 
 Duplicate detection, similar-image comparison, smart-album classification and semantic search run
 on your device. Ame does not upload your images, image metadata, search input or library records

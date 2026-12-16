@@ -14,6 +14,8 @@ fn ids(db: &mut SqliteCatalog, query: &GalleryQuery) -> Vec<String> {
 fn label() -> PhotoObservation {
     PhotoObservation::Text(vec![PhotoTextLine {
         text: "Ame 猫咪 日本語".into(),
+        cuts: Vec::new(),
+        vertical: false,
         confidence: 0.95,
         left: 0.,
         top: 0.1,

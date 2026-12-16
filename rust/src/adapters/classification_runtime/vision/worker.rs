@@ -86,7 +86,18 @@ impl Model {
         if !observation.valid() {
             return Err(RuntimeError::Inference);
         }
-        serde_json::to_vec(&observation).map_err(|_| RuntimeError::Protocol)
+        let encoded = serde_json::to_vec(&observation).map_err(|_| RuntimeError::Protocol)?;
+        if encoded.len() <= protocol::MAX_PHOTO_BYTES {
+            return Ok(encoded);
+        }
+        // Keep dense pages searchable within the existing IPC and catalog limits.
+        let PhotoObservation::Text(mut lines) = observation else {
+            return Err(RuntimeError::Protocol);
+        };
+        for line in &mut lines {
+            line.cuts.clear();
+        }
+        serde_json::to_vec(&PhotoObservation::Text(lines)).map_err(|_| RuntimeError::Protocol)
     }
 }
 

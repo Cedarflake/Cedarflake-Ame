@@ -5,10 +5,12 @@ import "../../../../src/rust/application/viewer_source/external.dart" as native;
 import "../../domain/library_models.dart";
 import "../../application/ports/external_photos.dart";
 import "library_asset_mapping.dart";
+import "rust_viewer_text.dart";
+import "../../application/ports/viewer_text_reader.dart";
 import "../../application/ports/library_foreground_read_activity.dart";
 import "../../application/ports/library_source_reader.dart";
 
-class RustLibrarySourceReader implements LibrarySourceReader {
+class RustLibrarySourceReader implements LibrarySourceReader, ViewerTextReader {
   const RustLibrarySourceReader({required this.foregroundReads})
     : _external = null;
 
@@ -21,28 +23,38 @@ class RustLibrarySourceReader implements LibrarySourceReader {
 
   final LibraryForegroundReadActivity foregroundReads;
 
+  rust_source.ViewerSourceRequest _request(LibraryAsset asset) {
+    final revision = asset.sourceRevision;
+    return rust_source.ViewerSourceRequest(
+      locationId: asset.locationId,
+      expectedRootId: asset.rootId,
+      expectedScanId: asset.activeScanId,
+      expectedSourceRevision: revision == null
+          ? null
+          : rust_domain.SourceRevisionEvidence(
+              scheme: revision.scheme,
+              value: revision.value,
+            ),
+      expectedSourceGeneration: asset.sourceGeneration,
+    );
+  }
+
+  @override
+  Future<ViewerTextRequest> openText(LibraryAsset asset) async =>
+      RustViewerTextRequest(
+        await rust_api.createViewerTextRecognition(),
+        _request(asset),
+        _external,
+      );
+
   @override
   Future<LibrarySourceReadLease> acquire(LibraryAsset asset) async {
     final foreground = foregroundReads.acquire();
     try {
-      final revision = asset.sourceRevision;
       final external = _external;
       final lease = external != null
           ? await rust_api.acquireExternalPhoto(photo: external)
-          : await rust_api.acquireViewerSource(
-              request: rust_source.ViewerSourceRequest(
-                locationId: asset.locationId,
-                expectedRootId: asset.rootId,
-                expectedScanId: asset.activeScanId,
-                expectedSourceRevision: revision == null
-                    ? null
-                    : rust_domain.SourceRevisionEvidence(
-                        scheme: revision.scheme,
-                        value: revision.value,
-                      ),
-                expectedSourceGeneration: asset.sourceGeneration,
-              ),
-            );
+          : await rust_api.acquireViewerSource(request: _request(asset));
       try {
         return _RustSourceReadLease(
           await lease.sourcePath(),

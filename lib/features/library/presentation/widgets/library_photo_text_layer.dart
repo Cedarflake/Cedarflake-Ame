@@ -2,6 +2,7 @@ import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../coordination/library_photo_text_selection.dart";
+import "../coordination/library_photo_text_geometry.dart";
 import "library_viewer_toolbar.dart";
 
 class LibraryPhotoTextLayer extends StatefulWidget {
@@ -20,6 +21,8 @@ class LibraryPhotoTextLayer extends StatefulWidget {
 class _LayerState extends State<LibraryPhotoTextLayer> {
   Offset? _start;
   Rect? _drag;
+  int _row = -1;
+  LibraryTextGeometry? _geometry;
   @override
   Widget build(BuildContext context) {
     final text = widget.text;
@@ -51,19 +54,59 @@ class _LayerState extends State<LibraryPhotoTextLayer> {
                   image.top + line.bottom * image.height,
                 ),
             ];
+            void start(Offset point) {
+              _start = point;
+              _row = boxes.indexWhere((box) => box.contains(point));
+              _geometry = null;
+            }
+
             void drag(Offset end) {
-              final rect = Rect.fromPoints(_start ?? end, end).inflate(0.5);
-              setState(() => _drag = rect);
-              text.select({
+              final origin = _start;
+              if (origin == null) return;
+              final rect = Rect.fromPoints(origin, end).inflate(0.5);
+              final rows = {
                 for (final (i, box) in boxes.indexed)
                   if (box.overlaps(rect)) i,
-              });
+              };
+              if (rows.length == 1 && rows.first == _row) {
+                final line = text.lines[_row];
+                final box = boxes[_row];
+                final geometry = _geometry ??= LibraryTextGeometry(line);
+                double at(Offset point) => line.vertical
+                    ? (point.dy - box.top) / box.height
+                    : (point.dx - box.left) / box.width;
+                if (_drag != null) setState(() => _drag = null);
+                text.selectSpan(geometry.range(_row, at(origin), at(end)));
+                return;
+              }
+              setState(() => _drag = rect);
+              text.select(rows);
+            }
+
+            Rect fragment(LibraryTextSpan range) {
+              final box = boxes[range.row];
+              if (text.lines[range.row].vertical) {
+                return Rect.fromLTRB(
+                  box.left,
+                  box.top + box.height * range.from,
+                  box.right,
+                  box.top + box.height * range.to,
+                );
+              }
+              return Rect.fromLTRB(
+                box.left + box.width * range.from,
+                box.top,
+                box.left + box.width * range.to,
+                box.bottom,
+              );
             }
 
             void finish() => setState(() {
               _start = null;
+              _geometry = null;
               _drag = null;
             });
+
             Widget highlight(Rect box, bool selected, Color color) =>
                 Positioned.fromRect(
                   rect: box,
@@ -92,12 +135,15 @@ class _LayerState extends State<LibraryPhotoTextLayer> {
                     final next = {...text.selection};
                     if (i < 0) {
                       next.clear();
+                    } else if (text.span?.row == i) {
+                      next.add(i);
                     } else if (!next.add(i)) {
                       next.remove(i);
                     }
                     text.select(next);
                   },
-                  onPanDown: (details) => _start = details.localPosition,
+                  onPanDown: (details) => start(details.localPosition),
+                  onPanStart: (details) => drag(details.localPosition),
                   onPanUpdate: (details) => drag(details.localPosition),
                   onPanEnd: (_) => finish(),
                   onPanCancel: finish,
@@ -108,9 +154,13 @@ class _LayerState extends State<LibraryPhotoTextLayer> {
                         if (text.active || text.matches.contains(i))
                           highlight(
                             box,
-                            !text.active || text.selection.contains(i),
+                            !text.active ||
+                                (text.span == null &&
+                                    text.selection.contains(i)),
                             text.active ? colors.primary : colors.tertiary,
                           ),
+                      if (text.span case final value? when text.active)
+                        highlight(fragment(value), true, colors.primary),
                       if (_drag case final rect? when text.active)
                         highlight(rect, false, colors.primary),
                     ],
@@ -128,11 +178,11 @@ class _LayerState extends State<LibraryPhotoTextLayer> {
 class LibraryPhotoTextActions extends StatelessWidget {
   const LibraryPhotoTextActions({
     required this.text,
-    required this.onManage,
+    required this.onRetry,
     super.key,
   });
   final LibraryPhotoTextSelection text;
-  final VoidCallback onManage;
+  final VoidCallback onRetry;
   @override
   Widget build(BuildContext context) {
     final strings = context.l10n;
@@ -140,7 +190,11 @@ class LibraryPhotoTextActions extends StatelessWidget {
       listenable: text,
       builder: (context, _) {
         final label = switch (text.notice) {
-          LibraryTextNotice.reading => strings.photoTextRead,
+          LibraryTextNotice.reading => switch (text.downloadProgress) {
+            final progress? => strings.photoTextDownloading(progress),
+            null => strings.photoTextRead,
+          },
+          LibraryTextNotice.download => strings.photoTextAction,
           LibraryTextNotice.select => strings.photoTextSelect,
           LibraryTextNotice.copied => strings.photoTextCopied,
           LibraryTextNotice.copyError => strings.photoTextCopyFailed,
@@ -166,10 +220,19 @@ class LibraryPhotoTextActions extends StatelessWidget {
                       : strings.photoTextCopySelection,
                 ),
               ),
-            if (text.notice == LibraryTextNotice.failed)
+            if (text.installing ||
+                text.notice == LibraryTextNotice.failed ||
+                (text.notice == LibraryTextNotice.download &&
+                    ModalRoute.isCurrentOf(context) != false))
               TextButton(
-                onPressed: onManage,
-                child: Text(strings.photoTextManage),
+                onPressed: onRetry,
+                child: Text(
+                  text.installing
+                      ? strings.viewModelProgress
+                      : text.notice == LibraryTextNotice.download
+                      ? strings.downloadModel
+                      : strings.retry,
+                ),
               ),
             const SizedBox(width: 8),
             Expanded(

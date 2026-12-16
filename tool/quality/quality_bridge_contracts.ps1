@@ -61,6 +61,8 @@ function Get-AmeAsyncBridgeContracts {
         @("viewer_source", "inspect_external_photo", "inspectExternalPhoto", "crateApiViewerSourceInspectExternalPhoto", "ExternalPhoto", ""),
         @("viewer_source", "load_viewer_neighbors", "loadViewerNeighbors", "crateApiViewerSourceLoadViewerNeighbors", "ViewerNeighbors", ""),
         @("viewer_source", "acquire_external_photo", "acquireExternalPhoto", "crateApiViewerSourceAcquireExternalPhoto", "ViewerSourceReadLease", ""),
+        @("viewer_source", "recognize_external", "recognizeExternal", "crateApiViewerSourceViewerTextRecognitionRecognizeExternal", "PhotoText", "ViewerTextRecognition"),
+        @("viewer_source", "recognize_library", "recognizeLibrary", "crateApiViewerSourceViewerTextRecognitionRecognizeLibrary", "PhotoText", "ViewerTextRecognition"),
         @("viewer_source", "source_path", "sourcePath", "crateApiViewerSourceViewerSourceReadLeaseSourcePath", "String", "ViewerSourceReadLease"),
         @("viewer_source", "close", "close", "crateApiViewerSourceViewerSourceReadLeaseClose", "void", "ViewerSourceReadLease")
     )

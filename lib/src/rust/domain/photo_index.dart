@@ -114,6 +114,10 @@ class PhotoText {
 
 class PhotoTextLine {
   final String text;
+
+  /// Interior boundaries between Unicode scalars on the reading axis, scaled to 0..65535.
+  final Uint16List cuts;
+  final bool vertical;
   final double confidence;
   final double left;
   final double top;
@@ -122,6 +126,8 @@ class PhotoTextLine {
 
   const PhotoTextLine({
     required this.text,
+    required this.cuts,
+    required this.vertical,
     required this.confidence,
     required this.left,
     required this.top,
@@ -132,6 +138,8 @@ class PhotoTextLine {
   @override
   int get hashCode =>
       text.hashCode ^
+      cuts.hashCode ^
+      vertical.hashCode ^
       confidence.hashCode ^
       left.hashCode ^
       top.hashCode ^
@@ -144,6 +152,8 @@ class PhotoTextLine {
       other is PhotoTextLine &&
           runtimeType == other.runtimeType &&
           text == other.text &&
+          cuts == other.cuts &&
+          vertical == other.vertical &&
           confidence == other.confidence &&
           left == other.left &&
           top == other.top &&

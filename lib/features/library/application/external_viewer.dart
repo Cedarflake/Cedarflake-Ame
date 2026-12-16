@@ -7,6 +7,7 @@ import "../domain/library_asset.dart";
 import "library_source_read_scheduler.dart";
 import "ports/external_photos.dart";
 import "ports/library_source_reader.dart";
+import "ports/viewer_text_reader.dart";
 
 final externalPhotosProvider = Provider<ExternalPhotos>((ref) {
   throw StateError("ExternalPhotos must be bound during application startup");
@@ -14,7 +15,8 @@ final externalPhotosProvider = Provider<ExternalPhotos>((ref) {
 
 /// The cursor may move while a header is being inspected. Keep the last visible
 /// file bound to its own source until the newest request has been admitted.
-class ExternalViewer extends ChangeNotifier implements LibrarySourceReader {
+class ExternalViewer extends ChangeNotifier
+    implements LibrarySourceReader, ViewerTextReader {
   ExternalViewer(this._photos);
 
   final ExternalPhotos _photos;
@@ -132,6 +134,20 @@ class ExternalViewer extends ChangeNotifier implements LibrarySourceReader {
     _directoryFailed = false;
     _loadDirectory(_path);
     notifyListeners();
+  }
+
+  @override
+  Future<ViewerTextRequest> openText(LibraryAsset asset) {
+    final current = _current;
+    if (current != null && identical(asset, current.asset)) {
+      if (current.source case final ViewerTextReader reader) {
+        return reader.openText(asset);
+      }
+    }
+    throw const LibrarySourceReadFailure(
+      "viewer_source_superseded",
+      "The image has changed",
+    );
   }
 
   @override

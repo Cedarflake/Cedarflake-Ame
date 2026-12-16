@@ -63,12 +63,18 @@ impl TextReader {
                 continue;
             }
             let crop = imageops::crop_imm(image, x, y, x2 - x, y2 - y).to_image();
-            let crop = if crop.height() * 2 > crop.width() * 3 {
+            let vertical = crop.height() * 2 > crop.width() * 3;
+            let crop = if vertical {
                 imageops::rotate270(&crop)
             } else {
                 crop
             };
-            if let Some((text, confidence)) = self.line(&crop)? {
+            if let Some(Reading {
+                text,
+                confidence,
+                cuts,
+            }) = self.line(&crop)?
+            {
                 if text.len() > budget {
                     break;
                 }
@@ -76,6 +82,8 @@ impl TextReader {
                 lines.push(PhotoTextLine {
                     text,
                     confidence,
+                    cuts,
+                    vertical,
                     left,
                     top,
                     right,
@@ -86,7 +94,7 @@ impl TextReader {
         Ok(lines)
     }
 
-    fn line(&mut self, crop: &RgbImage) -> Result<Option<(String, f32)>, RuntimeError> {
+    fn line(&mut self, crop: &RgbImage) -> Result<Option<Reading>, RuntimeError> {
         let width = (48 * crop.width()).div_ceil(crop.height()).clamp(8, 1024);
         let input = bgr_tensor(crop, width, 48, width.max(320))?;
         let output = self
@@ -102,7 +110,7 @@ impl TextReader {
         if classes != self.symbols.len() as i64 {
             return Err(RuntimeError::Configuration);
         }
-        Ok(decode(&self.symbols, scores))
+        Ok(decode(&self.symbols, scores, width))
     }
 }
 
@@ -125,30 +133,76 @@ fn bgr_tensor(
         .map_err(|_| RuntimeError::Inference)
 }
 
-// In CTC a blank separates two occurrences of the same character.
-fn decode(symbols: &[String], scores: &[f32]) -> Option<(String, f32)> {
-    let (mut last, mut count, mut sum) = (0, 0, 0.0);
-    let mut text = String::new();
-    for step in scores.chunks_exact(symbols.len()) {
+#[derive(Debug, PartialEq)]
+struct Reading {
+    text: String,
+    confidence: f32,
+    cuts: Vec<u16>,
+}
+
+// A repeated label continues one symbol until a CTC blank separates it.
+fn decode(symbols: &[String], scores: &[f32], width: u32) -> Option<Reading> {
+    let steps = scores.len().checked_div(symbols.len())?;
+    if steps == 0 || width == 0 {
+        return None;
+    }
+    let mut last = 0;
+    let mut sum = 0.0;
+    let mut spans = Vec::<(usize, usize, usize)>::new();
+    for (time, step) in scores.chunks_exact(symbols.len()).enumerate() {
         let (id, &score) = step
             .iter()
             .enumerate()
             .max_by(|(_, a), (_, b)| a.total_cmp(b))?;
-        if id != 0 && id != last {
-            sum += score;
-            count += 1;
-            text.push_str(&symbols[id]);
+        if id != 0 {
+            if id == last {
+                spans.last_mut()?.2 = time;
+            } else {
+                sum += score;
+                spans.push((id, time, time));
+            }
         }
         last = id;
     }
-    let text = text.trim();
-    if count == 0 || text.is_empty() || text.len() > 2048 || text.chars().any(char::is_control) {
+    let confidence = sum / spans.len() as f32;
+    if !(0.5..=1.0001).contains(&confidence) {
         return None;
     }
-    let confidence = sum / count as f32;
-    (0.5..=1.0001)
-        .contains(&confidence)
-        .then(|| (text.to_owned(), confidence.min(1.0)))
+
+    // The recognizer pads short crops on the right. Its time axis spans the padded input.
+    let scale = width.max(320) as f32 / (width as f32 * steps as f32);
+    let mut text = String::new();
+    let mut centers = Vec::new();
+    for (id, first, last) in spans {
+        let label = &symbols[id];
+        text.push_str(label);
+        let count = label.chars().count();
+        for i in 0..count {
+            let t = first as f32 + (last + 1 - first) as f32 * (i as f32 + 0.5) / count as f32;
+            centers.push(t * scale);
+        }
+    }
+    let leading = text.chars().take_while(|c| c.is_whitespace()).count();
+    let text = text.trim();
+    if text.is_empty() || text.len() > 2048 || text.chars().any(char::is_control) {
+        return None;
+    }
+    let centers = &centers[leading..leading + text.chars().count()];
+    let mut cuts = Vec::with_capacity(centers.len() - 1);
+    for pair in centers.windows(2) {
+        let cut = ((pair[0] + pair[1]) * 0.5 * f32::from(u16::MAX)).round() as u16;
+        if cut <= cuts.last().copied().unwrap_or(0) || cut == u16::MAX {
+            // A label outside the crop cannot yield a reliable coordinate.
+            cuts.clear();
+            break;
+        }
+        cuts.push(cut);
+    }
+    Some(Reading {
+        text: text.to_owned(),
+        confidence: confidence.min(1.),
+        cuts,
+    })
 }
 
 #[cfg(test)]
@@ -158,7 +212,22 @@ mod tests {
     fn photo_index_decode_preserves_repeated_symbols_only_after_blank() {
         let labels = [String::new(), "猫".to_owned(), "A".to_owned()];
         let scores = [0., 1., 0., 0., 1., 0., 1., 0., 0., 0., 1., 0., 0., 0., 1.];
-        assert_eq!(decode(&labels, &scores), Some(("猫猫A".to_owned(), 1.)));
-        assert_eq!(decode(&labels, &[0.3, 0.4, 0.3]), None);
+        let reading = decode(&labels, &scores, 320).unwrap();
+        assert_eq!(reading.text, "猫猫A");
+        assert_eq!(reading.confidence, 1.);
+        assert_eq!(reading.cuts, vec![29491, 52428]);
+        assert_eq!(decode(&labels, &[0.3, 0.4, 0.3], 320), None);
+    }
+
+    #[test]
+    fn padded_crops_trim_whitespace_and_map_centers_back_to_original_width() {
+        let labels = ["", " ", "猫", "B"].map(str::to_owned);
+        let mut scores = vec![0.; 8 * labels.len()];
+        for (t, id) in [1, 2, 0, 3, 1, 0, 0, 0].into_iter().enumerate() {
+            scores[t * labels.len() + id] = 1.;
+        }
+        let reading = decode(&labels, &scores, 160).unwrap();
+        assert_eq!(reading.text, "猫B");
+        assert_eq!(reading.cuts, vec![40959]);
     }
 }

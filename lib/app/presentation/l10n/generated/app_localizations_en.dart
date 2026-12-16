@@ -593,11 +593,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoTextNone => 'No text was recognized in this image.';
 
   @override
-  String get photoTextUnavailable =>
-      'Unable to read text in this image right now.';
+  String get photoTextUnavailable => 'Couldn’t read the text. Try again.';
 
   @override
-  String get photoTextSelect => 'Drag to select text or click a line.';
+  String get photoTextSelect =>
+      'Drag to select characters or click to select a line.';
 
   @override
   String get photoTextCopyAll => 'Copy all text';
@@ -618,7 +618,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoTextFind => 'Search';
 
   @override
-  String get photoTextManage => 'Manage text recognition';
+  String get photoTextModelNeeded =>
+      'Download 21.5 MB of models to read the text in this image.';
 
   @override
   String get photoTextLimit => 'Enter a single line with up to 128 characters.';

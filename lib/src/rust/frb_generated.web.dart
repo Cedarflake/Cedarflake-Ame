@@ -150,6 +150,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   get rust_arc_decrement_strong_count_ViewerSourceReadLeasePtr => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerSourceReadLease;
 
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_ViewerTextRecognitionPtr => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition;
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw);
 
@@ -238,6 +242,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ViewerTextRecognition
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    dynamic raw,
+  );
+
+  @protected
   DesktopApplicationDownload
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopApplicationDownload(
     dynamic raw,
@@ -322,6 +332,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ViewerTextRecognition
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    dynamic raw,
+  );
+
+  @protected
   DesktopApplicationDownload
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopApplicationDownload(
     dynamic raw,
@@ -402,6 +418,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   ViewerSourceReadLease
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerSourceReadLease(
+    dynamic raw,
+  );
+
+  @protected
+  ViewerTextRecognition
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
     dynamic raw,
   );
 
@@ -1873,6 +1895,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   QualityIssue dco_decode_quality_issue(dynamic raw);
 
   @protected
+  (BigInt, BigInt, bool) dco_decode_record_u_64_u_64_bool(dynamic raw);
+
+  @protected
   RecoverableScan dco_decode_recoverable_scan(dynamic raw);
 
   @protected
@@ -2080,6 +2105,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ViewerTextRecognition
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   DesktopApplicationDownload
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopApplicationDownload(
     SseDeserializer deserializer,
@@ -2164,6 +2195,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ViewerTextRecognition
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   DesktopApplicationDownload
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopApplicationDownload(
     SseDeserializer deserializer,
@@ -2244,6 +2281,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   ViewerSourceReadLease
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerSourceReadLease(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ViewerTextRecognition
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
     SseDeserializer deserializer,
   );
 
@@ -4123,6 +4166,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   QualityIssue sse_decode_quality_issue(SseDeserializer deserializer);
 
   @protected
+  (BigInt, BigInt, bool) sse_decode_record_u_64_u_64_bool(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RecoverableScan sse_decode_recoverable_scan(SseDeserializer deserializer);
 
   @protected
@@ -4394,6 +4442,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    ViewerTextRecognition self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopApplicationDownload(
     DesktopApplicationDownload self,
     SseSerializer serializer,
@@ -4492,6 +4547,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    ViewerTextRecognition self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopApplicationDownload(
     DesktopApplicationDownload self,
     SseSerializer serializer,
@@ -4585,6 +4647,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerSourceReadLease(
     ViewerSourceReadLease self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    ViewerTextRecognition self,
     SseSerializer serializer,
   );
 
@@ -6889,6 +6958,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_quality_issue(QualityIssue self, SseSerializer serializer);
 
   @protected
+  void sse_encode_record_u_64_u_64_bool(
+    (BigInt, BigInt, bool) self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_recoverable_scan(
     RecoverableScan self,
     SseSerializer serializer,
@@ -7318,6 +7393,22 @@ class RustLibWire implements BaseWire {
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerSourceReadLease(
         ptr,
       );
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+        ptr,
+      );
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+        ptr,
+      );
 }
 
 @JS('wasm_bindgen')
@@ -7463,6 +7554,16 @@ extension type RustLibWasmModule._(JSObject _) implements JSObject {
 
   external void
   rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerSourceReadLease(
+    int ptr,
+  );
+
+  external void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    int ptr,
+  );
+
+  external void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
     int ptr,
   );
 }

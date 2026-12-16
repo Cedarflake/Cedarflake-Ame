@@ -90,6 +90,16 @@ literal multilingual search, the selection boundary during indexing, retry and m
 The desktop lifecycle checks cover disabling and removal, coalesced background reads, no unattended
 downloads and rejection of late results for a different source generation.
 
+In Windows Sandbox, a text search result, a library image with background recognition off
+and a standalone image all supported selecting a single Chinese character, a range in either
+direction, a line, multiple lines and the whole image. Both Ctrl+C and the toolbar action
+copied the expected text to the guest clipboard. Opening the next standalone file reset the
+selection and produced a new reading. A cancelled model prompt left the portable profile
+unchanged. Manual reads added no files or index records and left automatic recognition off.
+
+The interaction checks also cover complete graphemes in earlier records, delayed responses
+after changing images and foreground reading while an index job is suspended.
+
 ## Rule albums
 
 On Windows x64, the desktop client in an isolated Sandbox scanned three images. Saving a

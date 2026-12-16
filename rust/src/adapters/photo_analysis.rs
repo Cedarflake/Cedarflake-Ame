@@ -6,7 +6,7 @@ use super::classification_image_input::pixels;
 use super::classification_runtime::vision::VisionSession;
 use super::{PreviewPublicationGuard, open_viewer_source_guard};
 use crate::domain::exact_duplicates::{FingerprintCandidate, MAX_FINGERPRINT_SOURCE_BYTES};
-use crate::domain::photo_index::{IndexPolicy, PhotoIndexKind, PhotoObservation};
+use crate::domain::photo_index::{IndexPolicy, PhotoIndexKind, PhotoObservation, PhotoText};
 use crate::domain::{ExpectedFileState, ScanError};
 use crate::ports::photo_index::PhotoAnalyzer;
 use std::path::{Path, PathBuf};
@@ -85,6 +85,18 @@ impl PhotoAnalyzer for LocalPhotoAnalyzer {
         .map_err(|issue| ScanError::new(issue.code, issue.message))
     }
 
+    fn read_text(
+        &mut self,
+        input: impl std::io::Read + std::io::Seek,
+        cancel: &AtomicBool,
+    ) -> Result<PhotoText, ScanError> {
+        let image = pixels::decode(input, cancel)?;
+        let PhotoObservation::Text(lines) = self.infer(image, cancel)? else {
+            return Err(unavailable());
+        };
+        Ok(PhotoText { lines, issue: None })
+    }
+
     fn analyze(
         &mut self,
         candidate: &FingerprintCandidate,
@@ -106,6 +118,16 @@ impl PhotoAnalyzer for LocalPhotoAnalyzer {
             let source = self.revalidate(candidate)?;
             pixels::decode(source.source_file(), cancel)?
         };
+        self.infer(image, cancel)
+    }
+}
+
+impl LocalPhotoAnalyzer {
+    fn infer(
+        &mut self,
+        image: image::DynamicImage,
+        cancel: &AtomicBool,
+    ) -> Result<PhotoObservation, ScanError> {
         let rgb = if image.width().max(image.height()) > 1920 {
             image
                 .resize(1920, 1920, image::imageops::FilterType::Triangle)

@@ -14,8 +14,8 @@ import "../../application/library_source_read_scheduler.dart";
 import "../../application/library_photo_index_controller.dart";
 import "../../application/library_platform_actions.dart";
 import "../coordination/library_photo_text_selection.dart";
-import "library_photo_text_dialog.dart";
 import "library_photo_text_layer.dart";
+import "viewer_text_download.dart";
 import "../../domain/library_models.dart";
 import "../../domain/library_organization.dart";
 import "../library_preview_images.dart";
@@ -97,17 +97,20 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
   }
 
   Future<void> _extractText() async {
-    final index = _text.index;
-    if (index == null) return;
-    if (!index.enabled && !index.status.active && index.status.completed == 0) {
-      await index.inspect();
-      if (!mounted) return;
-      if (!index.enabled && index.status.completed == 0) {
-        await showLibraryPhotoText(context);
-        if (!mounted || (!index.enabled && !index.status.active)) return;
-      }
+    final scheduler =
+        widget.sourceReadScheduler ??
+        LibraryViewerSourceScope.maybeOf(context)?.scheduler ??
+        ref.read(librarySourceReadSchedulerProvider);
+    final reader = scheduler?.textReader;
+    if (!_text.installing) {
+      await _text.enter(reader: reader);
     }
-    await _text.enter();
+    if (!mounted ||
+        !_text.active ||
+        (!_text.installing && _text.notice != LibraryTextNotice.download)) {
+      return;
+    }
+    await showViewerTextDownload(context, _text, reader);
   }
 
   @override
@@ -115,7 +118,9 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
     super.initState();
     _text =
         LibraryPhotoTextSelection(
-            ref.read(libraryTextIndexProvider),
+            widget.imageTextQuery == null
+                ? null
+                : ref.read(libraryTextIndexProvider),
             (value) => ref.read(libraryPlatformActionsProvider).copyText(value),
           )
           ..addListener(_extractionChanged)
@@ -262,15 +267,15 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
                   leading: _extracting
                       ? LibraryPhotoTextActions(
                           text: _text,
-                          onManage: () => showLibraryPhotoText(context),
+                          onRetry: _extractText,
                         )
                       : null,
                   onExtractText:
-                      widget.imageTextQuery == null ||
-                          _text.index == null ||
-                          widget.sourceNotice != null
-                      ? null
-                      : _extractText,
+                      widget.sourceNotice == null &&
+                          (_text.index != null ||
+                              widget.sourceReadScheduler?.textReader != null)
+                      ? _extractText
+                      : null,
                   onCopyPath: () {
                     open.dismissFailure();
                     widget.onCopyPath();
@@ -366,7 +371,9 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
           widget.asset.height.toDouble(),
         ),
         quarterTurns: _zoom.quarterTurns,
-        child: widget.imageTextQuery == null
+        child:
+            _text.index == null &&
+                widget.sourceReadScheduler?.textReader == null
             ? image
             : Stack(
                 fit: StackFit.expand,

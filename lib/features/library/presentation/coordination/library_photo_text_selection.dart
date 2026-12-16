@@ -1,18 +1,29 @@
 import "dart:async";
 
 import "package:flutter/foundation.dart";
-import "package:flutter/widgets.dart";
 
 import "../../application/library_photo_index_controller.dart";
+import "../../application/ports/viewer_text_reader.dart";
 import "../../domain/library_asset.dart";
 import "../../domain/library_photo_index.dart";
+import "library_photo_text_geometry.dart";
+import "viewer_text_session.dart";
 
-enum LibraryTextNotice { select, empty, reading, failed, copied, copyError }
+enum LibraryTextNotice {
+  select,
+  empty,
+  reading,
+  download,
+  failed,
+  copied,
+  copyError,
+}
 
 class LibraryPhotoTextSelection extends ChangeNotifier {
   LibraryPhotoTextSelection(this.index, this._copyText) {
     index?.addListener(_progress);
   }
+
   final LibraryPhotoIndexController? index;
   final Future<void> Function(String value) _copyText;
   LibraryTextNotice notice = LibraryTextNotice.reading;
@@ -21,51 +32,154 @@ class LibraryPhotoTextSelection extends ChangeNotifier {
   bool _disposed = false;
   int _epoch = 0;
   int _cleared = 0;
-  bool _reading = false;
-  bool _again = false;
-  ({String id, BigInt generation})? _asset;
+  LibraryAsset? _asset;
   String _query = "";
+  Future<void>? _pending;
+  ViewerTextReader? _waitingReader;
+  bool get _waitingForIndex => _waitingReader != null;
+  bool _changed = false;
+  ViewerTextSession? _session;
+  ViewerTextTransfer? transfer;
+  bool _install = false;
+  bool get installing => _install && !(transfer?.ready ?? false);
+  int? get downloadProgress {
+    final current = transfer;
+    if (!installing || current == null || current.total == 0) return null;
+    return (current.received * 100 ~/ current.total).clamp(0, 100);
+  }
+
   List<LibraryPhotoLine> lines = const [];
   Set<int> selection = const {};
+  LibraryTextSpan? span;
   Set<int> matches = const {};
+
   bool get canCopy => lines.isNotEmpty;
 
   void update(LibraryAsset asset, String? query) {
-    final id = (id: asset.locationId, generation: asset.sourceGeneration);
-    if (id == _asset && query == _query) return;
-    _asset = query == null ? null : id;
+    final current = _asset;
+    if (current?.locationId == asset.locationId &&
+        current?.sourceGeneration == asset.sourceGeneration &&
+        current?.sourceRevision == asset.sourceRevision &&
+        (index != null || identical(current, asset)) &&
+        (query ?? "") == _query) {
+      _asset = asset;
+      return;
+    }
+    _asset = asset;
     _query = query ?? "";
     _reset();
     if (_query.isNotEmpty) unawaited(_read());
   }
 
   void _reset() {
-    _epoch++;
+    _stop();
     _cleared = index?.erased ?? 0;
     lines = const [];
     matches = const {};
-    selection = const {};
-    active = false;
     _resolved = false;
     notice = LibraryTextNotice.reading;
   }
 
-  Future<void> enter() async {
-    final owner = index;
+  void _stop() {
+    _epoch++;
+    _session?.close();
+    _session = null;
+    _pending = null;
+    _waitingReader = null;
+    _changed = false;
+    transfer = null;
+    _install = false;
+    selection = const {};
+    span = null;
+    active = false;
+  }
+
+  Future<void> enter({ViewerTextReader? reader, bool install = false}) async {
     final asset = _asset;
-    if (owner == null || asset == null) return;
+    if (asset == null || _disposed || _session != null) return;
+    final epoch = _epoch;
     active = true;
+    _install = install;
+    if (!_resolved) notice = LibraryTextNotice.reading;
     notifyListeners();
     if (_resolved) return;
-    await _read();
-    if (_disposed || asset != _asset || _resolved || !active) return;
-    await owner.prioritize(asset.id);
+    final owner = index;
+    if (owner != null) {
+      await _read();
+      if (_disposed || epoch != _epoch || !active || _session != null) return;
+      if (_resolved) {
+        _install = false;
+        notifyListeners();
+        return;
+      }
+      if (!install &&
+          reader != null &&
+          owner.enabled &&
+          owner.status.stage == LibraryIndexStage.reading &&
+          notice != LibraryTextNotice.failed) {
+        _waitingReader = reader;
+        await owner.prioritize(asset.locationId);
+        if (epoch == _epoch &&
+            !_resolved &&
+            owner.status.stage != LibraryIndexStage.reading) {
+          await _read();
+        }
+        return;
+      }
+    }
+    if (reader == null) {
+      _install = false;
+      notice = LibraryTextNotice.failed;
+      notifyListeners();
+      return;
+    }
+    await _recognize(asset, reader, epoch, install);
+  }
+
+  Future<void> _recognize(
+    LibraryAsset asset,
+    ViewerTextReader reader,
+    int epoch,
+    bool install,
+  ) async {
+    final session = _session = ViewerTextSession(reader);
+    if (notice != LibraryTextNotice.reading) {
+      notice = LibraryTextNotice.reading;
+      notifyListeners();
+    }
+    try {
+      final result = await session.recognize(
+        asset,
+        install: install,
+        onProgress: (value) {
+          if (_disposed || epoch != _epoch || transfer == value) return;
+          transfer = value;
+          notifyListeners();
+        },
+      );
+      if (_disposed || epoch != _epoch || result == null) return;
+      _show(result);
+    } on ViewerTextModelMissing {
+      if (epoch == _epoch) notice = LibraryTextNotice.download;
+    } on Object {
+      if (epoch == _epoch) notice = LibraryTextNotice.failed;
+    } finally {
+      if (!_disposed && epoch == _epoch) {
+        _session = null;
+        transfer = null;
+        _install = false;
+        notifyListeners();
+      }
+    }
   }
 
   void leave() {
-    active = false;
-    selection = const {};
-    notice = lines.isNotEmpty ? LibraryTextNotice.select : notice;
+    if (index == null) {
+      _reset();
+    } else {
+      _stop();
+      if (lines.isNotEmpty) notice = LibraryTextNotice.select;
+    }
     notifyListeners();
   }
 
@@ -74,51 +188,62 @@ class LibraryPhotoTextSelection extends ChangeNotifier {
     if (index?.erased != _cleared) {
       _reset();
       notifyListeners();
-    } else if (active && !_resolved) {
-      unawaited(_read());
-    }
-  }
-
-  Future<void> _read() async {
-    final asset = _asset;
-    final owner = index;
-    if (asset == null || owner == null || _disposed) return;
-    if (_reading) {
-      _again = true;
-      return;
-    }
-    _reading = true;
-    final epoch = _epoch;
-    try {
-      final result = await owner.text(asset.id, asset.generation);
-      if (_disposed || epoch != _epoch) return;
-      if (result == null) {
-        notice = owner.status.active
-            ? LibraryTextNotice.reading
-            : LibraryTextNotice.failed;
+    } else if (_waitingForIndex && active && !_resolved) {
+      if (_pending != null) {
+        _changed = true;
       } else {
-        lines = result.lines;
-        _resolved = !result.skipped;
-        matches = matchedLines(lines, _query);
-        notice = result.skipped
-            ? LibraryTextNotice.failed
-            : lines.isEmpty
-            ? LibraryTextNotice.empty
-            : LibraryTextNotice.select;
-      }
-      notifyListeners();
-    } on Object {
-      if (!_disposed && epoch == _epoch) {
-        notice = LibraryTextNotice.failed;
-        notifyListeners();
-      }
-    } finally {
-      _reading = false;
-      if (_again && !_disposed) {
-        _again = false;
         unawaited(_read());
       }
     }
+  }
+
+  Future<void> _read() {
+    final epoch = _epoch;
+    return _pending ??= _load(epoch).whenComplete(() {
+      if (_epoch != epoch) return;
+      _pending = null;
+      if (_changed && !_disposed && !_resolved && _waitingForIndex) {
+        _changed = false;
+        unawaited(_read());
+      }
+    });
+  }
+
+  Future<void> _load(int epoch) async {
+    final asset = _asset;
+    final owner = index;
+    if (asset == null || owner == null || _disposed) return;
+    try {
+      final result = await owner.text(asset.locationId, asset.sourceGeneration);
+      if (_disposed || epoch != _epoch) return;
+      if (result != null) {
+        _show(result);
+      } else if (_waitingReader case final reader?
+          when owner.status.stage != LibraryIndexStage.reading) {
+        _waitingReader = null;
+        await _recognize(asset, reader, epoch, false);
+        return;
+      } else {
+        notice = LibraryTextNotice.reading;
+      }
+    } on Object {
+      if (_disposed || epoch != _epoch) return;
+      _waitingReader = null;
+      notice = LibraryTextNotice.failed;
+    }
+    notifyListeners();
+  }
+
+  void _show(LibraryPhotoText result) {
+    _waitingReader = null;
+    lines = result.lines;
+    _resolved = !result.skipped;
+    matches = matchedLines(lines, _query);
+    notice = result.skipped
+        ? LibraryTextNotice.failed
+        : lines.isEmpty
+        ? LibraryTextNotice.empty
+        : LibraryTextNotice.select;
   }
 
   static Set<int> matchedLines(List<LibraryPhotoLine> lines, String query) {
@@ -141,19 +266,34 @@ class LibraryPhotoTextSelection extends ChangeNotifier {
   }
 
   void select(Set<int> rows) {
+    span = null;
     selection = rows;
     notice = LibraryTextNotice.select;
     notifyListeners();
   }
 
-  void selectAll() => select(lines.asMap().keys.toSet());
+  void selectSpan(LibraryTextSpan value) {
+    if (span == value) return;
+    span = value;
+    selection = {value.row};
+    notice = LibraryTextNotice.select;
+    notifyListeners();
+  }
+
+  void selectAll() {
+    if (active && lines.isNotEmpty) select(lines.asMap().keys.toSet());
+  }
+
   Future<void> copy() async {
     if (!active || lines.isEmpty) return;
     final epoch = _epoch;
-    final text = [
-      for (final (i, line) in lines.indexed)
-        if (selection.isEmpty || selection.contains(i)) line.text,
-    ].join("\n");
+    final partial = span;
+    final text = partial == null
+        ? [
+            for (final (i, line) in lines.indexed)
+              if (selection.isEmpty || selection.contains(i)) line.text,
+          ].join("\n")
+        : lines[partial.row].text.substring(partial.start, partial.end);
     LibraryTextNotice next;
     try {
       await _copyText(text);
@@ -170,6 +310,7 @@ class LibraryPhotoTextSelection extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _stop();
     index?.removeListener(_progress);
     super.dispose();
   }

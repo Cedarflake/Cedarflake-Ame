@@ -7,6 +7,7 @@ use super::manifest::{EMBEDDING_VALUES, IMAGE_VALUES};
 use super::{EncoderBackend, EncoderKind, RuntimeError};
 
 pub(super) const VERSION: u32 = 2;
+pub(super) const MAX_PHOTO_BYTES: usize = 131072;
 const MAX_CONTROL_BYTES: usize = 32 * 1024;
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -232,7 +233,7 @@ impl Message for Request {
 impl Message for Response {
     fn payload_length(&self) -> usize {
         if let Self::Photo { length, .. } = self {
-            return if (1..=131072).contains(length) {
+            return if (1..=MAX_PHOTO_BYTES as u32).contains(length) {
                 *length as usize
             } else {
                 usize::MAX

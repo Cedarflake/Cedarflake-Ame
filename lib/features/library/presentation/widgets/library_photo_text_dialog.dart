@@ -11,19 +11,19 @@ import "../coordination/library_search.dart";
 
 Future<void> showLibraryPhotoText(
   BuildContext context, {
-  LibrarySearch? search,
+  required LibrarySearch search,
 }) async {
   final index = ProviderScope.containerOf(
     context,
     listen: false,
   ).read(libraryTextIndexProvider);
   if (index == null) return;
-  final initial = search?.readQuery().metadataFilter.imageText;
+  final initial = search.readQuery().metadataFilter.imageText;
   final result = await showDialog<String>(
     context: context,
     builder: (_) => _PhotoTextDialog(index, initial),
   );
-  if (result == null || search == null || !context.mounted) return;
+  if (result == null || !context.mounted) return;
   final query = search.readQuery();
   await search.changeFilters(
     query.copyWith(
@@ -38,7 +38,7 @@ Future<void> showLibraryPhotoText(
 class _PhotoTextDialog extends StatefulWidget {
   const _PhotoTextDialog(this.index, this.initial);
   final LibraryPhotoIndexController index;
-  final String? initial;
+  final String initial;
   @override
   State<_PhotoTextDialog> createState() => _PhotoTextDialogState();
 }
@@ -71,7 +71,7 @@ class _PhotoTextDialogState extends State<_PhotoTextDialog> {
       return;
     }
     if (text.isNotEmpty && widget.index.status.completed == 0) return;
-    if (text.isEmpty && widget.initial == "") return;
+    if (text.isEmpty && widget.initial.isEmpty) return;
     Navigator.of(context).pop(text);
   }
 
@@ -84,7 +84,7 @@ class _PhotoTextDialogState extends State<_PhotoTextDialog> {
       builder: (context, _) {
         final p = index.status;
         final failed = p.stage == LibraryIndexStage.failed;
-        final canSearch = p.completed > 0 || widget.initial?.isNotEmpty == true;
+        final canSearch = p.completed > 0 || widget.initial.isNotEmpty;
         return LibraryPhotoIndexControls(
           title: strings.photoTextTitle,
           index: index,
@@ -110,12 +110,13 @@ class _PhotoTextDialogState extends State<_PhotoTextDialog> {
               onPressed: () => Navigator.pop(context),
               child: Text(strings.close),
             ),
-            if (widget.initial != null && canSearch)
+            if (canSearch)
               ListenableBuilder(
                 listenable: _input,
                 builder: (context, _) => FilledButton(
                   key: const Key("submit-photo-text"),
-                  onPressed: _input.text.trim().isEmpty && widget.initial == ""
+                  onPressed:
+                      _input.text.trim().isEmpty && widget.initial.isEmpty
                       ? null
                       : _apply,
                   child: Text(strings.photoTextFind),
@@ -123,7 +124,7 @@ class _PhotoTextDialogState extends State<_PhotoTextDialog> {
               ),
           ],
           children: [
-            if (widget.initial != null && canSearch)
+            if (canSearch)
               TextField(
                 key: const Key("photo-text-query"),
                 controller: _input,

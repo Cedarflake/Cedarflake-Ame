@@ -100,6 +100,11 @@ impl Default for PhotoIndexProgress {
 #[serde(deny_unknown_fields)]
 pub struct PhotoTextLine {
     pub text: String,
+    /// Interior boundaries between Unicode scalars on the reading axis, scaled to 0..65535.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cuts: Vec<u16>,
+    #[serde(default)]
+    pub vertical: bool,
     pub confidence: f32,
     pub left: f32,
     pub top: f32,
@@ -111,6 +116,11 @@ impl PhotoTextLine {
     pub(crate) fn valid(&self) -> bool {
         !self.text.trim().is_empty()
             && self.text.len() <= 2048
+            && (self.cuts.is_empty()
+                || (self.cuts.len() + 1 == self.text.chars().count()
+                    && self.cuts.first() != Some(&0)
+                    && self.cuts.last() != Some(&u16::MAX)
+                    && self.cuts.windows(2).all(|pair| pair[0] < pair[1])))
             && !self.text.chars().any(char::is_control)
             && [
                 self.left,

@@ -1128,13 +1128,13 @@ abstract class AppLocalizations {
   /// No description provided for @photoTextUnavailable.
   ///
   /// In zh, this message translates to:
-  /// **'暂时无法识别这张图片。'**
+  /// **'文字识别失败，请重试。'**
   String get photoTextUnavailable;
 
   /// No description provided for @photoTextSelect.
   ///
   /// In zh, this message translates to:
-  /// **'拖动框选文字，或点击一行来选择。'**
+  /// **'拖动选择文字，单击选择整行。'**
   String get photoTextSelect;
 
   /// No description provided for @photoTextCopyAll.
@@ -1173,11 +1173,11 @@ abstract class AppLocalizations {
   /// **'搜索'**
   String get photoTextFind;
 
-  /// No description provided for @photoTextManage.
+  /// No description provided for @photoTextModelNeeded.
   ///
   /// In zh, this message translates to:
-  /// **'管理文字识别'**
-  String get photoTextManage;
+  /// **'下载约 21.5 MB 的模型，即可识别当前图片中的文字。'**
+  String get photoTextModelNeeded;
 
   /// No description provided for @photoTextLimit.
   ///

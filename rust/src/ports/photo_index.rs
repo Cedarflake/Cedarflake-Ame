@@ -60,6 +60,12 @@ pub(crate) trait PhotoAnalyzer {
         cancel: &AtomicBool,
         progress: &mut dyn FnMut(u64, u64),
     ) -> Result<(), ScanError>;
+    fn read_text(
+        &mut self,
+        input: impl std::io::Read + std::io::Seek,
+        cancel: &AtomicBool,
+    ) -> Result<PhotoText, ScanError>;
+
     fn analyze(
         &mut self,
         candidate: &FingerprintCandidate,

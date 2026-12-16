@@ -6,9 +6,197 @@ import "package:cedarflake_ame/features/library/application/ports/library_photo_
 import "package:cedarflake_ame/features/library/domain/library_photo_index.dart";
 import "package:cedarflake_ame/features/library/domain/library_asset.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_photo_text_selection.dart";
+import "package:cedarflake_ame/features/library/application/ports/viewer_text_reader.dart";
+import "package:cedarflake_ame/features/library/presentation/widgets/library_photo_text_layer.dart";
+import "package:cedarflake_ame/features/library/presentation/coordination/library_photo_text_geometry.dart";
+import "package:flutter/gestures.dart" show PointerDeviceKind;
+import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 
 void main() {
+  testWidgets(
+    "a drag copies one character, reverse ranges and whole rows independently",
+    (tester) async {
+      final activity = LibraryForegroundReads();
+      final service = _Service()
+        ..next = Future.value((
+          lines: [
+            const LibraryPhotoLine(
+              text: "猫青空",
+              left: 0,
+              right: 1,
+              top: 0,
+              bottom: 0.25,
+              cuts: [14000, 45000],
+            ),
+            const LibraryPhotoLine(
+              text: "A👩‍🔬é",
+              left: 0,
+              right: 1,
+              top: 0.4,
+              bottom: 0.65,
+              cuts: [8000, 16000, 32000, 48000, 56000],
+            ),
+          ],
+          skipped: false,
+        ));
+      final index = LibraryPhotoIndexController(
+        service,
+        LibraryPhotoIndex.text,
+        activity,
+      );
+      String? copy;
+      final selection = LibraryPhotoTextSelection(
+        index,
+        (value) async => copy = value,
+      )..update(_photo(1), "");
+      await selection.enter();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: 400,
+              height: 200,
+              child: LibraryPhotoTextLayer(
+                text: selection,
+                imageSize: const Size(400, 200),
+              ),
+            ),
+          ),
+        ),
+      );
+      final origin = tester.getTopLeft(find.byType(LibraryPhotoTextLayer));
+      Future<void> drag(Offset from, Offset to) async {
+        final gesture = await tester.startGesture(
+          origin + from,
+          kind: PointerDeviceKind.mouse,
+        );
+        await gesture.moveTo(origin + Offset.lerp(from, to, 0.6)!);
+        await gesture.moveTo(origin + to);
+        await gesture.up();
+        await tester.pump();
+        await selection.copy();
+      }
+
+      await drag(const Offset(92, 25), const Offset(113, 25));
+      expect(copy, "青");
+      await drag(const Offset(333, 25), const Offset(168, 25));
+      expect(copy, "青空");
+      await drag(const Offset(130, 116), const Offset(186, 116));
+      expect(copy, "👩‍🔬");
+      await drag(const Offset(344, 116), const Offset(399, 116));
+      expect(copy, "é");
+      await drag(const Offset(170, 25), const Offset(189, 115));
+      expect(copy, "猫青空\nA👩‍🔬é");
+      await tester.tapAt(origin + const Offset(30, 25));
+      await tester.pump();
+      await selection.copy();
+      expect(copy, "A👩‍🔬é");
+      await tester.pumpWidget(const SizedBox.shrink());
+      selection.dispose();
+      await index.close();
+      index.dispose();
+      activity.dispose();
+    },
+  );
+
+  test(
+    "close full-width boundaries include the last stroke, without flattening irregular gaps",
+    () {
+      LibraryTextGeometry geometry(List<int> cuts) => LibraryTextGeometry(
+        LibraryPhotoLine(
+          text: "图片搜索",
+          left: 0,
+          top: 0,
+          right: 1,
+          bottom: 1,
+          cuts: cuts,
+        ),
+      );
+      final regular = geometry([15066, 30131, 46767]);
+      final selection = regular.range(0, .31, .48);
+      expect((selection.start, selection.end), (1, 2));
+      final spaced = geometry([8000, 30131, 46767]);
+      expect(spaced.range(0, .31, .48).end, 3);
+    },
+  );
+
+  testWidgets(
+    "previously indexed lines remain selectable without splitting graphemes",
+    (tester) async {
+      final old = LibraryTextGeometry(_line("猫é👩‍🔬"));
+      expect(old.offsets, [0, 1, 3, 8]);
+      expect(old.range(0, 0, 0).end, 1);
+      final last = old.range(0, 1, 1);
+      expect(last.start, 3);
+      expect(last.end, 8);
+    },
+  );
+
+  test(
+    "switching external images cancels the old read and never copies its text",
+    () async {
+      final reader = _ViewerReader();
+      String? copied;
+      final selection = LibraryPhotoTextSelection(
+        null,
+        (value) async => copied = value,
+      );
+      selection.update(_photo(1), null);
+      final old = selection.enter(reader: reader);
+      await Future<void>.delayed(Duration.zero);
+      final previous = reader.request;
+      selection.update(_photo(2), null);
+      expect(previous.closed, isTrue);
+      final current = selection.enter(reader: reader);
+      reader.request.result.complete((lines: [_line("新照片")], skipped: false));
+      await current;
+      previous.result.complete((lines: [_line("old")], skipped: false));
+      await old;
+      await selection.copy();
+      expect(copied, "新照片");
+      selection.leave();
+      expect(selection.lines, isEmpty);
+      selection.dispose();
+    },
+  );
+
+  testWidgets(
+    "manual reading continues when the background queue is suspended",
+    (tester) async {
+      final service = _Service();
+      final activity = LibraryForegroundReads();
+      final index = LibraryPhotoIndexController(
+        service,
+        LibraryPhotoIndex.text,
+        activity,
+      );
+      await index.enable();
+      final reader = _ViewerReader();
+      final photo = _photo(3);
+      String? copied;
+      final selection = LibraryPhotoTextSelection(
+        index,
+        (value) async => copied = value,
+      )..update(photo, "");
+      await selection.enter(reader: reader);
+      expect(service.job.urgent, photo.locationId);
+      index.setSuspended(true);
+      service.job.retired.complete();
+      await tester.pump();
+      expect(index.status.stage, LibraryIndexStage.waiting);
+      reader.request.result.complete((lines: [_line("April")], skipped: false));
+      await tester.pump();
+      await selection.copy();
+      expect(copied, "April");
+      expect(service.starts, [true]);
+      selection.dispose();
+      await index.close();
+      index.dispose();
+      activity.dispose();
+    },
+  );
+
   testWidgets(
     "opt in is explicit and pause joins the native job before erasing",
     (tester) async {
@@ -233,4 +421,28 @@ class _Job implements LibraryIndexJob {
         working ? LibraryIndexStage.reading : LibraryIndexStage.finished,
         cursor: 14,
       );
+}
+
+class _ViewerReader implements ViewerTextReader {
+  late _Request request;
+
+  @override
+  Future<ViewerTextRequest> openText(LibraryAsset asset) async =>
+      request = _Request();
+}
+
+class _Request implements ViewerTextRequest {
+  bool closed = false;
+  final result = Completer<LibraryPhotoText>();
+
+  @override
+  Future<LibraryPhotoText> recognize({required bool install}) => result.future;
+
+  @override
+  Future<ViewerTextTransfer?> progress() async => null;
+
+  @override
+  Future<void> close() async {
+    closed = true;
+  }
 }

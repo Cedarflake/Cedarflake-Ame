@@ -568,10 +568,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photoTextNone => 'この画像から文字を認識できませんでした。';
 
   @override
-  String get photoTextUnavailable => '現在この画像の文字を認識できません。';
+  String get photoTextUnavailable => '文字を認識できませんでした。もう一度お試しください。';
 
   @override
-  String get photoTextSelect => 'ドラッグして範囲を選択するか、行をクリックしてください。';
+  String get photoTextSelect => 'ドラッグして文字を選択するか、クリックして行を選択します。';
 
   @override
   String get photoTextCopyAll => 'すべての文字をコピー';
@@ -592,7 +592,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photoTextFind => '検索';
 
   @override
-  String get photoTextManage => '文字認識を管理';
+  String get photoTextModelNeeded =>
+      'この画像の文字を認識するには、約 21.5 MB のモデルをダウンロードしてください。';
 
   @override
   String get photoTextLimit => '128 文字以内の 1 行の文字列を入力してください。';

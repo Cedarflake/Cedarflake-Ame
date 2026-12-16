@@ -36,6 +36,20 @@ impl ViewerSourceLease {
     }
 }
 
+#[cfg(all(windows, feature = "classification-worker"))]
+impl std::io::Read for ViewerSourceLease {
+    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        self._guard.source_file().read(buffer)
+    }
+}
+
+#[cfg(all(windows, feature = "classification-worker"))]
+impl std::io::Seek for ViewerSourceLease {
+    fn seek(&mut self, position: std::io::SeekFrom) -> std::io::Result<u64> {
+        self._guard.source_file().seek(position)
+    }
+}
+
 pub(crate) fn acquire_viewer_source(
     request: ViewerSourceRequest,
 ) -> Result<ViewerSourceLease, ScanError> {

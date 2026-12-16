@@ -39,7 +39,21 @@ orientation-aware input adapter and sends RGB pixels of at most 1920 pixels per 
 below-normal-priority worker. No original path is passed to the recognizer. The worker pins model
 and runtime handles, validates the pipeline before the first request and bounds each response.
 It detects up to 128 regions, decodes text with CTC and returns normalized line rectangles with
-confidence values. Text on tilted or extremely dense pages can be missed or misread.
+confidence values. Interior character boundaries use the midpoints between CTC label centers
+on the detected reading axis, corrected for padding and normalized to 16 bits. These are
+estimates. For evenly spaced full-width characters, the viewer uses the cell grid if every
+cut is within a quarter of a cell of the corresponding boundary. Wider gaps keep their
+measured positions. Text on tilted or extremely dense pages can be missed or misread.
+Drop the optional boundaries when a page would exceed the worker response limit.
+For lines without positions, including earlier observations, the viewer estimates advances
+from the recognized text on first drag. It selects complete grapheme clusters. No library
+reindex is needed for this display change.
+
+The standalone viewer and a library preview without a usable index can request a single
+recognition through the same guarded source reader. The request shares the decode queue
+and memory limit with background jobs. Check the source again after recognition. Retire the
+request when the viewer changes images or closes. This path does not publish an observation,
+create a catalog entry or change any background preference.
 
 Schema 88 stores explicit preferences, immutable observations and a local FTS5 index.
 An absent preference enables text recognition and People in installed editions only. The

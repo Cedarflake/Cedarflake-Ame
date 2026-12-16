@@ -7,18 +7,24 @@ shared principles; the roadmap owns current delivery order and acceptance status
 
 ## Single-image loading and zoom
 
-The single-image viewer offers Copy and Open submenus, Extract text for library images, and Delete. Copy offers the
-decoded image and its path; Open offers File Explorer, the default application and the Windows
+The More menu offers Extract text in both library and standalone previews. Copy offers the
+decoded image and its path. Open offers File Explorer, the default application and the Windows
 application picker. Selecting another application opens the original file without changing its
 default association. Cancelling the picker returns normally. These actions are shared by gallery
 and duplicate-review previews. Delete uses the existing file-operation confirmation and is
 not repeated in the top toolbar. Menu input takes focus; arrows navigate menu levels rather
 than images, Escape returns one level, and dismissal restores the More button.
 
-Text-search matches are highlighted by line in the oriented image coordinate space. Extract
-text accepts click selection, a dragged rectangle or Select All. Copy uses reading order and
-copies all recognized lines when none is selected. Escape first leaves selection. A different
-location or source generation clears the selection and ignores late reads.
+Text-search matches are highlighted by line in the oriented image. Under Extract text, dragging
+within a line selects one or more complete characters in either direction. A click toggles
+a whole line. A rectangle across lines selects them in reading order. Ctrl+A selects all.
+Ctrl+C copies the selection or all recognized lines if there is no selection. Escape leaves
+text selection before closing the image.
+
+Use an existing result for the current source when available. A request to read one picture
+does not turn on automatic processing or add a standalone file to the library. If the portable
+edition lacks the models, offer a download before making a network request. Cancel outstanding
+work and discard transient selections when switching sources or closing the preview.
 
 In normal viewing, `Ctrl+C` and Copy > `复制图片` copy the current
 decoded image to the Windows clipboard. Copy includes the viewing rotation, keeps the full

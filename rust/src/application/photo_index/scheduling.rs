@@ -2,13 +2,14 @@ use crate::domain::{ScanError, photo_index::PhotoIndexKind};
 use std::collections::VecDeque;
 use std::sync::{
     Condvar, Mutex,
-    atomic::{AtomicBool, Ordering},
+    atomic::{AtomicBool, AtomicU64, Ordering},
 };
 use std::time::Duration;
 
 static RUNNING: Mutex<Vec<PhotoIndexKind>> = Mutex::new(Vec::new());
 static READY: Condvar = Condvar::new();
-static QUEUE: Mutex<VecDeque<PhotoIndexKind>> = Mutex::new(VecDeque::new());
+static NEXT_TURN: AtomicU64 = AtomicU64::new(0);
+static QUEUE: Mutex<VecDeque<u64>> = Mutex::new(VecDeque::new());
 
 pub(super) struct AnalysisLease(PhotoIndexKind);
 impl AnalysisLease {
@@ -37,19 +38,21 @@ impl Drop for AnalysisLease {
 // after every image. The queue lock is never held while reading a source.
 pub(super) struct ImageTurn;
 impl ImageTurn {
-    pub(super) fn acquire(kind: PhotoIndexKind, cancel: &AtomicBool) -> Result<Self, ScanError> {
+    pub(super) fn acquire(cancel: &AtomicBool) -> Result<Self, ScanError> {
+        // The viewer and background index can request text recognition concurrently.
+        let ticket = NEXT_TURN.fetch_add(1, Ordering::Relaxed);
         let mut queue = QUEUE.lock().unwrap_or_else(|e| e.into_inner());
-        queue.push_back(kind);
+        queue.push_back(ticket);
         loop {
             if cancel.load(Ordering::Acquire) {
-                queue.retain(|&other| other != kind);
+                queue.retain(|&other| other != ticket);
                 READY.notify_all();
                 return Err(ScanError::new(
                     "photo_index_cancelled",
                     "Image indexing cancelled",
                 ));
             }
-            if queue.front() == Some(&kind) {
+            if queue.front() == Some(&ticket) {
                 return Ok(Self);
             }
             queue = READY
@@ -72,8 +75,8 @@ fn photo_index_scheduling_keeps_distinct_kinds_independent_and_retires_cancellat
     let _text = AnalysisLease::acquire(Text).unwrap();
     let _quality = AnalysisLease::acquire(Quality).unwrap();
     assert!(AnalysisLease::acquire(Text).is_err());
-    let turn = ImageTurn::acquire(Text, &AtomicBool::new(false)).unwrap();
-    assert!(ImageTurn::acquire(Quality, &AtomicBool::new(true)).is_err());
+    let turn = ImageTurn::acquire(&AtomicBool::new(false)).unwrap();
+    assert!(ImageTurn::acquire(&AtomicBool::new(true)).is_err());
     drop(turn);
-    let _next = ImageTurn::acquire(Quality, &AtomicBool::new(false)).unwrap();
+    let _next = ImageTurn::acquire(&AtomicBool::new(false)).unwrap();
 }

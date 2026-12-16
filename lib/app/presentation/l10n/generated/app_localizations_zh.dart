@@ -555,10 +555,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get photoTextNone => '这张图片中没有识别到文字。';
 
   @override
-  String get photoTextUnavailable => '暂时无法识别这张图片。';
+  String get photoTextUnavailable => '文字识别失败，请重试。';
 
   @override
-  String get photoTextSelect => '拖动框选文字，或点击一行来选择。';
+  String get photoTextSelect => '拖动选择文字，单击选择整行。';
 
   @override
   String get photoTextCopyAll => '复制全部文字';
@@ -579,7 +579,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get photoTextFind => '搜索';
 
   @override
-  String get photoTextManage => '管理文字识别';
+  String get photoTextModelNeeded => '下载约 21.5 MB 的模型，即可识别当前图片中的文字。';
 
   @override
   String get photoTextLimit => '请输入不超过 128 个字符的单行文字。';
