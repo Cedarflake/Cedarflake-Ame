@@ -145,6 +145,10 @@ idempotent writes retain the revision and other members' choices.
 Application and persistence own current-source checks and decision transactions. Hashes confer no
 preference, ignore, exclusion, deletion or Library-folding authority.
 
+Disabling similarity analysis drains the active worker and preserves prior results. Explicit
+cleanup retires derived evidence, variants, matching work and group membership together.
+Stable identities retain preferred images, exclusions and ignored groups for reanalysis.
+
 ## Validation and replacement
 
 The retained probe establishes transformation behavior, candidate completeness, bounded input,

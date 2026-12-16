@@ -10,11 +10,16 @@ use crate::ports::semantic_features::SemanticFeatureRepository;
 pub(crate) struct SharedImageFeatures<C, S> {
     cache: C,
     semantic: S,
+    publish_search: bool,
 }
 
 impl<C, S> SharedImageFeatures<C, S> {
-    pub(crate) fn new(cache: C, semantic: S) -> Self {
-        Self { cache, semantic }
+    pub(crate) fn new(cache: C, semantic: S, publish_search: bool) -> Self {
+        Self {
+            cache,
+            semantic,
+            publish_search,
+        }
     }
 
     pub(crate) fn semantic(&self) -> &S {
@@ -35,7 +40,9 @@ impl<C: ClassificationFeatureRepository, S: SemanticFeatureRepository>
             return Ok(Some(feature));
         }
         let feature = self.cache.load_image_feature(model, content)?;
-        if let Some(feature) = &feature {
+        if self.publish_search
+            && let Some(feature) = &feature
+        {
             self.semantic.publish_image(model, &identity, feature)?;
         }
         Ok(feature)
@@ -48,8 +55,10 @@ impl<C: ClassificationFeatureRepository, S: SemanticFeatureRepository>
         feature: &ImageFeature,
     ) -> Result<(), ScanError> {
         self.cache.store_image_feature(model, content, feature)?;
-        self.semantic
-            .publish_image(model, &content_identity(content)?, feature)?;
+        if self.publish_search {
+            self.semantic
+                .publish_image(model, &content_identity(content)?, feature)?;
+        }
         Ok(())
     }
 
@@ -122,7 +131,16 @@ mod tests {
         let mut cache = SqliteClassificationFeatureCache::open(&root.path().join("lru")).unwrap();
         cache.store_image_feature(model, &content, &image).unwrap();
         let semantic = SqliteSemanticFeatureStore::open(&root.path().join("semantic")).unwrap();
-        let mut features = SharedImageFeatures::new(cache, semantic);
+        let mut isolated = SharedImageFeatures::new(cache, semantic, false);
+        assert_eq!(
+            isolated.load_image_feature(model, &content).unwrap(),
+            Some(image.clone())
+        );
+        isolated
+            .store_image_feature(model, &content, &image)
+            .unwrap();
+        assert_eq!(isolated.semantic.storage().unwrap().features, 0);
+        let mut features = SharedImageFeatures::new(isolated.cache, isolated.semantic, true);
         assert_eq!(
             features.load_image_feature(model, &content).unwrap(),
             Some(image.clone())

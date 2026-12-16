@@ -6,6 +6,7 @@ use super::{SCHEMA_VERSION, SQLITE_APPLICATION_ID, database_error, unix_time_ms}
 
 mod album_icons;
 mod album_year_exports;
+mod automatic_analysis;
 mod camera_metadata;
 mod catch_up_contract;
 mod change_lane_contract;

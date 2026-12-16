@@ -22,6 +22,19 @@ pub(super) fn validate_query(query: &GalleryQuery) -> Result<(), ScanError> {
 }
 
 pub(super) fn expand(transaction: &Transaction<'_>) -> Result<u64, ScanError> {
+    let disabled: bool = transaction
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM automatic_analysis WHERE kind='exact' AND enabled=0)",
+            [],
+            |row| row.get(0),
+        )
+        .map_err(database_error)?;
+    if disabled {
+        return Err(ScanError::new(
+            "file_operation_selection_invalid",
+            "Duplicate merging is disabled",
+        ));
+    }
     transaction
         .execute_batch(
             "CREATE TEMP TABLE file_operation_group_keys (

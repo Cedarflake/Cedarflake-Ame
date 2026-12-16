@@ -23,12 +23,19 @@ void main() {
       index.catalogChanged();
       await tester.pump(const Duration(seconds: 3));
       expect(service.starts, isEmpty);
+      service.missing = true;
+      var prompts = 0;
+      await index.requestEnable(showDownload: () => prompts++);
+      expect(prompts, 1);
+      expect(service.starts, isEmpty);
+      expect(index.automatic, isFalse);
       final lease = activity.acquire();
-      await index.enable();
+      await index.enable(download: true);
       expect(index.status.stage, LibraryIndexStage.waiting);
       lease.close();
       await tester.pump(const Duration(seconds: 1));
       expect(service.starts, [true]);
+      expect(service.downloads, [true]);
       await index.prioritize("selected");
       expect(service.job.urgent, "selected");
       final pausing = index.disable(clear: true);
@@ -43,6 +50,11 @@ void main() {
       index.catalogChanged();
       await tester.pump(const Duration(seconds: 3));
       expect(service.starts, [true]);
+      service.missing = false;
+      await index.requestEnable(showDownload: () => prompts++);
+      expect(prompts, 1);
+      expect(service.downloads, [true, false]);
+      service.job.retired.complete();
       await index.close();
       index.dispose();
       activity.dispose();
@@ -164,6 +176,8 @@ LibraryAsset _photo(int generation) => LibraryAsset(
 
 class _Service implements LibraryPhotoIndexService {
   bool installed = false;
+  bool missing = false;
+  final downloads = <bool>[];
   bool cleared = false;
   final starts = <bool>[];
   late _Job job;
@@ -183,11 +197,15 @@ class _Service implements LibraryPhotoIndexService {
   Future<LibraryIndexProgress> counts(LibraryPhotoIndex kind) async =>
       const LibraryIndexProgress(LibraryIndexStage.off);
   @override
+  Future<bool> needsDownload(LibraryPhotoIndex kind) async => missing;
+  @override
   Future<LibraryIndexJob> start(
     LibraryPhotoIndex kind, {
     required bool enable,
+    bool download = false,
     required bool retry,
   }) async {
+    downloads.add(download);
     starts.add(enable);
     return job = _Job();
   }

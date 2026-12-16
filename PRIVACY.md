@@ -58,9 +58,9 @@ Ame uses HTTPS for its own update and model downloads:
   downloading.
 - When model installation or recovery requires a download, Ame retrieves model files from
   Hugging Face and its download infrastructure. Image analysis then runs locally.
-- When you enable People in the portable edition, Ame downloads missing face models from
+- After you approve a download in the portable edition, Ame retrieves missing face models from
   [OpenCV Zoo on GitHub](https://github.com/opencv/opencv_zoo).
-- When you request text recognition in the portable edition, Ame downloads missing models from
+- After you approve a text recognition download in the portable edition, Ame retrieves models from
   [ModelScope](https://www.modelscope.cn/models/RapidAI/RapidOCR) and its download servers.
 
 These services receive normal connection and request information, such as your IP address,

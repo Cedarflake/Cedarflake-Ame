@@ -5,6 +5,7 @@ use crate::adapters::SqliteCatalog;
 use crate::domain::classification::ClassificationRecordId;
 use crate::domain::classification::maintenance::CategoryMaintenancePlan;
 use crate::domain::{LibraryChangeLane, ScanError};
+use crate::ports::analysis_settings::LibraryAnalysisSettings;
 use crate::ports::classification_encoder::ClassificationEncoderFactory;
 use crate::ports::classification_setup::ClassificationSetupRepository;
 use crate::ports::classification_work::ClassificationWorkRepository;
@@ -69,6 +70,7 @@ impl NativeClassificationRuntime {
         let ownership = ownership::acquire()?;
         let mut catalog =
             super::catalog_session::open_catalog(&paths.database, LibraryChangeLane::Recovery)?;
+        let preferences = catalog.analysis_preferences()?;
         let state = catalog.classification_dispatch_state()?;
         let run_id = state.run_id.as_ref().ok_or_else(setup::mismatch)?;
         let mut setup = catalog.load_classification_setup(run_id)?.ok_or_else(|| {
@@ -86,11 +88,13 @@ impl NativeClassificationRuntime {
                 factory.compatibility(),
                 &session,
             )?;
-            setup = super::classification_configuration::default_refresh::refresh(
-                &mut catalog,
-                setup,
-                &session,
-            )?;
+            if preferences.smart {
+                setup = super::classification_configuration::default_refresh::refresh(
+                    &mut catalog,
+                    setup,
+                    &session,
+                )?;
+            }
         }
         let control = ClassificationRuntimeControl::new(
             paths.database.clone(),
@@ -103,6 +107,7 @@ impl NativeClassificationRuntime {
             &paths,
             setup,
             scheduler.client(super::analysis_scheduling::Priority::Background),
+            preferences,
         );
         let dispatcher = ClassificationDispatcher::open(catalog, executor, session, signals)?;
         Ok(Self {

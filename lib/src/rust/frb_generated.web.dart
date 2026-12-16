@@ -6,6 +6,7 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/analysis_settings.dart';
 import 'api/application_updates.dart';
 import 'api/catalog.dart';
 import 'api/classification.dart';
@@ -40,6 +41,7 @@ import 'application/viewer_source/external.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'domain.dart';
+import 'domain/analysis_settings.dart';
 import 'domain/application_update.dart';
 import 'domain/classification/installation.dart';
 import 'domain/classification/work.dart';
@@ -424,6 +426,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String dco_decode_String(dynamic raw);
+
+  @protected
+  AnalysisChange dco_decode_analysis_change(dynamic raw);
+
+  @protected
+  AnalysisInventory dco_decode_analysis_inventory(dynamic raw);
+
+  @protected
+  AnalysisPreferences dco_decode_analysis_preferences(dynamic raw);
 
   @protected
   ApplicationDownloadPhase dco_decode_application_download_phase(dynamic raw);
@@ -1184,6 +1195,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  LibraryAnalysis dco_decode_library_analysis(dynamic raw);
+
+  @protected
   LibraryChangeQueueHealth dco_decode_library_change_queue_health(dynamic raw);
 
   @protected
@@ -1788,6 +1802,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PhotoCoordinates dco_decode_photo_coordinates(dynamic raw);
 
   @protected
+  PhotoIndexActivation dco_decode_photo_index_activation(dynamic raw);
+
+  @protected
   PhotoIndexConfiguration dco_decode_photo_index_configuration(dynamic raw);
 
   @protected
@@ -2248,6 +2265,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String sse_decode_String(SseDeserializer deserializer);
+
+  @protected
+  AnalysisChange sse_decode_analysis_change(SseDeserializer deserializer);
+
+  @protected
+  AnalysisInventory sse_decode_analysis_inventory(SseDeserializer deserializer);
+
+  @protected
+  AnalysisPreferences sse_decode_analysis_preferences(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ApplicationDownloadPhase sse_decode_application_download_phase(
@@ -3244,6 +3272,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
+  LibraryAnalysis sse_decode_library_analysis(SseDeserializer deserializer);
+
+  @protected
   LibraryChangeQueueHealth sse_decode_library_change_queue_health(
     SseDeserializer deserializer,
   );
@@ -3996,6 +4027,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PhotoCoordinates sse_decode_photo_coordinates(SseDeserializer deserializer);
 
   @protected
+  PhotoIndexActivation sse_decode_photo_index_activation(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PhotoIndexConfiguration sse_decode_photo_index_configuration(
     SseDeserializer deserializer,
   );
@@ -4558,6 +4594,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_String(String self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_analysis_change(
+    AnalysisChange self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_analysis_inventory(
+    AnalysisInventory self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_analysis_preferences(
+    AnalysisPreferences self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_application_download_phase(
@@ -5773,6 +5827,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
+  void sse_encode_library_analysis(
+    LibraryAnalysis self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_library_change_queue_health(
     LibraryChangeQueueHealth self,
     SseSerializer serializer,
@@ -6685,6 +6745,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_photo_coordinates(
     PhotoCoordinates self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_index_activation(
+    PhotoIndexActivation self,
     SseSerializer serializer,
   );
 

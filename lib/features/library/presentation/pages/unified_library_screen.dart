@@ -27,6 +27,9 @@ import "../../application/library_rule_albums.dart";
 import "../../application/library_people.dart";
 import "../../application/library_photo_index_controller.dart";
 import "../../application/library_index_filters.dart";
+import "../../application/library_analysis_refresh.dart";
+import "../../application/library_analysis_settings.dart";
+import "../../domain/library_analysis_settings.dart";
 import "../../application/library_places.dart";
 import "../../application/library_organization_conflicts.dart";
 import "../../application/library_organization_publication.dart";
@@ -137,6 +140,13 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   late String _selectionStableQueryId;
   late GalleryLayoutShape _layoutShape;
   late GalleryThumbnailSize _thumbnailSize;
+  late LibraryGalleryDuplicateMode _preferredDuplicateMode;
+
+  bool get _allowMerge =>
+      ref
+          .read(libraryAnalysisSettingsProvider)
+          ?.isActive(LibraryAnalysisFeature.exact) ??
+      true;
   bool _isSidebarResizing = false;
   late final LibraryViewerSession _viewer;
   late final LibraryOrganizationMode _review;
@@ -236,6 +246,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     );
     final state = ref.read(libraryControllerProvider);
     final viewPreferences = ref.read(initialLibraryViewPreferencesProvider);
+    _preferredDuplicateMode = viewPreferences.duplicateMode;
     _searchController = TextEditingController(text: state.query.searchText);
     _galleryLayoutSnapshot = ValueNotifier(null);
     _selection = GallerySelection.empty(_queryId(state));
@@ -477,6 +488,24 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(libraryAnalysisEventProvider);
+    ref.listen(libraryAnalysisEventProvider, (_, event) {
+      if (event == null) return;
+      final update = LibraryAnalysisRefresh(event, _preferredDuplicateMode);
+      final current = library.query;
+      final query = _browseWorkspaces.updateScopes(update.apply);
+      if (event.feature == LibraryAnalysisFeature.smart) {
+        ref.invalidate(libraryClassificationNavigationProvider);
+        ref.invalidate(libraryClassificationSettingsProvider);
+      }
+      if (event.feature == LibraryAnalysisFeature.search &&
+          event.change == LibraryAnalysisChange.clear) {
+        _search.adopt(query);
+      }
+      if (query != current || update.refreshes(current)) {
+        unawaited(_applyQuery(query, forceRefresh: true));
+      }
+    });
     for (final index in [
       ?ref.watch(libraryTextIndexProvider),
       ?ref.watch(libraryQualityIndexProvider),
@@ -1110,6 +1139,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                             },
                           ),
                     filter: LibraryGalleryFilter(
+                      canMergeDuplicates: _allowMerge,
                       qualityIndex: quality,
                       places: collection is LibraryPlacesCollection
                           ? null
@@ -1541,6 +1571,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   }
 
   void _changeGalleryFilter(LibraryGalleryQuery query) {
+    if (_allowMerge) _preferredDuplicateMode = query.duplicateMode;
     unawaited(
       _search.active && !_review.isActive
           ? _search.changeFilters(query)
@@ -1569,6 +1600,10 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     bool preserveGalleryPosition = true,
     bool forceRefresh = false,
   }) {
+    if (!_allowMerge &&
+        query.duplicateMode != LibraryGalleryDuplicateMode.all) {
+      query = query.copyWith(duplicateMode: LibraryGalleryDuplicateMode.all);
+    }
     _previousWindowCompensation?.retire();
     final currentQuery = ref.read(libraryControllerProvider).query;
     final retainsFilterContext =
@@ -1829,7 +1864,9 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
               thumbnailSize: _thumbnailSize,
               sortKey: currentQuery.sortKey,
               sortDirection: currentQuery.sortDirection,
-              duplicateMode: currentQuery.duplicateMode,
+              duplicateMode: _allowMerge
+                  ? currentQuery.duplicateMode
+                  : _preferredDuplicateMode,
               searchMode: _search.selectedMode,
             ),
           );

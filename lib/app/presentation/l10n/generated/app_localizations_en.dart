@@ -131,18 +131,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No more templates can be added. Delete or replace a saved template.';
 
   @override
-  String get automaticText => 'Recognize text automatically';
-
-  @override
-  String get automaticPeople => 'Group photos by face automatically';
-
-  @override
-  String get automaticQuality => 'Check photo quality automatically';
-
-  @override
-  String get automaticPlaces => 'Read photo locations automatically';
-
-  @override
   String get indexKeepResults => 'Review and clear saved results by feature';
 
   @override
@@ -158,7 +146,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get peopleSettings =>
-      'Group photos of the same person in People. Photos and face data stay on this device.';
+      'Group photos by face. Photos and face data stay on this device.';
 
   @override
   String get peoplePreparing => 'Preparing people albums';
@@ -214,7 +202,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeTitle => 'Places';
 
   @override
-  String get placeSettings => 'Browse geotagged photos on an offline map';
+  String get placeSettings =>
+      'Read location details from photos to show where they were taken on an offline map.';
 
   @override
   String get placeIntro =>
@@ -271,7 +260,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qualitySettings =>
-      'Check focus, exposure and resolution and suggest which similar photo to keep';
+      'Check sharpness, exposure and resolution to help you choose between similar photos.';
 
   @override
   String get qualityIntro =>
@@ -407,25 +396,116 @@ class AppLocalizationsEn extends AppLocalizations {
   String get analysisClear => 'Clear';
 
   @override
-  String get textDownloadHint =>
-      'Read text on this device. Missing models require a 21.5 MB download.';
-
-  @override
-  String get peopleDownloadHint =>
-      'Group faces on this device. Missing models require a 10 MB download.';
-
-  @override
   String get analysisResultFailed => 'Analysis interrupted';
 
   @override
   String get settingsData => 'Data';
 
   @override
+  String get modelTransferFailed =>
+      'Couldn’t finish downloading or enabling the model. Try again.';
+
+  @override
+  String get cancelModelDownload => 'Cancel download';
+
+  @override
+  String get modelBackground => 'Download in background';
+
+  @override
+  String get applyingModel => 'Enabling the model';
+
+  @override
+  String get preparingModelDownload => 'Preparing download';
+
+  @override
+  String get downloadTextModel => 'Download text recognition models';
+
+  @override
+  String get downloadPeopleModel => 'Download models for People';
+
+  @override
+  String get downloadSearchModel => 'Download content search models';
+
+  @override
+  String get searchModelDetail =>
+      'Download about 504 MB to search locally by description or image. Smart albums use the same models, so you only download them once.';
+
+  @override
+  String get viewModelProgress => 'View download progress';
+
+  @override
+  String get analysisSearchIndex => 'Content search';
+
+  @override
+  String get automaticExactHelp =>
+      'Find identical files in the background. Turn this off to show each copy separately.';
+
+  @override
+  String get automaticSimilarHelp =>
+      'Group similar photos for side-by-side comparison.';
+
+  @override
+  String get automaticSmartHelp =>
+      'Classify photos in the background using their content and your terms.';
+
+  @override
+  String get automaticContentHelp =>
+      'Build a background index for searches by description or image and for description rules in albums.';
+
+  @override
+  String get clearExactConfirm => 'Clear duplicate results?';
+
+  @override
+  String get clearSimilarConfirm => 'Clear similar photo results?';
+
+  @override
+  String get clearSmartConfirm => 'Clear smart album classifications?';
+
+  @override
+  String get clearContentConfirm => 'Clear the content search index?';
+
+  @override
+  String get clearExactImpact =>
+      'This turns off duplicate detection and shows each copy separately. Your photos, preferred copies and ignored groups are kept.';
+
+  @override
+  String get clearSimilarImpact =>
+      'This stops detection of similar photos. Your photos, preferences, exclusions and ignored groups are kept.';
+
+  @override
+  String get clearSmartImpact =>
+      'This stops background classification. Your terms, icons and manual choices are kept.';
+
+  @override
+  String get clearContentImpact =>
+      'This stops background indexing. Rebuild the index to search by description or image and to match description rules in albums.';
+
+  @override
+  String analysisDuplicateCount(int count) {
+    return 'Duplicate groups: $count';
+  }
+
+  @override
+  String analysisContentCount(int count) {
+    return 'Index entries: $count';
+  }
+
+  @override
+  String analysisSmartCount(int count) {
+    return 'Classifications: $count';
+  }
+
+  @override
+  String analysisSimilarCount(int count) {
+    return 'Analysis results: $count';
+  }
+
+  @override
   String get analysisSettings => 'Features';
 
   @override
   String get photoTextSettingsHelp =>
-      'Recognize, search and copy text on this PC';
+      'Recognize text on this device so you can search and copy it.';
 
   @override
   String get photoTextTitle => 'Text in images';
@@ -493,7 +573,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoTextRemovalBody =>
-      'This turns off automatic recognition. Text search will be available after you recognize the text again.';
+      'This stops background text recognition. To search for text in photos, run recognition again.';
 
   @override
   String get photoTextNone => 'No text was recognized in this image.';
@@ -2018,25 +2098,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smartAlbums => 'Smart albums';
 
   @override
-  String get modelDownloading => 'Downloading the smart album model';
+  String get modelDownloading => 'Downloading the image analysis model';
 
   @override
   String get modelVerifying => 'Checking the model';
 
   @override
-  String get modelEnabling => 'Enabling smart albums';
+  String get modelEnabling => 'Enabling the image analysis model';
 
   @override
-  String get modelEnabled => 'Smart albums enabled';
+  String get modelEnabled => 'The image analysis model is ready';
 
   @override
-  String get modelEnableCancelled => 'Smart album setup canceled';
+  String get modelEnableCancelled => 'Model setup canceled';
 
   @override
-  String get modelEnableFailed => 'Couldn\'t enable smart albums';
+  String get modelEnableFailed => 'Couldn\'t enable the image analysis model';
 
   @override
-  String get modelPreparing => 'Preparing the smart album model';
+  String get modelPreparing => 'Preparing the image analysis model';
 
   @override
   String get modelConfigUnreadable =>
@@ -2048,7 +2128,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelEnableRetry =>
-      'Try enabling smart albums again. Already downloaded model files will be reused.';
+      'Try again. Ame will reuse the model files it has already downloaded.';
 
   @override
   String get albumNameInvalid =>

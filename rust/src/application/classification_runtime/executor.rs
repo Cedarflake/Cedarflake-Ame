@@ -40,6 +40,7 @@ pub(super) struct NativeExecutor {
     classifier: Option<ScreeningClassifier>,
     residency: NativeEncoderResidency,
     yielded: bool,
+    pub(super) preferences: crate::domain::analysis_settings::AnalysisPreferences,
 }
 
 impl NativeExecutor {
@@ -47,6 +48,7 @@ impl NativeExecutor {
         paths: &ClassificationRuntimePaths,
         setup: ClassificationAnalysisSetup,
         residency: NativeEncoderResidency,
+        preferences: crate::domain::analysis_settings::AnalysisPreferences,
     ) -> Self {
         Self {
             database: paths.database.clone(),
@@ -55,6 +57,7 @@ impl NativeExecutor {
             setup,
             classifier: None,
             residency,
+            preferences,
             yielded: false,
         }
     }
@@ -71,6 +74,7 @@ impl NativeExecutor {
             setup: self.setup.clone(),
             classifier: None,
             residency: self.scheduler().client(Priority::Foreground),
+            preferences: self.preferences,
             yielded: false,
         }
     }
@@ -132,6 +136,7 @@ impl NativeExecutor {
             SqliteSemanticFeatureStore::open(
                 &self.cache_directory.with_file_name("semantic-features"),
             )?,
+            self.preferences.search,
         ))
     }
 }

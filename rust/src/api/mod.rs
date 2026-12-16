@@ -1,3 +1,4 @@
+pub mod analysis_settings;
 pub mod application_updates;
 pub mod catalog;
 pub mod classification;

@@ -45,10 +45,14 @@ Initial settings are limited to behavior that is understandable and connected en
 
 功能
   分析设备                 自动选择（默认） / 可用显卡 / CPU
-  自动识别图片文字         开 / 关
-  按人脸自动分组           开 / 关
-  自动读取拍摄地点         开 / 关
-  自动检查画质             开 / 关
+  重复图片                 开 / 关
+  相似图片                 开 / 关
+  智能相册                 开 / 关
+  内容搜索                 开 / 关
+  图片文字                 开 / 关
+  人物相册                 开 / 关
+  拍摄地点                 开 / 关
+  画质检查                 开 / 关
 
 数据
   管理分析结果             查看进度或清除结果
@@ -157,7 +161,8 @@ The menu shows the saved choice and the description identifies the device select
 Switching retires the previous analysis process before starting its replacement. The row stays in
 place and the menu is disabled while saving. Category definitions and user decisions are preserved.
 
-Features shows the analysis device and one switch directly on each feature row. Turning
+Features shows the analysis device and one switch directly on each feature row.
+Use the same feature names here and in Data. Supporting text describes what runs in the background. Turning
 one off stops new work and keeps results across restarts. Data groups analysis results,
 thumbnail cleanup, catalog space reclamation, storage locations, the thumbnail budget,
 export and restore of organization records, and cleanup of unlinked records.
@@ -166,6 +171,18 @@ progress, stored results and retry or clear actions by feature. Back and Escape 
 confirmation. It turns off the selected feature and retires its temporary filters. Saved
 rules keep their conditions. Albums, search and filters provide initial setup and browsing.
 Folder import and update tasks keep their separate pause action.
+
+Duplicate detection, similarity, smart albums, content search, text recognition, People,
+photo locations and photo quality each have an independent switch and results row.
+Turning off duplicate detection shows individual files and disables merging in the ordinary
+gallery. Turning it back on restores the saved display choice. Review queues and album
+membership continue to use their own content identity. Content search indexes descriptions,
+image queries and description rules in saved albums independently of automatic classification.
+
+A first model download requires consent and shows the purpose and approximate size. The
+same dialog reports verified progress, transferred bytes, cancellation and background
+continuation. A background download can be reopened from its feature row. Reusing locally
+available models needs no download. Clearing a result keeps the installed models.
 
 MSI and Microsoft Store installations start text recognition and People automatically with
 the included models. The portable ZIP starts with both off and offers model downloads on

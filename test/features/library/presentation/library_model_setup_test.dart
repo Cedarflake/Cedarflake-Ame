@@ -38,7 +38,7 @@ void main() {
       await fixture.open(tester);
       expect(
         fixture.notifications.history.single.title.resolve(testChinese),
-        "已启用智能相册",
+        testChinese.modelEnabled,
       );
       await fixture.close(tester);
     },
@@ -57,7 +57,7 @@ void main() {
       await recovering;
       expect(
         fixture.notifications.history.single.title.resolve(testChinese),
-        "已启用智能相册",
+        testChinese.modelEnabled,
       );
       await fixture.close(tester);
     },
@@ -125,7 +125,7 @@ void main() {
       expect(fixture.backend.saved.single.single.id, "drawing");
       expect(find.text("插画"), findsOneWidget);
       expect(find.text("下载模型"), findsNothing);
-      expect(find.text("已启用智能相册"), findsOneWidget);
+      expect(find.text(testChinese.modelEnabled), findsOneWidget);
       await fixture.close(tester);
     },
   );
@@ -170,7 +170,7 @@ void main() {
     expect(session.cancelled, isFalse);
     await tester.tap(find.byKey(const Key("notification-history-button")));
     await tester.pumpAndSettle();
-    await tester.tap(find.text("正在下载智能相册模型"));
+    await tester.tap(find.text(testChinese.modelDownloading));
     await tester.pumpAndSettle();
     session.completedBytes = 75;
     await tester.pump(const Duration(milliseconds: 200));
@@ -183,7 +183,7 @@ void main() {
     expect(fixture.notifications.history, hasLength(1));
     expect(
       fixture.notifications.history.single.title.resolve(testChinese),
-      "已取消启用智能相册",
+      testChinese.modelEnableCancelled,
     );
     expect(fixture.notifications.pendingIds, isEmpty);
     expect(fixture.backend.saved, isEmpty);
@@ -206,10 +206,10 @@ void main() {
     session.prepared.complete();
     await tester.pumpAndSettle();
     expect(fixture.backend.saved, hasLength(1));
-    expect(find.text("已启用智能相册"), findsNothing);
+    expect(find.text(testChinese.modelEnabled), findsNothing);
     expect(
       fixture.notifications.history.single.title.resolve(testChinese),
-      "已启用智能相册",
+      testChinese.modelEnabled,
     );
     expect(fixture.notifications.history.single.isActive, isFalse);
     expect(fixture.notifications.pendingIds, isEmpty);
@@ -226,7 +226,7 @@ void main() {
       await fixture.download(tester);
       fixture.installer.sessions.single.prepared.complete();
       await tester.pumpAndSettle();
-      expect(find.text("智能相册未能启用"), findsOneWidget);
+      expect(find.text(testChinese.modelEnableFailed), findsOneWidget);
       expect(find.text("打开设置"), findsNothing);
       expect(fixture.backend.saved, isEmpty);
       fixture.backend.fail = false;
@@ -238,7 +238,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(fixture.backend.saved, hasLength(1));
       expect(find.text("下载模型"), findsNothing);
-      expect(find.text("智能相册未能启用"), findsNothing);
+      expect(find.text(testChinese.modelEnableFailed), findsNothing);
       await fixture.close(tester);
     },
   );
@@ -363,6 +363,16 @@ class _Fixture {
     await tester.tap(find.text("下载并启用"));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
+    final progress = find.byKey(const Key("model-download-progress"));
+    expect(progress, findsOneWidget);
+    final indicator = find.descendant(
+      of: progress,
+      matching: find.byType(LinearProgressIndicator),
+    );
+    expect(tester.widget<LinearProgressIndicator>(indicator).value, 0.5);
+    expect(double.tryParse(tester.getSemantics(indicator).value), 50);
+    await tester.tap(find.byKey(const Key("model-background")));
+    await tester.pumpAndSettle();
   }
 
   Future<void> close(WidgetTester tester) async {

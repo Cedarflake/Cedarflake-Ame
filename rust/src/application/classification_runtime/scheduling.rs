@@ -14,6 +14,7 @@ pub(super) fn run(
 ) -> Result<Option<CategoryMaintenancePlan>, ScanError> {
     let signals = runtime.control.signals();
     let executor = runtime.dispatcher.resources().1;
+    let preferences = executor.preferences;
     executor.feature_resources()?;
     let scheduler = executor.scheduler();
     let mut search = super::interactive::SemanticSearchWorker::start(
@@ -36,7 +37,7 @@ pub(super) fn run(
             signals.wait(observed, Some(delay))?;
             continue;
         }
-        let indexing = {
+        let indexing = preferences.search && {
             let (catalog, executor) = runtime.dispatcher.resources();
             index.step(
                 catalog,
@@ -46,6 +47,15 @@ pub(super) fn run(
                 &runtime.control.search,
             )?
         };
+        if !preferences.smart {
+            if !indexing {
+                runtime.dispatcher.resources().1.retire_if_idle()?;
+                signals.wait(observed, None)?;
+            } else if runtime.dispatcher.resources().1.take_yielded() {
+                signals.wait(observed, Some(Duration::from_millis(25)))?;
+            }
+            continue;
+        }
         match runtime.dispatcher.step_with_maintenance(&mut maintenance)? {
             ClassificationDispatchEvent::Step(ClassificationDispatchStep::Progress) => {}
             ClassificationDispatchEvent::Step(ClassificationDispatchStep::Waiting {

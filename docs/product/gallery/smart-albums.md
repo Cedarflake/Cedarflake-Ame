@@ -18,10 +18,10 @@ available internally and its images remain in Library; concrete supported catego
 Category rows show configured categories with current results, using one coherent bounded
 presence snapshot with the gallery's membership rules. An empty category remains configured but has
 no sidebar row; an already-open category retains its title and browsing scope. First use relies on
-the existing setup and empty-state surfaces without requiring a category definition. The Settings canvas has no smart-album
-section or status-only dialog. Missing-model setup uses a download icon with the `下载模型` tooltip
+the existing setup and empty-state surfaces without requiring a category definition. Settings includes separate smart-album and content-search switches under Features,
+and manages saved analysis results under Data. Missing-model setup uses a download icon with the `下载模型` tooltip
 in the smart-album empty row. Keep the adjacent empty-state text on one line; the confirmation states
-the download size and starts the existing installation feedback.
+the size and shows transfer progress, cancellation and the option to download in the background.
 Restored categories without a local model retain the same download action below their rows.
 Installed models remove that action and add no status explanation. The sidebar heading's trailing
 actions are edit and collapse. Smart albums reuse the ordinary gallery More menu, with no settings,

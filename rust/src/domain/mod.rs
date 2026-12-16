@@ -26,6 +26,7 @@ pub mod semantic_results;
 pub(crate) use path_display::user_visible_path;
 pub mod media_metadata;
 pub use media_metadata::CameraMetadata;
+pub mod analysis_settings;
 pub mod organization;
 pub mod organization_archive;
 pub mod organization_batch;

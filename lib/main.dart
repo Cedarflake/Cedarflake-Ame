@@ -11,6 +11,7 @@ import "app/bootstrap/application_update_restart.dart";
 import "app/bootstrap/ame_bootstrap_failure.dart";
 import "app/bootstrap/ame_provider_assembly.dart";
 import "app/bootstrap/ame_startup_orchestrator.dart";
+import "app/bootstrap/library_analysis_bindings.dart";
 import "app/bootstrap/library_classification_bindings.dart";
 import "app/bootstrap/library_duplicate_bindings.dart";
 import "app/bootstrap/library_file_bindings.dart";
@@ -87,11 +88,12 @@ Future<void> main() async {
         );
         updates = updateBindings;
         shutdownCoordinator.register(updateBindings.close);
+        final analysis = await LibraryAnalysisBindings.load();
         final reads = LibraryReadBindings.production();
         final query = LibraryGalleryQuery(
           sortKey: viewPreferences.sortKey,
           sortDirection: viewPreferences.sortDirection,
-          duplicateMode: viewPreferences.duplicateMode,
+          duplicateMode: analysis.initialMode(viewPreferences.duplicateMode),
         );
         final initialSnapshot = await reads.catalog.loadQuerySnapshot(
           maxItems: libraryCatalogWindow,
@@ -129,6 +131,11 @@ Future<void> main() async {
           services: const LibraryClassificationServices.production(),
           foregroundReads: libraryForegroundReads,
         );
+        analysis.attach(
+          exact: exactAnalysisBindings,
+          similar: similarAnalysisBindings,
+          classification: classificationBindings,
+        );
         final classificationOwner = classificationBindings.lifecycle;
         classificationLifecycle = classificationOwner;
         shutdownCoordinator.register(classificationOwner.close);
@@ -158,8 +165,11 @@ Future<void> main() async {
         shutdownCoordinator.register(
           classificationBindings.modelInstallation.close,
         );
-        recoverModelInstallation =
-            classificationBindings.recoverModelInstallation;
+        shutdownCoordinator.register(analysis.owner.close);
+        recoverModelInstallation = () async {
+          await classificationBindings.recoverModelInstallation();
+          await analysis.owner.initialize();
+        };
         final container = providerAssembly.assemble(
           requirements: [
             ...libraryPlatformRequirements,
@@ -169,6 +179,7 @@ Future<void> main() async {
             ...workbenchPresentationRequirements,
             ...libraryReadRequirements,
             ...indexes.requirements,
+            ...analysis.requirements,
             ...libraryScanRequirements,
             ...libraryDuplicateRequirements,
             ...libraryExactAnalysisRequirements,
@@ -194,6 +205,7 @@ Future<void> main() async {
             ...workbenchPresentationBindings(),
             ...reads.overrides,
             ...indexes.overrides,
+            ...analysis.overrides,
             ...libraryScanBindings(),
             ...duplicates.overrides,
             ...exactAnalysisBindings.overrides,

@@ -16,7 +16,7 @@ Widget? buildLibraryModelInstallationFeedback(
   WidgetRef ref,
 ) {
   final installation = ref.watch(libraryModelInstallationProvider);
-  if (installation == null) return null;
+  if (installation == null || installation.dialogVisible) return null;
   final notifications = ref.watch(ameNotificationControllerProvider);
   final key = libraryModelInstallationNotificationKey(installation.sequence);
   final entry = notifications.history

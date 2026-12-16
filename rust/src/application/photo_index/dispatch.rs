@@ -7,10 +7,13 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub(super) fn run(
     kind: PhotoIndexKind,
-    enable: bool,
+    activation: crate::domain::photo_index::PhotoIndexActivation,
     retry: bool,
     signals: &Signals,
 ) -> Result<PhotoIndexStage, ScanError> {
+    use crate::domain::photo_index::PhotoIndexActivation;
+    let enable = activation != PhotoIndexActivation::Resume;
+    let download = activation == PhotoIndexActivation::DownloadAndEnable;
     let mut db = super::store()?;
     let policy = production::policy(kind)?;
     if !enable && !db.index_enabled(policy)? {
@@ -24,7 +27,7 @@ pub(super) fn run(
     signals.update(|value| *value = counts);
     let mut analyzer = production::analyzer(policy)?;
     if pending || enable {
-        analyzer.ensure_ready(enable, &signals.cancel, &mut |done, total| {
+        analyzer.ensure_ready(download, &signals.cancel, &mut |done, total| {
             signals.update(|p| {
                 p.stage = PhotoIndexStage::Downloading;
                 p.downloaded_bytes = done;

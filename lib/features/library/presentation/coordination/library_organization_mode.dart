@@ -14,8 +14,6 @@ import "../../domain/library_state.dart";
 import "gallery_selection.dart";
 import "library_organization_transition.dart";
 import "../widgets/library_gallery_position.dart";
-import "../../application/library_index_filters.dart";
-import "../../domain/library_photo_index.dart";
 
 class LibraryReviewBrowseState {
   const LibraryReviewBrowseState({
@@ -29,8 +27,10 @@ class LibraryReviewBrowseState {
   final bool isSelecting;
   final LibraryGalleryVisiblePosition? position;
 
-  LibraryReviewBrowseState withoutIndex(LibraryPhotoIndex kind) {
-    final next = query.withoutIndex(kind);
+  LibraryReviewBrowseState adjusted(
+    LibraryGalleryQuery Function(LibraryGalleryQuery) update,
+  ) {
+    final next = update(query);
     if (identical(query, next)) return this;
     return LibraryReviewBrowseState(
       query: next,
@@ -89,8 +89,10 @@ class LibraryOrganizationMode extends ChangeNotifier
 
   Future<void> toggle() => isActive ? exit() : enter();
 
-  void forgetIndex(LibraryPhotoIndex kind) {
-    _ordinary = _ordinary?.withoutIndex(kind);
+  void adjustOrdinary(
+    LibraryGalleryQuery Function(LibraryGalleryQuery) update,
+  ) {
+    _ordinary = _ordinary?.adjusted(update);
   }
 
   @override

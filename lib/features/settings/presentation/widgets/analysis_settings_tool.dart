@@ -13,25 +13,30 @@ class AnalysisSettingsTool {
     required this.id,
     required this.icon,
     required this.title,
-    required this.automatic,
     required this.help,
     required this.confirm,
     required this.impact,
     required this.clear,
     required this.control,
-    this.downloadHint,
+    this.countLabel,
+    this.requestModel,
+    this.isDownloading,
   });
 
   final String id;
   final IconData icon;
   final String title;
-  final String automatic;
   final String help;
   final String confirm;
   final String impact;
   final String clear;
+  final String Function(int)? countLabel;
   final LibraryAnalysisControl control;
-  final String? Function()? downloadHint;
+  final Future<void> Function(BuildContext, bool)? requestModel;
+  final bool Function()? isDownloading;
+
+  Future<void> enable(BuildContext context, {bool retry = false}) =>
+      requestModel?.call(context, retry) ?? control.enable(retry: retry);
 }
 
 class AnalysisSwitchRow extends StatelessWidget {
@@ -48,22 +53,24 @@ class AnalysisSwitchRow extends StatelessWidget {
       builder: (context, _) {
         final ready =
             index.checked && index.status.stage != LibraryIndexStage.stopping;
-        final hint = !index.automatic ? tool.downloadHint?.call() : null;
+        final transfer = tool.isDownloading?.call() ?? false;
         final subtitle = switch (index.status.stage) {
           LibraryIndexStage.downloading => strings.photoTextDownloading(
             _percent(index.status),
           ),
           LibraryIndexStage.stopping => strings.analysisStopping,
           LibraryIndexStage.failed => strings.analysisTaskFailed,
-          _ => hint ?? tool.help,
+          _ when transfer => strings.viewModelProgress,
+          _ => tool.help,
         };
-        void change(bool value) =>
-            unawaited(value ? index.enable() : index.disable());
+        void change(bool value) => unawaited(
+          value || transfer ? tool.enable(context) : index.disable(),
+        );
         return MergeSemantics(
           child: SettingsRow(
             key: Key("settings-${tool.id}"),
             icon: tool.icon,
-            title: tool.automatic,
+            title: tool.title,
             subtitle: Text(subtitle),
             onTap: ready ? () => change(!index.automatic) : null,
             trailing: Switch(
@@ -184,7 +191,9 @@ class _AnalysisResultRowState extends State<AnalysisResultRow> {
           _ when !stored => strings.analysisEmpty,
           _ when status.completed == 0 && status.skipped == 0 =>
             strings.analysisStored,
-          _ => strings.analysisChecked(status.completed),
+          _ =>
+            tool.countLabel?.call(status.completed) ??
+                strings.analysisChecked(status.completed),
         };
         return SettingsRow(
           icon: tool.icon,
@@ -203,7 +212,7 @@ class _AnalysisResultRowState extends State<AnalysisResultRow> {
             children: [
               if (!busy && retry)
                 TextButton(
-                  onPressed: () => _control.enable(retry: true),
+                  onPressed: () => tool.enable(context, retry: true),
                   child: Text(strings.retry),
                 ),
               if (!busy && failed && !stored && !_control.automatic)

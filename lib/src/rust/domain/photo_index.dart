@@ -6,6 +6,8 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+enum PhotoIndexActivation { resume, enable, downloadAndEnable }
+
 class PhotoIndexConfiguration {
   final bool enabled;
   final bool bundled;

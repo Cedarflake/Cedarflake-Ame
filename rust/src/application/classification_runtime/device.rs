@@ -82,7 +82,12 @@ impl NativeClassificationRuntime {
         }
         catalog.open_classification_session(state.revision, session)?;
         let scheduler = production::analysis_scheduler(factory, signals.clone());
-        *executor = NativeExecutor::new(&self.paths, setup, scheduler.client(Priority::Background));
+        *executor = NativeExecutor::new(
+            &self.paths,
+            setup,
+            scheduler.client(Priority::Background),
+            executor.preferences,
+        );
         self.gpu_id = gpu_id;
         self.control.search.resume_after_device_change()?;
         signals.dispatch_changed()

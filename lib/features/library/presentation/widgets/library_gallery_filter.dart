@@ -48,6 +48,7 @@ class LibraryGalleryFilter extends StatefulWidget {
     required this.query,
     required this.onChanged,
     this.search,
+    this.canMergeDuplicates = true,
     this.qualityIndex,
     this.places,
     this.scopeLabel,
@@ -56,6 +57,7 @@ class LibraryGalleryFilter extends StatefulWidget {
 
   final LibraryGalleryQuery query;
   final LibrarySearch? search;
+  final bool canMergeDuplicates;
   final LibraryPhotoIndexController? qualityIndex;
   final LibraryPlaces? places;
   final String? scopeLabel;
@@ -186,8 +188,11 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
         ameMenuChoice(
           value: _FilterChoice.merged,
           label: context.l10n.mergeDuplicates,
-          isSelected: !query.hasGroupFilter && query.foldsDuplicates,
-          enabled: !query.requiresMergedDuplicates,
+          isSelected:
+              widget.canMergeDuplicates &&
+              !query.hasGroupFilter &&
+              query.foldsDuplicates,
+          enabled: widget.canMergeDuplicates && !query.requiresMergedDuplicates,
           isToggle: true,
           indicatorWidth: AmeMenuMetrics.iconSize,
         ),
@@ -325,6 +330,9 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
           _setMetadata(filter);
         }
       case final _FilterChoice choice:
+        if (choice == _FilterChoice.merged && !widget.canMergeDuplicates) {
+          return;
+        }
         widget.onChanged(switch (choice) {
           _FilterChoice.descendants => query.copyWith(includeDescendants: true),
           _FilterChoice.folderOnly => query.copyWith(includeDescendants: false),

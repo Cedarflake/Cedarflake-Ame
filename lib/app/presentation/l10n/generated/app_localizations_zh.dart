@@ -118,18 +118,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filePatternLimit => '模板数量已达上限，请先删除一个模板或替换已有模板。';
 
   @override
-  String get automaticText => '自动识别图片文字';
-
-  @override
-  String get automaticPeople => '按人脸自动分组';
-
-  @override
-  String get automaticQuality => '自动检查画质';
-
-  @override
-  String get automaticPlaces => '自动读取拍摄地点';
-
-  @override
   String get indexKeepResults => '查看和清除各项功能保存的结果';
 
   @override
@@ -143,7 +131,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '首次启用需下载约 10 MB 的模型。Ame 会在本机按人脸为照片分组，不会上传照片和人脸特征。你可以为人物添加名字。';
 
   @override
-  String get peopleSettings => '将同一个人的照片整理到人物相册，照片和人脸特征只保存在本机';
+  String get peopleSettings => '将同一个人的照片归为一组。照片和人脸特征只保存在本机';
 
   @override
   String get peoplePreparing => '正在准备人物相册';
@@ -197,7 +185,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get placeTitle => '拍摄地点';
 
   @override
-  String get placeSettings => '在离线地图上查看带有位置信息的照片';
+  String get placeSettings => '读取照片中的位置信息，在离线地图上显示拍摄地点';
 
   @override
   String get placeIntro => '在本机读取照片中的 GPS 坐标，按拍摄地点整理。地图和地名可离线使用。';
@@ -250,7 +238,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get qualityTitle => '画质检查';
 
   @override
-  String get qualitySettings => '检查清晰度、曝光和分辨率，为相似图片提供选择建议';
+  String get qualitySettings => '检查清晰度、曝光和分辨率，帮助挑选相似图片';
 
   @override
   String get qualityIntro => '在本机检查图库中的图片。检查后可以按画质筛选，并在相似组里查看推荐理由。';
@@ -382,22 +370,107 @@ class AppLocalizationsZh extends AppLocalizations {
   String get analysisClear => '清除';
 
   @override
-  String get textDownloadHint => '在本机识别图片文字，缺少模型时需下载约 21.5 MB';
-
-  @override
-  String get peopleDownloadHint => '在本机进行人脸分组，缺少模型时需下载约 10 MB';
-
-  @override
   String get analysisResultFailed => '分析中断';
 
   @override
   String get settingsData => '数据';
 
   @override
+  String get modelTransferFailed => '未能完成下载或启用，请重试。';
+
+  @override
+  String get cancelModelDownload => '取消下载';
+
+  @override
+  String get modelBackground => '后台下载';
+
+  @override
+  String get applyingModel => '正在启用模型';
+
+  @override
+  String get preparingModelDownload => '正在准备下载';
+
+  @override
+  String get downloadTextModel => '下载文字识别模型';
+
+  @override
+  String get downloadPeopleModel => '下载人物分组模型';
+
+  @override
+  String get downloadSearchModel => '下载内容搜索模型';
+
+  @override
+  String get searchModelDetail =>
+      '下载约 504 MB 的模型，在本机按描述或图片搜索。智能相册也使用这套模型，只需下载一次。';
+
+  @override
+  String get viewModelProgress => '查看下载进度';
+
+  @override
+  String get analysisSearchIndex => '内容搜索';
+
+  @override
+  String get automaticExactHelp => '查找内容完全相同的图片。关闭后无法合并显示重复图片';
+
+  @override
+  String get automaticSimilarHelp => '将画面相似的图片分组，方便逐组比较';
+
+  @override
+  String get automaticSmartHelp => '在后台根据图片内容和词条分类';
+
+  @override
+  String get automaticContentHelp => '在后台建立索引，支持按描述搜索、以图搜图和规则相册中的图片描述';
+
+  @override
+  String get clearExactConfirm => '清除重复图片的查找结果？';
+
+  @override
+  String get clearSimilarConfirm => '清除相似图片的查找结果？';
+
+  @override
+  String get clearSmartConfirm => '清除智能相册的分类结果？';
+
+  @override
+  String get clearContentConfirm => '清除内容搜索索引？';
+
+  @override
+  String get clearExactImpact => '将停止检测重复图片，并关闭合并显示。原图、首选图片和忽略记录会保留。';
+
+  @override
+  String get clearSimilarImpact => '将停止查找相似图片。原图以及首选、排除和忽略记录会保留。';
+
+  @override
+  String get clearSmartImpact => '将停止后台分类。词条、图标和你手动调整的分类会保留。';
+
+  @override
+  String get clearContentImpact =>
+      '将停止在后台建立索引。重建索引后，才能按描述搜索、以图搜图和匹配规则相册中的描述条件。';
+
+  @override
+  String analysisDuplicateCount(int count) {
+    return '$count 组重复图片';
+  }
+
+  @override
+  String analysisContentCount(int count) {
+    return '已保存 $count 条索引记录';
+  }
+
+  @override
+  String analysisSmartCount(int count) {
+    return '已保存 $count 条分类结果';
+  }
+
+  @override
+  String analysisSimilarCount(int count) {
+    return '已保存 $count 条分析结果';
+  }
+
+  @override
   String get analysisSettings => '功能';
 
   @override
-  String get photoTextSettingsHelp => '在本机识别、搜索和复制图片中的文字';
+  String get photoTextSettingsHelp => '在本机识别图片中的文字，方便搜索和复制';
 
   @override
   String get photoTextTitle => '图片文字';
@@ -462,7 +535,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get photoTextRemoval => '清除文字识别结果？';
 
   @override
-  String get photoTextRemovalBody => '将关闭自动识别。重新识别后才能再次搜索图片中的文字。';
+  String get photoTextRemovalBody => '将停止在后台识别文字。重新识别后才能搜索图片中的文字。';
 
   @override
   String get photoTextNone => '这张图片中没有识别到文字。';
@@ -1822,25 +1895,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get smartAlbums => '智能相册';
 
   @override
-  String get modelDownloading => '正在下载智能相册模型';
+  String get modelDownloading => '正在下载图片分析模型';
 
   @override
   String get modelVerifying => '正在校验模型';
 
   @override
-  String get modelEnabling => '正在启用智能相册';
+  String get modelEnabling => '正在启用图片分析模型';
 
   @override
-  String get modelEnabled => '已启用智能相册';
+  String get modelEnabled => '图片分析模型已就绪';
 
   @override
-  String get modelEnableCancelled => '已取消启用智能相册';
+  String get modelEnableCancelled => '已取消模型设置';
 
   @override
-  String get modelEnableFailed => '智能相册未能启用';
+  String get modelEnableFailed => '未能启用图片分析模型';
 
   @override
-  String get modelPreparing => '正在准备智能相册模型';
+  String get modelPreparing => '正在准备图片分析模型';
 
   @override
   String get modelConfigUnreadable => '暂时无法读取模型配置，请重试。';

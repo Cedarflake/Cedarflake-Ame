@@ -1,3 +1,4 @@
+use super::analysis_settings::VISIBLE_DUPLICATE;
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::domain::exact_duplicate_review::{
@@ -81,7 +82,7 @@ impl ExactDuplicateReviewRepository for SqliteCatalog {
                 .query_row(
                     &format!(
                         "SELECT EXISTS(SELECT 1 FROM {CURRENT_LOCATIONS}
-                 JOIN content_fingerprints AS f ON {COMPATIBLE_FINGERPRINT}
+                 JOIN content_fingerprints AS f ON {COMPATIBLE_FINGERPRINT} AND {VISIBLE_DUPLICATE}
                  WHERE f.digest = ?2 AND f.byte_length = ?3
                    AND l.location_id = ?4 AND l.asset_id = ?5 AND l.source_generation = ?6)"
                     ),
@@ -127,7 +128,7 @@ impl ExactDuplicateReviewRepository for SqliteCatalog {
                 .query_row(
                     &format!(
                         "SELECT COUNT(*) FROM (SELECT 1 FROM {CURRENT_LOCATIONS}
-                 JOIN content_fingerprints AS f ON {COMPATIBLE_FINGERPRINT}
+                 JOIN content_fingerprints AS f ON {COMPATIBLE_FINGERPRINT} AND {VISIBLE_DUPLICATE}
                  WHERE f.digest = ?2 AND f.byte_length = ?3 LIMIT 2)"
                     ),
                     params![

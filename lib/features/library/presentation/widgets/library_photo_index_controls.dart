@@ -5,6 +5,7 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_progress.dart";
 import "../../application/library_photo_index_controller.dart";
 import "../../domain/library_photo_index.dart";
+import "library_photo_download.dart";
 
 typedef LibraryIndexLabels = ({
   String id,
@@ -155,13 +156,13 @@ class LibraryIndexPresentation {
       if (idle && missing && !hasRetainedData)
         FilledButton.tonal(
           key: Key("enable-${labels.id}"),
-          onPressed: () => index.enable(),
+          onPressed: () => requestPhotoIndex(context, index),
           child: Text(labels.start),
         ),
       if (failed)
         FilledButton.tonal(
           key: Key("retry-${labels.id}"),
-          onPressed: () => index.enable(retry: true),
+          onPressed: () => requestPhotoIndex(context, index, retry: true),
           child: Text(strings.retry),
         ),
     ];

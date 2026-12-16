@@ -210,3 +210,36 @@ class AmeLoadingContent extends StatelessWidget {
     ],
   );
 }
+
+class AmeDownloadProgress extends StatelessWidget {
+  const AmeDownloadProgress({
+    super.key,
+    required this.value,
+    required this.semanticsLabel,
+  });
+
+  final double? value;
+  final String semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final target = value;
+    if (target == null ||
+        MediaQuery.disableAnimationsOf(context) ||
+        !TickerMode.valuesOf(context).enabled) {
+      return LinearProgressIndicator(
+        value: target,
+        semanticsLabel: semanticsLabel,
+      );
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: target, end: target),
+      duration: Durations.short4,
+      curve: Curves.linear,
+      builder: (context, displayed, _) => LinearProgressIndicator(
+        value: displayed,
+        semanticsLabel: semanticsLabel,
+      ),
+    );
+  }
+}

@@ -16,13 +16,16 @@ Future<PhotoIndexConfiguration> photoIndexConfiguration({
 }) =>
     RustLib.instance.api.crateApiPhotoIndexPhotoIndexConfiguration(kind: kind);
 
+Future<bool> photoIndexNeedsDownload({required PhotoIndexKind kind}) =>
+    RustLib.instance.api.crateApiPhotoIndexPhotoIndexNeedsDownload(kind: kind);
+
 Future<DesktopPhotoIndex> startPhotoIndex({
   required PhotoIndexKind kind,
-  required bool enable,
+  required PhotoIndexActivation activation,
   required bool retry,
 }) => RustLib.instance.api.crateApiPhotoIndexStartPhotoIndex(
   kind: kind,
-  enable: enable,
+  activation: activation,
   retry: retry,
 );
 

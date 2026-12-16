@@ -24,14 +24,22 @@ class RustLibraryPhotoIndex implements LibraryPhotoIndexService {
   }
 
   @override
+  Future<bool> needsDownload(LibraryPhotoIndex kind) =>
+      native.photoIndexNeedsDownload(kind: _kind(kind));
+  @override
   Future<LibraryIndexJob> start(
     LibraryPhotoIndex kind, {
     required bool enable,
+    bool download = false,
     required bool retry,
   }) async => _Job(
     await native.startPhotoIndex(
       kind: _kind(kind),
-      enable: enable,
+      activation: !enable
+          ? model.PhotoIndexActivation.resume
+          : download
+          ? model.PhotoIndexActivation.downloadAndEnable
+          : model.PhotoIndexActivation.enable,
       retry: retry,
     ),
   );

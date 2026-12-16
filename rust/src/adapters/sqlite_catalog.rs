@@ -30,6 +30,7 @@ use catalog_namespace::{
 };
 mod connection_policy;
 use connection_policy::{configure_catalog_connection, configure_catalog_read_connection};
+mod analysis_settings;
 mod exact_duplicate_review;
 mod exact_duplicates;
 mod file_operations;

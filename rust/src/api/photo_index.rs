@@ -24,17 +24,27 @@ pub fn photo_index_configuration(
     }
 }
 
+pub fn photo_index_needs_download(kind: PhotoIndexKind) -> Result<bool, ScanError> {
+    #[cfg(all(windows, feature = "classification-worker"))]
+    return crate::application::photo_index::needs_download(kind);
+    #[cfg(not(all(windows, feature = "classification-worker")))]
+    {
+        let _ = kind;
+        Err(super::classification::unsupported())
+    }
+}
+
 pub fn start_photo_index(
     kind: PhotoIndexKind,
-    enable: bool,
+    activation: crate::domain::photo_index::PhotoIndexActivation,
     retry: bool,
 ) -> Result<DesktopPhotoIndex, ScanError> {
     #[cfg(all(windows, feature = "classification-worker"))]
-    return crate::application::photo_index::PhotoIndexTask::start(kind, enable, retry)
+    return crate::application::photo_index::PhotoIndexTask::start(kind, activation, retry)
         .map(|task| DesktopPhotoIndex { task });
     #[cfg(not(all(windows, feature = "classification-worker")))]
     {
-        let _ = (kind, enable, retry);
+        let _ = (kind, activation, retry);
         Err(super::classification::unsupported())
     }
 }

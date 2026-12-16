@@ -26,6 +26,12 @@ pub(crate) struct VisionSession {
 }
 
 impl VisionSession {
+    pub(crate) fn needs_download(kind: PhotoIndexKind, models: &Path) -> Result<bool, ScanError> {
+        let source = ModelSource::for_kind(kind, false)
+            .ok_or_else(|| failure(RuntimeError::Configuration))?;
+        source.needs_download(models)
+    }
+
     pub(crate) fn prepare(
         policy: IndexPolicy,
         models: &Path,
@@ -43,6 +49,9 @@ impl VisionSession {
                 source,
                 cancel,
             );
+        }
+        if !install && source.needs_download(models)? {
+            return Err(source.missing());
         }
         installation::prepare_vision(
             &models.join(source.directory()),

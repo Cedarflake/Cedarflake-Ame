@@ -82,6 +82,26 @@ impl ModelSource {
                 }),
             }
     }
+    // Inspect names only. Preparing a download would open and modify resumable files
+    // before the user decides whether to install the model.
+    pub(super) fn needs_download(self, models: &std::path::Path) -> Result<bool, ScanError> {
+        let namespace =
+            crate::adapters::PreviewCacheNamespace::open(&models.join(self.directory()))?;
+        let Some(root) = namespace.root() else {
+            return Ok(true);
+        };
+        for file in self.files() {
+            match std::fs::symlink_metadata(root.join(file.name)) {
+                Ok(_) => {}
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(true),
+                Err(error) => {
+                    return Err(ScanError::new("photo_index_unavailable", error.to_string()));
+                }
+            }
+        }
+        Ok(false)
+    }
+
     pub fn url(self, name: &str) -> Result<&'static str, ScanError> {
         if self.install && self.files().iter().any(|file| file.name == name) {
             if name == YUNET.name {
@@ -101,10 +121,14 @@ impl ModelSource {
                 );
             }
         }
-        Err(ScanError::new(
+        Err(self.missing())
+    }
+
+    pub(super) fn missing(self) -> ScanError {
+        ScanError::new(
             "photo_index_models_missing",
             "Choose Download to install the required models",
-        ))
+        )
     }
 }
 
@@ -121,4 +145,20 @@ fn people_models_require_explicit_install_and_exact_sources() {
         assert!(!enabled.allows(&Url::parse(&url.as_str().replace("https:", "http:")).unwrap()));
     }
     assert!(enabled.url(READER.name).is_err());
+}
+#[cfg(windows)]
+#[test]
+fn checking_for_models_does_not_create_downloads_or_change_partial_files() {
+    let tmp = tempfile::tempdir().unwrap();
+    let source = ModelSource::for_kind(PhotoIndexKind::Text, false).unwrap();
+    assert!(source.needs_download(tmp.path()).unwrap());
+    let root = tmp.path().join(source.directory());
+    assert!(!root.exists());
+    std::fs::create_dir(&root).unwrap();
+    let partial = root.join("download.partial");
+    std::fs::write(&partial, b"pending").unwrap();
+    std::fs::write(root.join(DETECTOR.name), b"present").unwrap();
+    assert!(source.needs_download(tmp.path()).unwrap());
+    assert_eq!(std::fs::read(&partial).unwrap(), b"pending");
+    assert_eq!(std::fs::read_dir(&root).unwrap().count(), 2);
 }

@@ -120,18 +120,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filePatternLimit => '保存数が上限に達しました。既存のテンプレートを削除するか置き換えてください。';
 
   @override
-  String get automaticText => '画像内の文字を自動で認識';
-
-  @override
-  String get automaticPeople => '顔ごとに写真を自動で分類';
-
-  @override
-  String get automaticQuality => '画質を自動でチェック';
-
-  @override
-  String get automaticPlaces => '撮影場所を自動で読み取る';
-
-  @override
   String get indexKeepResults => '機能ごとに保存された結果を確認、消去します';
 
   @override
@@ -146,7 +134,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '約 10 MB のモデルをダウンロードし、このデバイス上で顔の特徴をもとに写真をまとめます。写真や顔のデータは送信されません。名前は自分で付けられます。';
 
   @override
-  String get peopleSettings => '同じ人物の写真をまとめます。写真と顔のデータはこの PC に保存されます。';
+  String get peopleSettings => '顔をもとに同じ人物の写真をまとめます。写真と顔のデータはこの PC にのみ保存されます。';
 
   @override
   String get peoplePreparing => '人物アルバムを準備しています';
@@ -201,7 +189,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeTitle => '撮影場所';
 
   @override
-  String get placeSettings => '位置情報のある写真をオフライン地図で表示';
+  String get placeSettings => '写真の位置情報を読み取り、オフライン地図に撮影場所を表示します。';
 
   @override
   String get placeIntro =>
@@ -256,7 +244,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get qualityTitle => '画質チェック';
 
   @override
-  String get qualitySettings => '鮮明さ、露出、解像度を調べ、類似画像の選択をサポート';
+  String get qualitySettings => '鮮明さ、露出、解像度を調べ、似ている写真から残すものを選びやすくします。';
 
   @override
   String get qualityIntro => 'この PC で画像を調べます。画質で絞り込んだり、類似画像のおすすめの理由を確認したりできます。';
@@ -389,24 +377,111 @@ class AppLocalizationsJa extends AppLocalizations {
   String get analysisClear => '消去';
 
   @override
-  String get textDownloadHint =>
-      'この PC で文字を認識します。モデルがない場合は約 21.5 MB のダウンロードが必要です。';
-
-  @override
-  String get peopleDownloadHint =>
-      'この PC で顔をグループ分けします。モデルがない場合は約 10 MB のダウンロードが必要です。';
-
-  @override
   String get analysisResultFailed => '解析が中断されました';
 
   @override
   String get settingsData => 'データ';
 
   @override
+  String get modelTransferFailed => 'モデルのダウンロードまたは有効化に失敗しました。もう一度お試しください。';
+
+  @override
+  String get cancelModelDownload => 'ダウンロードをキャンセル';
+
+  @override
+  String get modelBackground => 'バックグラウンドで続ける';
+
+  @override
+  String get applyingModel => 'モデルを有効にしています';
+
+  @override
+  String get preparingModelDownload => 'ダウンロードを準備しています';
+
+  @override
+  String get downloadTextModel => '文字認識モデルをダウンロード';
+
+  @override
+  String get downloadPeopleModel => '人物のグループ分け用モデルをダウンロード';
+
+  @override
+  String get downloadSearchModel => 'コンテンツ検索モデルをダウンロード';
+
+  @override
+  String get searchModelDetail =>
+      '約 504 MB のモデルを使って、説明や画像からこの PC で検索します。スマートアルバムと共通のため、ダウンロードは一度だけです。';
+
+  @override
+  String get viewModelProgress => 'ダウンロード状況を表示';
+
+  @override
+  String get analysisSearchIndex => 'コンテンツ検索';
+
+  @override
+  String get automaticExactHelp =>
+      'バックグラウンドで同じファイルを検出します。オフにすると重複写真は個別に表示されます。';
+
+  @override
+  String get automaticSimilarHelp => '見た目が似ている写真をグループにまとめて比較できます。';
+
+  @override
+  String get automaticSmartHelp => '画像の内容と登録したキーワードをもとにバックグラウンドで分類します。';
+
+  @override
+  String get automaticContentHelp =>
+      '説明や画像を使った検索とルールアルバムの説明条件に使う索引をバックグラウンドで作成します。';
+
+  @override
+  String get clearExactConfirm => '重複した画像の検出結果を消去しますか？';
+
+  @override
+  String get clearSimilarConfirm => '似ている画像の検出結果を消去しますか？';
+
+  @override
+  String get clearSmartConfirm => 'スマートアルバムの分類結果を消去しますか？';
+
+  @override
+  String get clearContentConfirm => 'コンテンツ検索の索引を消去しますか？';
+
+  @override
+  String get clearExactImpact =>
+      '重複の検出とまとめ表示をオフにします。元の写真、優先する画像、無視したグループの記録は残ります。';
+
+  @override
+  String get clearSimilarImpact => '類似写真の検出を停止します。元の写真、優先設定、除外と無視の記録は残ります。';
+
+  @override
+  String get clearSmartImpact =>
+      'バックグラウンドでの分類を停止します。キーワード、アイコン、手動で設定した分類は残ります。';
+
+  @override
+  String get clearContentImpact =>
+      'バックグラウンドでの索引作成を停止します。説明や画像を使った検索とルールアルバムの説明条件を利用するには、索引の再作成が必要です。';
+
+  @override
+  String analysisDuplicateCount(int count) {
+    return '重複した画像 $count グループ';
+  }
+
+  @override
+  String analysisContentCount(int count) {
+    return '索引の登録件数 $count 件';
+  }
+
+  @override
+  String analysisSmartCount(int count) {
+    return '分類結果 $count 件';
+  }
+
+  @override
+  String analysisSimilarCount(int count) {
+    return '解析結果 $count 件';
+  }
+
+  @override
   String get analysisSettings => '機能';
 
   @override
-  String get photoTextSettingsHelp => 'この PC で画像内の文字を認識、検索、コピーします';
+  String get photoTextSettingsHelp => 'この PC で画像内の文字を認識し、検索やコピーができるようにします。';
 
   @override
   String get photoTextTitle => '画像内の文字';
@@ -472,7 +547,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photoTextRemoval => '文字認識の結果を消去しますか？';
 
   @override
-  String get photoTextRemovalBody => '自動認識がオフになります。再び文字を認識するまで、画像内の文字は検索できません。';
+  String get photoTextRemovalBody =>
+      'バックグラウンドでの文字認識を停止します。画像内の文字を検索するには、もう一度文字認識を行ってください。';
 
   @override
   String get photoTextNone => 'この画像から文字を認識できませんでした。';
@@ -1861,25 +1937,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get smartAlbums => 'スマートアルバム';
 
   @override
-  String get modelDownloading => 'スマートアルバムのモデルをダウンロード中';
+  String get modelDownloading => '画像解析モデルをダウンロード中';
 
   @override
   String get modelVerifying => 'モデルを確認中';
 
   @override
-  String get modelEnabling => 'スマートアルバムを有効にしています';
+  String get modelEnabling => '画像解析モデルを有効にしています';
 
   @override
-  String get modelEnabled => 'スマートアルバムを有効にしました';
+  String get modelEnabled => '画像解析モデルの準備ができました';
 
   @override
-  String get modelEnableCancelled => 'スマートアルバムの設定をキャンセルしました';
+  String get modelEnableCancelled => 'モデルの設定をキャンセルしました';
 
   @override
-  String get modelEnableFailed => 'スマートアルバムを有効にできませんでした';
+  String get modelEnableFailed => '画像解析モデルを有効にできませんでした';
 
   @override
-  String get modelPreparing => 'スマートアルバムのモデルを準備中';
+  String get modelPreparing => '画像解析モデルを準備中';
 
   @override
   String get modelConfigUnreadable => 'モデルの設定を読み込めませんでした。もう一度お試しください。';
@@ -1888,8 +1964,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get modelDownloadRetained => 'ダウンロードの進行状況を保存しました。再試行できます。';
 
   @override
-  String get modelEnableRetry =>
-      'スマートアルバムをもう一度有効にしてください。ダウンロード済みのモデルファイルは再利用されます。';
+  String get modelEnableRetry => 'もう一度お試しください。ダウンロード済みのモデルファイルは再利用されます。';
 
   @override
   String get albumNameInvalid => 'アルバム名を 1～128 文字で入力してください。';

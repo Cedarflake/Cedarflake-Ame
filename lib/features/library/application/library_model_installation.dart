@@ -3,6 +3,7 @@ import "dart:async";
 import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/legacy.dart";
 
+import "../domain/library_analysis_settings.dart";
 import "../domain/library_model_installation.dart";
 import "ports/library_model_installation.dart";
 
@@ -23,6 +24,14 @@ class LibraryModelInstallation extends ChangeNotifier {
   Future<void>? _operation;
   Timer? _poll;
   bool _closed = false;
+  bool _dialogVisible = false;
+  bool get dialogVisible => _dialogVisible;
+  void setDialogVisible(bool value) {
+    if (_closed || _dialogVisible == value) return;
+    _dialogVisible = value;
+    notifyListeners();
+  }
+
   bool _cancelRequested = false;
   LibraryModelInstallationStage _stage = LibraryModelInstallationStage.idle;
   LibraryModelDownloadProgress? _progress;
@@ -43,8 +52,14 @@ class LibraryModelInstallation extends ChangeNotifier {
           _stage == LibraryModelInstallationStage.verifying ||
           _stage == LibraryModelInstallationStage.downloading);
 
-  Future<void> start(EnablePreparedLibraryModel enable) {
-    return _begin(enable, recovering: false);
+  LibraryAnalysisFeature? _target;
+  LibraryAnalysisFeature? get target => _target;
+
+  Future<void> start(
+    EnablePreparedLibraryModel enable, {
+    LibraryAnalysisFeature? target,
+  }) {
+    return _begin(enable, recovering: false, target: target);
   }
 
   Future<void> recover(EnablePreparedLibraryModel enable) {
@@ -54,10 +69,12 @@ class LibraryModelInstallation extends ChangeNotifier {
   Future<void> _begin(
     EnablePreparedLibraryModel enable, {
     required bool recovering,
+    LibraryAnalysisFeature? target,
   }) {
     if (_closed || _operation != null) {
       return Future.error(StateError("Model installation is unavailable"));
     }
+    _target = target;
     _cancelRequested = false;
     _progress = null;
     _error = null;

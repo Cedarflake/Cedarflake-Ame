@@ -68,6 +68,13 @@ by length and SHA-256. Portable checks reject the entire model payload directory
 checks used a Debug client with the optimized Rust development profile. They do not establish
 ARM64 inference performance.
 
+In a separate offline run, all eight feature switches were accessible under Features. Turning
+off exact duplicate detection expanded the gallery and disabled merging. The Data section kept
+analysis results, storage and organization records together. The portable client requested
+confirmation for each missing model. A controlled byte stream exercised progress, background
+transfer, reopening and cancellation without using the network. The recognition and grouping
+checks used the local model files.
+
 ## Image text search
 
 The Windows x64 client downloaded and verified both mobile OCR files and indexed three isolated

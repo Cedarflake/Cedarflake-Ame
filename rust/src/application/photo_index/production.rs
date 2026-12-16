@@ -42,6 +42,16 @@ fn installed_models(data: &Path) -> Result<bool, ScanError> {
         || (!cfg!(debug_assertions) && app.join("cedarflake_ame_update.exe").is_file()))
 }
 
+pub(crate) fn needs_download(kind: PhotoIndexKind) -> Result<bool, ScanError> {
+    if !matches!(kind, PhotoIndexKind::Text | PhotoIndexKind::People) || policy(kind)?.bundled {
+        return Ok(false);
+    }
+    crate::adapters::classification_runtime::vision::VisionSession::needs_download(
+        kind,
+        &model_storage()?,
+    )
+}
+
 pub(super) fn analyzer(policy: IndexPolicy) -> Result<impl PhotoAnalyzer, ScanError> {
     let data = application_data()?;
     let models = if policy.bundled {

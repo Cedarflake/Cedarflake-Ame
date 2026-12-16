@@ -224,16 +224,29 @@ fn choices_follow_current_content_and_stale_undo_cannot_remove_a_new_exclusion()
     assert_eq!(obsolete.decision.revision, new.decision.revision);
     drop(catalog);
     let mut catalog = SqliteCatalog::open(directory.path().join("catalog.sqlite3")).unwrap();
+    use crate::domain::analysis_settings::LibraryAnalysis;
+    use crate::ports::analysis_settings::LibraryAnalysisSettings;
     catalog
-        .connection
-        .execute_batch(
-            "DELETE FROM similarity_match_work;
-         DELETE FROM similarity_members;
-         DELETE FROM similarity_reference_variants;
-         DELETE FROM similarity_references;
-         DELETE FROM similarity_variants;
-         DELETE FROM similarity_evidence;",
-        )
+        .set_analysis(LibraryAnalysis::Similar, false, false)
+        .unwrap();
+    assert!(
+        catalog
+            .inventory(LibraryAnalysis::Similar)
+            .unwrap()
+            .has_records
+    );
+    catalog
+        .set_analysis(LibraryAnalysis::Similar, false, true)
+        .unwrap();
+    assert!(
+        !catalog
+            .inventory(LibraryAnalysis::Similar)
+            .unwrap()
+            .has_records
+    );
+    assert!(catalog.analysis_preferences().unwrap().exact);
+    catalog
+        .set_analysis(LibraryAnalysis::Similar, true, false)
         .unwrap();
     let reanalysis = SimilarAnalysisRun {
         run_id: "compatible-reanalysis".into(),

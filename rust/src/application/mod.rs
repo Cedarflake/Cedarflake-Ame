@@ -1,3 +1,5 @@
+#[cfg(all(windows, feature = "classification-worker"))]
+pub(crate) mod analysis_settings;
 pub(crate) mod application_data;
 pub(crate) mod application_updates;
 mod authoritative_library_changes;

@@ -38,6 +38,41 @@ class LibraryPhotoIndexController extends ChangeNotifier
   bool _suspended = false;
   bool _changed = false;
   bool _install = false;
+  bool _download = false;
+  bool _checkingPackage = false;
+  bool get downloading =>
+      _download && (_install || status.stage == LibraryIndexStage.stopping);
+
+  Future<void> requestEnable({
+    required VoidCallback showDownload,
+    bool retry = false,
+  }) async {
+    if (_closed || _checkingPackage) return;
+    if (downloading) {
+      showDownload();
+      return;
+    }
+    if (_install || _job != null) return;
+    _checkingPackage = true;
+    try {
+      final missing =
+          !bundled &&
+          (kind == LibraryPhotoIndex.text ||
+              kind == LibraryPhotoIndex.people) &&
+          await _service.needsDownload(kind);
+      if (_closed || _install || _job != null) return;
+      if (missing) {
+        showDownload();
+        return;
+      }
+      await enable(retry: retry);
+    } on Object {
+      if (!_closed) _publish(status.at(LibraryIndexStage.failed));
+    } finally {
+      _checkingPackage = false;
+    }
+  }
+
   bool _retry = false;
   int _erased = 0;
   bool get enabled => _enabled;
@@ -101,15 +136,17 @@ class LibraryPhotoIndexController extends ChangeNotifier
   });
 
   @override
-  Future<void> enable({bool retry = false}) => _serial(() async {
-    if (_job != null) return;
-    _timer?.cancel();
-    _install = true;
-    _retry = retry;
-    _checked = true;
-    _publish(status.at(LibraryIndexStage.preparing));
-    await _start();
-  });
+  Future<void> enable({bool retry = false, bool download = false}) =>
+      _serial(() async {
+        if (_job != null) return;
+        _timer?.cancel();
+        _download = download && !bundled;
+        _install = true;
+        _retry = retry;
+        _checked = true;
+        _publish(status.at(LibraryIndexStage.preparing));
+        await _start();
+      });
 
   @override
   Future<void> disable({bool clear = false}) => _serial(() async {
@@ -201,7 +238,12 @@ class LibraryPhotoIndexController extends ChangeNotifier
       return;
     }
     _changed = false;
-    final job = await _service.start(kind, enable: _install, retry: _retry);
+    final job = await _service.start(
+      kind,
+      enable: _install,
+      download: _install && _download,
+      retry: _retry,
+    );
     _job = job;
     _retry = false;
     if (_priority case final id?) {

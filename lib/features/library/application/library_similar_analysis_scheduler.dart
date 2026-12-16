@@ -28,6 +28,7 @@ class LibrarySimilarAnalysisScheduler extends ChangeNotifier {
   bool _pending = false;
   bool _catalogBusy = true;
   bool _suspended = true;
+  bool _automatic = true;
   bool _closed = false;
   Object? _environmentError;
   Timer? _timer;
@@ -35,7 +36,22 @@ class LibrarySimilarAnalysisScheduler extends ChangeNotifier {
   Future<void>? _closing;
 
   Object? get error => _environmentError ?? analysis.error;
-  bool get isWaiting => _pending && !analysis.isRunning;
+  bool get isWaiting => _automatic && _pending && !analysis.isRunning;
+
+  void setAutomatic(bool enabled) {
+    if (_closed || _automatic == enabled) return;
+    _automatic = enabled;
+    _retryTimer?.cancel();
+    _retryTimer = null;
+    if (enabled) {
+      _pending = true;
+      _requestedGeneration++;
+    } else if (analysis.isRunning) {
+      unawaited(analysis.stop());
+    }
+    _applyForeground();
+    notifyListeners();
+  }
 
   void updateCatalog({
     required BigInt revision,
@@ -93,6 +109,7 @@ class LibrarySimilarAnalysisScheduler extends ChangeNotifier {
 
   bool get _canStart =>
       !_closed &&
+      _automatic &&
       !_suspended &&
       _environmentError == null &&
       !_catalogBusy &&
@@ -119,7 +136,8 @@ class LibrarySimilarAnalysisScheduler extends ChangeNotifier {
   }
 
   void _applyForeground() {
-    final blocked = _suspended || _catalogBusy || foregroundReads.isBusy;
+    final blocked =
+        !_automatic || _suspended || _catalogBusy || foregroundReads.isBusy;
     analysis.setSuspended(blocked);
     if (blocked) {
       _cancelTimer();
@@ -155,7 +173,7 @@ class LibrarySimilarAnalysisScheduler extends ChangeNotifier {
   }
 
   void _deferRetry() {
-    if (_retryTimer != null) return;
+    if (!_automatic || _retryTimer != null) return;
     _retryTimer = Timer(_retryDelay, () {
       _retryTimer = null;
       _schedule(Duration.zero);

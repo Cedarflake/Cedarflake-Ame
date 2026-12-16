@@ -1,3 +1,4 @@
+use super::super::analysis_settings::VISIBLE_DUPLICATE;
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::*;
@@ -94,7 +95,7 @@ pub(in crate::adapters::sqlite_catalog) fn load_locations(
 ) -> Result<Vec<FingerprintCandidate>, ScanError> {
     let sql = format!(
         "SELECT {CANDIDATE_COLUMNS} FROM {CURRENT_LOCATIONS}
-         JOIN content_fingerprints AS f ON {COMPATIBLE_FINGERPRINT}
+         JOIN content_fingerprints AS f ON {COMPATIBLE_FINGERPRINT} AND {VISIBLE_DUPLICATE}
          WHERE f.digest = ?2 AND f.byte_length = ?3 AND l.location_id > ?4
          ORDER BY l.location_id LIMIT ?5"
     );
@@ -134,7 +135,7 @@ pub(super) fn load_groups(
                   COUNT(DISTINCT l.source_generation) AS physical_files,
                   MIN(l.location_id) AS representative
            FROM {CURRENT_LOCATIONS}
-           JOIN content_fingerprints AS f ON {COMPATIBLE_FINGERPRINT}
+           JOIN content_fingerprints AS f ON {COMPATIBLE_FINGERPRINT} AND {VISIBLE_DUPLICATE}
            WHERE (f.digest, f.byte_length) > (?2, ?3)
            GROUP BY f.digest, f.byte_length HAVING COUNT(*) > 1
            ORDER BY f.digest, f.byte_length LIMIT ?4

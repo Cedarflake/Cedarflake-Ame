@@ -25,6 +25,8 @@ pub(crate) fn configuration(kind: PhotoIndexKind) -> Result<PhotoIndexConfigurat
         bundled: policy.bundled,
     })
 }
+pub(crate) use production::needs_download;
+
 pub(crate) fn counts(kind: PhotoIndexKind) -> Result<PhotoIndexProgress, ScanError> {
     store()?.index_counts(kind)
 }
@@ -92,7 +94,7 @@ pub(crate) struct PhotoIndexTask {
 impl PhotoIndexTask {
     pub(crate) fn start(
         kind: PhotoIndexKind,
-        enable: bool,
+        activation: crate::domain::photo_index::PhotoIndexActivation,
         retry: bool,
     ) -> Result<Self, ScanError> {
         let lease = AnalysisLease::acquire(kind)?;
@@ -103,7 +105,7 @@ impl PhotoIndexTask {
             .spawn(move || {
                 let _lease = lease;
                 let outcome =
-                    std::panic::catch_unwind(|| dispatch::run(kind, enable, retry, &signals))
+                    std::panic::catch_unwind(|| dispatch::run(kind, activation, retry, &signals))
                         .unwrap_or_else(|_| {
                             Err(ScanError::new(
                                 "photo_index_interrupted",

@@ -161,7 +161,7 @@ bool handleLibraryModelInstallationNotification(
   if (current.actionId == "cancel-model-installation") {
     installation.cancel();
   } else if (installation.canStart) {
-    unawaited(showLibraryModelSetup(context, ref));
+    unawaited(showLibraryModelSetup(context, ref, retry: true));
   }
   return true;
 }

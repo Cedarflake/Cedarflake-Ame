@@ -155,3 +155,57 @@ fn refuses_an_unknown_database_without_changing_its_contents() {
     );
     assert_eq!(std::fs::read(path).unwrap(), before);
 }
+
+#[test]
+fn cleared_index_invalidates_old_snapshots_and_can_be_rebuilt() {
+    let root = tempfile::tempdir().unwrap();
+    let directory = root.path().join("index");
+    assert!(
+        !SqliteSemanticFeatureStore::inventory(&directory)
+            .unwrap()
+            .has_records
+    );
+    assert!(!directory.exists());
+    let m = model(2);
+    let mut store = SqliteSemanticFeatureStore::open(&directory).unwrap();
+    store.publish_image(m, &content(1), &image(m)).unwrap();
+    let generation = store.storage().unwrap().generation;
+    drop(store);
+    SqliteSemanticFeatureStore::clear_index(&directory).unwrap();
+    #[cfg(windows)]
+    SqliteSemanticFeatureStore::recover(&directory).unwrap();
+    let mut store = SqliteSemanticFeatureStore::open(&directory).unwrap();
+    let empty = store.storage().unwrap();
+    assert!(empty.generation > generation);
+    assert_eq!((empty.features, empty.accounted_bytes), (0, 0));
+    assert!(!empty.budget_reached);
+    assert!(store.load_image(m, &content(1)).unwrap().is_none());
+    store.publish_image(m, &content(2), &image(m)).unwrap();
+    assert_eq!(store.storage().unwrap().generation, empty.generation + 1);
+    drop(store);
+    #[cfg(windows)]
+    SqliteSemanticFeatureStore::recover(&directory).unwrap();
+    assert_eq!(
+        SqliteSemanticFeatureStore::inventory(&directory)
+            .unwrap()
+            .count,
+        1
+    );
+}
+#[cfg(windows)]
+#[test]
+fn managing_results_never_claims_an_unowned_index() {
+    let root = tempfile::tempdir().unwrap();
+    let directory = root.path().join("index");
+    let mut store = SqliteSemanticFeatureStore::open(&directory).unwrap();
+    let m = model(2);
+    store.publish_image(m, &content(1), &image(m)).unwrap();
+    drop(store);
+    let receipt = directory.join("semantic-features.owner");
+    std::fs::remove_file(&receipt).unwrap();
+    assert!(SqliteSemanticFeatureStore::inventory(&directory).is_err());
+    assert!(SqliteSemanticFeatureStore::clear_index(&directory).is_err());
+    assert!(!receipt.exists());
+    let store = SqliteSemanticFeatureStore::open(&directory).unwrap();
+    assert_eq!(store.storage().unwrap().features, 1);
+}

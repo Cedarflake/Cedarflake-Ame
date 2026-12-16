@@ -16,17 +16,16 @@ and immutable prediction evidence, independently of these execution records.
 
 ### Desktop automatic startup amendment — 2026-11-02
 
-The desktop no longer exposes manual pause, continue, stop or disable controls. The retained native
+The desktop exposes automation switches in Settings and leaves run commands internal. The native
 states and commands below remain compatibility and publication-fencing contracts. Before opening a
 runtime, `LibraryAutomaticClassification` loads the saved setup through the configuration port.
 An installed paused setup resumes the same run; an installed disabled/stopped setup activates retained
 categories (or the admitted initial scheme when absent) through the existing guarded transaction and
 a fresh operation identity. Automatic setup opens without a configuration write. Missing installation
 returns inactive and leaves download authority with explicit setup.
-The desktop Settings entry and status-only dialog are withdrawn. Missing-model setup is reachable
-from the existing smart-album empty row and requires a size-bearing download confirmation. The
-shared installation feedback owns progress, cancellation and retry; an installed model adds no
-setup or status prompt.
+Missing-model setup is reachable from the smart-album empty row and the corresponding Settings
+switches. Consent shows the download size. The dialog observes the same installation task as
+background feedback, including cancellation and retry. Usable local models skip this prompt.
 
 This application owner runs inside the existing joined session-opening lifetime, before native
 runtime ownership. It does not call the facade that waits for that same opening. Configuration errors
@@ -322,6 +321,15 @@ disposes the handle. Manual dispatch state still governs the replacement.
 configuration transitions. `LibraryClassificationEnvironment` owns foreground state, pressure
 cooldown and coalesced root recovery across those transitions. The existing lifecycle facade exposes
 their application operations and error notification without duplicating either state machine.
+
+## Automatic work and user-requested cleanup
+
+The desktop applies catalog-level classification and search-index preferences independently
+of the session's dispatch mode. A settings change drains active sessions first, then the
+next session snapshots its admission policy. Interactive requests still read existing
+features. Explicit removal clears predictions, their derived display rows and queued work,
+and resets admission cursors in one transaction. Categories, icons, user decisions, model
+files, and other analysis results retain their own lifetimes.
 
 ## Validation and replacement
 

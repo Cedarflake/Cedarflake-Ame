@@ -195,7 +195,11 @@ waiting for recovery, all passive refreshes and a complete analysis run in seque
 Actual foreground reads and explicit tasks request cancellation; continuation waits for
 the native stream to retire and reuses completed fingerprints. A newer publication retains its
 own pending generation even when an older run completes. Failed analysis waits for a new publication
-or an explicit retry. A persisted pause preference disables automatic admission across restarts.
+or an explicit retry. The per-catalog automatic detection choice disables admission across restarts.
+Schema 91 snapshots the eligible source generations when detection is disabled. Reads for
+duplicate review and cleanup remain limited to those generations. Clearing removes the
+snapshot, while content fingerprints remain available to file validation and other features.
+Re-enabling reuses compatible evidence and resumes verification of unexamined files.
 Application shutdown fences admission and drains analysis before retiring synchronization/storage.
 These signals schedule bounded catalog candidates; they never trigger another source-tree scan.
 

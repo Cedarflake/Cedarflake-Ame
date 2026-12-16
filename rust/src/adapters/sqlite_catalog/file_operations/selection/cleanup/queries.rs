@@ -4,6 +4,7 @@ use crate::domain::exact_duplicates::EXACT_FINGERPRINT_SCHEME;
 use crate::domain::file_operation_selection::DuplicateCleanupKind;
 use crate::domain::similar_images::SIMILARITY_SCHEME;
 
+use super::super::super::super::analysis_settings::VISIBLE_DUPLICATE;
 use super::super::super::super::exact_duplicate_review::{
     DECISION_JOIN, representative_expression,
 };
@@ -34,7 +35,7 @@ pub(super) fn members(kind: &DuplicateCleanupKind, all: bool, frozen: bool) -> B
                 "WITH retained AS (
                    SELECT f.digest, f.byte_length, {} AS location_id
                    FROM {CURRENT_LOCATIONS}
-                   JOIN content_fingerprints AS f ON {COMPATIBLE_FINGERPRINT}
+                   JOIN content_fingerprints AS f ON {COMPATIBLE_FINGERPRINT} AND {VISIBLE_DUPLICATE}
                    {DECISION_JOIN}
                    WHERE COALESCE(decision.ignored, 0) = 0 AND {}
                    GROUP BY f.digest, f.byte_length
@@ -44,7 +45,7 @@ pub(super) fn members(kind: &DuplicateCleanupKind, all: bool, frozen: bool) -> B
                         l.asset_id, l.location_id, l.source_generation, state.generation, l.file_size,
                         l.location_id = retained.location_id AS keep
                  FROM {CURRENT_LOCATIONS}
-                 JOIN content_fingerprints AS f ON {COMPATIBLE_FINGERPRINT}
+                 JOIN content_fingerprints AS f ON {COMPATIBLE_FINGERPRINT} AND {VISIBLE_DUPLICATE}
                  JOIN retained ON retained.digest = f.digest AND retained.byte_length = f.byte_length",
                 representative_expression("l"), scope("f.digest || ':' || f.byte_length")),
             parameters: vec![Value::Text(EXACT_FINGERPRINT_SCHEME.into())],

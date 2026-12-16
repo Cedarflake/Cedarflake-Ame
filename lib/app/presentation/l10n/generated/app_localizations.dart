@@ -309,30 +309,6 @@ abstract class AppLocalizations {
   /// **'模板数量已达上限，请先删除一个模板或替换已有模板。'**
   String get filePatternLimit;
 
-  /// No description provided for @automaticText.
-  ///
-  /// In zh, this message translates to:
-  /// **'自动识别图片文字'**
-  String get automaticText;
-
-  /// No description provided for @automaticPeople.
-  ///
-  /// In zh, this message translates to:
-  /// **'按人脸自动分组'**
-  String get automaticPeople;
-
-  /// No description provided for @automaticQuality.
-  ///
-  /// In zh, this message translates to:
-  /// **'自动检查画质'**
-  String get automaticQuality;
-
-  /// No description provided for @automaticPlaces.
-  ///
-  /// In zh, this message translates to:
-  /// **'自动读取拍摄地点'**
-  String get automaticPlaces;
-
   /// No description provided for @indexKeepResults.
   ///
   /// In zh, this message translates to:
@@ -360,7 +336,7 @@ abstract class AppLocalizations {
   /// No description provided for @peopleSettings.
   ///
   /// In zh, this message translates to:
-  /// **'将同一个人的照片整理到人物相册，照片和人脸特征只保存在本机'**
+  /// **'将同一个人的照片归为一组。照片和人脸特征只保存在本机'**
   String get peopleSettings;
 
   /// No description provided for @peoplePreparing.
@@ -468,7 +444,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeSettings.
   ///
   /// In zh, this message translates to:
-  /// **'在离线地图上查看带有位置信息的照片'**
+  /// **'读取照片中的位置信息，在离线地图上显示拍摄地点'**
   String get placeSettings;
 
   /// No description provided for @placeIntro.
@@ -570,7 +546,7 @@ abstract class AppLocalizations {
   /// No description provided for @qualitySettings.
   ///
   /// In zh, this message translates to:
-  /// **'检查清晰度、曝光和分辨率，为相似图片提供选择建议'**
+  /// **'检查清晰度、曝光和分辨率，帮助挑选相似图片'**
   String get qualitySettings;
 
   /// No description provided for @qualityIntro.
@@ -819,18 +795,6 @@ abstract class AppLocalizations {
   /// **'清除'**
   String get analysisClear;
 
-  /// No description provided for @textDownloadHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'在本机识别图片文字，缺少模型时需下载约 21.5 MB'**
-  String get textDownloadHint;
-
-  /// No description provided for @peopleDownloadHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'在本机进行人脸分组，缺少模型时需下载约 10 MB'**
-  String get peopleDownloadHint;
-
   /// No description provided for @analysisResultFailed.
   ///
   /// In zh, this message translates to:
@@ -843,6 +807,168 @@ abstract class AppLocalizations {
   /// **'数据'**
   String get settingsData;
 
+  /// No description provided for @modelTransferFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能完成下载或启用，请重试。'**
+  String get modelTransferFailed;
+
+  /// No description provided for @cancelModelDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消下载'**
+  String get cancelModelDownload;
+
+  /// No description provided for @modelBackground.
+  ///
+  /// In zh, this message translates to:
+  /// **'后台下载'**
+  String get modelBackground;
+
+  /// No description provided for @applyingModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在启用模型'**
+  String get applyingModel;
+
+  /// No description provided for @preparingModelDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备下载'**
+  String get preparingModelDownload;
+
+  /// No description provided for @downloadTextModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载文字识别模型'**
+  String get downloadTextModel;
+
+  /// No description provided for @downloadPeopleModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载人物分组模型'**
+  String get downloadPeopleModel;
+
+  /// No description provided for @downloadSearchModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载内容搜索模型'**
+  String get downloadSearchModel;
+
+  /// No description provided for @searchModelDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载约 504 MB 的模型，在本机按描述或图片搜索。智能相册也使用这套模型，只需下载一次。'**
+  String get searchModelDetail;
+
+  /// No description provided for @viewModelProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看下载进度'**
+  String get viewModelProgress;
+
+  /// No description provided for @analysisSearchIndex.
+  ///
+  /// In zh, this message translates to:
+  /// **'内容搜索'**
+  String get analysisSearchIndex;
+
+  /// No description provided for @automaticExactHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'查找内容完全相同的图片。关闭后无法合并显示重复图片'**
+  String get automaticExactHelp;
+
+  /// No description provided for @automaticSimilarHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'将画面相似的图片分组，方便逐组比较'**
+  String get automaticSimilarHelp;
+
+  /// No description provided for @automaticSmartHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'在后台根据图片内容和词条分类'**
+  String get automaticSmartHelp;
+
+  /// No description provided for @automaticContentHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'在后台建立索引，支持按描述搜索、以图搜图和规则相册中的图片描述'**
+  String get automaticContentHelp;
+
+  /// No description provided for @clearExactConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除重复图片的查找结果？'**
+  String get clearExactConfirm;
+
+  /// No description provided for @clearSimilarConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除相似图片的查找结果？'**
+  String get clearSimilarConfirm;
+
+  /// No description provided for @clearSmartConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除智能相册的分类结果？'**
+  String get clearSmartConfirm;
+
+  /// No description provided for @clearContentConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除内容搜索索引？'**
+  String get clearContentConfirm;
+
+  /// No description provided for @clearExactImpact.
+  ///
+  /// In zh, this message translates to:
+  /// **'将停止检测重复图片，并关闭合并显示。原图、首选图片和忽略记录会保留。'**
+  String get clearExactImpact;
+
+  /// No description provided for @clearSimilarImpact.
+  ///
+  /// In zh, this message translates to:
+  /// **'将停止查找相似图片。原图以及首选、排除和忽略记录会保留。'**
+  String get clearSimilarImpact;
+
+  /// No description provided for @clearSmartImpact.
+  ///
+  /// In zh, this message translates to:
+  /// **'将停止后台分类。词条、图标和你手动调整的分类会保留。'**
+  String get clearSmartImpact;
+
+  /// No description provided for @clearContentImpact.
+  ///
+  /// In zh, this message translates to:
+  /// **'将停止在后台建立索引。重建索引后，才能按描述搜索、以图搜图和匹配规则相册中的描述条件。'**
+  String get clearContentImpact;
+
+  /// No description provided for @analysisDuplicateCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 组重复图片'**
+  String analysisDuplicateCount(int count);
+
+  /// No description provided for @analysisContentCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存 {count} 条索引记录'**
+  String analysisContentCount(int count);
+
+  /// No description provided for @analysisSmartCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存 {count} 条分类结果'**
+  String analysisSmartCount(int count);
+
+  /// No description provided for @analysisSimilarCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存 {count} 条分析结果'**
+  String analysisSimilarCount(int count);
+
   /// No description provided for @analysisSettings.
   ///
   /// In zh, this message translates to:
@@ -852,7 +978,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoTextSettingsHelp.
   ///
   /// In zh, this message translates to:
-  /// **'在本机识别、搜索和复制图片中的文字'**
+  /// **'在本机识别图片中的文字，方便搜索和复制'**
   String get photoTextSettingsHelp;
 
   /// No description provided for @photoTextTitle.
@@ -966,7 +1092,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoTextRemovalBody.
   ///
   /// In zh, this message translates to:
-  /// **'将关闭自动识别。重新识别后才能再次搜索图片中的文字。'**
+  /// **'将停止在后台识别文字。重新识别后才能搜索图片中的文字。'**
   String get photoTextRemovalBody;
 
   /// No description provided for @photoTextNone.
@@ -3420,7 +3546,7 @@ abstract class AppLocalizations {
   /// No description provided for @modelDownloading.
   ///
   /// In zh, this message translates to:
-  /// **'正在下载智能相册模型'**
+  /// **'正在下载图片分析模型'**
   String get modelDownloading;
 
   /// No description provided for @modelVerifying.
@@ -3432,31 +3558,31 @@ abstract class AppLocalizations {
   /// No description provided for @modelEnabling.
   ///
   /// In zh, this message translates to:
-  /// **'正在启用智能相册'**
+  /// **'正在启用图片分析模型'**
   String get modelEnabling;
 
   /// No description provided for @modelEnabled.
   ///
   /// In zh, this message translates to:
-  /// **'已启用智能相册'**
+  /// **'图片分析模型已就绪'**
   String get modelEnabled;
 
   /// No description provided for @modelEnableCancelled.
   ///
   /// In zh, this message translates to:
-  /// **'已取消启用智能相册'**
+  /// **'已取消模型设置'**
   String get modelEnableCancelled;
 
   /// No description provided for @modelEnableFailed.
   ///
   /// In zh, this message translates to:
-  /// **'智能相册未能启用'**
+  /// **'未能启用图片分析模型'**
   String get modelEnableFailed;
 
   /// No description provided for @modelPreparing.
   ///
   /// In zh, this message translates to:
-  /// **'正在准备智能相册模型'**
+  /// **'正在准备图片分析模型'**
   String get modelPreparing;
 
   /// No description provided for @modelConfigUnreadable.

@@ -31,7 +31,6 @@ void main() {
             id: id,
             icon: Icons.image,
             title: id,
-            automatic: id,
             help: id,
             confirm: id,
             impact: id,

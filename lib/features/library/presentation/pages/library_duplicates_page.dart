@@ -13,6 +13,7 @@ import "../../application/library_duplicate_review_controller.dart";
 import "../../application/library_exact_analysis_controller.dart";
 import "../../application/library_gallery_duplicates.dart";
 import "../../application/library_photo_index_controller.dart";
+import "../../application/library_analysis_settings.dart";
 import "../../application/library_similar_analysis_controller.dart";
 import "../../application/library_similar_review_controller.dart";
 import "../../application/library_workbench_controller.dart";
@@ -82,6 +83,9 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
       analysis: _similarAnalysis,
       refresh: _refreshSimilarResults,
     );
+    ref.listenManual(libraryAnalysisEventProvider, (_, event) {
+      if (event != null && !event.feature.usesModel) _catalogChanged();
+    });
     ref.listenManual(
       libraryControllerProvider.select((value) => value.catalogRevision),
       (_, _) => _catalogChanged(),

@@ -150,10 +150,27 @@ fn confirmation_survives_restart_without_prediction_cache_and_keeps_r4_state() {
         ),
         0
     );
+    use crate::domain::analysis_settings::LibraryAnalysis;
+    use crate::ports::analysis_settings::LibraryAnalysisSettings;
     catalog
-        .connection
-        .execute("DELETE FROM classification_predictions", [])
+        .set_analysis(LibraryAnalysis::Smart, false, false)
         .unwrap();
+    assert!(
+        catalog
+            .inventory(LibraryAnalysis::Smart)
+            .unwrap()
+            .has_records
+    );
+    catalog
+        .set_analysis(LibraryAnalysis::Smart, false, true)
+        .unwrap();
+    assert!(
+        !catalog
+            .inventory(LibraryAnalysis::Smart)
+            .unwrap()
+            .has_records
+    );
+    assert!(catalog.analysis_preferences().unwrap().search);
     drop(catalog);
     let mut catalog = SqliteCatalog::open(directory.path().join("catalog.sqlite3")).unwrap();
     let current = prepare(&catalog, &["a", "c"]);

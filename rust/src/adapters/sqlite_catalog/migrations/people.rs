@@ -75,6 +75,7 @@ pub(super) fn validate(db: &Connection) -> Result<(), ScanError> {
 
 #[cfg(test)]
 pub(super) fn legacy(db: &Connection) {
+    super::automatic_analysis::legacy(db);
     db.execute_batch(
         "DROP TABLE IF EXISTS people_members;
         DROP TABLE IF EXISTS people_bands;

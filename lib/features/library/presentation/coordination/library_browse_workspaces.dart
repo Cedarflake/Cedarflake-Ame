@@ -281,21 +281,23 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     return true;
   }
 
-  LibraryGalleryQuery forgetIndex(LibraryPhotoIndex kind) {
+  LibraryGalleryQuery forgetIndex(LibraryPhotoIndex kind) =>
+      updateScopes((query) => query.withoutIndex(kind));
+
+  LibraryGalleryQuery updateScopes(
+    LibraryGalleryQuery Function(LibraryGalleryQuery) update,
+  ) {
     _saved.updateAll(
       (_, saved) => (
-        browse: saved.browse.withoutIndex(kind),
-        ordinary: saved.ordinary?.withoutIndex(kind),
+        browse: saved.browse.adjusted(update),
+        ordinary: saved.ordinary?.adjusted(update),
       ),
     );
-    review.forgetIndex(kind);
+    review.adjustOrdinary(update);
     if (_failed case final failed?) {
-      _failed = (
-        destination: failed.destination,
-        query: failed.query.withoutIndex(kind),
-      );
+      _failed = (destination: failed.destination, query: update(failed.query));
     }
-    return surface.library.query.withoutIndex(kind);
+    return update(surface.library.query);
   }
 
   void forgetPeople() {
