@@ -78,7 +78,9 @@ import "../widgets/library_bottom_feedback.dart";
 import "../widgets/library_collection_navigation.dart";
 import "../widgets/library_gallery_activity.dart";
 import "../widgets/library_gallery_filter.dart";
+import "../widgets/library_duplicate_workspace_layout.dart";
 import "../widgets/library_organize_tools.dart";
+import "../widgets/library_review_scope.dart";
 import "../widgets/library_gallery_header.dart";
 import "../widgets/library_gallery_layout.dart";
 import "../widgets/library_gallery_prepend_compensation.dart";
@@ -803,7 +805,18 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
       albumName: albumName,
       categoryName: categoryName,
     );
+    final tools = LibraryOrganizeTools(
+      navigation: _browseWorkspaces,
+      canBrowse: LibraryBrowseAdmission(state).canBrowse && !_review.busy,
+      quality: quality,
+      onFilter: _changeGalleryFilter,
+    );
     return LibraryWorkbench(
+      reviewNavigation: LibraryOrganizeSidebar(
+        view: null,
+        tools: tools,
+        onViewChanged: _browseWorkspaces.showGroupList,
+      ),
       globalBarBuilder: globalBarBuilder,
       onWorkspaceSelected: (workspace) {
         unawaited(_selectWorkspace(workspace));
@@ -876,9 +889,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
         ),
       ),
       navigationBuilder: (width) => LibraryNavigation(
-        isActive:
-            workspace == LibraryWorkspace.gallery ||
-            workspace == LibraryWorkspace.review,
+        isActive: workspace == LibraryWorkspace.gallery,
         isCompact: false,
         width: width,
         roots: state.roots,
@@ -965,6 +976,16 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                   resultOpacity: resultOpacity,
                   groupFilter: state.query.groupFilter,
                   isReviewing: _review.isActive && !awaitingWorkspace,
+                  reviewScope: workspace == LibraryWorkspace.review
+                      ? LibraryReviewScope(
+                          label: galleryTitle,
+                          query: state.query,
+                          enabled: _review.isActive && tools.canBrowse,
+                          onChanged: (query) => unawaited(
+                            _applyQuery(query, preserveGalleryPosition: false),
+                          ),
+                        )
+                      : null,
                   reviewToolbar: _review.isActive && !awaitingWorkspace
                       ? LibraryReviewToolbar(
                           mode: _review,
@@ -1087,14 +1108,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
           ),
         ),
       ),
-      duplicatesBuilder: (_) => LibraryDuplicatesPage(
-        tools: LibraryOrganizeTools(
-          navigation: _browseWorkspaces,
-          canBrowse: LibraryBrowseAdmission(state).canBrowse && !_review.busy,
-          quality: quality,
-          onFilter: _changeGalleryFilter,
-        ),
-      ),
+      duplicatesBuilder: (_) => LibraryDuplicatesPage(tools: tools),
       settingsBuilder: (context) =>
           ref.read(librarySettingsDestinationProvider)(
             context,

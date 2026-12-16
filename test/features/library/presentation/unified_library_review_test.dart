@@ -25,7 +25,7 @@ import "../../../support/application_test_bindings.dart";
 
 void main() {
   testWidgets(
-    "organization follows Library sources and is absent from collections",
+    "review inherits the Library scope and keeps Organize navigation active",
     (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1;
@@ -82,7 +82,16 @@ void main() {
         catalog.loadQueries.last.organizationQueue,
         LibraryOrganizationQueue.pending,
       );
-      await tester.tap(find.byKey(const Key("library-sidebar-library")));
+      expect(find.byKey(const Key("library-sidebar-library")), findsNothing);
+      expect(
+        tester
+            .widget<ListTile>(find.byKey(const Key("organize-review")))
+            .selected,
+        isTrue,
+      );
+      await tester.tap(find.byKey(const Key("review-scope")));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("review-scope-all")));
       await tester.pumpAndSettle();
       expect(catalog.loadQueries.last.rootId, isNull);
       expect(catalog.loadQueries.last.folderRelativePath, isNull);
@@ -242,6 +251,12 @@ void main() {
       expect(batches.selections.single.allMatching, isTrue);
       expect(review.checkpoints, isEmpty);
       await _more(tester, "退出整理");
+      expect(
+        container.read(libraryWorkbenchControllerProvider),
+        LibraryWorkspace.duplicates,
+      );
+      await tester.tap(find.byKey(const Key("workbench-gallery")));
+      await tester.pumpAndSettle();
       expect(container.read(libraryControllerProvider).query, state.query);
       expect(find.byKey(const Key("library-review-toolbar")), findsNothing);
       expect(find.byKey(const Key("library-position-rail")), findsOneWidget);

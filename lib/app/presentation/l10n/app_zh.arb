@@ -1187,6 +1187,8 @@
     }
   },
   "organize": "整理",
+  "reviewScope": "整理范围",
+  "duplicateCleanup": "图片去重",
   "organizeTools": "整理工具",
   "collapseSidebar": "收起侧栏",
   "expandSidebar": "展开侧栏",

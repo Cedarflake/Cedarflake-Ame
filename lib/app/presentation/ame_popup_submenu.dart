@@ -3,6 +3,13 @@ import "dart:ui" show SemanticsRole;
 import "package:material_ui/material_ui.dart";
 
 import "ame_menu_style.dart";
+import "ame_overlay_semantics.dart";
+
+typedef AmeSubmenuPage<T> = ({List<PopupMenuEntry<T>> items, double width});
+
+// Only active submenus subscribe. The returned callback retires the subscription.
+typedef AmeSubmenuSource<T> =
+    VoidCallback Function(ValueChanged<AmeSubmenuPage<T>> publish);
 
 class AmePopupSubmenuItem<T> extends PopupMenuItem<T> {
   const AmePopupSubmenuItem({
@@ -13,10 +20,15 @@ class AmePopupSubmenuItem<T> extends PopupMenuItem<T> {
     this.menuWidth,
     this.hasContentIcon = true,
     this.leadingIconWidth = 0,
+    this.source,
+    this.openLabel,
+    super.value,
     super.enabled,
     super.key,
   });
 
+  final AmeSubmenuSource<T>? source;
+  final String? openLabel;
   final List<PopupMenuEntry<T>> items;
   final Iterable<String> labels;
   final Iterable<String> shortcuts;
@@ -32,14 +44,38 @@ class AmePopupSubmenuItem<T> extends PopupMenuItem<T> {
 class _AmePopupSubmenuItemState<T>
     extends PopupMenuItemState<T, AmePopupSubmenuItem<T>> {
   @override
-  void handleTap() => AmePopupSubmenuScope.of(context).open();
+  void handleTap() {
+    if (widget.value == null) {
+      AmePopupSubmenuScope.of(context).open();
+    } else {
+      super.handleTap();
+    }
+  }
 
   @override
   Widget buildChild() => Row(
     children: [
       Expanded(child: widget.child!),
-      const SizedBox(width: AmeMenuMetrics.iconLabelGap),
-      const Icon(Icons.chevron_right, size: AmeMenuMetrics.iconSize),
+      if (widget.value == null) ...[
+        const SizedBox(width: AmeMenuMetrics.iconLabelGap),
+        const Icon(Icons.chevron_right, size: AmeMenuMetrics.iconSize),
+      ] else
+        ExcludeFocus(
+          child: AmeTooltip(
+            message:
+                widget.openLabel ??
+                MaterialLocalizations.of(context).showMenuTooltip,
+            child: IconButton(
+              onPressed: widget.enabled
+                  ? AmePopupSubmenuScope.of(context).open
+                  : null,
+              icon: const Icon(
+                Icons.chevron_right,
+                size: AmeMenuMetrics.iconSize,
+              ),
+            ),
+          ),
+        ),
     ],
   );
 

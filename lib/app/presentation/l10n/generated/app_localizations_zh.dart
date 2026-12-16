@@ -2427,6 +2427,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get organize => '整理';
 
   @override
+  String get reviewScope => '整理范围';
+
+  @override
+  String get duplicateCleanup => '图片去重';
+
+  @override
   String get organizeTools => '整理工具';
 
   @override

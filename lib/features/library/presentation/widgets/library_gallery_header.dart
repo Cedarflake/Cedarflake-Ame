@@ -23,6 +23,7 @@ class LibraryGalleryHeader extends StatelessWidget {
     this.leading,
     this.filter,
     this.selectionToolbar,
+    this.reviewScope,
     this.reviewToolbar,
     this.reviewCounts,
     this.semanticSummary,
@@ -54,6 +55,7 @@ class LibraryGalleryHeader extends StatelessWidget {
   final Widget? leading;
   final Widget? filter;
   final Widget? selectionToolbar;
+  final Widget? reviewScope;
   final Widget? reviewToolbar;
   final LibraryOrganizationCounts? reviewCounts;
   final String? semanticSummary;
@@ -83,6 +85,8 @@ class LibraryGalleryHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final title = isSelecting
         ? context.l10n.selectedItems(selectedCount)
+        : reviewScope != null
+        ? context.l10n.organizationMode
         : galleryTitle;
     var subtitle = switch (groupFilter) {
       LibraryGalleryGroupFilter.exact => context.l10n.duplicateGroupCount(
@@ -134,13 +138,7 @@ class LibraryGalleryHeader extends StatelessWidget {
                       fontWeight: ameFontWeightRegular,
                     ),
                   ),
-                  if (isReviewing)
-                    Text(
-                      context.l10n.organizationMode,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
+                  ?reviewScope,
                 ],
               );
               final summary = LibrarySidebarLeading(

@@ -2,6 +2,7 @@ import "../../application/library_organization_publication.dart";
 import "../../application/library_workbench_controller.dart";
 import "../../domain/library_models.dart";
 import "../../domain/library_state.dart";
+import "library_duplicate_workspace.dart";
 import "library_organization_mode.dart";
 import "library_settings_visit.dart";
 
@@ -100,11 +101,25 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     }
   }
 
+  LibraryDuplicateView? _groupChoice;
+
+  Future<void> showGroupList(LibraryDuplicateView view) {
+    _groupChoice = view;
+    return select(LibraryWorkspace.duplicates);
+  }
+
+  LibraryDuplicateView? takeGroupChoice() {
+    final choice = _groupChoice;
+    _groupChoice = null;
+    return choice;
+  }
+
   Future<void> select(LibraryWorkspace destination) {
     if (_disposed) return Future.value();
     if (destination == LibraryWorkspace.settings && _selected != destination) {
       _settingsVisit = LibrarySettingsVisit(readLocaleName());
     }
+    if (destination != LibraryWorkspace.duplicates) _groupChoice = null;
     _requested = destination;
     _selected = destination;
     publish(destination);
@@ -119,7 +134,7 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     if (_disposed || review.isActive) return;
     _saved.remove(LibraryWorkspace.review);
     if (_selected == LibraryWorkspace.review) {
-      await select(LibraryWorkspace.gallery);
+      await select(LibraryWorkspace.duplicates);
     }
   }
 

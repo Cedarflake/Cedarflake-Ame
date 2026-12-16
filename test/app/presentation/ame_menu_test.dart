@@ -366,6 +366,77 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets(
+    "selectable parent releases late child results on keyboard return",
+    (tester) async {
+      late ValueChanged<AmeSubmenuPage<int>> publish;
+      int closed = 0;
+      int? selected;
+      await tester.pumpWidget(
+        LocalizedTestApp(
+          theme: buildAmeTheme(),
+          home: Scaffold(
+            body: AmePopupMenuButton<int>(
+              labels: const ["Album"],
+              menuWidth: 180,
+              items: [
+                AmePopupSubmenuItem<int>(
+                  value: 1,
+                  labels: const ["Waiting"],
+                  items: const [
+                    PopupMenuItem<int>(enabled: false, child: Text("Waiting")),
+                  ],
+                  source: (send) {
+                    publish = send;
+                    return () {
+                      closed++;
+                    };
+                  },
+                  child: const Text("Album"),
+                ),
+              ],
+              onSelected: (v) => selected = v,
+              builder: (_, open) =>
+                  TextButton(onPressed: open, child: const Text("Choose")),
+            ),
+          ),
+        ),
+      );
+      Future<void> press(LogicalKeyboardKey key) async {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+      }
+
+      const page = (
+        width: 160.0,
+        items: <PopupMenuEntry<int>>[
+          PopupMenuItem(value: 2, child: Text("Trip")),
+        ],
+      );
+      Future<void> open() async {
+        await tester.tap(find.text("Choose"));
+        await tester.pumpAndSettle();
+        await press(LogicalKeyboardKey.arrowDown);
+        await press(LogicalKeyboardKey.arrowRight);
+      }
+
+      await open();
+      await press(LogicalKeyboardKey.arrowLeft);
+      expect(closed, 1);
+      publish(page);
+      await tester.pumpAndSettle();
+      expect(find.text("Trip"), findsNothing);
+      await press(LogicalKeyboardKey.enter);
+      expect(selected, 1);
+      await open();
+      publish(page);
+      await tester.pumpAndSettle();
+      await press(LogicalKeyboardKey.enter);
+      expect(selected, 2);
+      expect(closed, 2);
+    },
+  );
+
   testWidgets("keeps popup-route menus keyboard navigable", (tester) async {
     final anchorFocusNode = FocusNode(debugLabel: "menu anchor");
     addTearDown(anchorFocusNode.dispose);

@@ -439,7 +439,10 @@ dismissal, input, traversal and focus nodes. The menu tree owns only the active 
 hover, per-level focus return and retiring animations. Pointer hover responds only to pointer
 movement, not layout changes; it opens a branch without entering its child focus scope. Explicit
 keyboard entry focuses a child, and moving to another parent item closes the previous branch.
-All panels use `AmePopupMenuPanel`.
+All panels use `AmePopupMenuPanel`. A selectable parent keeps its own action and has a
+separate expansion arrow. Right Arrow enters its children, and Enter selects the parent.
+A dynamic level observes its bounded entries only while open. Retiring the level releases
+that listener before the exit animation so late folder results cannot replace a sibling.
 For bottom-toolbar menus, the captured `AmePopupMenuSurface` carries the upward origin and the
 button passes the bounded height. Root and child panels reveal from their fixed bottom edge above
 the toolbar; other menus retain their downward origin. Child panels flip horizontally at the viewport edge.

@@ -727,6 +727,8 @@
   "progressPhotos": "{phase}, photos: {checked} of {total}, {percent}%",
   "progressFiles": "{phase}, files checked: {files}, photos found: {photos}",
   "organize": "Organize",
+  "reviewScope": "Review scope",
+  "duplicateCleanup": "Duplicate cleanup",
   "organizeTools": "Organizing tools",
   "collapseSidebar": "Collapse sidebar",
   "expandSidebar": "Expand sidebar",

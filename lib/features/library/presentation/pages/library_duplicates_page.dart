@@ -87,13 +87,24 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
       (_, _) => _catalogChanged(),
     );
     ref.listenManual(libraryWorkbenchControllerProvider, (previous, next) {
+      if (next == LibraryWorkspace.duplicates) {
+        final choice = widget.tools?.navigation.takeGroupChoice();
+        if (choice != null && choice != _workspace.view) {
+          unawaited(_workspace.showView(choice));
+        }
+      }
       if (previous == LibraryWorkspace.duplicates &&
           next != LibraryWorkspace.duplicates &&
           _workspace.hasMembers) {
         unawaited(_workspace.showView(_workspace.view));
       }
     });
-    unawaited(_workspace.showView(LibraryDuplicateView.exact));
+    unawaited(
+      _workspace.showView(
+        widget.tools?.navigation.takeGroupChoice() ??
+            LibraryDuplicateView.exact,
+      ),
+    );
   }
 
   void _analysisChanged() {

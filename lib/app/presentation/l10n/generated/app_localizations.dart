@@ -4455,6 +4455,18 @@ abstract class AppLocalizations {
   /// **'整理'**
   String get organize;
 
+  /// No description provided for @reviewScope.
+  ///
+  /// In zh, this message translates to:
+  /// **'整理范围'**
+  String get reviewScope;
+
+  /// No description provided for @duplicateCleanup.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片去重'**
+  String get duplicateCleanup;
+
   /// No description provided for @organizeTools.
   ///
   /// In zh, this message translates to:

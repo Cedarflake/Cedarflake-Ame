@@ -15,12 +15,13 @@ the default album icon until changed.
 
 Open `整理模式` from `整理` → `整理工具`. The Organize rail item remains selected while the
 existing gallery and viewer show the review queue. First entry uses the Library's current source,
-folder and descendant policy. The source sidebar can change that scope during review.
-A return to Library or Albums shows ordinary browsing. Reopening organization mode resumes its
-queue, scope, selection and position. Explicitly exiting returns to Library and ends that visit.
+folder and descendant policy. Keep the Organize sidebar in place with `整理模式` selected.
+Use `整理模式` as the title and show the current scope beside it. Its dropdown selects
+all images, a source or a subfolder. Hover or use the right arrow to open a submenu of child folders while the parent menu stays visible. Group destinations remain accessible during review.
 
-Show `整理模式` beside the gallery title while reviewing. Offer `退出整理` in both the toolbar
-and More. The title status disappears on exit.
+A return to Library or Albums shows ordinary browsing. Reopening organization mode resumes its
+queue, scope, selection and position. `退出整理` in the toolbar and More ends the visit and
+returns to the previous Organize group list.
 
 The existing count row contains the total, `已整理`, `待整理`, and `已忽略` counts on one line. During
 organization, the upper-right operation area has two right-aligned rows. The first retains browsing

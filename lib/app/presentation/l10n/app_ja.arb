@@ -727,6 +727,8 @@
   "progressPhotos": "{phase}、写真 {total} 枚中 {checked} 枚（{percent}%）",
   "progressFiles": "{phase}、確認済みのファイル {files} 個、見つかった写真 {photos} 枚",
   "organize": "整理",
+  "reviewScope": "整理する範囲",
+  "duplicateCleanup": "重複の整理",
   "organizeTools": "整理ツール",
   "collapseSidebar": "サイドバーを折りたたむ",
   "expandSidebar": "サイドバーを展開",

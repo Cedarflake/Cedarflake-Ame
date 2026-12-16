@@ -2685,6 +2685,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get organize => 'Organize';
 
   @override
+  String get reviewScope => 'Review scope';
+
+  @override
+  String get duplicateCleanup => 'Duplicate cleanup';
+
+  @override
   String get organizeTools => 'Organizing tools';
 
   @override

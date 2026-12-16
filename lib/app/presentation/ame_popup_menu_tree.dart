@@ -4,6 +4,7 @@ import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
 
 import "ame_menu_style.dart";
+import "ame_popup_menu_level.dart";
 import "ame_popup_menu_panel.dart";
 import "ame_popup_submenu.dart";
 
@@ -35,8 +36,8 @@ class AmePopupMenuTree<T> extends StatefulWidget {
 
 class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
     with TickerProviderStateMixin {
-  final _active = <_MenuLevel<T>>[];
-  final _retiring = <_MenuLevel<T>>[];
+  final _active = <AmePopupMenuLevel<T>>[];
+  final _retiring = <AmePopupMenuLevel<T>>[];
   final _treeKey = GlobalKey();
   Timer? _hoverTimer;
   Size? _viewport;
@@ -44,7 +45,7 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
   @override
   void initState() {
     super.initState();
-    final root = _MenuLevel<T>(
+    final root = AmePopupMenuLevel<T>(
       depth: 0,
       items: widget.items,
       width: widget.width,
@@ -82,19 +83,20 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
     if (status != AnimationStatus.reverse) return;
     _hoverTimer?.cancel();
     for (final level in _active.skip(1)) {
+      level.stop();
       level.controller?.reverse();
     }
     setState(() {});
   }
 
-  FocusNode? _entryFocus(_MenuLevel<T> level, int index) {
+  FocusNode? _entryFocus(AmePopupMenuLevel<T> level, int index) {
     for (final node in level.focusNodes[index].descendants) {
       if (node.canRequestFocus && !node.skipTraversal) return node;
     }
     return null;
   }
 
-  void _focusFirst(_MenuLevel<T> level) {
+  void _focusFirst(AmePopupMenuLevel<T> level) {
     for (var index = 0; index < level.items.length; index += 1) {
       final focus = _entryFocus(level, index);
       if (focus != null) {
@@ -105,7 +107,7 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
     level.scope.requestFocus();
   }
 
-  void _hover(_MenuLevel<T> level, int index) {
+  void _hover(AmePopupMenuLevel<T> level, int index) {
     if (level.hoveredIndex == index || !_active.contains(level)) return;
     level.hoveredIndex = index;
     _hoverTimer?.cancel();
@@ -114,6 +116,7 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
       _hoverTimer = Timer(AmeMenuTransition.duration, () {
         if (mounted &&
             _active.contains(level) &&
+            level.hoveredIndex == index &&
             level.focusNodes[index].hasFocus) {
           _openSubmenu(level, index);
         }
@@ -123,12 +126,12 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
     }
   }
 
-  void _openFocusedSubmenu(_MenuLevel<T> level) {
+  void _openFocusedSubmenu(AmePopupMenuLevel<T> level) {
     final index = level.focusNodes.indexWhere((node) => node.hasFocus);
     if (index >= 0) _openSubmenu(level, index, focusFirst: true);
   }
 
-  void _entryFocused(_MenuLevel<T> level, int index, bool focused) {
+  void _entryFocused(AmePopupMenuLevel<T> level, int index, bool focused) {
     final childDepth = level.depth + 1;
     // A pending pointer switch leaves the current submenu reachable diagonally.
     if (focused &&
@@ -155,7 +158,7 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
   }
 
   void _openSubmenu(
-    _MenuLevel<T> parent,
+    AmePopupMenuLevel<T> parent,
     int index, {
     bool focusFirst = false,
   }) {
@@ -192,7 +195,7 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
       curve: AmeMenuTransition.curve,
       reverseCurve: AmeMenuTransition.reverseCurve,
     );
-    final level = _MenuLevel<T>(
+    final level = AmePopupMenuLevel<T>(
       depth: depth,
       parentIndex: index,
       anchor: anchorRect,
@@ -211,6 +214,32 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
       curve: curve,
     );
     setState(() => _active.add(level));
+    if (item.source case final source?) {
+      level.bind(source, (page) {
+        if (!mounted ||
+            !_active.contains(level) ||
+            !widget.animation.isForwardOrCompleted) {
+          return;
+        }
+        final enter =
+            focusFirst &&
+            (parent.focusNodes[index].hasFocus || level.scope.hasFocus);
+        if (_active.length > depth + 1) {
+          _closeFrom(depth + 1, restoreFocus: false);
+        }
+        setState(() => level.replace(page));
+        if (enter) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted &&
+                _active.contains(level) &&
+                level.scope.focusedChild == null &&
+                (parent.focusNodes[index].hasFocus || level.scope.hasFocus)) {
+              _focusFirst(level);
+            }
+          });
+        }
+      });
+    }
     controller.forward();
     if (focusFirst) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -243,6 +272,7 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
           _retiring.remove(previous);
           previous.dispose();
         }
+        level.stop();
         _retiring.add(level);
         unawaited(_retire(level));
       }
@@ -250,7 +280,7 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
     if (restoreFocus) _entryFocus(parent, parentIndex)?.requestFocus();
   }
 
-  Future<void> _retire(_MenuLevel<T> level) async {
+  Future<void> _retire(AmePopupMenuLevel<T> level) async {
     try {
       await level.controller!.reverse().orCancel;
     } on TickerCanceled {
@@ -280,7 +310,7 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
     },
   );
 
-  Widget _buildLevel(_MenuLevel<T> level) {
+  Widget _buildLevel(AmePopupMenuLevel<T> level) {
     final closing =
         _retiring.contains(level) ||
         widget.animation.status == AnimationStatus.reverse;
@@ -301,7 +331,9 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
                 position: widget.position,
                 submenuAnchor: level.anchor,
                 width: level.width,
-                maximumHeight: level.depth == 0 ? widget.maximumHeight : null,
+                maximumHeight: level.depth == 0 || !widget.openAboveAnchor
+                    ? widget.maximumHeight
+                    : null,
                 openAboveAnchor: widget.openAboveAnchor,
                 animation: level.animation,
                 itemCount: level.items.length,
@@ -350,7 +382,7 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
     );
   }
 
-  Widget _buildEntry(_MenuLevel<T> level, int index) {
+  Widget _buildEntry(AmePopupMenuLevel<T> level, int index) {
     final item = level.items[index];
     final selected =
         widget.initialValue != null && item.represents(widget.initialValue);
@@ -385,7 +417,7 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
             ),
             child: CallbackShortcuts(
               bindings: {
-                if (item is AmePopupSubmenuItem<T>) ...{
+                if (item is AmePopupSubmenuItem<T> && item.value == null) ...{
                   const SingleActivator(LogicalKeyboardKey.enter): () =>
                       _openSubmenu(level, index, focusFirst: true),
                   const SingleActivator(LogicalKeyboardKey.space): () =>
@@ -403,44 +435,5 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
         ),
       ),
     );
-  }
-}
-
-class _MenuLevel<T> {
-  _MenuLevel({
-    required this.depth,
-    required this.items,
-    required this.width,
-    required this.animation,
-    this.anchor,
-    this.parentIndex = 0,
-    this.controller,
-    this.curve,
-  }) : keys = [for (final _ in items) GlobalKey()],
-       focusNodes = [
-         for (final _ in items)
-           FocusNode(skipTraversal: true, canRequestFocus: false),
-       ];
-
-  final int depth;
-  final int parentIndex;
-  final Rect? anchor;
-  final List<PopupMenuEntry<T>> items;
-  final double width;
-  final Animation<double> animation;
-  final AnimationController? controller;
-  final CurvedAnimation? curve;
-  final scope = FocusScopeNode();
-  int? hoveredIndex;
-  final List<GlobalKey> keys;
-  final List<FocusNode> focusNodes;
-
-  void dispose() {
-    scope.dispose();
-    for (final node in focusNodes) {
-      node.dispose();
-    }
-    curve?.dispose();
-    controller?.dispose();
   }
 }

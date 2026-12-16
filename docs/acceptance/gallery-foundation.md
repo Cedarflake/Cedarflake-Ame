@@ -11,11 +11,13 @@ No new retained-library run is authorized by these historical results.
 ## Organize navigation
 
 In the Windows x64 Sandbox, Organize opened file history and applied a quality filter to the
-gallery. Switching from the deferred queue to Library restored ordinary browsing. Reopening
-organization mode restored that queue. Explicit exit ended the session. Entering again from
-the narrow tools menu started in Pending. The similar-photo detail still showed the resolution
-recommendation. Widget coverage includes changing destinations during entry, switching through
-Albums and Settings, and opening album conflicts from a notification.
+gallery. The scope menu switched between a one-photo subfolder and its six-photo parent.
+The sidebar stayed in place when switching between review and the group list. A visit to Library restored ordinary browsing and kept
+the deferred queue for the return to Organize. Explicit exit returned to the previous group
+list. At 1100 × 700 the hamburger collapsed and restored the same sidebar, and entering again
+started in Pending. The similar-photo detail still showed the resolution recommendation.
+Widget coverage includes changing destinations during entry, switching through Albums and
+Settings, and opening album conflicts from a notification.
 
 ## On this day
 

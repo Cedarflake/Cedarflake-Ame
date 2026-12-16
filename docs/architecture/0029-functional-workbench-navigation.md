@@ -189,13 +189,18 @@ The product-specific responsibility is destination lifetime, folder-panel prefer
 the existing gallery with a dedicated Organize workspace. No new UI package is needed.
 
 The secondary-sidebar toggle is the global bar's hamburger above the function rail, outside the
-collapsible sidebar. Library, Albums and wide Organize share the visibility preference and motion;
-the compact Organize navigation bar and Settings have no collapsible contextual panel.
+collapsible sidebar. Library, Albums and Organize share the visibility preference and motion.
+Settings has no collapsible contextual panel.
 Store its visibility with existing presentation preferences. Preserve source scope, expanded
 folders on workspace switches. Primary-sidebar switches to Albums, Organize or Settings clear
 ordinary selected images, exit selection mode and reset the scroll position on return. Organization mode is a nested
-destination under Organize, sharing the Library sidebar and gallery. Its queue, position and
-selection survive navigation until explicit exit. Ordinary Library and Albums remain independent.
+destination under Organize. It retains that sidebar and reuses the gallery with a scope menu.
+The [Material menu](https://m3.material.io/components/menus/overview) uses Ame's shared popup
+route. Flutter's [PopupMenuEntry](https://api.flutter.dev/flutter/material/PopupMenuEntry-class.html)
+and the existing cascading panels support a folder choice and an expansion arrow on the same row.
+A branch reads the existing folder catalog only when opened. Selecting a name changes the review
+scope. Opening or dismissing a child panel keeps the parent and its current scope.
+Its queue, position and selection survive navigation until explicit exit. Ordinary Library and Albums remain independent.
 Narrow windows may initially hide the
 secondary sidebar; explicitly opening it restores the same panel and its retained state.
 
@@ -363,8 +368,8 @@ Normal analysis status, scope and explanatory paragraphs are omitted from this s
 pause/resume and the selected group's ignore/restore operation share one wrapping action row.
 The group-list heading/count block and right-aligned actions share one row and stack at a
 text-scaled compact-width boundary. The count line reserves space during loading. Exact, similar
-and ignored destinations use contextual Material ListTiles, or the installed NavigationBar when
-the supporting pane cannot fit. The existing workspace owns destination changes. Material
+and ignored destinations use the same contextual Material ListTiles at every width. The
+existing workspace owns destination changes. Material
 `TextButton.icon` and `FilledButton.icon`, available in the pinned SDK, pair the existing action
 labels with leading icons and retain framework padding, focus, disabled state and semantics.
 The selected group's back/title block and right-aligned actions share a centered Row above the

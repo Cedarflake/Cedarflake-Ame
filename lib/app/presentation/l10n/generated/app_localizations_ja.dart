@@ -2476,6 +2476,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get organize => '整理';
 
   @override
+  String get reviewScope => '整理する範囲';
+
+  @override
+  String get duplicateCleanup => '重複の整理';
+
+  @override
   String get organizeTools => '整理ツール';
 
   @override

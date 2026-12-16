@@ -106,10 +106,11 @@ identity; similar groups contain distinct contents selected by the admitted perc
 The gallery group filters reuse this evidence without replacing the workspace. No analysis or display choice
 authorizes source mutation.
 
-Put `重复图片`, `相似图片` and `已忽略` first in the contextual sidebar, without a heading.
+Group `重复图片`, `相似图片` and `已忽略` under `图片去重` in the contextual sidebar.
 Below them, `整理工具` offers quality checks, organization mode and file history. Quality checks
-apply to the Library scope. Keep navigation visible while inspecting members. Narrow windows
-use a Material NavigationBar with a tools menu beside it. Put the
+apply to the active review scope during organization and to the Library scope otherwise.
+Keep this sidebar while inspecting members or reviewing the queue. Use the shared hamburger
+and visibility preference at every width. Put the
 heading/count block on the left and group actions on the right. The sliders menu appears only in
 the similar-group list and shows the current `严格 / 标准 / 宽松` label, initially `标准`, followed
 by an arrow. Its text-button icon size matches the neighboring cleanup action. Changing degree
@@ -253,8 +254,8 @@ background. Account for the artwork's transparent padding when sizing the mark: 
 silhouette is approximately 32 pixels beside the 22-pixel wordmark. Navigation icons and section
 headings share an inset column. Keep 24 pixels above each folder, manual-album or smart-album
 section; rows within each section retain their compact spacing. The first primary-navigation icon
-aligns vertically with the Library/Favorites row; the hamburger stays in the brand row. The first
-Organize destination uses that same control centerline without adding a section title. The three
+aligns vertically with the Library/Favorites row; the hamburger stays in the brand row. Organize uses
+the same section heading and inset for `图片去重` and `整理工具`. The three
 primary destinations have 12 additional pixels between adjacent entries; Settings remains anchored
 at the bottom.
 Section headings use medium weight. Album names match Favorites and folder navigation: regular
