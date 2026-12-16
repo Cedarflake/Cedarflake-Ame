@@ -14,11 +14,13 @@ import "../coordination/library_metadata_filter_draft.dart";
 class LibraryMetadataEditor extends ConsumerStatefulWidget {
   const LibraryMetadataEditor({
     required this.selection,
+    required this.destination,
     required this.onChanged,
     super.key,
   });
 
   final LibraryFileSelection selection;
+  final Widget destination;
   final ValueChanged<LibraryMetadataEdit?> onChanged;
 
   @override
@@ -87,6 +89,7 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
       onChanged: (value) => _change(() => _draft.fields[input] = value),
       decoration: InputDecoration(
         labelText: label,
+        border: const OutlineInputBorder(),
         hintText: hint,
         suffixIcon: suffix,
         errorMaxLines: 3,
@@ -106,7 +109,7 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
     if (media.textScaler.scale(14) > 19 || media.size.width < 535) {
       return Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: 10,
+        spacing: 16,
         children: fields,
       );
     }
@@ -182,7 +185,6 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 12),
         SegmentedButton<bool>(
           showSelectedIcon: false,
           segments: [
@@ -193,12 +195,12 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
           onSelectionChanged: (values) =>
               _change(() => _draft.removePrivate = values.single),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         Text(
           _draft.removePrivate
               ? strings.metadataScrubHelp
               : strings.metadataCopyHelp,
-          style: theme.textTheme.bodyMedium,
+          style: _draft.removePrivate ? theme.textTheme.bodyMedium : note,
         ),
         AmeDisclosure(
           child: _draft.removePrivate
@@ -207,46 +209,45 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 4),
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 12,
-                      children: [
-                        Text(
-                          strings.timeTaken,
-                          style: theme.textTheme.labelLarge,
+                    const SizedBox(height: 16),
+                    AmeChoice<CaptureChange>(
+                      width: 440,
+                      label: strings.timeTaken,
+                      value: _draft.change,
+                      entries: [
+                        AmeChoiceEntry(
+                          value: CaptureChange.keep,
+                          label: strings.metadataKeepTime,
                         ),
-                        AmeChoice<CaptureChange>.menu(
-                          value: _draft.change,
-                          entries: [
-                            AmeChoiceEntry(
-                              value: CaptureChange.keep,
-                              label: strings.metadataKeepTime,
-                            ),
-                            AmeChoiceEntry(
-                              value: CaptureChange.set,
-                              label: strings.metadataSetTime,
-                            ),
-                            AmeChoiceEntry(
-                              value: CaptureChange.earlier,
-                              label: strings.metadataEarlier,
-                            ),
-                            AmeChoiceEntry(
-                              value: CaptureChange.later,
-                              label: strings.metadataLater,
-                            ),
-                          ],
-                          onSelected: (value) {
-                            if (value != null) {
-                              _change(() => _draft.change = value);
-                            }
-                          },
+                        AmeChoiceEntry(
+                          value: CaptureChange.set,
+                          label: strings.metadataSetTime,
+                        ),
+                        AmeChoiceEntry(
+                          value: CaptureChange.earlier,
+                          label: strings.metadataEarlier,
+                        ),
+                        AmeChoiceEntry(
+                          value: CaptureChange.later,
+                          label: strings.metadataLater,
                         ),
                       ],
+                      onSelected: (value) {
+                        if (value != null) {
+                          _change(() => _draft.change = value);
+                        }
+                      },
                     ),
-                    AmeDisclosure(child: _timing(note)),
-                    const SizedBox(height: 8),
+                    AmeDisclosure(
+                      child: switch (_timing(note)) {
+                        final timing? => Padding(
+                          padding: const EdgeInsets.only(top: 16),
+                          child: timing,
+                        ),
+                        null => null,
+                      },
+                    ),
+                    const SizedBox(height: 16),
                     _row([
                       _field(
                         MetadataInput.make,
@@ -259,13 +260,15 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
                         hint: _draft.camera?.model,
                       ),
                     ]),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 16),
                     _field(MetadataInput.artist, strings.metadataArtist),
                   ],
                 ),
         ),
         const SizedBox(height: 16),
         Text(strings.metadataCopyFormats, style: note),
+        const SizedBox(height: 4),
+        widget.destination,
       ],
     );
   }

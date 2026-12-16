@@ -309,7 +309,10 @@ void main() {
           null;
       expect(canSave(), isFalse);
       await choose(strings.metadataKeepTime);
-      await choose(strings.metadataEarlier);
+      await tester.tap(
+        find.byKey(ValueKey("ame-choice-option-${CaptureChange.earlier}")),
+      );
+      await tester.pumpAndSettle();
       final hours = find.byKey(const ValueKey("metadata-hours"));
       await tester.enterText(hours, "24");
       await tester.pumpAndSettle();

@@ -77,7 +77,14 @@ String ameFolderName(String path) {
 }
 
 class AmeDialogPath extends StatelessWidget {
-  const AmeDialogPath({required this.path, required this.trailing, super.key});
+  const AmeDialogPath({
+    required this.path,
+    required this.trailing,
+    this.alignment = AlignmentDirectional.centerStart,
+    super.key,
+  });
+
+  final AlignmentGeometry alignment;
 
   final String path;
   final Widget trailing;
@@ -86,15 +93,25 @@ class AmeDialogPath extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Icon(Symbols.folder_open_rounded),
-        const SizedBox(width: 12),
         Expanded(
-          child: AmeTooltip(
-            message: path,
-            child: Text(
-              ameFolderName(path),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+          child: Align(
+            alignment: alignment,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Symbols.folder_open_rounded),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: AmeTooltip(
+                    message: path,
+                    child: Text(
+                      ameFolderName(path),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

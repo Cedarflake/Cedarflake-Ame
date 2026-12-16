@@ -151,6 +151,27 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
     super.dispose();
   }
 
+  Widget _destinationField(BuildContext context) => LibraryFileField(
+    label: context.l10n.destinationFolder,
+    child: _directory == null
+        ? Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              onPressed: _picking ? null : _pick,
+              icon: const Icon(Symbols.folder_open_rounded),
+              label: Text(context.l10n.chooseFolder),
+            ),
+          )
+        : AmeDialogPath(
+            alignment: AlignmentDirectional.centerEnd,
+            path: displayLibraryPath(_directory!),
+            trailing: TextButton(
+              onPressed: _picking ? null : _pick,
+              child: Text(context.l10n.change),
+            ),
+          ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final metadata = widget.action == LibraryFileAction.editMetadata;
@@ -184,47 +205,29 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
         count > 0 &&
         window.width >= 900 &&
         MediaQuery.textScalerOf(context).scale(14) < 20;
-    final options = destination
-        ? Column(
+    final options = !destination
+        ? null
+        : metadata
+        ? LibraryMetadataEditor(
+            destination: _destinationField(context),
+            selection: widget.session.selection,
+            onChanged: (edit) => setState(() => _metadataEdit = edit),
+          )
+        : Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              LibraryFileField(
-                label: context.l10n.destinationFolder,
-                child: _directory == null
-                    ? Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: TextButton.icon(
-                          onPressed: _picking ? null : _pick,
-                          icon: const Icon(Symbols.folder_open_rounded),
-                          label: Text(context.l10n.chooseFolder),
-                        ),
-                      )
-                    : AmeDialogPath(
-                        path: displayLibraryPath(_directory!),
-                        trailing: TextButton(
-                          onPressed: _picking ? null : _pick,
-                          child: Text(context.l10n.change),
-                        ),
-                      ),
+              _destinationField(context),
+              LibraryFileOrganizationFields(
+                rule: _rule,
+                onChanged: (value) => setState(() {
+                  _rule = value;
+                  _reviewedTemplate = null;
+                  _templateGeneration++;
+                }),
               ),
-              if (metadata)
-                LibraryMetadataEditor(
-                  selection: widget.session.selection,
-                  onChanged: (edit) => setState(() => _metadataEdit = edit),
-                )
-              else
-                LibraryFileOrganizationFields(
-                  rule: _rule,
-                  onChanged: (value) => setState(() {
-                    _rule = value;
-                    _reviewedTemplate = null;
-                    _templateGeneration++;
-                  }),
-                ),
             ],
-          )
-        : null;
+          );
     final actions = <Widget>[
       TextButton(
         onPressed: () => Navigator.pop(context),
