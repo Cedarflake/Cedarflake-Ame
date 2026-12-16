@@ -61,6 +61,17 @@ class LibraryFileSelectionSession {
     return draft.prepare();
   }
 
+  Future<List<LibraryFileNamingExample>> namingExamples(
+    String template, {
+    required bool rename,
+  }) async {
+    await prepare();
+    _check();
+    final samples = await _draft!.namingExamples(template, rename: rename);
+    _check();
+    return samples;
+  }
+
   Future<LibraryFileTask> execute(
     String batchId,
     LibraryFileCommand command,

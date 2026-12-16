@@ -2,8 +2,8 @@ use crate::application::file_operations::{FileOperationSelectionSession, FileOpe
 use crate::domain::ScanError;
 use crate::domain::file_operation_journal::FileOperationRecord;
 use crate::domain::file_operation_selection::{
-    DuplicateCleanupGroup, FileOperationCommand, FileOperationPreparationProgress,
-    FileOperationSelectionScope, FileOperationSelectionSummary,
+    DuplicateCleanupGroup, FileNamingExample, FileOperationCommand,
+    FileOperationPreparationProgress, FileOperationSelectionScope, FileOperationSelectionSummary,
 };
 use crate::domain::file_operation_task::FileOperationTaskProgress;
 use crate::domain::organization::OrganizationSelection;
@@ -71,6 +71,13 @@ impl FileSelectionDraft {
     }
     pub fn prepare(&self) -> Result<FileOperationSelectionSummary, ScanError> {
         self.inner.prepare()
+    }
+    pub fn naming_examples(
+        &self,
+        template: String,
+        rename: bool,
+    ) -> Result<Vec<FileNamingExample>, ScanError> {
+        self.inner.naming_examples(template, rename)
     }
     pub fn execute(
         &self,

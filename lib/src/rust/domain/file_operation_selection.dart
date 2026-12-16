@@ -65,17 +65,37 @@ class DuplicateCleanupSummary {
           keptFiles == other.keptFiles;
 }
 
+class FileNamingExample {
+  final String original;
+  final String destination;
+
+  const FileNamingExample({required this.original, required this.destination});
+
+  @override
+  int get hashCode => original.hashCode ^ destination.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FileNamingExample &&
+          runtimeType == other.runtimeType &&
+          original == other.original &&
+          destination == other.destination;
+}
+
 class FileOperationCommand {
   final FileAction action;
   final String? destinationDirectory;
   final String? newName;
   final FileOrganizationRule organizationRule;
+  final String? template;
 
   const FileOperationCommand({
     required this.action,
     this.destinationDirectory,
     this.newName,
     required this.organizationRule,
+    this.template,
   });
 
   @override
@@ -83,7 +103,8 @@ class FileOperationCommand {
       action.hashCode ^
       destinationDirectory.hashCode ^
       newName.hashCode ^
-      organizationRule.hashCode;
+      organizationRule.hashCode ^
+      template.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -93,7 +114,8 @@ class FileOperationCommand {
           action == other.action &&
           destinationDirectory == other.destinationDirectory &&
           newName == other.newName &&
-          organizationRule == other.organizationRule;
+          organizationRule == other.organizationRule &&
+          template == other.template;
 }
 
 class FileOperationPreparationProgress {

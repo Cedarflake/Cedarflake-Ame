@@ -256,6 +256,60 @@ void main() {
     },
   );
 
+  testWidgets("rename only submits the last reviewed pattern", (tester) async {
+    final backend = _Backend()
+      ..summary = const LibraryFileSelectionSummary(3, 60);
+    final delayed = Completer<List<LibraryFileNamingExample>>();
+    backend.preview = (text) => text == "old-[NN]"
+        ? delayed.future
+        : Future.value([(original: "a.png", destination: "preview-$text")]);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [libraryFileOperationsProvider.overrideWithValue(backend)],
+        child: LocalizedTestApp(
+          home: Scaffold(
+            body: LibraryFileMenu(
+              selection: LibraryOrganizationSelection(
+                query: const LibraryGalleryQuery(),
+                catalogRevision: BigInt.one,
+                allMatching: true,
+                assetIds: const [],
+              ),
+              enabled: true,
+              onCommitted: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text("文件"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("重命名"));
+    await tester.pumpAndSettle();
+    final input = find.byKey(const Key("file-template-field"));
+    final submit = find.descendant(
+      of: find.byType(AmeDialog),
+      matching: find.byType(FilledButton),
+    );
+    await tester.enterText(input, "old-[NN]");
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+    await tester.enterText(input, "new-[NN]");
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
+    delayed.complete([(original: "a.png", destination: "old-01.png")]);
+    await tester.pumpAndSettle();
+    expect(backend.commands, isEmpty);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    final command = backend.commands.single;
+    expect(command.action, LibraryFileAction.rename);
+    expect(command.template, "new-[NN]");
+    expect(command.name, isNull);
+    expect(command.directory, isNull);
+    expect(command.rule, LibraryFileOrganizationRule.template);
+  });
+
   testWidgets(
     "file selection uses the revision when the menu action is chosen",
     (tester) async {
@@ -925,6 +979,7 @@ class _Backend implements LibraryFileOperations {
       throw UnimplementedError();
   final task = _Task();
   final commands = <LibraryFileCommand>[];
+  Future<List<LibraryFileNamingExample>> Function(String)? preview;
   List<LibraryFileRecord> records = [];
   bool readFailure = false;
   Future<LibraryFileSelectionDraft>? opening;
@@ -980,6 +1035,14 @@ class _Draft implements LibraryFileSelectionDraft {
 
   @override
   Future<LibraryFileSelectionSummary> prepare() async => backend.summary;
+
+  @override
+  Future<List<LibraryFileNamingExample>> namingExamples(
+    String template, {
+    required bool rename,
+  }) =>
+      backend.preview?.call(template) ??
+      Future.value([(original: "photo.png", destination: template)]);
   @override
   Future<LibraryFileTask> execute(
     String batchId,

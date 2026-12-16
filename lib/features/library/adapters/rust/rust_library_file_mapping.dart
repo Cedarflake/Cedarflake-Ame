@@ -57,6 +57,7 @@ exports.FileOrganizationRule fileOrganizationRuleToRust(
   LibraryFileOrganizationRule rule,
 ) => switch (rule) {
   LibraryFileOrganizationRule.direct => exports.FileOrganizationRule.direct,
+  LibraryFileOrganizationRule.template => exports.FileOrganizationRule.template,
   LibraryFileOrganizationRule.category => exports.FileOrganizationRule.category,
   LibraryFileOrganizationRule.album => exports.FileOrganizationRule.album,
   LibraryFileOrganizationRule.date => exports.FileOrganizationRule.date,

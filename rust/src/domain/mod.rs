@@ -18,6 +18,7 @@ pub mod file_operation_publication;
 pub mod file_operation_selection;
 pub mod file_operation_task;
 pub mod file_operations;
+pub(crate) mod file_template;
 pub mod image_features;
 mod path_display;
 pub(crate) mod semantic_discovery;

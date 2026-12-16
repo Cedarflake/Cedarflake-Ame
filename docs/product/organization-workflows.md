@@ -262,6 +262,23 @@ Release packaging, hosted quality workflows, and portable-archive verification m
 as cross-cutting infrastructure. Their existence does not make R10 complete or turn release work
 into a second active product stage.
 
+## R11 - Folder patterns and batch rename
+
+Copy and Move accept one to eight relative folder components, separated by a slash. In the
+selection toolbar, Rename operates on the selected files in their current directories. A
+single file keeps the literal name editor. Multiple files use a pattern that includes the
+original stem or a sequence number, with extensions preserved.
+
+Use `[YYYY]`, `[MM]` and `[DD]` for the effective gallery date, `[source]` for the registered root,
+`[album]` for the unambiguous album, `[category]` for the effective category and `[name]` for the
+original stem. One to eight Ns in brackets set the minimum digit count of the sequence in the
+frozen selection. Invalid components, missing required values and stale samples stop the request
+before execution. Existing filenames use the numbered collision policy.
+
+The confirmation shows up to three examples inline. Editing the pattern withdraws the previous
+examples and disables confirmation until the current results arrive. The examples are read-only.
+Only the confirmed R8 workflow may create directories, rename or transfer files.
+
 ## On this day
 
 Albums offers On this day when the library has photos from the same local month and day in past

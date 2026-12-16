@@ -15,6 +15,7 @@ import "../../application/library_file_selection.dart";
 import "../../domain/library_file_operations.dart";
 import "../library_file_strings.dart";
 import "library_path_text.dart";
+import "library_file_template_field.dart";
 
 class LibraryFileActionSubmission {
   const LibraryFileActionSubmission(this.completion);
@@ -74,6 +75,8 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
   LibraryFileSelectionSummary? _summary;
   LibraryFileFailure? _failure;
   String? _directory;
+  String? _reviewedTemplate;
+  int _templateGeneration = 0;
   bool _permanent = false;
   bool _picking = false;
   late LibraryFileOrganizationRule _rule = widget.initialRule;
@@ -87,6 +90,24 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
   Future<void> _prepare() async {
     try {
       final summary = await widget.session.prepare();
+      if (widget.action == LibraryFileAction.rename &&
+          widget.initialName == null &&
+          summary.files == 1) {
+        final sample = await widget.session.namingExamples(
+          "[name]",
+          rename: true,
+        );
+        if (!mounted) return;
+        final original = sample.first.original;
+        final dot = original.lastIndexOf(".");
+        _name.value = TextEditingValue(
+          text: original,
+          selection: TextSelection(
+            baseOffset: 0,
+            extentOffset: dot > 0 ? dot : original.length,
+          ),
+        );
+      }
       if (mounted) setState(() => _summary = summary);
     } on Object catch (error) {
       if (mounted) {
@@ -136,6 +157,8 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
         widget.action == LibraryFileAction.move;
     final rename = widget.action == LibraryFileAction.rename;
     final deletion = widget.action == LibraryFileAction.recycle;
+    final batchRename = rename && (_summary?.files ?? 0) > 1;
+    final custom = batchRename || _rule == LibraryFileOrganizationRule.template;
     final canSubmit =
         !ref.watch(libraryFileActionsProvider).busy &&
         _summary != null &&
@@ -143,7 +166,9 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
         _failure == null &&
         !_picking &&
         (!destination || _directory != null) &&
-        (!rename || (_summary?.files == 1 && _name.text.trim().isNotEmpty));
+        (custom
+            ? _reviewedTemplate != null
+            : !rename || _name.text.trim().isNotEmpty);
     final label = LibraryFileStrings.action(context.l10n, widget.action);
     final preparationFailed = _summary == null && _failure != null;
     return AmeDialog(
@@ -166,7 +191,7 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (_summary case final summary?
-                    when destination && summary.files > 1) ...[
+                    when (destination || rename) && summary.files > 1) ...[
                   Text(context.l10n.fileCount(summary.files)),
                   const SizedBox(height: 16),
                 ],
@@ -208,13 +233,19 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                             ),
                         ],
                         onSelected: (value) {
-                          if (value != null) setState(() => _rule = value);
+                          if (value != null && value != _rule) {
+                            setState(() {
+                              _rule = value;
+                              _reviewedTemplate = null;
+                              _templateGeneration++;
+                            });
+                          }
                         },
                       ),
                     ),
                   ),
                   AmeDisclosure(
-                    child: _rule == LibraryFileOrganizationRule.direct
+                    child: _rule == LibraryFileOrganizationRule.direct || custom
                         ? null
                         : SizedBox(
                             width: double.infinity,
@@ -230,7 +261,28 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                           ),
                   ),
                 ],
-                if (rename) ...[
+                AmeDisclosure(
+                  child: custom && _summary != null
+                      ? Padding(
+                          padding: EdgeInsets.only(top: destination ? 16 : 0),
+                          child: LibraryFileTemplateField(
+                            key: ValueKey(_templateGeneration),
+                            session: widget.session,
+                            rename: batchRename,
+                            onReviewed: (pattern) {
+                              if (mounted &&
+                                  (batchRename ||
+                                      _rule ==
+                                          LibraryFileOrganizationRule
+                                              .template)) {
+                                setState(() => _reviewedTemplate = pattern);
+                              }
+                            },
+                          ),
+                        )
+                      : null,
+                ),
+                if (rename && !batchRename) ...[
                   TextField(
                     controller: _name,
                     autofocus: true,
@@ -299,8 +351,11 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                           ? LibraryFileAction.deletePermanently
                           : widget.action,
                       directory: _directory,
-                      name: rename ? _name.text.trim() : null,
-                      rule: _rule,
+                      name: rename && !batchRename ? _name.text.trim() : null,
+                      template: custom ? _reviewedTemplate : null,
+                      rule: custom
+                          ? LibraryFileOrganizationRule.template
+                          : _rule,
                     ),
                   )
                 : null,

@@ -11,6 +11,7 @@ enum LibraryFileOrganizationRule {
   date,
   source,
   albumYear,
+  template,
 }
 
 sealed class LibraryFileSelection {
@@ -94,16 +95,20 @@ class LibraryDuplicateCleanupSummary {
   final int keptFiles;
 }
 
+typedef LibraryFileNamingExample = ({String original, String destination});
+
 class LibraryFileCommand {
   const LibraryFileCommand(
     this.action, {
     this.directory,
     this.name,
+    this.template,
     this.rule = LibraryFileOrganizationRule.direct,
   });
   final LibraryFileAction action;
   final String? directory;
   final String? name;
+  final String? template;
   final LibraryFileOrganizationRule rule;
 }
 

@@ -99,6 +99,120 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @fileTemplateCustom.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义层级'**
+  String get fileTemplateCustom;
+
+  /// No description provided for @fileTemplatePath.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件夹模板'**
+  String get fileTemplatePath;
+
+  /// No description provided for @fileTemplateName.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件名模板'**
+  String get fileTemplateName;
+
+  /// No description provided for @fileTemplateSample.
+  ///
+  /// In zh, this message translates to:
+  /// **'命名示例'**
+  String get fileTemplateSample;
+
+  /// No description provided for @fileTemplateInsert.
+  ///
+  /// In zh, this message translates to:
+  /// **'插入字段'**
+  String get fileTemplateInsert;
+
+  /// No description provided for @fileTemplateYear.
+  ///
+  /// In zh, this message translates to:
+  /// **'年'**
+  String get fileTemplateYear;
+
+  /// No description provided for @fileTemplateMonth.
+  ///
+  /// In zh, this message translates to:
+  /// **'月'**
+  String get fileTemplateMonth;
+
+  /// No description provided for @fileTemplateDay.
+  ///
+  /// In zh, this message translates to:
+  /// **'日'**
+  String get fileTemplateDay;
+
+  /// No description provided for @fileTemplateOriginal.
+  ///
+  /// In zh, this message translates to:
+  /// **'原文件名'**
+  String get fileTemplateOriginal;
+
+  /// No description provided for @fileTemplateCounter.
+  ///
+  /// In zh, this message translates to:
+  /// **'序号'**
+  String get fileTemplateCounter;
+
+  /// No description provided for @fileTemplateSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源文件夹'**
+  String get fileTemplateSource;
+
+  /// No description provided for @fileTemplateCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'分类'**
+  String get fileTemplateCategory;
+
+  /// No description provided for @fileTemplateNameHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'用 [name] 保留原名，或用 [NNN] 添加三位序号。扩展名自动保留。'**
+  String get fileTemplateNameHelp;
+
+  /// No description provided for @fileTemplatePathHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'用 / 分隔文件夹，最多 8 层。日期沿用图库日期。'**
+  String get fileTemplatePathHelp;
+
+  /// No description provided for @fileTemplateConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'重名时会自动在文件名后加上编号。'**
+  String get fileTemplateConflict;
+
+  /// No description provided for @fileTemplateInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请检查模板字段和名称中不能使用的字符。'**
+  String get fileTemplateInvalid;
+
+  /// No description provided for @fileTemplateMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'部分图片缺少所需的日期、相册或分类。请调整模板。'**
+  String get fileTemplateMissing;
+
+  /// No description provided for @fileTemplateChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'命名结果有变化，请重新查看示例后确认。'**
+  String get fileTemplateChanged;
+
+  /// No description provided for @fileTemplateNeedsName.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在文件名中加入 [name] 或序号，例如 [NNN]。'**
+  String get fileTemplateNeedsName;
+
   /// No description provided for @onThisDay.
   ///
   /// In zh, this message translates to:

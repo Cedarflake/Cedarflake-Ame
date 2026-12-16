@@ -10,6 +10,7 @@ pub enum FileOrganizationRule {
     Date,
     Source,
     AlbumYear,
+    Template,
 }
 
 #[derive(Clone, Debug)]
@@ -51,5 +52,6 @@ pub enum FileOrganizationDestination {
     Direct,
     Folder(String),
     AlbumYear { album: String, year: String },
+    Template(Vec<String>),
     Skip(String),
 }

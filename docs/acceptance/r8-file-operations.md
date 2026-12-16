@@ -7,6 +7,20 @@ The [roadmap](../roadmap.md) owns delivery status. The
 owns authorization and file-operation behavior. Windows Sandbox is the local isolation
 route; hosted Windows checks provide repeatable integration coverage.
 
+## R11 - Templates
+
+A Windows Sandbox run on four disposable PNGs exercised four-level filing, including dates and
+non-ASCII names, and sequence-based rename in place. The sample was limited to three names.
+Traversal and an unreviewed pattern were rejected. Sampling created no files. Both operations
+published four results, preserving the contents and sizes of the four files. A collision and an
+unrelated sibling retained their original bytes.
+
+The migration regression exercises a rejected upgrade, retry and reopening with retained export
+history and skips. The dialog test rejects submission during an edit and ignores a late result
+from the previous pattern. In the x64 Windows client, selecting two photos showed two live
+examples for both batch rename and four-level copy. The form rejected traversal and cancellation
+preserved every source name.
+
 ## Disposable data and execution boundaries
 
 Stage client binaries and sample copies from the established `build/test` corpus in a leased
@@ -71,7 +85,8 @@ Recovery preserves the original authorization scope and rechecks files before fu
 
 Small integrity and recovery fixtures run for changes affecting file operations. Desktop checks
 cover choosing an action, its target, conflict resolution, progress, cancellation and recovery with
-sample copies; no preview UI is part of acceptance. Existing unrelated UI changes do not acquire a
+sample copies. For custom naming, compare the inline examples with the eventual destinations
+and verify that closing the dialog has no effect on files. Existing unrelated UI changes do not acquire a
 new full filesystem suite. Follow the [test-design standard](../development/testing.md) and
 [existing CI selection](quality/gate-selection.md).
 

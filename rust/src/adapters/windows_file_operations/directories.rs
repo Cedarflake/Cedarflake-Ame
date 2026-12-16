@@ -7,10 +7,10 @@ pub(super) fn create(
     root: &FileOperationDirectory,
     components: &[&str],
 ) -> Result<FileOperationDirectory, ScanError> {
-    if components.is_empty() || components.len() > 2 {
+    if components.is_empty() || components.len() > crate::domain::file_template::MAX_DEPTH {
         return Err(ScanError::new(
             "file_organization_name_invalid",
-            "Organization destinations require one or two directory names",
+            "Organization destinations require one to eight directory names",
         ));
     }
     for name in components {

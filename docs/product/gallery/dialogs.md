@@ -33,7 +33,9 @@ framework date picker retain their own interaction owners; they are not converte
   sentence in a header button or show an empty-result message when the read failed. Retain usable
   rows on a refresh failure, with the retry explanation below those rows.
 - Show counts when they explain batch scope or a consequence. Single-file rename has no redundant
-  count; it remains a single-file action, not a batch-rename editor.
+  count. Multiple files use an inline pattern editor in the same confirmation, with a field menu,
+  examples drawn from the prepared selection and the collision policy. The custom folder choice
+  in Copy and Move uses this editor for directory levels.
 - Preparation uses a centered, icon-only loading indicator in the content area. A failed read shows
   its explanation there instead of leaving unavailable form controls and consequences underneath.
 - Size short confirmations and error states to their content. Keep related controls compact; do not

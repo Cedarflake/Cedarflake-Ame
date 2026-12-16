@@ -139,7 +139,7 @@ pub(super) fn record(
     result
 }
 
-fn validate(
+pub(super) fn validate(
     command: &FileOperationCommand,
     summary: &FileOperationSelectionSummary,
 ) -> Result<(), ScanError> {
@@ -160,6 +160,10 @@ fn validate(
             "There are no files to delete",
         ));
     }
+    let template = command.organization_rule == FileOrganizationRule::Template;
+    if template != command.template.is_some() {
+        return Err(crate::domain::file_template::invalid());
+    }
     let valid = match command.action {
         FileAction::Copy | FileAction::Move => {
             command
@@ -170,12 +174,16 @@ fn validate(
         }
         FileAction::Rename => {
             command.destination_directory.is_none()
-                && command
-                    .new_name
-                    .as_ref()
-                    .is_some_and(|name| !name.is_empty())
-                && summary.file_count == 1
-                && command.organization_rule == FileOrganizationRule::Direct
+                && if template {
+                    command.new_name.is_none() && summary.file_count > 1
+                } else {
+                    command
+                        .new_name
+                        .as_ref()
+                        .is_some_and(|name| !name.is_empty())
+                        && summary.file_count == 1
+                        && command.organization_rule == FileOrganizationRule::Direct
+                }
         }
         FileAction::Recycle | FileAction::DeletePermanently => {
             command.destination_directory.is_none()
@@ -252,6 +260,7 @@ mod tests {
             action: FileAction::Recycle,
             destination_directory: None,
             new_name: None,
+            template: None,
             organization_rule: FileOrganizationRule::Direct,
         };
         assert!(validate(&command, &summary).is_ok());

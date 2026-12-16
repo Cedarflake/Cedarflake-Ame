@@ -14,6 +14,7 @@ pub(super) fn resolve(
     rule: Rule,
 ) -> Result<Destination, ScanError> {
     let (name, missing) = match rule {
+        Rule::Template => return Err(crate::domain::file_template::invalid()),
         Rule::Direct => return Ok(Destination::Direct),
         Rule::AlbumYear => {
             let album = match resolve(connection, selected, Rule::Album)? {

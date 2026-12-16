@@ -11,6 +11,63 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get fileTemplateCustom => '自定义层级';
+
+  @override
+  String get fileTemplatePath => '文件夹模板';
+
+  @override
+  String get fileTemplateName => '文件名模板';
+
+  @override
+  String get fileTemplateSample => '命名示例';
+
+  @override
+  String get fileTemplateInsert => '插入字段';
+
+  @override
+  String get fileTemplateYear => '年';
+
+  @override
+  String get fileTemplateMonth => '月';
+
+  @override
+  String get fileTemplateDay => '日';
+
+  @override
+  String get fileTemplateOriginal => '原文件名';
+
+  @override
+  String get fileTemplateCounter => '序号';
+
+  @override
+  String get fileTemplateSource => '来源文件夹';
+
+  @override
+  String get fileTemplateCategory => '分类';
+
+  @override
+  String get fileTemplateNameHelp => '用 [name] 保留原名，或用 [NNN] 添加三位序号。扩展名自动保留。';
+
+  @override
+  String get fileTemplatePathHelp => '用 / 分隔文件夹，最多 8 层。日期沿用图库日期。';
+
+  @override
+  String get fileTemplateConflict => '重名时会自动在文件名后加上编号。';
+
+  @override
+  String get fileTemplateInvalid => '请检查模板字段和名称中不能使用的字符。';
+
+  @override
+  String get fileTemplateMissing => '部分图片缺少所需的日期、相册或分类。请调整模板。';
+
+  @override
+  String get fileTemplateChanged => '命名结果有变化，请重新查看示例后确认。';
+
+  @override
+  String get fileTemplateNeedsName => '请在文件名中加入 [name] 或序号，例如 [NNN]。';
+
+  @override
   String get onThisDay => '往年今日';
 
   @override

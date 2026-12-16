@@ -20,6 +20,7 @@ mod album_years;
 mod cleanup;
 mod exports;
 mod recovery;
+mod templates;
 
 #[test]
 #[ignore = "requires guest-local Windows Sandbox fixtures"]
@@ -196,6 +197,7 @@ fn file_operation_sandbox_recovers_native_move_and_publishes_copy_without_replay
                 action: FileAction::Copy,
                 destination_directory: Some(exports.to_string_lossy().into_owned()),
                 new_name: None,
+                template: None,
             },
             None,
         )

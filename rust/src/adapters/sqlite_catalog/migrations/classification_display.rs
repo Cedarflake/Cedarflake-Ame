@@ -87,10 +87,7 @@ pub(super) fn upgrade(connection: &mut Connection) -> Result<(), ScanError> {
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .map_err(database_error)?;
-    if markers == (84, 84, SQLITE_APPLICATION_ID)
-        || markers == (85, 85, SQLITE_APPLICATION_ID)
-        || markers == (86, 86, SQLITE_APPLICATION_ID)
-    {
+    if super::upgrade::already_upgraded(markers, 84) {
         super::current_schema::validate_in_snapshot(&transaction, markers.0)?;
         return transaction.commit().map_err(database_error);
     }

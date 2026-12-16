@@ -96,4 +96,12 @@ sealed class FileExportReport with _$FileExportReport {
       FileExportReport_Failed;
 }
 
-enum FileOrganizationRule { direct, category, album, date, source, albumYear }
+enum FileOrganizationRule {
+  direct,
+  category,
+  album,
+  date,
+  source,
+  albumYear,
+  template,
+}

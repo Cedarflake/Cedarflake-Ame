@@ -231,6 +231,20 @@ replacing its projection, then saves replacement preferences in that transaction
 SQLite table retains only operation IDs and duplicate keys; records are streamed rather than held
 as a whole-root collection. Rollback retires both the projection and preference changes together.
 
+## Template destinations
+
+Schema 87 adds a template rule to export history. Upgrade the two export tables in one
+transaction, preserving IDs, reports and skipped items before restoring the immutability checks.
+Keep this schema when rolling back the UI. Existing journal authorizations already store the
+individual resolved names and verified parent directories required for recovery.
+
+Compile each pattern into bounded components. Resolve inserted values as data, never as another
+pattern or a path. Reuse the Windows name check on every component and the original extension.
+Preview reads at most three frozen selection ordinals. Recompute the examples when freezing the
+complete set on temporary disk storage, rejecting any mismatch before export or authorization.
+Walk at most eight validated directories under the held root. Batch renames keep each source
+parent and use the same tested handle-bound rename and conflict allocation as a single file.
+
 ## FFI and resource safety
 
 Export organization creates only validated child directories beneath the identity-pinned export

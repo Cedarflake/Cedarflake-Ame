@@ -11,6 +11,70 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get fileTemplateCustom => 'Custom folders';
+
+  @override
+  String get fileTemplatePath => 'Folder pattern';
+
+  @override
+  String get fileTemplateName => 'File name pattern';
+
+  @override
+  String get fileTemplateSample => 'Naming examples';
+
+  @override
+  String get fileTemplateInsert => 'Insert field';
+
+  @override
+  String get fileTemplateYear => 'Year';
+
+  @override
+  String get fileTemplateMonth => 'Month';
+
+  @override
+  String get fileTemplateDay => 'Day';
+
+  @override
+  String get fileTemplateOriginal => 'Original name';
+
+  @override
+  String get fileTemplateCounter => 'Sequence';
+
+  @override
+  String get fileTemplateSource => 'Source folder';
+
+  @override
+  String get fileTemplateCategory => 'Category';
+
+  @override
+  String get fileTemplateNameHelp =>
+      'Use [name] for the original name or [NNN] for a three-digit sequence. Extensions are kept.';
+
+  @override
+  String get fileTemplatePathHelp =>
+      'Separate up to 8 folder levels with /. Dates follow the library date.';
+
+  @override
+  String get fileTemplateConflict =>
+      'Conflicting file names get a number at the end.';
+
+  @override
+  String get fileTemplateInvalid =>
+      'Check the fields and remove any characters Windows disallows in names.';
+
+  @override
+  String get fileTemplateMissing =>
+      'Some photos lack a required date, album or category. Adjust the pattern.';
+
+  @override
+  String get fileTemplateChanged =>
+      'The names have changed. Review the examples again.';
+
+  @override
+  String get fileTemplateNeedsName =>
+      'Include [name] or a sequence such as [NNN].';
+
+  @override
   String get onThisDay => 'On this day';
 
   @override

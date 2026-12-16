@@ -84,9 +84,11 @@ mod schema_shape;
 mod sidebar_order;
 mod similar_images;
 mod source_revision_contract;
+mod template_exports;
 mod terminal_inventory_repair;
 mod terminal_journal_handoff;
 mod terminal_media_contract;
+mod upgrade;
 
 mod initialization;
 mod schema_definitions;

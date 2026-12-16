@@ -164,6 +164,20 @@ class _Draft implements LibraryFileSelectionDraft {
     );
   });
   @override
+  Future<List<LibraryFileNamingExample>> namingExamples(
+    String template, {
+    required bool rename,
+  }) => fileOperationCall(
+    () async => [
+      for (final item in await value.namingExamples(
+        template: template,
+        rename: rename,
+      ))
+        (original: item.original, destination: item.destination),
+    ],
+  );
+
+  @override
   Future<LibraryFileTask> execute(String batchId, LibraryFileCommand command) =>
       fileOperationCall(
         () async => _Task(
@@ -173,6 +187,7 @@ class _Draft implements LibraryFileSelectionDraft {
               action: fileActionToRust(command.action),
               destinationDirectory: command.directory,
               newName: command.name,
+              template: command.template,
               organizationRule: fileOrganizationRuleToRust(command.rule),
             ),
             ownerWindow: await platform.ownerWindow(),

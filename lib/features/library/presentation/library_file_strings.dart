@@ -30,6 +30,7 @@ abstract final class LibraryFileStrings {
     LibraryFileOrganizationRule.date => strings.byDate,
     LibraryFileOrganizationRule.source => strings.bySourceFolder,
     LibraryFileOrganizationRule.albumYear => strings.byAlbumYear,
+    LibraryFileOrganizationRule.template => strings.fileTemplateCustom,
   };
   static String ruleDescription(
     AppLocalizations strings,
@@ -135,6 +136,9 @@ abstract final class LibraryFileStrings {
     LibraryFileAction? action,
     LibraryFileSelection? selection,
   }) => switch (failure?.code) {
+    "file_template_invalid" => strings.fileTemplateInvalid,
+    "file_template_missing" => strings.fileTemplateMissing,
+    "file_template_changed" => strings.fileTemplateChanged,
     "organization_evidence_pending"
         when selection is LibraryFileGroupsInGallery =>
       strings.photoCopiesPending,

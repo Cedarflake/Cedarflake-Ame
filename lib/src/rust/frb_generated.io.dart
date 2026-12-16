@@ -939,6 +939,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FileIdentityEvidence dco_decode_file_identity_evidence(dynamic raw);
 
   @protected
+  FileNamingExample dco_decode_file_naming_example(dynamic raw);
+
+  @protected
   FileOperationCatalogBinding dco_decode_file_operation_catalog_binding(
     dynamic raw,
   );
@@ -1218,6 +1221,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<FileExportRecord> dco_decode_list_file_export_record(dynamic raw);
+
+  @protected
+  List<FileNamingExample> dco_decode_list_file_naming_example(dynamic raw);
 
   @protected
   List<FileOperationRecord> dco_decode_list_file_operation_record(dynamic raw);
@@ -2769,6 +2775,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  FileNamingExample sse_decode_file_naming_example(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   FileOperationCatalogBinding sse_decode_file_operation_catalog_binding(
     SseDeserializer deserializer,
   );
@@ -3128,6 +3139,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<FileExportRecord> sse_decode_list_file_export_record(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<FileNamingExample> sse_decode_list_file_naming_example(
     SseDeserializer deserializer,
   );
 
@@ -5029,6 +5045,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_file_naming_example(
+    FileNamingExample self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_file_operation_catalog_binding(
     FileOperationCatalogBinding self,
     SseSerializer serializer,
@@ -5478,6 +5500,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_file_export_record(
     List<FileExportRecord> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_file_naming_example(
+    List<FileNamingExample> self,
     SseSerializer serializer,
   );
 

@@ -11,6 +11,63 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get fileTemplateCustom => 'フォルダーをカスタマイズ';
+
+  @override
+  String get fileTemplatePath => 'フォルダーのパターン';
+
+  @override
+  String get fileTemplateName => 'ファイル名のパターン';
+
+  @override
+  String get fileTemplateSample => '名前の例';
+
+  @override
+  String get fileTemplateInsert => '項目を挿入';
+
+  @override
+  String get fileTemplateYear => '年';
+
+  @override
+  String get fileTemplateMonth => '月';
+
+  @override
+  String get fileTemplateDay => '日';
+
+  @override
+  String get fileTemplateOriginal => '元のファイル名';
+
+  @override
+  String get fileTemplateCounter => '連番';
+
+  @override
+  String get fileTemplateSource => '元のフォルダー';
+
+  @override
+  String get fileTemplateCategory => '分類';
+
+  @override
+  String get fileTemplateNameHelp => '[name] は元の名前、[NNN] は3桁の連番です。拡張子は保持されます。';
+
+  @override
+  String get fileTemplatePathHelp => '/ で区切り、最大8階層まで指定できます。日付はライブラリの日付に従います。';
+
+  @override
+  String get fileTemplateConflict => '同名のファイルがある場合は末尾に番号が付きます。';
+
+  @override
+  String get fileTemplateInvalid => '項目や名前に使用できない文字を確認してください。';
+
+  @override
+  String get fileTemplateMissing => '日付、アルバム、分類がない画像があります。パターンを変更してください。';
+
+  @override
+  String get fileTemplateChanged => '名前が変わりました。もう一度例を確認してください。';
+
+  @override
+  String get fileTemplateNeedsName => '[name] または [NNN] などの連番を含めてください。';
+
+  @override
   String get onThisDay => '過去の今日';
 
   @override

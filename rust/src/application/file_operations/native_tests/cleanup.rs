@@ -127,6 +127,7 @@ fn file_operation_sandbox_cleanup_preserves_keeps_and_revalidates_before_deletio
         action,
         destination_directory: None,
         new_name: None,
+        template: None,
         organization_rule: FileOrganizationRule::Direct,
     };
     let progress = super::exports::finish(
