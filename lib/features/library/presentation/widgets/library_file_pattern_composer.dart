@@ -11,9 +11,11 @@ class LibraryFilePatternComposer extends StatelessWidget {
     required this.rename,
     required this.onChange,
     required this.edit,
+    this.save,
     super.key,
   });
   final Widget edit;
+  final Widget? save;
   final LibraryFilePattern draft;
   final bool rename;
   final ValueChanged<LibraryFilePattern> onChange;
@@ -166,21 +168,12 @@ class LibraryFilePatternComposer extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            FilePatternMenu(
-              options: patternFields(strings),
-              onSelected: (v) => _choose(context, v),
-              builder: (context, open) => TextButton.icon(
-                key: const Key("file-add-field"),
-                onPressed: open,
-                icon: const Icon(Symbols.add_rounded, size: 18),
-                label: Text(strings.filePartsAdd),
-              ),
-            ),
-            edit,
-          ],
+        FilePatternActions(
+          options: patternFields(strings),
+          onSelected: (value) => _choose(context, value),
+          label: strings.filePartsAdd,
+          edit: edit,
+          save: save,
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -220,6 +213,52 @@ class LibraryFilePatternComposer extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class FilePatternActions extends StatelessWidget {
+  const FilePatternActions({
+    required this.options,
+    required this.onSelected,
+    required this.label,
+    required this.edit,
+    this.save,
+    super.key,
+  });
+
+  final Map<String, PatternOption> options;
+  final ValueChanged<String> onSelected;
+  final String label;
+  final Widget edit;
+  final Widget? save;
+
+  @override
+  Widget build(BuildContext context) {
+    final buttons = Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        FilePatternMenu(
+          options: options,
+          onSelected: onSelected,
+          builder: (context, open) => TextButton.icon(
+            key: const Key("file-add-field"),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+            ),
+            onPressed: open,
+            icon: const Icon(Symbols.add_rounded, size: 18),
+            label: Text(label),
+          ),
+        ),
+        edit,
+      ],
+    );
+    if (save == null) return buttons;
+    return OverflowBar(
+      alignment: MainAxisAlignment.spaceBetween,
+      overflowAlignment: OverflowBarAlignment.end,
+      children: [buttons, ?save],
     );
   }
 }

@@ -161,6 +161,26 @@ class _LibraryFileTemplateFieldState
     final title = widget.rename
         ? strings.fileTemplateName
         : strings.fileTemplatePath;
+    final reviewed =
+        _templates.ready &&
+        _controller.text.isNotEmpty &&
+        !_preview.pending &&
+        failure == null;
+    final save = _couldNotLoad
+        ? Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              AmeDialogError(strings.filePatternReadFailed),
+              TextButton(onPressed: _loadTemplates, child: Text(strings.retry)),
+            ],
+          )
+        : TextButton.icon(
+            key: const Key("file-save-template"),
+            onPressed: reviewed ? _editPreset : null,
+            icon: const Icon(Symbols.bookmark_add_rounded, size: 18),
+            label: Text(strings.filePatternSave),
+          );
+    final inlineSave = widget.wide || _couldNotLoad ? null : save;
     final editor = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -182,27 +202,18 @@ class _LibraryFileTemplateFieldState
           ],
         ),
         if (_manual) ...[
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              FilePatternMenu(
-                options: {
-                  for (final entry in entries.entries)
-                    entry.key: (
-                      label: "${entry.value.label}  ${entry.key}",
-                      icon: entry.value.icon,
-                    ),
-                },
-                onSelected: _insert,
-                builder: (_, open) => TextButton.icon(
-                  key: const Key("file-add-field"),
-                  onPressed: open,
-                  icon: const Icon(Symbols.add_rounded, size: 18),
-                  label: Text(strings.fileTemplateInsert),
+          FilePatternActions(
+            options: {
+              for (final entry in entries.entries)
+                entry.key: (
+                  label: "${entry.value.label}  ${entry.key}",
+                  icon: entry.value.icon,
                 ),
-              ),
-              edit,
-            ],
+            },
+            onSelected: _insert,
+            label: strings.fileTemplateInsert,
+            save: inlineSave,
+            edit: edit,
           ),
           const SizedBox(height: 8),
           TextField(
@@ -225,6 +236,7 @@ class _LibraryFileTemplateFieldState
         ] else
           LibraryFilePatternComposer(
             edit: edit,
+            save: inlineSave,
             draft: _draft,
             rename: widget.rename,
             onChange: _compose,
@@ -240,34 +252,6 @@ class _LibraryFileTemplateFieldState
       key: _previewKey,
       preview: _preview,
       wide: widget.wide,
-    );
-    final reviewed =
-        _templates.ready &&
-        _controller.text.isNotEmpty &&
-        !_preview.pending &&
-        failure == null;
-    final save = Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Align(
-        alignment: AlignmentDirectional.centerEnd,
-        child: _couldNotLoad
-            ? Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  AmeDialogError(strings.filePatternReadFailed),
-                  TextButton(
-                    onPressed: _loadTemplates,
-                    child: Text(strings.retry),
-                  ),
-                ],
-              )
-            : TextButton.icon(
-                key: const Key("file-save-template"),
-                onPressed: reviewed ? _editPreset : null,
-                icon: const Icon(Symbols.bookmark_add_rounded, size: 18),
-                label: Text(strings.filePatternSave),
-              ),
-      ),
     );
     if (widget.wide) {
       // The dialog measures its content before layout. Only the editor contributes
@@ -294,7 +278,13 @@ class _LibraryFileTemplateFieldState
                       ),
                     ),
                   ),
-                  save,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: save,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -306,7 +296,12 @@ class _LibraryFileTemplateFieldState
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [editor, save, const SizedBox(height: 8), results],
+      children: [
+        editor,
+        if (_couldNotLoad) save,
+        const SizedBox(height: 8),
+        results,
+      ],
     );
   }
 }
