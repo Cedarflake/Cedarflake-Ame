@@ -1108,7 +1108,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get viewAction => '表示';
 
   @override
-  String get duplicateWorkspace => '重複写真を探す';
+  String get duplicatePhotos => '重複写真';
+
+  @override
+  String get similarPhotos => '類似写真';
 
   @override
   String get openInExplorer => 'エクスプローラーで開く';
@@ -2470,7 +2473,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get duplicates => '重複写真';
+  String get organize => '整理';
+
+  @override
+  String get organizeTools => '整理ツール';
 
   @override
   String get collapseSidebar => 'サイドバーを折りたたむ';

@@ -61,7 +61,7 @@ void main() {
       expect(find.byKey(const Key("library-sidebar-favorites")), findsNothing);
       await tester.tap(find.byKey(const ValueKey("source-title-root-1")));
       await tester.pumpAndSettle();
-      await _more(tester, "整理模式");
+      await _enterReview(tester);
       await tester.tap(find.byKey(const Key("library-sort-menu")));
       await tester.pumpAndSettle();
       expect(find.text("名称"), findsOneWidget);
@@ -102,8 +102,7 @@ void main() {
         await tester.tap(find.byKey(Key(destination)));
         await tester.pumpAndSettle();
         expect(find.byKey(const Key("library-review-toolbar")), findsNothing);
-        await tester.tap(find.byKey(const Key("workbench-gallery")));
-        await tester.pumpAndSettle();
+        await _enterReview(tester);
         expect(find.byKey(const Key("library-review-toolbar")), findsOneWidget);
         expect(find.text("已选择 1 个项目"), findsOneWidget);
         expect(
@@ -131,6 +130,13 @@ void main() {
       }
       await tester.tap(find.byKey(const Key("workbench-gallery")));
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key("library-review-toolbar")), findsNothing);
+      expect(
+        container.read(libraryControllerProvider).query.organizationQueue,
+        isNull,
+      );
+      expect(container.read(libraryControllerProvider).query.rootId, "root-1");
+      await _enterReview(tester);
       expect(find.byKey(const Key("library-review-toolbar")), findsOneWidget);
       expect(find.text("已选择 1 个项目"), findsOneWidget);
       expect(catalog.loadQueries.last.rootId, isNull);
@@ -144,7 +150,7 @@ void main() {
   );
 
   testWidgets(
-    "gallery overflow connects queues, coherent counts, deferred removal and mode exit",
+    "Organize connects queues, coherent counts, deferred removal and mode exit",
     (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1;
@@ -183,7 +189,7 @@ void main() {
         UncontrolledProviderScope(container: container, child: const AmeApp()),
       );
       await tester.pumpAndSettle();
-      await _more(tester, "整理模式");
+      await _enterReview(tester);
       expect(find.byKey(const Key("library-review-toolbar")), findsOneWidget);
       expect(find.byKey(const Key("library-position-rail")), findsOneWidget);
       expect(find.byKey(const Key("library-review-resume")), findsNothing);
@@ -261,7 +267,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         container.read(libraryWorkbenchControllerProvider),
-        LibraryWorkspace.gallery,
+        LibraryWorkspace.review,
       );
       expect(
         container.read(libraryControllerProvider).query.organizationQueue,
@@ -273,6 +279,13 @@ void main() {
       await tester.pumpAndSettle();
     },
   );
+}
+
+Future<void> _enterReview(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key("workbench-duplicates")));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key("organize-review")));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _more(WidgetTester tester, String label) async {

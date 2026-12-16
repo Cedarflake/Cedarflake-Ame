@@ -1189,7 +1189,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewAction => 'View';
 
   @override
-  String get duplicateWorkspace => 'Find duplicate photos';
+  String get duplicatePhotos => 'Duplicate photos';
+
+  @override
+  String get similarPhotos => 'Similar photos';
 
   @override
   String get openInExplorer => 'Open in File Explorer';
@@ -2679,7 +2682,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get duplicates => 'Duplicates';
+  String get organize => 'Organize';
+
+  @override
+  String get organizeTools => 'Organizing tools';
 
   @override
   String get collapseSidebar => 'Collapse sidebar';

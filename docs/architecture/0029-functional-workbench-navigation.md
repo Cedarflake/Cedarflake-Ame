@@ -14,7 +14,7 @@ Its gallery, viewer, source safety and Material interaction contracts remain in 
 The 2026-11-16 accepted layout uses distinct tonal roles for the primary rail, contextual chrome
 and content. Resolve them from the existing Material color scheme in both brightness modes;
 retain dynamic accent and theme preferences. Gallery and Albums keep one bounded gallery and
-their existing contextual sidebars. Duplicates places exact/similar/ignored navigation in its own
+their existing contextual sidebars. Organize places exact/similar/ignored navigation in its own
 sidebar while retaining degree and cleanup beside the result heading. Secondary sidebars omit a
 redundant large destination title.
 
@@ -93,7 +93,7 @@ composition without a data migration.
 ### Retained workspace behavior
 
 Ame needs stable destinations for browsing and duplicate analysis as its organizing capabilities
-grow. A permanent narrow function rail selects Library, Albums and Duplicates in that order;
+grow. A permanent narrow function rail selects Library, Albums and Organize in that order;
 Settings is pinned below.
 The Library workspace contains a collapsible source/folder sidebar and the existing photo wall.
 Favorites is accessible only from Albums; Library contains source and folder navigation.
@@ -186,20 +186,20 @@ Use the existing Flutter Material 3 design system. The installed Flutter 3.44.9 
 `Visibility.maintainState`, `TickerMode` and `ExcludeFocus` retain inactive workspace state while
 retiring input and animation. Existing source navigation and resize controls remain reusable.
 The product-specific responsibility is destination lifetime, folder-panel preference and composing
-the existing gallery with a dedicated duplicate workspace. No new UI package is needed.
+the existing gallery with a dedicated Organize workspace. No new UI package is needed.
 
 The secondary-sidebar toggle is the global bar's hamburger above the function rail, outside the
-collapsible sidebar. Library, Albums and wide Duplicates share the visibility preference and motion;
-the compact Duplicates navigation bar and Settings have no collapsible contextual panel.
+collapsible sidebar. Library, Albums and wide Organize share the visibility preference and motion;
+the compact Organize navigation bar and Settings have no collapsible contextual panel.
 Store its visibility with existing presentation preferences. Preserve source scope, expanded
-folders on workspace switches. Primary-sidebar switches to Albums, Duplicates or Settings clear
-ordinary selected images, exit selection mode and reset the scroll position on return. An organizing
-Library retains its mode, source/queue query, logical position, selection and ordinary return context
-across those visits. The collection workspace itself never enters organization mode.
+folders on workspace switches. Primary-sidebar switches to Albums, Organize or Settings clear
+ordinary selected images, exit selection mode and reset the scroll position on return. Organization mode is a nested
+destination under Organize, sharing the Library sidebar and gallery. Its queue, position and
+selection survive navigation until explicit exit. Ordinary Library and Albums remain independent.
 Narrow windows may initially hide the
 secondary sidebar; explicitly opening it restores the same panel and its retained state.
 
-`LibraryBrowseWorkspaces` owns the two bounded browsing contexts and serial query restoration.
+`LibraryBrowseWorkspaces` owns serial restoration for Library, Albums and the review queue.
 Primary selection and the destination shell publish immediately, before search cleanup, review
 retirement or catalog reads. The latest selection owns the visible destination; an older read
 cannot navigate back when it completes. The outgoing result remains mounted only through its effects
@@ -223,9 +223,9 @@ New destinations retire that pending entry; no fixed-time delay or second animat
 This presentation does not create a second catalog.
 It retains query snapshots with empty ordinary selection and position; an organization-mode departure
 keeps its complete active snapshot. A departing active review session retires before the other
-collection can use the shared gallery. Returning restores the query before reactivating organization
+collection can use the shared gallery. Returning to the queue restores the query before reactivating organization
 mode and its selection. The owner distinguishes the visible primary destination from the retained
-gallery. Returning from Settings or Duplicates resets an ordinary gallery through the same query
+gallery. Returning from Settings or Organize resets an ordinary gallery through the same query
 transition, while an active organization session remains intact. `LibraryReviewQueryTransition`
 owns the requested target and reload decision. An unchanged query whose first window remains loaded
 can reset its position without another catalog read. A later window, saved review anchor, pending
@@ -238,7 +238,7 @@ replays the whole navigation intent. Album retirement invalidates both saved and
 restoration before it can publish a destination. Disposal retires pending publication.
 The shell retains both sidebars and one gallery subtree through the existing visibility/focus
 owners; the unselected Albums destination uses the shared empty-state component. No additional
-gallery controller, database, package or navigation primitive is introduced. Leaving the Duplicates
+gallery controller, database, package or navigation primitive is introduced. Leaving the Organize
 group list retains its loaded window; only a departure from member review resets nested navigation.
 Catalog publications and analysis completion retain their existing revalidation ownership.
 
@@ -253,7 +253,7 @@ width for each toggle; its query-wide geometry must not reflow at every animatio
 The moving boundary owns the gallery's only rounded clip through `LibraryMainSurface`. This surface
 paints its rounded tonal background outside the content clip and supplies a transparent Material for
 ink and text. The workbench backdrop does not clip the photo wall again; the sidebar clips only its
-own bounds. Standalone Duplicates and Settings reuse the same surface and own their content clipping.
+own bounds. Standalone Organize and Settings reuse the same surface and own their content clipping.
 The photo viewport separately follows the moving left boundary through a left-aligned OverflowBox
 inside a right-anchored clip. Its toolbar and time rail remain outside that content motion.
 The title/count block consumes the same leading offset through Transform.translate, without
@@ -294,7 +294,7 @@ widths into the photo wall. Retain both widget subtrees, disable collapsed-sideb
 hidden or reduced-motion transitions immediately, and reverse rapid toggles from the current value.
 
 The gallery filter owns All images and Merge duplicates. Duplicate-only browsing, analysis control,
-group inspection and durable decisions belong to the Duplicates workspace. Both consume one typed
+group inspection and durable decisions belong to the Organize workspace. Both consume one typed
 analysis service. Only merged gallery mode displays the duplicate icon, without a count; all-images
 mode leaves the cards unmarked. Exact evidence and later perceptual candidates remain distinct.
 GalleryTimeline carries the source-location count separately from the displayed count. The SQLite
@@ -427,8 +427,8 @@ changing destinations cannot restart hashing or dispose a running analysis.
 
 ## Validation and rollback
 
-Verify primary-destination changes reset ordinary position and selection while preserving an
-organizing Library; folder-panel changes retain browsing state. Keyboard focus stays restricted
+Verify primary-destination changes reset ordinary position and selection while preserving the
+review queue; folder-panel changes retain browsing state. Keyboard focus stays restricted
 to the visible workspace, the toggle remains reachable, and location activation reveals the exact
 file through the existing platform adapter. Exercise narrow and wide windows in the client.
 Automated boundary checks run in Actions. Rollback can restore the prior shell without discarding

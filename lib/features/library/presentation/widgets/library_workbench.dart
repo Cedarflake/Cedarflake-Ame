@@ -255,10 +255,12 @@ class _FunctionRail extends ConsumerWidget {
       (
         LibraryWorkspace.duplicates,
         Symbols.stacks_rounded,
-        context.l10n.duplicates,
+        context.l10n.organize,
       ),
     ];
-    final selected = destinations.indexWhere((item) => item.$1 == workspace);
+    final selected = destinations.indexWhere(
+      (item) => item.$1 == workspace.railDestination,
+    );
     return Padding(
       padding: const EdgeInsets.only(top: 20),
       child: NavigationRail(

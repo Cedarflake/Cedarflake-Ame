@@ -28,7 +28,7 @@ class LibraryGalleryHeader extends StatelessWidget {
     this.semanticSummary,
     this.semanticNotice,
     this.isReviewing = false,
-    this.onToggleReview,
+    this.onExitReview,
     required this.totalItems,
     this.hasPublishedResults = true,
     this.resultOpacity = const AlwaysStoppedAnimation(1),
@@ -59,7 +59,7 @@ class LibraryGalleryHeader extends StatelessWidget {
   final String? semanticSummary;
   final String? semanticNotice;
   final bool isReviewing;
-  final VoidCallback? onToggleReview;
+  final VoidCallback? onExitReview;
   final int totalItems;
   final bool hasPublishedResults;
   final Animation<double> resultOpacity;
@@ -180,7 +180,7 @@ class LibraryGalleryHeader extends StatelessWidget {
                       filter: filter,
                       relevanceOrder: semanticSummary != null,
                       isReviewing: isReviewing,
-                      onToggleReview: onToggleReview,
+                      onExitReview: onExitReview,
                       layoutShape: layoutShape,
                       thumbnailSize: thumbnailSize,
                       sortKey: sortKey,
@@ -220,7 +220,7 @@ class _BrowsingToolbar extends StatelessWidget {
     this.filter,
     required this.relevanceOrder,
     required this.isReviewing,
-    this.onToggleReview,
+    this.onExitReview,
     required this.layoutShape,
     required this.thumbnailSize,
     required this.sortKey,
@@ -236,7 +236,7 @@ class _BrowsingToolbar extends StatelessWidget {
   final Widget? filter;
   final bool relevanceOrder;
   final bool isReviewing;
-  final VoidCallback? onToggleReview;
+  final VoidCallback? onExitReview;
   final GalleryLayoutShape layoutShape;
   final GalleryThumbnailSize thumbnailSize;
   final LibraryGallerySortKey sortKey;
@@ -277,8 +277,7 @@ class _BrowsingToolbar extends StatelessWidget {
         ),
         _MoreMenu(
           onSelectAll: onSelectAll,
-          isReviewing: isReviewing,
-          onToggleReview: onToggleReview,
+          onExitReview: isReviewing ? onExitReview : null,
         ),
       ],
     );
@@ -508,26 +507,19 @@ class _LayoutMenu extends StatelessWidget {
 }
 
 class _MoreMenu extends StatelessWidget {
-  const _MoreMenu({
-    required this.onSelectAll,
-    required this.isReviewing,
-    this.onToggleReview,
-  });
+  const _MoreMenu({required this.onSelectAll, this.onExitReview});
 
   final VoidCallback onSelectAll;
-  final bool isReviewing;
-  final VoidCallback? onToggleReview;
+  final VoidCallback? onExitReview;
 
   @override
   Widget build(BuildContext context) {
-    final reviewLabel = isReviewing
-        ? context.l10n.exitOrganization
-        : context.l10n.organizationMode;
+    final reviewLabel = context.l10n.exitOrganization;
     return AmePopupMenuButton<_MoreMenuAction>(
       labels: [
         context.l10n.selectAll,
         context.l10n.fileOperationHistory,
-        if (onToggleReview != null) reviewLabel,
+        if (onExitReview != null) reviewLabel,
       ],
       shortcuts: const ["Ctrl+A"],
       viewportRightMargin: AmeMenuMetrics.viewportPadding,
@@ -547,11 +539,11 @@ class _MoreMenu extends StatelessWidget {
             label: context.l10n.fileOperationHistory,
           ),
         ),
-        if (onToggleReview != null)
+        if (onExitReview != null)
           PopupMenuItem(
-            value: _MoreMenuAction.review,
+            value: _MoreMenuAction.exitReview,
             child: AmeMenuItemContent(
-              icon: Symbols.checklist_rounded,
+              icon: Symbols.close_rounded,
               label: reviewLabel,
             ),
           ),
@@ -560,8 +552,8 @@ class _MoreMenu extends StatelessWidget {
         switch (action) {
           case _MoreMenuAction.selectAll:
             onSelectAll();
-          case _MoreMenuAction.review:
-            onToggleReview?.call();
+          case _MoreMenuAction.exitReview:
+            onExitReview?.call();
           case _MoreMenuAction.fileHistory:
             showLibraryFileHistory(context);
         }
@@ -590,4 +582,4 @@ enum _SortMenuAction {
 
 enum _LayoutMenuAction { equalHeight, square, small, medium, large }
 
-enum _MoreMenuAction { selectAll, review, fileHistory }
+enum _MoreMenuAction { selectAll, exitReview, fileHistory }

@@ -45,7 +45,7 @@ file count or gallery feature breadth. Each applicable stage records:
   uses bounded cursor windows.
 - The shared right scroll rail follows the active sort: dates show time ranges, names show letter
   ranges, and organization-only new-first order retains its admitted-range annotation.
-- The primary function rail selects Library, Albums, and Duplicates, with Settings below, under
+- The primary function rail selects Library, Albums, and Organize, with Settings below, under
   [ADR 0029](../architecture/0029-functional-workbench-navigation.md). The secondary Library sidebar
   owns source folders; Albums owns Favorites, manual albums, and R5 smart-album results.
 - Gallery operations live in the upper-right contextual action area.

@@ -82,7 +82,7 @@ void main() {
         } else {
           surface.publishing = () => query.future;
         }
-        final entering = review.enter();
+        final entering = navigation.select(LibraryWorkspace.review);
         await Future<void>.delayed(Duration.zero);
         final switching = navigation.select(LibraryWorkspace.albums);
         expect(visible, LibraryWorkspace.albums);
@@ -114,6 +114,8 @@ void main() {
           expect(surface.library.query.collection, collection);
         }
         await navigation.select(LibraryWorkspace.gallery);
+        expect(review.isActive, isFalse);
+        await navigation.select(LibraryWorkspace.review);
         expect(review.isActive, isTrue);
         expect(surface.restored!.isSelecting, isTrue);
         expect(surface.positions.last!.globalItemIndex, 23);
@@ -156,7 +158,8 @@ void main() {
     () async {
       final boundary = Completer<BigInt>();
       service.boundary = boundary.future;
-      final entering = review.enter();
+      final entering = navigation.select(LibraryWorkspace.review);
+      await Future<void>.delayed(Duration.zero);
       final switching = navigation.select(LibraryWorkspace.albums);
       boundary.completeError(StateError("boundary unavailable"));
       await entering;

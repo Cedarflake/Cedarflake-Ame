@@ -1094,7 +1094,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get viewAction => '查看';
 
   @override
-  String get duplicateWorkspace => '重复图片查找';
+  String get duplicatePhotos => '重复图片';
+
+  @override
+  String get similarPhotos => '相似图片';
 
   @override
   String get openInExplorer => '在文件资源管理器中打开';
@@ -2421,7 +2424,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get duplicates => '去重';
+  String get organize => '整理';
+
+  @override
+  String get organizeTools => '整理工具';
 
   @override
   String get collapseSidebar => '收起侧栏';

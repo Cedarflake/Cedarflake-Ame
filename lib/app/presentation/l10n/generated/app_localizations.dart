@@ -2157,11 +2157,17 @@ abstract class AppLocalizations {
   /// **'查看'**
   String get viewAction;
 
-  /// No description provided for @duplicateWorkspace.
+  /// No description provided for @duplicatePhotos.
   ///
   /// In zh, this message translates to:
-  /// **'重复图片查找'**
-  String get duplicateWorkspace;
+  /// **'重复图片'**
+  String get duplicatePhotos;
+
+  /// No description provided for @similarPhotos.
+  ///
+  /// In zh, this message translates to:
+  /// **'相似图片'**
+  String get similarPhotos;
 
   /// No description provided for @openInExplorer.
   ///
@@ -4443,11 +4449,17 @@ abstract class AppLocalizations {
   /// **'{phase}，已检查 {files} 个文件，已找到 {photos} 张图片'**
   String progressFiles(String phase, int files, int photos);
 
-  /// No description provided for @duplicates.
+  /// No description provided for @organize.
   ///
   /// In zh, this message translates to:
-  /// **'去重'**
-  String get duplicates;
+  /// **'整理'**
+  String get organize;
+
+  /// No description provided for @organizeTools.
+  ///
+  /// In zh, this message translates to:
+  /// **'整理工具'**
+  String get organizeTools;
 
   /// No description provided for @collapseSidebar.
   ///

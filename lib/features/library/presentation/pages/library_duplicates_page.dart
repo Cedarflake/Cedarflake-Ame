@@ -28,6 +28,7 @@ import "../widgets/library_duplicate_results.dart";
 import "../widgets/library_duplicate_review_header.dart";
 import "../widgets/library_duplicate_review_viewer.dart";
 import "../widgets/library_duplicate_workspace_layout.dart";
+import "../widgets/library_organize_tools.dart";
 import "../widgets/library_gallery_message.dart";
 import "../widgets/library_gallery_viewport.dart";
 import "../widgets/library_group_transition.dart";
@@ -37,7 +38,9 @@ import "../widgets/library_viewer_fade.dart";
 import "../widgets/library_viewer_launch.dart";
 
 class LibraryDuplicatesPage extends ConsumerStatefulWidget {
-  const LibraryDuplicatesPage({super.key});
+  const LibraryDuplicatesPage({this.tools, super.key});
+
+  final LibraryOrganizeTools? tools;
   @override
   ConsumerState<LibraryDuplicatesPage> createState() =>
       _LibraryDuplicatesPageState();
@@ -265,15 +268,16 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
       final isEmpty = _workspace.loadFailed || _workspace.itemCount == 0;
       final title = representative == null
           ? switch (_workspace.view) {
-              LibraryDuplicateView.exact => context.l10n.duplicateWorkspace,
+              LibraryDuplicateView.exact => context.l10n.duplicatePhotos,
               LibraryDuplicateView.ignored => context.l10n.ignored,
-              LibraryDuplicateView.similar => context.l10n.similarGroups,
+              LibraryDuplicateView.similar => context.l10n.similarPhotos,
             }
           : displayLibraryFileName(representative.displayPath);
       return TickerMode(
         enabled: !_viewerOpen,
         child: LibraryDuplicateWorkspaceLayout(
           view: _workspace.view,
+          tools: widget.tools,
           onViewChanged: (view) => unawaited(_workspace.showView(view)),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(28, 24, 28, 16),

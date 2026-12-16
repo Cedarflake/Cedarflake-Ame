@@ -8,6 +8,15 @@ This contract owns preview/geometry checks and the retained interaction comparis
 [ADR 0014](../architecture/0014-query-wide-gallery-layout-manifest.md) own storage and layout decisions.
 No new retained-library run is authorized by these historical results.
 
+## Organize navigation
+
+In the Windows x64 Sandbox, Organize opened file history and applied a quality filter to the
+gallery. Switching from the deferred queue to Library restored ordinary browsing. Reopening
+organization mode restored that queue. Explicit exit ended the session. Entering again from
+the narrow tools menu started in Pending. The similar-photo detail still showed the resolution
+recommendation. Widget coverage includes changing destinations during entry, switching through
+Albums and Settings, and opening album conflicts from a notification.
+
 ## On this day
 
 A Windows x64 Debug run with production sync and an isolated catalog imported three images from

@@ -16,7 +16,7 @@ User outcome:
 The gallery folds byte-identical content by default so the user does not repeatedly review the same
 image. A folded representative shows its physical-copy count, and `查看重复位置` expands every real
 `AssetLocation`, availability state, and path without modifying a file. The user can still switch to
-show every physical instance in Library or inspect exact duplicate groups in the Duplicates workspace.
+show every physical instance in Library or inspect exact duplicate groups in the Organize workspace.
 
 Scope:
 
@@ -28,7 +28,7 @@ Scope:
 - deterministic representative selection, copy-count badges, and `AssetLocation` expansion with
   local, offline, unavailable, and cloud-backed state;
 - `全部图片` and `合并重复图片` in the gallery filter menu, with a duplicate-location badge in both modes;
-- a function rail, collapsible Library source sidebar and separate Duplicates workspace under ADR 0029;
+- a function rail, collapsible Library source sidebar and separate Organize workspace under ADR 0029;
 - duplicate-group review in that workspace, including preferred-copy and ignore
   decisions that remain durable but do not authorize deletion;
 - explicit distinction between logical group selection and physical-location selection;
@@ -57,7 +57,7 @@ Scope:
   favorites;
 - shared pending, deferred, organized, and ignored progress, including deferred album conflicts and
   content-change reconciliation;
-- organization mode entered from the existing gallery, stable continuation, new groups at the queue
+- organization mode entered from Organize using the shared gallery, stable continuation, new groups at the queue
   front, and the [accepted desktop controls](gallery/organization.md#review-workflow);
 - durable album/Favorite decisions, transactional progress, undo, migrations,
   export/restoration, explicit source-removal cleanup, and manual unresolved-record cleanup.

@@ -13,7 +13,7 @@ remains visible while the secondary sidebar can collapse. The normal desktop win
 1,100-by-700 logical-pixel minimum, capped by the selected monitor's available work area. Restoring
 an older smaller window expands it to that minimum before showing it. The hamburger in the global
 bar above the function rail controls the secondary sidebar, with `收起侧栏` and `展开侧栏` tooltips.
-It applies to Library, Albums and the wide Duplicates layout; Settings has no secondary sidebar.
+It applies to Library, Albums and the wide Organize layout; Settings has no secondary sidebar.
 Animate the sidebar boundary and photo content's left edge together over a short
 transition. The gallery title and count follow that same left edge independently of the toolbar.
 Empty, loading and no-result content, the bottom organization dock and the Albums landing content
@@ -41,12 +41,12 @@ beside the title instead of moving below it at a fixed width. The gallery lays o
 width, keeping its state and preview ownership. Respect
 reduced motion and reverse an interrupted toggle from the current boundary. Remember the
 preference, selected source and folder expansion when switching workspaces. Primary-sidebar switches
-to Albums, Duplicates or Settings clear ordinary selection and return the photo wall to the top.
+to Albums, Organize or Settings clear ordinary selection and return the photo wall to the top.
 Returning to the same gallery after changing its display language in Settings preserves selection,
 search scope and browsing position.
-When Library is organizing, those visits retain its mode, queue, source scope, browsing position and
-selection for the return to Library. Albums itself remains ordinary browsing. Reuse the accepted
-theme, global chrome, photo wall and viewer.
+Open organization mode from Organize to resume its queue, scope, position and selection.
+Library and Albums keep their ordinary browsing contexts. Reuse the same theme, global chrome,
+photo wall and viewer.
 
 Library's upper-right filter area has a `合并重复` toggle. When disabled, every location appears;
 when enabled, one scoped representative of each confirmed exact group appears.
@@ -100,15 +100,16 @@ resize cards. Both loaded-window and query-wide geometry use the same floor; squ
 also respects it. The duplicate and selection targets have separate bounded space without clipping or
 overlap.
 
-The Duplicates workspace owns exact and similar group inspection and durable representative and
+The Organize workspace owns exact and similar group inspection and durable representative and
 ignore choices. It reuses gallery previews and viewing. Exact groups establish byte
 identity; similar groups contain distinct contents selected by the admitted perceptual comparison.
 The gallery group filters reuse this evidence without replacing the workspace. No analysis or display choice
 authorizes source mutation.
 
-Put `重复组`, `相似组` and `已忽略` in the contextual sidebar, in that order, without a redundant
-sidebar heading. Keep this navigation visible while inspecting members. At widths too narrow for
-the supporting pane, use the installed Material NavigationBar above the content. Put the
+Put `重复图片`, `相似图片` and `已忽略` first in the contextual sidebar, without a heading.
+Below them, `整理工具` offers quality checks, organization mode and file history. Quality checks
+apply to the Library scope. Keep navigation visible while inspecting members. Narrow windows
+use a Material NavigationBar with a tools menu beside it. Put the
 heading/count block on the left and group actions on the right. The sliders menu appears only in
 the similar-group list and shows the current `严格 / 标准 / 宽松` label, initially `标准`, followed
 by an arrow. Its text-button icon size matches the neighboring cleanup action. Changing degree
@@ -172,7 +173,7 @@ take priority. Automatic synchronization and cached browsing can overlap admitte
 update does not leave new duplicates unfolded until every other task ends. Completed evidence reaches
 the gallery in bounded batches through its existing publication owner. Cloud-only files wait for local availability. Analysis never
 adds startup source enumeration or a second complete source copy. Retain structured analysis progress
-at the application boundary. Discovery starts without visiting Duplicates; this workspace has no
+at the application boundary. Discovery starts without visiting Organize; this workspace has no
 manual refresh, start, pause or stop-search controls. Legacy pause settings do not block discovery,
 and navigation does not cancel admitted analysis.
 
@@ -237,13 +238,13 @@ The Library sidebar contains only navigation and source scope:
   different navigation hierarchies;
 - expandable folder trees when functional.
 
-Albums is a separate primary destination between Library and Duplicates. Its secondary sidebar
+Albums is a separate primary destination between Library and Organize. Its secondary sidebar
 contains an independent Favorites entry followed by the flat album list, creation and management
 actions; it contains no source folders. Favorites navigation belongs only to Albums and does not
 change album membership. Until a collection is selected, the content area invites selection or creation from
 the sidebar. Each browsing destination retains its own query. Primary-sidebar switches reset ordinary
-position and selection; an organizing Library retains its mode, queue, position and selection across
-Albums, Duplicates and Settings visits. The accepted narrow-window sidebar rule, tonal surfaces,
+position and selection. Organization mode has its own return context under Organize.
+The accepted narrow-window sidebar rule, tonal surfaces,
 resizing and transition remain shared.
 The Albums sidebar starts with Favorites, followed by the `相册` heading and its `新建相册` plus
 action. Creation controls retain their existing disabled-state rules and descriptive tooltips.
@@ -253,7 +254,7 @@ silhouette is approximately 32 pixels beside the 22-pixel wordmark. Navigation i
 headings share an inset column. Keep 24 pixels above each folder, manual-album or smart-album
 section; rows within each section retain their compact spacing. The first primary-navigation icon
 aligns vertically with the Library/Favorites row; the hamburger stays in the brand row. The first
-Duplicates destination uses that same control centerline without adding a section title. The three
+Organize destination uses that same control centerline without adding a section title. The three
 primary destinations have 12 additional pixels between adjacent entries; Settings remains anchored
 at the bottom.
 Section headings use medium weight. Album names match Favorites and folder navigation: regular
@@ -352,5 +353,5 @@ unavailability does not trigger that cleanup, and groups still present in other 
 their valid records. Drawing this menu does not complete the source-removal use case.
 
 Do not add Timeline, Categories, Search, Sort, Filter, Settings, Task Activity, or Duplicate Review
-to the Library's source/folder sidebar. The primary function rail retains Albums, Duplicates, and
+to the Library's source/folder sidebar. The primary function rail retains Albums, Organize, and
 Settings under ADR 0029; R5 category collections belong to Albums' `智能相册` section.

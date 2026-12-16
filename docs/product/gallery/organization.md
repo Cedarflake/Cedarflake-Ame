@@ -13,16 +13,14 @@ rows place the icon and album name on the left and the selection checkbox on the
 an icon does not enter organization undo history or alter album membership. Existing albums use
 the default album icon until changed.
 
-R4 uses the existing desktop gallery and image viewer. Ordinary browsing is the default. Only the
-Library workspace's upper-right `更多` menu contains `整理模式`: Library covers every configured
-source, while a source or folder selection restricts the queues and counts to that scope, including
-descendants under the existing folder rule. Favorites, manual albums, and smart albums expose no
-R4 organization mode.
-Primary-sidebar visits preserve the organizing Library's mode, scope, selection and position for
-its return; Albums itself remains ordinary browsing.
-Entering organization mode reveals its controls and `整理模式` beside the gallery title; the same menu offers
-`退出整理`. The title status disappears on exit. Do not add a separate review
-workspace, mobile layout, or `返回全部图片` action duplicating mode exit.
+Open `整理模式` from `整理` → `整理工具`. The Organize rail item remains selected while the
+existing gallery and viewer show the review queue. First entry uses the Library's current source,
+folder and descendant policy. The source sidebar can change that scope during review.
+A return to Library or Albums shows ordinary browsing. Reopening organization mode resumes its
+queue, scope, selection and position. Explicitly exiting returns to Library and ends that visit.
+
+Show `整理模式` beside the gallery title while reviewing. Offer `退出整理` in both the toolbar
+and More. The title status disappears on exit.
 
 The existing count row contains the total, `已整理`, `待整理`, and `已忽略` counts on one line. During
 organization, the upper-right operation area has two right-aligned rows. The first retains browsing
@@ -83,7 +81,7 @@ updated in either mode. Organization-mode actions provide `忽略` where applica
 Ordinary viewing and selection omit these R4 organization actions. The history commands replace the
 current-group `恢复待整理` shortcut. The contextual `取消稍后整理` or `取消忽略` action only clears the
 corresponding current state; it remains distinct from chronological undo. Organization ignore
-remains separate from Duplicates' review ignore.
+remains separate from Organize' review ignore.
 
 Album conflicts are visible in `稍后整理` with the label `相册归属冲突`, the involved albums, and an
 action to choose the destination. Use the shared notification surface to point to deferred conflicts

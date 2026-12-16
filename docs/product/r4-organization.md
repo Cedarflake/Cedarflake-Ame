@@ -20,14 +20,14 @@ hydrate cloud-only files, or require a second source copy. Classification and `æ
 
 ## Albums, Favorites, and duplicate groups
 
-Albums has its own primary sidebar destination, ordered between Library and Duplicates. Its flat
+Albums has its own primary sidebar destination, ordered between Library and Organize. Its flat
 album list belongs to that destination's secondary sidebar. Physical sources stay under Library;
 Favorites is accessible only from Albums as an independent collection; Library lists source folders.
 Both destinations reuse the existing gallery and viewer, retaining their own scope when switching.
-Primary-sidebar switches to Albums, Duplicates or Settings clear ordinary selection and return the
+Primary-sidebar switches to Albums, Organize or Settings clear ordinary selection and return the
 photo wall to the top. Returning from Settings after changing the display language preserves the
-current browsing context. An organizing Library retains its mode, queue, position and selection across
-those visits and restores them on return.
+current browsing context. Organize retains the review queue, position and selection for a return
+to organization mode.
 
 In this document, an album means a manual, user-owned album. It contains logical image groups and
 does not nest. A group has at most one confirmed manual-album assignment. Moving it replaces that
@@ -144,8 +144,8 @@ backup restoration and incompatible content retain their existing authority boun
 
 ## Queue and continuation
 
-Organization mode is available in Library and its source/folder views only. The Library entry covers
-all configured sources; selecting a source or folder restricts its queues, counts and continuation
+Organization mode opens from Organize and inherits the Library scope on first entry.
+All photos covers all sources. Selecting a source or folder limits queues, counts and continuation
 to that source/folder and the selected descendant policy. Favorites and albums remain ordinary
 browsing collections. Scope filters choose which groups are presented; commands still apply to the
 whole duplicate group, including its copies in other folders.

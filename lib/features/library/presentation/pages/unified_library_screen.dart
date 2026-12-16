@@ -78,6 +78,7 @@ import "../widgets/library_bottom_feedback.dart";
 import "../widgets/library_collection_navigation.dart";
 import "../widgets/library_gallery_activity.dart";
 import "../widgets/library_gallery_filter.dart";
+import "../widgets/library_organize_tools.dart";
 import "../widgets/library_gallery_header.dart";
 import "../widgets/library_gallery_layout.dart";
 import "../widgets/library_gallery_prepend_compensation.dart";
@@ -764,6 +765,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     final folderTree = ref.watch(libraryFolderControllerProvider);
     final workspace = ref.watch(libraryWorkbenchControllerProvider);
     final selection = _selection;
+    final quality = ref.watch(libraryQualityIndexProvider);
     final folderController = ref.read(libraryFolderControllerProvider.notifier);
     final collection = state.query.collection;
     final favorites = LibraryCollectionNavigation(
@@ -874,7 +876,9 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
         ),
       ),
       navigationBuilder: (width) => LibraryNavigation(
-        isActive: workspace == LibraryWorkspace.gallery,
+        isActive:
+            workspace == LibraryWorkspace.gallery ||
+            workspace == LibraryWorkspace.review,
         isCompact: false,
         width: width,
         roots: state.roots,
@@ -965,21 +969,13 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                       ? LibraryReviewToolbar(
                           mode: _review,
                           counts: state.organizationCounts,
+                          onExit: _browseWorkspaces.exitReview,
                         )
                       : null,
                   reviewCounts: _review.isActive && !awaitingWorkspace
                       ? state.organizationCounts
                       : null,
-                  onToggleReview:
-                      _destination != LibraryWorkspace.gallery ||
-                          !_review.canEnter ||
-                          (_search.active &&
-                              _search.mode == LibrarySearchMode.content) ||
-                          _search.related ||
-                          _review.busy ||
-                          !LibraryBrowseAdmission(state).canBrowse
-                      ? null
-                      : () => unawaited(_review.toggle()),
+                  onExitReview: _browseWorkspaces.exitReview,
                   selectionToolbar: state.catalogRevision == null
                       ? null
                       : LibrarySelectionActions(
@@ -1002,7 +998,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                           },
                         ),
                   filter: LibraryGalleryFilter(
-                    qualityIndex: ref.watch(libraryQualityIndexProvider),
+                    qualityIndex: quality,
                     search:
                         _review.isActive ||
                             ref.watch(libraryRuleStoreProvider) == null
@@ -1061,7 +1057,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
               ),
               _ => null,
             },
-            notice: _destination == LibraryWorkspace.gallery
+            notice: _destination == LibraryWorkspace.review
                 ? LibraryReviewModeNotice(mode: _review)
                 : null,
             isEmpty: state.assets.isEmpty,
@@ -1091,7 +1087,14 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
           ),
         ),
       ),
-      duplicatesBuilder: (_) => const LibraryDuplicatesPage(),
+      duplicatesBuilder: (_) => LibraryDuplicatesPage(
+        tools: LibraryOrganizeTools(
+          navigation: _browseWorkspaces,
+          canBrowse: LibraryBrowseAdmission(state).canBrowse && !_review.busy,
+          quality: quality,
+          onFilter: _changeGalleryFilter,
+        ),
+      ),
       settingsBuilder: (context) =>
           ref.read(librarySettingsDestinationProvider)(
             context,
@@ -1411,8 +1414,12 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   }
 
   Future<void> _showOrganizationConflicts() async {
-    await _browseWorkspaces.select(LibraryWorkspace.gallery);
-    if (!mounted || _destination != LibraryWorkspace.gallery) return;
+    await _browseWorkspaces.select(LibraryWorkspace.review);
+    if (!mounted ||
+        _destination != LibraryWorkspace.review ||
+        !_review.isActive) {
+      return;
+    }
     await _review.showConflicts();
   }
 
@@ -1836,16 +1843,10 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   }
 
   void _addSource() {
-    ref
-        .read(libraryWorkbenchControllerProvider.notifier)
-        .select(LibraryWorkspace.gallery);
     unawaited(_libraryController.chooseDirectoryAndScan());
   }
 
   void _selectLibrary(LibraryState state) {
-    ref
-        .read(libraryWorkbenchControllerProvider.notifier)
-        .select(LibraryWorkspace.gallery);
     unawaited(
       _applyQuery(
         state.query.copyWith(
@@ -1859,9 +1860,6 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   }
 
   void _selectRoot(LibraryState state, LibraryRoot root) {
-    ref
-        .read(libraryWorkbenchControllerProvider.notifier)
-        .select(LibraryWorkspace.gallery);
     unawaited(
       _applyQuery(
         state.query.copyWith(
@@ -1879,9 +1877,6 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     LibraryRoot root,
     LibraryFolder folder,
   ) {
-    ref
-        .read(libraryWorkbenchControllerProvider.notifier)
-        .select(LibraryWorkspace.gallery);
     unawaited(
       _applyQuery(
         state.query.copyWith(

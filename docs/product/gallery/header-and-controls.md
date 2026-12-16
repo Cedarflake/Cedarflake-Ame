@@ -244,7 +244,7 @@ Semantic search displays candidates admitted by its relevance rule, ordered by r
 limit never pads the list with unrelated candidates. An empty search explains that no matches were
 found and retains the current scope/filter controls for refinement.
 
-The Duplicates workspace owns duplicate-only results and group review. A top-left icon in merged
+The Organize workspace owns duplicate-only results and group review. A top-left icon in merged
 gallery mode opens every known current location of that group, including relevant availability
 states and full paths. All-images mode has no duplicate card marker. Location activation uses the existing File Explorer reveal action. A representative
 selects a logical group; physical operations require explicit location selection in their later workflow.

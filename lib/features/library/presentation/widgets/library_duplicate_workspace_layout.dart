@@ -10,6 +10,7 @@ import "../../../settings/domain/ame_preferences.dart";
 import "../../application/library_workbench_controller.dart";
 import "../coordination/library_duplicate_workspace.dart";
 import "library_main_surface.dart";
+import "library_organize_tools.dart";
 import "library_sidebar_transition.dart";
 import "library_workbench_metrics.dart";
 
@@ -18,24 +19,26 @@ class LibraryDuplicateWorkspaceLayout extends ConsumerWidget {
     required this.view,
     required this.onViewChanged,
     required this.child,
+    this.tools,
     super.key,
   });
 
   final LibraryDuplicateView view;
   final ValueChanged<LibraryDuplicateView> onViewChanged;
   final Widget child;
+  final LibraryOrganizeTools? tools;
 
   static List<(LibraryDuplicateView, String, IconData)> _destinations(
     AppLocalizations strings,
   ) => [
     (
       LibraryDuplicateView.exact,
-      strings.duplicateGroups,
+      strings.duplicatePhotos,
       Symbols.file_copy_rounded,
     ),
     (
       LibraryDuplicateView.similar,
-      strings.similarGroups,
+      strings.similarPhotos,
       Symbols.layers_rounded,
     ),
     (
@@ -60,24 +63,33 @@ class LibraryDuplicateWorkspaceLayout extends ConsumerWidget {
       if (constraints.maxWidth < 840) {
         return Column(
           children: [
-            NavigationBar(
-              backgroundColor: surfaces.chrome,
-              indicatorColor: surfaces.selection,
-              selectedIndex: _destinations(
-                context.l10n,
-              ).indexWhere((item) => item.$1 == view),
-              onDestinationSelected: (index) =>
-                  onViewChanged(_destinations(context.l10n)[index].$1),
-              destinations: [
-                for (final (value, label, icon) in _destinations(context.l10n))
-                  NavigationDestination(
-                    key: ValueKey("duplicate-view-${value.name}"),
-                    icon: Icon(
-                      icon,
-                      color: value == view ? surfaces.onSelection : null,
-                    ),
-                    label: label,
+            Row(
+              children: [
+                Expanded(
+                  child: NavigationBar(
+                    backgroundColor: surfaces.chrome,
+                    indicatorColor: surfaces.selection,
+                    selectedIndex: _destinations(
+                      context.l10n,
+                    ).indexWhere((item) => item.$1 == view),
+                    onDestinationSelected: (index) =>
+                        onViewChanged(_destinations(context.l10n)[index].$1),
+                    destinations: [
+                      for (final (value, label, icon) in _destinations(
+                        context.l10n,
+                      ))
+                        NavigationDestination(
+                          key: ValueKey("duplicate-view-${value.name}"),
+                          icon: Icon(
+                            icon,
+                            color: value == view ? surfaces.onSelection : null,
+                          ),
+                          label: label,
+                        ),
+                    ],
                   ),
+                ),
+                if (tools case final actions?) actions.menu(context),
               ],
             ),
             content,
@@ -122,6 +134,7 @@ class LibraryDuplicateWorkspaceLayout extends ConsumerWidget {
                   minTileHeight: LibraryWorkbenchMetrics.sidebarRowHeight,
                   onTap: () => onViewChanged(value),
                 ),
+              if (tools case final actions?) ...actions.sidebar(context),
             ],
           ),
         ),

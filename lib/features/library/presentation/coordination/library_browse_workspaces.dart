@@ -35,6 +35,13 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
   Future<void>? _switching;
   bool _disposed = false;
 
+  LibraryWorkspace get selected => _selected;
+
+  LibraryGalleryQuery get galleryQuery => _browsing == LibraryWorkspace.gallery
+      ? surface.library.query
+      : _saved[LibraryWorkspace.gallery]?.browse.query ??
+            const LibraryGalleryQuery();
+
   LibraryGalleryQuery? get pendingQuery {
     if (!_selected.isBrowsing ||
         (_selected == _settled && _failed == null && _requested == null)) {
@@ -42,7 +49,10 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     }
     return _failed?.destination == _selected
         ? _failed!.query
-        : _saved[_selected]?.browse.query ?? surface.library.query;
+        : _saved[_selected]?.browse.query ??
+              (_selected == LibraryWorkspace.review
+                  ? galleryQuery
+                  : surface.library.query);
   }
 
   LibraryState presentGallery(LibraryState current) {
@@ -101,6 +111,18 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     return _switching ??= _drain();
   }
 
+  Future<void> exitReview() async {
+    if (_disposed || _selected != LibraryWorkspace.review || !review.isActive) {
+      return;
+    }
+    await review.exit();
+    if (_disposed || review.isActive) return;
+    _saved.remove(LibraryWorkspace.review);
+    if (_selected == LibraryWorkspace.review) {
+      await select(LibraryWorkspace.gallery);
+    }
+  }
+
   Future<void> _drain() async {
     try {
       while (!_disposed && _requested != null) {
@@ -114,6 +136,13 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
         await review.switchWorkspace(
           () => _disposed || _requested != null ? Future.value() : _show(next),
         );
+        if (!_disposed &&
+            _requested == null &&
+            next == LibraryWorkspace.review &&
+            _failed == null &&
+            !review.isActive) {
+          await review.enter();
+        }
         if (next != LibraryWorkspace.settings &&
             identical(_settingsVisit, settingsVisit)) {
           _settingsVisit = null;
@@ -150,23 +179,38 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
       }
     }
     if (_browsing == LibraryWorkspace.gallery ||
+        leaving.ordinary != null ||
         surface.library.query.collection is! LibraryAllCollection) {
       _saved[_browsing] = leaving;
     } else {
       _saved.remove(_browsing);
     }
-    final saved = _saved[destination];
+    // First entry borrows the gallery's folder scope. Later visits resume the
+    // separate review queue without replacing the ordinary gallery snapshot.
+    final entering = destination == LibraryWorkspace.review;
+    final source = entering && !_saved.containsKey(destination)
+        ? LibraryWorkspace.gallery
+        : destination;
+    final saved = _saved[source];
     if (saved != null) {
-      final restored = await surface.showReviewQuery(
-        saved.browse.query,
-        position: saved.browse.position,
-      );
+      final returning =
+          _browsing == LibraryWorkspace.review &&
+          destination == LibraryWorkspace.gallery;
+      final reusing =
+          (entering || returning) &&
+          saved.browse.query == surface.library.query;
+      final restored =
+          reusing ||
+          await surface.showReviewQuery(
+            saved.browse.query,
+            position: saved.browse.position,
+          );
       if (_disposed) return;
       if (!restored) {
         _failed = (destination: destination, query: saved.browse.query);
         return;
       }
-      if (!identical(_saved[destination], saved)) {
+      if (!identical(_saved[source], saved)) {
         final collection = saved.browse.query.collection;
         if (collection is LibraryAlbumCollection) {
           final retired = await review.retireAlbum(collection.albumId);
@@ -183,7 +227,10 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
         return;
       }
       if (saved.ordinary case final ordinary?) {
-        if (!review.restoreWorkspace(ordinary)) {
+        final restore = entering
+            ? _saved[LibraryWorkspace.gallery]?.browse ?? ordinary
+            : ordinary;
+        if (!review.restoreWorkspace(restore)) {
           _failed = (destination: destination, query: saved.browse.query);
           return;
         }
