@@ -43,6 +43,21 @@ pub(crate) fn gallery_query_identity(query: &GalleryQuery) -> String {
         GalleryCollection::Favorites => {
             hasher.update(&[1]);
         }
+        GalleryCollection::OnThisDay {
+            today,
+            skip_screenshots,
+            excluded_roots,
+            hidden_assets,
+        } => {
+            hasher.update(&[4, u8::from(*skip_screenshots)]);
+            update_query_identity(&mut hasher, today);
+            for values in [excluded_roots, hidden_assets] {
+                hasher.update(&(values.len() as u64).to_le_bytes());
+                for id in values {
+                    update_query_identity(&mut hasher, id);
+                }
+            }
+        }
         GalleryCollection::Album { album_id } => {
             hasher.update(&[2]);
             update_query_identity(&mut hasher, album_id);

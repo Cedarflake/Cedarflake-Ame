@@ -11,6 +11,57 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get onThisDay => 'On this day';
+
+  @override
+  String get memorySettingsHelp =>
+      'Choose which photos to skip when looking back at this day in earlier years';
+
+  @override
+  String get memoryManage => 'Manage';
+
+  @override
+  String get memorySkipScreenshots => 'Skip screenshots';
+
+  @override
+  String get memorySkipFolders => 'Folders to skip';
+
+  @override
+  String get memoryHidePhoto => 'Hide this photo from On this day';
+
+  @override
+  String get memoryUnhide => 'Show hidden photos again';
+
+  @override
+  String get memoryEmpty => 'No photos from this day in previous years';
+
+  @override
+  String get slideshow => 'Slideshow';
+
+  @override
+  String get slideshowPlay => 'Play';
+
+  @override
+  String get slideshowShuffle => 'Shuffle';
+
+  @override
+  String get slideshowStop => 'Stop slideshow';
+
+  @override
+  String get slideshowInterval => 'Time per photo';
+
+  @override
+  String slideshowSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds',
+      one: '1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diagnosticsTitle => 'Diagnostics';
 
   @override

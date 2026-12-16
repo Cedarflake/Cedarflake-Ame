@@ -10,11 +10,22 @@ sealed class LibraryGalleryCollection {
     String? categoryId,
     LibraryClassificationReviewFilter review,
   }) = LibrarySmartAlbumCollection;
+  const factory LibraryGalleryCollection.onThisDay({
+    required String today,
+    bool skipScreenshots,
+    List<String> excludedRoots,
+    List<String> hiddenAssets,
+  }) = LibraryOnThisDayCollection;
 
   @override
   bool operator ==(Object other) => switch ((this, other)) {
     (LibraryAllCollection(), LibraryAllCollection()) => true,
     (LibraryFavoritesCollection(), LibraryFavoritesCollection()) => true,
+    (LibraryOnThisDayCollection a, LibraryOnThisDayCollection b) =>
+      a.today == b.today &&
+          a.skipScreenshots == b.skipScreenshots &&
+          _sameIds(a.excludedRoots, b.excludedRoots) &&
+          _sameIds(a.hiddenAssets, b.hiddenAssets),
     (
       LibraryAlbumCollection(:final albumId),
       LibraryAlbumCollection(albumId: final otherId),
@@ -35,6 +46,19 @@ sealed class LibraryGalleryCollection {
   int get hashCode => switch (this) {
     LibraryAllCollection() => runtimeType.hashCode,
     LibraryFavoritesCollection() => runtimeType.hashCode,
+    LibraryOnThisDayCollection(
+      :final today,
+      :final skipScreenshots,
+      :final excludedRoots,
+      :final hiddenAssets,
+    ) =>
+      Object.hash(
+        runtimeType,
+        today,
+        skipScreenshots,
+        Object.hashAll(excludedRoots),
+        Object.hashAll(hiddenAssets),
+      ),
     LibraryAlbumCollection(:final albumId) => Object.hash(runtimeType, albumId),
     LibrarySmartAlbumCollection(:final categoryId, :final review) =>
       Object.hash(runtimeType, categoryId, review),
@@ -47,6 +71,29 @@ final class LibraryAllCollection extends LibraryGalleryCollection {
 
 final class LibraryFavoritesCollection extends LibraryGalleryCollection {
   const LibraryFavoritesCollection();
+}
+
+final class LibraryOnThisDayCollection extends LibraryGalleryCollection {
+  const LibraryOnThisDayCollection({
+    required this.today,
+    this.skipScreenshots = true,
+    this.excludedRoots = const [],
+    this.hiddenAssets = const [],
+  });
+
+  final String today;
+  final bool skipScreenshots;
+  final List<String> excludedRoots;
+  final List<String> hiddenAssets;
+}
+
+bool _sameIds(List<String> a, List<String> b) {
+  if (identical(a, b)) return true;
+  if (a.length != b.length) return false;
+  for (var index = 0; index < a.length; index++) {
+    if (a[index] != b[index]) return false;
+  }
+  return true;
 }
 
 final class LibraryAlbumCollection extends LibraryGalleryCollection {

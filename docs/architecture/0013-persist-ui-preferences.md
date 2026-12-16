@@ -2,7 +2,7 @@
 
 - Status: Accepted for validation
 - Date: 2026-08-08
-- Last amended: 2026-12-14
+- Last amended: 2026-12-16
 
 ## Context
 
@@ -50,7 +50,8 @@ not for catalogs, user decisions, or operation history.
 Admit `shared_preferences` 2.5.6 behind three Ame-owned typed contracts:
 
 - `AmePreferenceStore` owns theme, viewer mouse-wheel behavior, the initial viewer scale mode,
-  thumbnail-strip visibility (hidden when missing),
+  thumbnail-strip visibility (hidden when missing), local On this day display filters
+  (skip screenshots, excluded root IDs and hidden asset IDs),
   preview loading speed policy, and expanded sidebar width;
 - `AmeWindowPreferenceStore` owns normal window bounds and maximized state;
 - `LibraryViewPreferenceStore` owns gallery sort key, sort direction, layout shape, and thumbnail

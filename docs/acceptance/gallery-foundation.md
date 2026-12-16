@@ -8,6 +8,15 @@ This contract owns preview/geometry checks and the retained interaction comparis
 [ADR 0014](../architecture/0014-query-wide-gallery-layout-manifest.md) own storage and layout decisions.
 No new retained-library run is authorized by these historical results.
 
+## On this day
+
+A Windows x64 Debug run with production sync and an isolated catalog imported three images from
+different prior years on the same calendar day. Albums showed all three. Playback advanced to a
+different image and stopped on request. Hiding one photo left two memories and all three images
+in the library. Settings offered both the reset control and the registered folder.
+The catalog fixture covers February 29, screenshot exclusion, hidden assets, excluded roots and
+duplicate projection. The playback check covers non-repeating cycles including composite counts.
+
 ## Open a local image from Windows
 
 In the x64 Debug runner on 2026-12-16, a second execution with a PNG path opened the production

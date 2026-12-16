@@ -49,6 +49,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey("source-title-root-1")));
     await tester.pumpAndSettle();
     expect(catalog.loadQueries.last.rootId, "root-1");
+    final providers = ProviderScope.containerOf(
+      tester.element(find.byType(NavigationRail)),
+    );
     final favorites = find.byKey(const Key("library-sidebar-favorites"));
     expect(favorites, findsNothing);
     Future<void> selectImage() async {
@@ -66,17 +69,23 @@ void main() {
     await tester.tap(favorites);
     await tester.pumpAndSettle();
     expect(
-      catalog.loadQueries.last.collection,
+      providers.read(libraryControllerProvider).query.collection,
       isA<LibraryFavoritesCollection>(),
     );
-    expect(catalog.loadQueries.last.rootId, isNull);
-    expect(catalog.loadQueries.last.folderRelativePath, isNull);
+    expect(providers.read(libraryControllerProvider).query.rootId, isNull);
+    expect(
+      providers.read(libraryControllerProvider).query.folderRelativePath,
+      isNull,
+    );
     expect(find.byKey(const Key("library-selection-toolbar")), findsNothing);
     await selectImage();
     await tester.tap(find.byKey(const Key("workbench-gallery")));
     await tester.pumpAndSettle();
-    expect(catalog.loadQueries.last.collection, isA<LibraryAllCollection>());
-    expect(catalog.loadQueries.last.rootId, "root-1");
+    expect(
+      providers.read(libraryControllerProvider).query.collection,
+      isA<LibraryAllCollection>(),
+    );
+    expect(providers.read(libraryControllerProvider).query.rootId, "root-1");
     expect(favorites, findsNothing);
     expect(find.byKey(const Key("library-selection-toolbar")), findsNothing);
     for (final destination in [
@@ -91,8 +100,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("library-selection-toolbar")), findsNothing);
       expect(catalog.loadQueries.length, reads);
-      expect(catalog.loadQueries.last.rootId, "root-1");
-      expect(catalog.loadQueries.last.collection, isA<LibraryAllCollection>());
+      expect(providers.read(libraryControllerProvider).query.rootId, "root-1");
+      expect(
+        providers.read(libraryControllerProvider).query.collection,
+        isA<LibraryAllCollection>(),
+      );
     }
     await tester.tap(find.byKey(const Key("workbench-albums")));
     await tester.pumpAndSettle();
@@ -100,7 +112,7 @@ void main() {
     await tester.tap(favorites);
     await tester.pumpAndSettle();
     expect(
-      catalog.loadQueries.last.collection,
+      providers.read(libraryControllerProvider).query.collection,
       isA<LibraryFavoritesCollection>(),
     );
     expect(find.text("选择相册"), findsNothing);
@@ -112,12 +124,15 @@ void main() {
     );
     await tester.tap(find.byKey(const Key("workbench-gallery")));
     await tester.pumpAndSettle();
-    expect(catalog.loadQueries.last.collection, isA<LibraryAllCollection>());
+    expect(
+      providers.read(libraryControllerProvider).query.collection,
+      isA<LibraryAllCollection>(),
+    );
     expect(favorites, findsNothing);
     await tester.tap(find.byKey(const Key("workbench-albums")));
     await tester.pumpAndSettle();
     expect(
-      catalog.loadQueries.last.collection,
+      providers.read(libraryControllerProvider).query.collection,
       isA<LibraryFavoritesCollection>(),
     );
     expect(tester.widget<ListTile>(favorites).selected, isTrue);

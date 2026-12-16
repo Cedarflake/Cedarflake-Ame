@@ -234,6 +234,11 @@ Use one unified gallery with these presentation rules.
   window through the existing catalog paging contract. Viewer actions remain read-only: view
   information, copy path, and open in File Explorer.
 
+On this day adds playback and hide actions to the existing viewer. Playback advances through the
+current filtered gallery with a single timer, stopping on closure or a changed selection during a
+read. Random playback cycles once using a coprime stride over gallery ordinals. Only the next
+photo needs a window lookup when it lies outside the retained page.
+
 ### Gallery and time navigation
 
 - The default `等高` layout uses one density-selected height for every photo row. Complete rows

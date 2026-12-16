@@ -7,6 +7,7 @@ mod filters;
 pub(super) mod groups;
 mod location_anchor;
 mod member_locations;
+mod memories;
 mod metadata_filters;
 mod ordering;
 pub(super) mod organization;
@@ -69,6 +70,7 @@ pub(super) const ASSET_COLUMNS: &str = "locations.asset_id, locations.location_i
 
 pub(super) fn validate_gallery_query(query: &GalleryQuery) -> Result<(), ScanError> {
     classification::validate(query)?;
+    memories::validate(query)?;
     if let Some(manifest) = &query.semantic_results {
         manifest.validate()?;
     }

@@ -19,6 +19,7 @@ import "../../application/library_browse_admission.dart";
 import "../../application/library_catalog.dart";
 import "../../application/library_classification_settings.dart";
 import "../../application/library_controller.dart";
+import "../../application/on_this_day.dart";
 import "../../application/library_folder_controller.dart";
 import "../../application/library_layout_manifest_catalog.dart";
 import "../../application/library_organization_actions.dart";
@@ -65,6 +66,8 @@ import "../coordination/library_viewer_session.dart";
 import "../coordination/library_workspace_result_handoff.dart";
 import "../library_workbench_destinations.dart";
 import "../widgets/library_album_navigation.dart";
+import "../widgets/library_memory_navigation.dart";
+import "../widgets/library_memory_controls.dart";
 import "../widgets/library_albums_sidebar.dart";
 import "../widgets/library_asset_information_sheet.dart";
 import "../widgets/library_bottom_feedback.dart";
@@ -610,6 +613,16 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                             organizationActions:
                                 LibraryViewerOrganizationControls(
                                   query: state.query,
+                                  collectionActions:
+                                      state.query.collection
+                                          is LibraryOnThisDayCollection
+                                      ? LibraryMemoryControls(
+                                          session: _viewer,
+                                          count: _totalItems(state),
+                                          onHide: () =>
+                                              _hideMemory(viewerAsset),
+                                        )
+                                      : null,
                                   target: LibraryOrganizationTarget.fromAsset(
                                     viewerAsset,
                                   ),
@@ -788,7 +801,20 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
         width: width,
         child: LibraryAlbumNavigation(
           isActive: workspace == LibraryWorkspace.albums,
-          header: favorites,
+          header: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              favorites,
+              if (workspace == LibraryWorkspace.albums)
+                LibraryMemoryNavigation(
+                  collection: collection,
+                  enabled:
+                      !awaitingWorkspace &&
+                      LibraryBrowseAdmission(state).canBrowse,
+                  onSelect: _showMemories,
+                ),
+            ],
+          ),
           footer: LibrarySmartAlbumNavigation(
             collection: collection,
             enabled:
@@ -1307,6 +1333,41 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
       preserveGalleryPosition: preserveGalleryPosition,
       forceRefresh: forceRefresh,
     );
+  }
+
+  Future<void> _hideMemory(LibraryAsset asset) async {
+    try {
+      final preferences = ref.read(amePreferencesControllerProvider);
+      await ref
+          .read(amePreferencesControllerProvider.notifier)
+          .update(
+            preferences.copyWith(
+              memories: preferences.memories.hide(asset.assetId),
+            ),
+          );
+    } on Object catch (error) {
+      if (mounted) {
+        _publishFailureNotification(AmeLabel.saveGallerySettingsFailed, error);
+      }
+      return;
+    }
+    if (!mounted || _viewer.assetId != asset.assetId) return;
+    _closeViewer();
+    _showMemories(ref.read(memoryCollectionProvider));
+  }
+
+  void _showMemories(LibraryOnThisDayCollection collection) {
+    if (!mounted || _destination != LibraryWorkspace.albums) return;
+    final state = library;
+    if (state.query.collection == collection || _viewer.assetId != null) return;
+    final continuing = state.query.collection is LibraryOnThisDayCollection;
+    final query = continuing
+        ? state.query.copyWith(collection: collection)
+        : LibraryGalleryQuery(
+            collection: collection,
+            duplicateMode: state.query.duplicateMode,
+          );
+    unawaited(_applyQuery(query, preserveGalleryPosition: continuing));
   }
 
   void _changeGalleryFilter(LibraryGalleryQuery query) {

@@ -11,6 +11,50 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get onThisDay => '往年今日';
+
+  @override
+  String get memorySettingsHelp => '回顾往年同一天的图片，选择要跳过的内容';
+
+  @override
+  String get memoryManage => '管理';
+
+  @override
+  String get memorySkipScreenshots => '跳过屏幕截图';
+
+  @override
+  String get memorySkipFolders => '跳过这些文件夹';
+
+  @override
+  String get memoryHidePhoto => '不在往年今日显示这张图片';
+
+  @override
+  String get memoryUnhide => '恢复显示隐藏的图片';
+
+  @override
+  String get memoryEmpty => '往年今天没有可回顾的图片';
+
+  @override
+  String get slideshow => '幻灯片播放';
+
+  @override
+  String get slideshowPlay => '开始播放';
+
+  @override
+  String get slideshowShuffle => '随机播放';
+
+  @override
+  String get slideshowStop => '停止播放';
+
+  @override
+  String get slideshowInterval => '切换间隔';
+
+  @override
+  String slideshowSeconds(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
   String get diagnosticsTitle => '诊断信息';
 
   @override

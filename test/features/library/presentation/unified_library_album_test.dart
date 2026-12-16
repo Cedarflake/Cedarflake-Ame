@@ -52,7 +52,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey("source-title-root-1")));
       await tester.pumpAndSettle();
-      expect(catalog.loadQueries.last.rootId, "root-1");
+      expect(container.read(libraryControllerProvider).query.rootId, "root-1");
       final albumTile = find.byKey(const ValueKey("library-sidebar-album-a"));
       expect(albumTile, findsNothing);
       await tester.tap(find.byKey(const Key("workbench-albums")));
@@ -62,25 +62,28 @@ void main() {
       await tester.tap(albumTile);
       await tester.pumpAndSettle();
       expect(
-        catalog.loadQueries.last.collection,
+        container.read(libraryControllerProvider).query.collection,
         const LibraryGalleryCollection.album("a"),
       );
-      expect(catalog.loadQueries.last.rootId, isNull);
-      expect(catalog.loadQueries.last.folderRelativePath, isNull);
+      expect(container.read(libraryControllerProvider).query.rootId, isNull);
+      expect(
+        container.read(libraryControllerProvider).query.folderRelativePath,
+        isNull,
+      );
       expect(tester.widget<ListTile>(albumTile).selected, isTrue);
       await tester.tap(find.byKey(const Key("workbench-gallery")));
       await tester.pumpAndSettle();
       expect(albumTile, findsNothing);
-      expect(catalog.loadQueries.last.rootId, "root-1");
+      expect(container.read(libraryControllerProvider).query.rootId, "root-1");
       expect(
-        catalog.loadQueries.last.collection,
+        container.read(libraryControllerProvider).query.collection,
         const LibraryGalleryCollection.library(),
       );
       await tester.tap(find.byKey(const Key("workbench-albums")));
       await tester.pumpAndSettle();
       expect(tester.widget<ListTile>(albumTile).selected, isTrue);
       expect(
-        catalog.loadQueries.last.collection,
+        container.read(libraryControllerProvider).query.collection,
         const LibraryGalleryCollection.album("a"),
       );
 
@@ -114,7 +117,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(albumTile, findsNothing);
       expect(
-        catalog.loadQueries.last.collection,
+        container.read(libraryControllerProvider).query.collection,
         const LibraryGalleryCollection.library(),
       );
       expect(find.text("已删除相册"), findsOneWidget);

@@ -7,6 +7,7 @@ import "../../../library/application/library_album_pages.dart";
 import "../../application/ame_preferences.dart";
 import "../../domain/album_preferences.dart";
 import "../default_album_picker.dart";
+import "memory_settings.dart";
 import "settings_section.dart";
 
 class AlbumSettingsSection extends ConsumerStatefulWidget {
@@ -100,6 +101,7 @@ class _AlbumSettingsSectionState extends ConsumerState<AlbumSettingsSection> {
             ),
           ),
         ),
+        const MemorySettingsRow(),
         if (_error case final error?)
           Padding(
             padding: const EdgeInsets.all(20),

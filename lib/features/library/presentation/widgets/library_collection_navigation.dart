@@ -33,8 +33,38 @@ class LibraryCollectionNavigation extends StatelessWidget {
         ),
       );
     }
+    return LibraryCollectionTile(
+      selected: selected,
+      label: context.l10n.favorites,
+      icon: Symbols.favorite_rounded,
+      onTap: onFavorites,
+      tileKey: const Key("library-sidebar-favorites"),
+    );
+  }
+}
+
+class LibraryCollectionTile extends StatelessWidget {
+  const LibraryCollectionTile({
+    required this.selected,
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.tileKey,
+    this.trailing,
+    super.key,
+  });
+  final bool selected;
+  final String label;
+  final IconData icon;
+  final VoidCallback? onTap;
+  final Key? tileKey;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
     return ListTile(
-      key: const Key("library-sidebar-favorites"),
+      key: tileKey,
+      trailing: trailing,
       selected: selected,
       selectedTileColor: AmeWorkbenchSurfaces.of(context).selection,
       selectedColor: AmeWorkbenchSurfaces.of(context).onSelection,
@@ -43,14 +73,14 @@ class LibraryCollectionNavigation extends StatelessWidget {
       contentPadding: const EdgeInsets.only(left: 16, right: 4),
       minLeadingWidth: 24,
       horizontalTitleGap: 12,
-      leading: const SizedBox(width: 24, child: Icon(Symbols.favorite_rounded)),
+      leading: SizedBox(width: 24, child: Icon(icon)),
       title: Text(
-        context.l10n.favorites,
+        label,
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
           fontWeight: selected ? ameFontWeightSemibold : ameFontWeightRegular,
         ),
       ),
-      onTap: onFavorites,
+      onTap: onTap,
     );
   }
 }

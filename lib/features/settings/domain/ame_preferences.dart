@@ -41,6 +41,7 @@ class AmePreferences {
     this.sidebarExpanded,
     this.exactAnalysisPaused = false,
     this.albums = const AlbumPreferences(),
+    this.memories = const MemoryPreferences(),
   });
 
   final AmeThemePreference theme;
@@ -53,6 +54,7 @@ class AmePreferences {
   final bool? sidebarExpanded;
   final bool exactAnalysisPaused;
   final AlbumPreferences albums;
+  final MemoryPreferences memories;
 
   AmePreferences copyWith({
     AmeThemePreference? theme,
@@ -65,6 +67,7 @@ class AmePreferences {
     bool? sidebarExpanded,
     bool? exactAnalysisPaused,
     AlbumPreferences? albums,
+    MemoryPreferences? memories,
   }) {
     return AmePreferences(
       theme: theme ?? this.theme,
@@ -78,6 +81,7 @@ class AmePreferences {
       sidebarExpanded: sidebarExpanded ?? this.sidebarExpanded,
       exactAnalysisPaused: exactAnalysisPaused ?? this.exactAnalysisPaused,
       albums: albums ?? this.albums,
+      memories: memories ?? this.memories,
     );
   }
 }

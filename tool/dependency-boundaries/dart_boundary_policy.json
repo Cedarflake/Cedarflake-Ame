@@ -47,6 +47,16 @@
       "contract": "amePreferencesControllerProvider and declared preference state"
     },
     {
+      "source": "lib/features/library/application/on_this_day.dart",
+      "target": "lib/features/settings/application/ame_preferences.dart",
+      "contract": "amePreferencesControllerProvider for the local date album exclusions"
+    },
+    {
+      "source": "lib/features/settings/presentation/widgets/memory_settings.dart",
+      "target": "lib/features/library/application/on_this_day.dart",
+      "contract": "memoryFolderChoicesProvider returns root identifiers and display paths"
+    },
+    {
       "source": "lib/features/library/presentation/widgets/external_photo_host.dart",
       "target": "lib/features/settings/application/ame_preferences.dart",
       "contract": "amePreferencesControllerProvider viewer zoom and mouse-wheel preferences"

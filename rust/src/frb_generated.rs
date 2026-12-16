@@ -9013,6 +9013,18 @@ impl SseDecode for crate::domain::GalleryCollection {
                     review: var_review,
                 };
             }
+            4 => {
+                let mut var_today = <String>::sse_decode(deserializer);
+                let mut var_skipScreenshots = <bool>::sse_decode(deserializer);
+                let mut var_excludedRoots = <Vec<String>>::sse_decode(deserializer);
+                let mut var_hiddenAssets = <Vec<String>>::sse_decode(deserializer);
+                return crate::domain::GalleryCollection::OnThisDay {
+                    today: var_today,
+                    skip_screenshots: var_skipScreenshots,
+                    excluded_roots: var_excludedRoots,
+                    hidden_assets: var_hiddenAssets,
+                };
+            }
             _ => {
                 unimplemented!("");
             }
@@ -15356,6 +15368,19 @@ impl flutter_rust_bridge::IntoDart for crate::domain::GalleryCollection {
                 review.into_into_dart().into_dart(),
             ]
             .into_dart(),
+            crate::domain::GalleryCollection::OnThisDay {
+                today,
+                skip_screenshots,
+                excluded_roots,
+                hidden_assets,
+            } => [
+                4.into_dart(),
+                today.into_into_dart().into_dart(),
+                skip_screenshots.into_into_dart().into_dart(),
+                excluded_roots.into_into_dart().into_dart(),
+                hidden_assets.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             _ => {
                 unimplemented!("");
             }
@@ -20372,6 +20397,18 @@ impl SseEncode for crate::domain::GalleryCollection {
                 <crate::domain::classification_review::ClassificationReviewFilter>::sse_encode(
                     review, serializer,
                 );
+            }
+            crate::domain::GalleryCollection::OnThisDay {
+                today,
+                skip_screenshots,
+                excluded_roots,
+                hidden_assets,
+            } => {
+                <i32>::sse_encode(4, serializer);
+                <String>::sse_encode(today, serializer);
+                <bool>::sse_encode(skip_screenshots, serializer);
+                <Vec<String>>::sse_encode(excluded_roots, serializer);
+                <Vec<String>>::sse_encode(hidden_assets, serializer);
             }
             _ => {
                 unimplemented!("");

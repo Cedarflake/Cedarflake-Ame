@@ -9715,6 +9715,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           categoryId: dco_decode_opt_String(raw[1]),
           review: dco_decode_classification_review_filter(raw[2]),
         );
+      case 4:
+        return GalleryCollection_OnThisDay(
+          today: dco_decode_String(raw[1]),
+          skipScreenshots: dco_decode_bool(raw[2]),
+          excludedRoots: dco_decode_list_String(raw[3]),
+          hiddenAssets: dco_decode_list_String(raw[4]),
+        );
       default:
         throw Exception("unreachable");
     }
@@ -14772,6 +14779,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return GalleryCollection_SmartAlbum(
           categoryId: var_categoryId,
           review: var_review,
+        );
+      case 4:
+        var var_today = sse_decode_String(deserializer);
+        var var_skipScreenshots = sse_decode_bool(deserializer);
+        var var_excludedRoots = sse_decode_list_String(deserializer);
+        var var_hiddenAssets = sse_decode_list_String(deserializer);
+        return GalleryCollection_OnThisDay(
+          today: var_today,
+          skipScreenshots: var_skipScreenshots,
+          excludedRoots: var_excludedRoots,
+          hiddenAssets: var_hiddenAssets,
         );
       default:
         throw UnimplementedError('');
@@ -20507,6 +20525,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_i_32(3, serializer);
         sse_encode_opt_String(categoryId, serializer);
         sse_encode_classification_review_filter(review, serializer);
+      case GalleryCollection_OnThisDay(
+        today: final today,
+        skipScreenshots: final skipScreenshots,
+        excludedRoots: final excludedRoots,
+        hiddenAssets: final hiddenAssets,
+      ):
+        sse_encode_i_32(4, serializer);
+        sse_encode_String(today, serializer);
+        sse_encode_bool(skipScreenshots, serializer);
+        sse_encode_list_String(excludedRoots, serializer);
+        sse_encode_list_String(hiddenAssets, serializer);
     }
   }
 

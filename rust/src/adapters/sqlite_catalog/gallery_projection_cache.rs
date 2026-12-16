@@ -175,6 +175,20 @@ pub(super) fn query_bytes(query: &GalleryQuery) -> usize {
     let collection = match &query.collection {
         GalleryCollection::Library | GalleryCollection::Favorites => 0,
         GalleryCollection::Album { album_id } => album_id.capacity(),
+        GalleryCollection::OnThisDay {
+            today,
+            excluded_roots,
+            hidden_assets,
+            ..
+        } => {
+            today.capacity()
+                + (excluded_roots.capacity() + hidden_assets.capacity()) * size_of::<String>()
+                + excluded_roots
+                    .iter()
+                    .chain(hidden_assets)
+                    .map(String::capacity)
+                    .sum::<usize>()
+        }
         GalleryCollection::SmartAlbum { category_id, .. } => {
             category_id.as_ref().map_or(0, String::capacity)
         }

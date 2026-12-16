@@ -453,6 +453,12 @@ sealed class GalleryCollection with _$GalleryCollection {
     String? categoryId,
     required ClassificationReviewFilter review,
   }) = GalleryCollection_SmartAlbum;
+  const factory GalleryCollection.onThisDay({
+    required String today,
+    required bool skipScreenshots,
+    required List<String> excludedRoots,
+    required List<String> hiddenAssets,
+  }) = GalleryCollection_OnThisDay;
 }
 
 enum GalleryDuplicateMode { all, merged }

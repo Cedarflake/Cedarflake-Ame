@@ -7,6 +7,18 @@ rust.GalleryCollection mapLibraryCollection(LibraryGalleryCollection value) =>
     switch (value) {
       LibraryAllCollection() => const rust.GalleryCollection.library_(),
       LibraryFavoritesCollection() => const rust.GalleryCollection.favorites(),
+      LibraryOnThisDayCollection(
+        :final today,
+        :final skipScreenshots,
+        :final excludedRoots,
+        :final hiddenAssets,
+      ) =>
+        rust.GalleryCollection.onThisDay(
+          today: today,
+          skipScreenshots: skipScreenshots,
+          excludedRoots: excludedRoots,
+          hiddenAssets: hiddenAssets,
+        ),
       LibraryAlbumCollection(:final albumId) => rust.GalleryCollection.album(
         albumId: albumId,
       ),
@@ -28,6 +40,18 @@ LibraryGalleryCollection mapRustCollection(rust.GalleryCollection value) =>
     switch (value) {
       rust.GalleryCollection_Library() => const LibraryAllCollection(),
       rust.GalleryCollection_Favorites() => const LibraryFavoritesCollection(),
+      rust.GalleryCollection_OnThisDay(
+        :final today,
+        :final skipScreenshots,
+        :final excludedRoots,
+        :final hiddenAssets,
+      ) =>
+        LibraryOnThisDayCollection(
+          today: today,
+          skipScreenshots: skipScreenshots,
+          excludedRoots: List.unmodifiable(excludedRoots),
+          hiddenAssets: List.unmodifiable(hiddenAssets),
+        ),
       rust.GalleryCollection_Album(:final albumId) => LibraryAlbumCollection(
         albumId,
       ),

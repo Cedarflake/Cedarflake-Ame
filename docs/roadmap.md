@@ -56,8 +56,8 @@ source safety and applicable package checks pass. Retain the R10 large-library b
 | Order | Scope | Status |
 | --- | --- | --- |
 | 1 | Open individual images from Windows and browse adjacent files without importing a folder | [Viewer verified](acceptance/gallery-foundation.md#open-a-local-image-from-windows), installed associations pending |
-| 2 | On this day, with exclusions and slideshow playback | In progress |
-| 3 · R11 | Directory templates, date filing and batch rename previews | Planned |
+| 2 | On this day, with exclusions and slideshow playback | [Desktop verified](acceptance/gallery-foundation.md#on-this-day) |
+| 3 · R11 | Directory templates, date filing and batch rename previews | In progress |
 | 4 | Local text recognition, search, highlighting and copying | Planned |
 | 5 | Rule-based albums and saved searches | Planned |
 | 6 · R12 | Sharpness, exposure, resolution and explainable similar-image recommendations | Planned |

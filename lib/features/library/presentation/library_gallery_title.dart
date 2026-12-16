@@ -46,6 +46,7 @@ String libraryGalleryTitle(
 }) {
   final collectionName = switch (state.query.collection) {
     LibraryFavoritesCollection() => strings.favorites,
+    LibraryOnThisDayCollection() => strings.onThisDay,
     LibraryAlbumCollection() => albumName ?? strings.albums,
     LibrarySmartAlbumCollection() => categoryName ?? strings.smartAlbums,
     LibraryAllCollection() => null,

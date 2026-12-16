@@ -11,6 +11,50 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get onThisDay => '過去の今日';
+
+  @override
+  String get memorySettingsHelp => '過去の同じ日の写真から、表示しないものを選びます';
+
+  @override
+  String get memoryManage => '管理';
+
+  @override
+  String get memorySkipScreenshots => 'スクリーンショットを除く';
+
+  @override
+  String get memorySkipFolders => '除外するフォルダー';
+
+  @override
+  String get memoryHidePhoto => 'この写真を「過去の今日」に表示しない';
+
+  @override
+  String get memoryUnhide => '非表示にした写真を再表示';
+
+  @override
+  String get memoryEmpty => '過去のこの日の写真はありません';
+
+  @override
+  String get slideshow => 'スライドショー';
+
+  @override
+  String get slideshowPlay => '再生';
+
+  @override
+  String get slideshowShuffle => 'シャッフル再生';
+
+  @override
+  String get slideshowStop => 'スライドショーを停止';
+
+  @override
+  String get slideshowInterval => '表示間隔';
+
+  @override
+  String slideshowSeconds(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
   String get diagnosticsTitle => '診断情報';
 
   @override

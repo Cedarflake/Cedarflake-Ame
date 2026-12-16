@@ -87,6 +87,10 @@ select localized feedback from its stable error code and disclose its diagnostic
 retains path validation and configuration updates. The exact consumer-to-contract registration lives
 in the boundary policy alongside the existing storage settings entrypoints.
 
+The On this day application reads album display filters through `amePreferencesControllerProvider`.
+Settings consumes only `memoryFolderChoicesProvider` (root IDs and display paths). The library
+owns the local calendar date, inclusion query and sidebar availability.
+
 The Settings analysis row consumes `libraryClassificationConfigurationProvider` and
 `LibraryClassificationAcceleration`. The library application owns retirement, preference saving and
 replacement; Settings only renders the selected preference/device and submits the requested change.

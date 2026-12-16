@@ -99,6 +99,90 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @onThisDay.
+  ///
+  /// In zh, this message translates to:
+  /// **'往年今日'**
+  String get onThisDay;
+
+  /// No description provided for @memorySettingsHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'回顾往年同一天的图片，选择要跳过的内容'**
+  String get memorySettingsHelp;
+
+  /// No description provided for @memoryManage.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理'**
+  String get memoryManage;
+
+  /// No description provided for @memorySkipScreenshots.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过屏幕截图'**
+  String get memorySkipScreenshots;
+
+  /// No description provided for @memorySkipFolders.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过这些文件夹'**
+  String get memorySkipFolders;
+
+  /// No description provided for @memoryHidePhoto.
+  ///
+  /// In zh, this message translates to:
+  /// **'不在往年今日显示这张图片'**
+  String get memoryHidePhoto;
+
+  /// No description provided for @memoryUnhide.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复显示隐藏的图片'**
+  String get memoryUnhide;
+
+  /// No description provided for @memoryEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'往年今天没有可回顾的图片'**
+  String get memoryEmpty;
+
+  /// No description provided for @slideshow.
+  ///
+  /// In zh, this message translates to:
+  /// **'幻灯片播放'**
+  String get slideshow;
+
+  /// No description provided for @slideshowPlay.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始播放'**
+  String get slideshowPlay;
+
+  /// No description provided for @slideshowShuffle.
+  ///
+  /// In zh, this message translates to:
+  /// **'随机播放'**
+  String get slideshowShuffle;
+
+  /// No description provided for @slideshowStop.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止播放'**
+  String get slideshowStop;
+
+  /// No description provided for @slideshowInterval.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换间隔'**
+  String get slideshowInterval;
+
+  /// No description provided for @slideshowSeconds.
+  ///
+  /// In zh, this message translates to:
+  /// **'{seconds} 秒'**
+  String slideshowSeconds(int seconds);
+
   /// No description provided for @diagnosticsTitle.
   ///
   /// In zh, this message translates to:

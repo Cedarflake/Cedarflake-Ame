@@ -262,6 +262,17 @@ Release packaging, hosted quality workflows, and portable-archive verification m
 as cross-cutting infrastructure. Their existence does not make R10 complete or turn release work
 into a second active product stage.
 
+## On this day
+
+Albums offers On this day when the library has photos from the same local month and day in past
+years. Use capture time when available, then the gallery file date. February 29 matches leap days
+only. Apply display exclusions before grouping, search and counts. Skip known screenshots by
+default. Settings can include screenshots, exclude folders and show all hidden memories again.
+Hiding a memory leaves the photo in its folder and other collections.
+
+The normal date wall separates years. Start a slideshow from a photo, choose a 3, 5 or 10 second
+interval and optionally shuffle. Stop at the end of one pass or when leaving fullscreen playback.
+
 ## Product value checkpoints
 
 These checkpoints describe user value and do not redefine the repository's current semantic

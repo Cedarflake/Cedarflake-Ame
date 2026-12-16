@@ -27,11 +27,13 @@ class LibraryViewerOrganizationControls extends ConsumerWidget {
     required this.target,
     required this.mode,
     required this.query,
+    this.collectionActions,
     super.key,
   });
   final LibraryOrganizationTarget target;
   final LibraryOrganizationMode mode;
   final LibraryGalleryQuery query;
+  final Widget? collectionActions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,6 +56,7 @@ class LibraryViewerOrganizationControls extends ConsumerWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        ?collectionActions,
         LibraryFavoriteButton(target: target, enabled: !mode.busy),
         if (!mode.isActive)
           LibraryAlbumViewerAction(target: target)

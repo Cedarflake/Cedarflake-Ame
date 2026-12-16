@@ -111,6 +111,7 @@ class SharedPreferencesAmeStore
           : null,
       exactAnalysisPaused: value["exactAnalysisPaused"] == true,
       albums: AlbumPreferences.fromStoredValue(value["albums"]),
+      memories: MemoryPreferences.fromStoredValue(value["memories"]),
       sidebarWidth:
           (_readDouble(value["sidebarWidth"]) ?? ameDefaultSidebarWidth)
               .clamp(ameMinimumSidebarWidth, ameMaximumSidebarWidth)
@@ -183,6 +184,7 @@ class SharedPreferencesAmeStore
         "sidebarExpanded": preferences.sidebarExpanded,
         "exactAnalysisPaused": preferences.exactAnalysisPaused,
         "albums": preferences.albums.toStoredValue(),
+        "memories": preferences.memories.toStoredValue(),
       }),
     );
   }

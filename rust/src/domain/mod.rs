@@ -501,6 +501,12 @@ pub enum GalleryCollection {
         category_id: Option<String>,
         review: classification_review::ClassificationReviewFilter,
     },
+    OnThisDay {
+        today: String,
+        skip_screenshots: bool,
+        excluded_roots: Vec<String>,
+        hidden_assets: Vec<String>,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

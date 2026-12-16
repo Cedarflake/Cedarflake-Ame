@@ -41,9 +41,14 @@ void main() {
       final store = SharedPreferencesAmeStore(preferences: preferences);
       final original = await store.loadAmePreferences();
       expect(original.albums.askBeforeAdding, isTrue);
+      expect(original.memories.skipScreenshots, isTrue);
       expect(original.albums.defaultAlbumId, isNull);
       await store.saveAmePreferences(
         original.copyWith(
+          memories: const MemoryPreferences(
+            skipScreenshots: false,
+            excludedRoots: ["root-two"],
+          ).hide("asset-one").hide("asset-one"),
           albums: const AlbumPreferences(
             askBeforeAdding: false,
             defaultAlbumId: "album-one",
@@ -59,7 +64,11 @@ void main() {
           albums: const AlbumPreferences(askBeforeAdding: false),
         ),
       );
-      expect((await store.loadAmePreferences()).albums.defaultAlbumId, isNull);
+      final cleared = await store.loadAmePreferences();
+      expect(cleared.albums.defaultAlbumId, isNull);
+      expect(cleared.memories.skipScreenshots, isFalse);
+      expect(cleared.memories.excludedRoots, ["root-two"]);
+      expect(cleared.memories.hiddenAssets, ["asset-one"]);
       expect((await store.loadAmePreferences()).theme, original.theme);
     },
   );

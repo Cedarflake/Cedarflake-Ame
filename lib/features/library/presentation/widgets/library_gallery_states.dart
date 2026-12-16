@@ -219,6 +219,14 @@ class NoGalleryResults extends StatelessWidget {
         detail: context.l10n.albumEmptyHint,
       );
     }
+    if (wholeCollection && query.collection is LibraryOnThisDayCollection) {
+      return LibraryGalleryMessage(
+        key: const Key("library-no-results"),
+        icon: Symbols.history_rounded,
+        title: context.l10n.memoryEmpty,
+        detail: context.l10n.memorySettingsHelp,
+      );
+    }
     if (wholeCollection && query.collection is LibraryFavoritesCollection) {
       return LibraryGalleryMessage(
         key: Key("library-no-results"),
