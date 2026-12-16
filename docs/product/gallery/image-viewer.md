@@ -63,10 +63,10 @@ animations use an immediate transition. Original pixels reveal over the same ima
 in 100 ms after entry finishes, without resetting the zoom transform. A return freezes any active
 quality blend; decoded source arrival cannot replace the travelling preview. The existing preview element stays mounted across
 the original's first frame, including after cache eviction, and is released when the reveal finishes.
-The viewer captures its activated thumbnail and tracks geometry suppliers only for mounted lazy
-cards. Returning to a still-visible matching card reverses the image transition, including after
-adjacent navigation. A removed/offscreen card or rotated viewing direction uses the shared fade
-instead. Missing launch geometry also falls back to the fade.
+The viewer captures the opening thumbnail and uses only active cards as return targets.
+Returning to a visible matching card reverses the image transition, including after adjacent
+navigation. If the target leaves the gallery as the viewer closes, use the same fade as for
+offscreen cards, rotated images and missing launch geometry.
 The image clip follows the card's full bounds and corner radius in screen coordinates, including
 under viewer zoom; the visible viewport clips partial cards throughout the return.
 These transitions reuse the current image element and source lifecycle, without another decode,

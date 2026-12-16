@@ -19,6 +19,11 @@ started in Pending. The similar-photo detail still showed the resolution recomme
 Widget coverage includes changing destinations during entry, switching through Albums and
 Settings, and opening album conflicts from a notification.
 
+Returning the last photo in a review queue to Pending removed its card and closed the
+viewer in Windows Sandbox. The transition test also repaints the viewer in the frame
+that removes its card. The viewer fades out in that case and still zooms back to a
+visible card when one is available.
+
 ## On this day
 
 A Windows x64 Debug run with production sync and an isolated catalog imported three images from

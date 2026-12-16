@@ -53,6 +53,14 @@ the last field in the menu left the preview in place. A folder pattern saved in 
 reopened from Move and stayed out of Rename. Removing it retired the stored entry while
 keeping the current draft editable. Closing the dialogs left the original selection intact.
 
+In the x64 Sandbox client, three photos were copied into year and month folders, renamed
+in place using letter and number fields, then moved into dated subfolders. The journal
+recorded all nine changes. All six destination files matched the original hashes.
+Cancelling permanent deletion left a separate three-file selection intact. The next
+confirmation defaulted to the Recycle Bin. After restoration through Windows and a
+restart, Ame showed all three photos and their deletion records without a manual import.
+The restored files retained their names and bytes.
+
 ## Disposable data and execution boundaries
 
 Stage client binaries and sample copies from the established `build/test` corpus in a leased

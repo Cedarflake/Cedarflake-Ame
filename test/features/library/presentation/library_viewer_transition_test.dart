@@ -225,16 +225,28 @@ void main() {
     expect(tester.getRect(image), full);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key("launch-card-photo")));
-    await tester.pumpWidget(_host(gallery, _flightViewer()));
-    await tester.pumpAndSettle();
-    await tester.pumpWidget(_host(const SizedBox(), _flightViewer()));
-    await tester.pumpWidget(_host(const SizedBox(), null));
-    await tester.pump(const Duration(milliseconds: 40));
-    expect(tester.getRect(image), full);
-    await tester.pumpAndSettle();
-    expect(image, findsNothing);
-    expect(tester.takeException(), isNull);
+    for (final retireFirst in [true, false]) {
+      await tester.pumpWidget(_host(gallery, null));
+      await tester.tap(find.byKey(const Key("launch-card-photo")));
+      await tester.pumpWidget(_host(gallery, _flightViewer()));
+      await tester.pumpAndSettle();
+      if (retireFirst) {
+        await tester.pumpWidget(_host(const SizedBox(), _flightViewer()));
+      } else {
+        // A final image frame can repaint while its card leaves the queue.
+        tester
+            .renderObject<RenderLibraryViewerImageFlight>(
+              find.byType(LibraryViewerImageFlight),
+            )
+            .markNeedsPaint();
+      }
+      await tester.pumpWidget(_host(const SizedBox(), null));
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(tester.getRect(image), full);
+      await tester.pumpAndSettle();
+      expect(image, findsNothing);
+      expect(tester.takeException(), isNull);
+    }
 
     final adjacent = Stack(
       children: [
