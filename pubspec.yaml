@@ -49,5 +49,6 @@ flutter:
     - assets/licenses/similarity.txt
     - assets/licenses/classification_schema.txt
     - assets/licenses/application_updates.txt
+    - assets/licenses/metadata.txt
     - assets/branding/ame_light.png
     - assets/branding/ame_outline.png

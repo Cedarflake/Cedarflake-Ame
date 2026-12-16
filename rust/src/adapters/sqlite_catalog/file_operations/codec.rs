@@ -24,6 +24,8 @@ struct Authorization {
     catalog: FileOperationCatalogBinding,
     action: FileAction,
     source: Source,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    metadata_edit: Option<crate::domain::media_metadata::PhotoMetadataEdit>,
     destination: Option<Destination>,
 }
 
@@ -35,6 +37,7 @@ pub(super) fn encode_authorization(value: &AuthorizedFileOperation) -> Result<St
         authorized_unix_ms: value.authorized_unix_ms,
         catalog: value.catalog.clone(),
         action: value.request.action,
+        metadata_edit: value.request.metadata_edit.clone(),
         source: (&value.request.source).into(),
         destination: value.request.destination.as_ref().map(Into::into),
     })
@@ -49,6 +52,7 @@ pub(super) fn decode_authorization(text: &str) -> Result<AuthorizedFileOperation
         catalog: value.catalog,
         request: FileOperationRequest {
             action: value.action,
+            metadata_edit: value.metadata_edit,
             source: value.source.into(),
             destination: value.destination.map(Into::into),
         },

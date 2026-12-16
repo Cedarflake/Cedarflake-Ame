@@ -11,6 +11,75 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get editPhotoMetadata => '编辑元数据';
+
+  @override
+  String get metadataSaveCopy => '保存副本';
+
+  @override
+  String get metadataFields => '修改信息';
+
+  @override
+  String get metadataPrivate => '清除隐私信息';
+
+  @override
+  String get metadataCopyHelp => '仅填写需要修改的字段。副本不含内嵌缩略图和厂商备注。';
+
+  @override
+  String get metadataScrubHelp => '移除拍摄时间、位置、相机信息、作者和备注等信息。保留画面、方向、颜色配置和文件名。';
+
+  @override
+  String get metadataCopyFormats => '支持不超过 64 MiB 的 JPEG 和静态 PNG。重名时自动编号。';
+
+  @override
+  String get metadataArtist => '作者';
+
+  @override
+  String get metadataKeepTime => '保持不变';
+
+  @override
+  String get metadataSetTime => '指定时间';
+
+  @override
+  String get metadataEarlier => '提前';
+
+  @override
+  String get metadataLater => '推后';
+
+  @override
+  String get metadataTime => '时间';
+
+  @override
+  String get metadataDayCount => '天';
+
+  @override
+  String get metadataHourCount => '小时';
+
+  @override
+  String get metadataMinuteCount => '分钟';
+
+  @override
+  String get metadataInvalidTime => '按 24 小时制输入时分秒，如 14:30:00。';
+
+  @override
+  String get metadataInvalidShift => '请填写有效的时长，小时不超过 23，分钟不超过 59。';
+
+  @override
+  String get metadataShiftHint => '按每张照片的拍摄时间调整，缺少拍摄时间的文件不会生成副本。';
+
+  @override
+  String get metadataTextInvalid => '请缩短文字并移除控制字符。';
+
+  @override
+  String get metadataInvalid => '无法读取或写入图片信息，未保存副本。';
+
+  @override
+  String get metadataUnsupported => '此文件不支持编辑。请选择 64 MiB 以内的 JPEG 或静态 PNG。';
+
+  @override
+  String get metadataNoTime => '缺少拍摄时间，请改用「指定时间」。';
+
+  @override
   String get filePatternSave => '保存模板';
 
   @override

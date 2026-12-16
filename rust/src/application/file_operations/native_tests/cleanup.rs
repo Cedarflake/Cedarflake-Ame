@@ -124,6 +124,7 @@ fn file_operation_sandbox_cleanup_preserves_keeps_and_revalidates_before_deletio
         .unwrap();
     assert_eq!(selected.prepare().unwrap().file_count, 1);
     let command = |action| FileOperationCommand {
+        metadata_edit: None,
         action,
         destination_directory: None,
         new_name: None,

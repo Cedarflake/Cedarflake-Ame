@@ -29,6 +29,7 @@ flutter_rust_bridge = "=2.13.0"
 half = { version = "=2.7.1", optional = true, default-features = false, features = ["std"] }
 image = { version = "=0.25.10", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "tiff", "webp"] }
 image_hasher = { version = "=3.1.1", default-features = false }
+img-parts = "=0.4.2"
 jpeg-decoder = { version = "=0.3.2", default-features = false }
 kamadak-exif = "=0.6.1"
 ort = { version = "=2.0.0-rc.15", optional = true, default-features = false, features = ["std", "load-dynamic", "api-24", "directml"] }
@@ -40,6 +41,7 @@ semver = "=1.0.28"
 sha2 = "=0.10.9"
 tempfile = "3.27.0"
 thiserror = "2.0.19"
+time = { version = "=0.3.55", default-features = false }
 tokenizers = { version = "=0.23.2", optional = true, default-features = false, features = ["fancy-regex"] }
 zune-core = { version = "=0.5.1", features = ["std"] }
 zune-jpeg = { version = "=0.5.15", default-features = false, features = ["std"] }

@@ -294,6 +294,21 @@ leaves the destination unchanged.
 
 Only the confirmed R8 workflow may create directories, rename or transfer files.
 
+## R13 - Metadata copies
+
+Edit metadata from the selection's File menu or a photo's context menu. Choose a destination
+and save copies of the selected JPEGs and still PNGs up to 64 MiB each. Keep the original
+extension and number collisions. A failed edit produces no unedited substitute.
+
+Keep a field by leaving it empty. Set camera make, model or artist. Set a local capture time
+or shift each existing EXIF time by the same duration. An image without a valid capture
+time needs an explicit date and time to create one. Rewriting EXIF drops thumbnails and
+maker notes. The separate privacy option ignores draft edits and strips descriptive metadata,
+including GPS. It retains image content, orientation, color profiles and filenames.
+
+Use the local operation history for individual results. Omit export reports in the destination.
+The [metadata decision](../architecture/0047-metadata-copies.md) defines the format boundaries.
+
 ## On this day
 
 Albums offers On this day when the library has photos from the same local month and day in past

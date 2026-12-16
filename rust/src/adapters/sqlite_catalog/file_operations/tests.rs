@@ -59,6 +59,7 @@ pub(super) fn fixture() -> (
             root_generation: 1,
         },
         request: FileOperationRequest {
+            metadata_edit: None,
             action: FileAction::Move,
             source: FileOperationSource {
                 parent,

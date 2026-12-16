@@ -2,7 +2,14 @@ import "library_organization.dart";
 import "library_organization_batch.dart";
 import "library_similar_review.dart";
 
-enum LibraryFileAction { copy, move, rename, recycle, deletePermanently }
+enum LibraryFileAction {
+  copy,
+  move,
+  rename,
+  editMetadata,
+  recycle,
+  deletePermanently,
+}
 
 enum LibraryFileOrganizationRule {
   direct,
@@ -101,18 +108,45 @@ typedef LibraryFileNamingExample = ({
   String destination,
 });
 
+class LibraryMetadataEdit {
+  const LibraryMetadataEdit.fields({
+    this.captureTime,
+    this.shiftMinutes,
+    this.cameraMake,
+    this.cameraModel,
+    this.artist,
+  }) : stripPrivate = false;
+
+  const LibraryMetadataEdit.removePrivate()
+    : stripPrivate = true,
+      captureTime = null,
+      shiftMinutes = null,
+      cameraMake = null,
+      cameraModel = null,
+      artist = null;
+
+  final bool stripPrivate;
+  final String? captureTime;
+  final int? shiftMinutes;
+  final String? cameraMake;
+  final String? cameraModel;
+  final String? artist;
+}
+
 class LibraryFileCommand {
   const LibraryFileCommand(
     this.action, {
     this.directory,
     this.name,
     this.template,
+    this.metadataEdit,
     this.rule = LibraryFileOrganizationRule.direct,
   });
   final LibraryFileAction action;
   final String? directory;
   final String? name;
   final String? template;
+  final LibraryMetadataEdit? metadataEdit;
   final LibraryFileOrganizationRule rule;
 }
 

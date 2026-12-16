@@ -133,6 +133,7 @@ pub(super) fn authorize(
         },
         request: FileOperationRequest {
             action: command.action,
+            metadata_edit: command.metadata_edit.clone(),
             source,
             destination,
         },

@@ -223,6 +223,7 @@ fn file_operation_sandbox_organizes_files_and_retries_only_the_result_report() {
             .execute(
                 "case-only-rename".into(),
                 FileOperationCommand {
+                    metadata_edit: None,
                     action: FileAction::Rename,
                     destination_directory: None,
                     new_name: Some("图片.PNG".into()),
@@ -264,6 +265,7 @@ pub(super) fn transfer(
         .execute(
             batch.into(),
             FileOperationCommand {
+                metadata_edit: None,
                 action,
                 destination_directory: Some(root.to_string_lossy().into_owned()),
                 new_name: None,

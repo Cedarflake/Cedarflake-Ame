@@ -23,3 +23,42 @@ class CameraMetadata {
           make == other.make &&
           model == other.model;
 }
+
+class PhotoMetadataEdit {
+  final bool stripPrivate;
+  final String? captureTime;
+  final int? shiftMinutes;
+  final String? cameraMake;
+  final String? cameraModel;
+  final String? artist;
+
+  const PhotoMetadataEdit({
+    required this.stripPrivate,
+    this.captureTime,
+    this.shiftMinutes,
+    this.cameraMake,
+    this.cameraModel,
+    this.artist,
+  });
+
+  @override
+  int get hashCode =>
+      stripPrivate.hashCode ^
+      captureTime.hashCode ^
+      shiftMinutes.hashCode ^
+      cameraMake.hashCode ^
+      cameraModel.hashCode ^
+      artist.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PhotoMetadataEdit &&
+          runtimeType == other.runtimeType &&
+          stripPrivate == other.stripPrivate &&
+          captureTime == other.captureTime &&
+          shiftMinutes == other.shiftMinutes &&
+          cameraMake == other.cameraMake &&
+          cameraModel == other.cameraModel &&
+          artist == other.artist;
+}

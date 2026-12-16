@@ -78,7 +78,8 @@ file count or gallery feature breadth. Each applicable stage records:
 - File-changing controls use the R8 workflow for action authorization, current-state revalidation,
   operation history, partial-failure reporting, and recovery. Its
   [scope](organization-workflows.md#r8---file-organization-and-recovery) covers copying, moving,
-  renaming, recycling, and explicitly selected permanent deletion.
+  renaming, [exporting metadata edits](organization-workflows.md#r13---metadata-copies),
+  recycling, and explicitly selected permanent deletion.
 
 ### 2.1 Stable workbench concepts
 

@@ -30,6 +30,7 @@ class LibraryFileMenu extends ConsumerWidget {
       _FileMenuAction.copy,
       _FileMenuAction.move,
       _FileMenuAction.rename,
+      _FileMenuAction.metadata,
       _FileMenuAction.delete,
       if (selection.query.hasGroupFilter) _FileMenuAction.cleanup,
     ];
@@ -47,6 +48,7 @@ class LibraryFileMenu extends ConsumerWidget {
             child: AmeMenuItemContent(
               label: label(action),
               icon: switch (action) {
+                _FileMenuAction.metadata => Symbols.edit_note_rounded,
                 _FileMenuAction.rename => Symbols.edit_rounded,
                 _FileMenuAction.copy => Symbols.content_copy_rounded,
                 _FileMenuAction.move => Symbols.drive_file_move_rounded,
@@ -94,6 +96,7 @@ enum _FileMenuAction {
   copy,
   move,
   rename,
+  metadata,
   delete,
   cleanup;
 
@@ -101,6 +104,7 @@ enum _FileMenuAction {
     copy => LibraryFileAction.copy,
     move => LibraryFileAction.move,
     rename => LibraryFileAction.rename,
+    metadata => LibraryFileAction.editMetadata,
     delete || cleanup => LibraryFileAction.recycle,
   };
 }

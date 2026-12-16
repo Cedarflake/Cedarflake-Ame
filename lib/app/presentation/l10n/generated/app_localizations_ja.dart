@@ -11,6 +11,78 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get editPhotoMetadata => 'メタデータを編集';
+
+  @override
+  String get metadataSaveCopy => 'コピーを保存';
+
+  @override
+  String get metadataFields => '情報を変更';
+
+  @override
+  String get metadataPrivate => '個人情報を削除';
+
+  @override
+  String get metadataCopyHelp =>
+      '変更する項目だけを入力してください。コピーには埋め込みサムネイルとメーカー独自のメモは含まれません。';
+
+  @override
+  String get metadataScrubHelp =>
+      '撮影日時、位置、カメラ情報、作成者、コメントなどを削除します。画像、向き、カラープロファイル、ファイル名は保持します。';
+
+  @override
+  String get metadataCopyFormats =>
+      '64 MiB 以下の JPEG と静止 PNG に対応。同名のファイルには番号を付けます。';
+
+  @override
+  String get metadataArtist => '作成者';
+
+  @override
+  String get metadataKeepTime => '変更しない';
+
+  @override
+  String get metadataSetTime => '日時を指定';
+
+  @override
+  String get metadataEarlier => '早める';
+
+  @override
+  String get metadataLater => '遅らせる';
+
+  @override
+  String get metadataTime => '時刻';
+
+  @override
+  String get metadataDayCount => '日';
+
+  @override
+  String get metadataHourCount => '時間';
+
+  @override
+  String get metadataMinuteCount => '分';
+
+  @override
+  String get metadataInvalidTime => '14:30:00 のように 24 時間表記で入力してください。';
+
+  @override
+  String get metadataInvalidShift => '時間は 0～23、分は 0～59 の範囲で入力してください。';
+
+  @override
+  String get metadataShiftHint => '各写真の撮影日時を基準に調整します。撮影日時のないファイルはコピーされません。';
+
+  @override
+  String get metadataTextInvalid => '文字数を減らし、制御文字を削除してください。';
+
+  @override
+  String get metadataInvalid => 'メタデータを読み書きできなかったため、コピーを保存できませんでした。';
+
+  @override
+  String get metadataUnsupported => '64 MiB 以下の JPEG または静止 PNG を選択してください。';
+
+  @override
+  String get metadataNoTime => '撮影日時がありません。「日時を指定」を選択してください。';
+
+  @override
   String get filePatternSave => 'テンプレートを保存';
 
   @override

@@ -17,6 +17,9 @@ Ame stores its catalog, thumbnails and previews, image fingerprints and analysis
 classification results, favorites, albums, organization decisions, file-operation history,
 preferences and task records on your device. Search input is processed locally; search features
 and search/filter state used to resume organization sessions may also be saved locally.
+When you save edited photo copies, the destination files include your chosen changes. Ame
+records the requested fields, file paths and outcome in local operation history. Removing
+private metadata from a copy leaves its visual contents, filename and color profile intact.
 Saving a rule album stores its name, search terms, scope and filters in the local catalog.
 Removing the rule album removes the saved query.
 

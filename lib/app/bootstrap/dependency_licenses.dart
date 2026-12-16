@@ -11,6 +11,14 @@ void registerDependencyLicenses() {
       "assets/licenses/classification_schema.txt",
     );
     yield LicenseEntryWithLineBreaks(["ONNX", "prost", "half"], classification);
+    final metadata = await rootBundle.loadString(
+      "assets/licenses/metadata.txt",
+    );
+    yield LicenseEntryWithLineBreaks([
+      "img-parts",
+      "kamadak-exif",
+      "time",
+    ], metadata);
     final updates = await rootBundle.loadString(
       "assets/licenses/application_updates.txt",
     );

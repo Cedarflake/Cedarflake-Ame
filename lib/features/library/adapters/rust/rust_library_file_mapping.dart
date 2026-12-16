@@ -3,12 +3,34 @@ import "../../../../src/rust/domain/file_operation_journal.dart" as journal;
 import "../../../../src/rust/domain/file_operation_exports.dart" as exports;
 import "../../../../src/rust/domain/file_operation_task.dart" as task;
 import "../../../../src/rust/domain/file_operations.dart" as native;
+import "../../../../src/rust/domain/media_metadata.dart" as metadata;
 import "../../domain/library_file_operations.dart";
 import "../../domain/library_organization.dart";
 
+metadata.PhotoMetadataEdit? metadataEditToRust(LibraryFileCommand command) {
+  final edit = command.metadataEdit;
+  if ((command.action == LibraryFileAction.editMetadata) != (edit != null)) {
+    throw const LibraryFileFailure(
+      "file_metadata_edit_invalid",
+      "Missing or unexpected metadata edit",
+    );
+  }
+  return edit == null
+      ? null
+      : metadata.PhotoMetadataEdit(
+          stripPrivate: edit.stripPrivate,
+          captureTime: edit.captureTime,
+          shiftMinutes: edit.shiftMinutes,
+          cameraMake: edit.cameraMake,
+          cameraModel: edit.cameraModel,
+          artist: edit.artist,
+        );
+}
+
 native.FileAction fileActionToRust(LibraryFileAction action) =>
     switch (action) {
-      LibraryFileAction.copy => native.FileAction.copy,
+      LibraryFileAction.copy ||
+      LibraryFileAction.editMetadata => native.FileAction.copy,
       LibraryFileAction.move => native.FileAction.move,
       LibraryFileAction.rename => native.FileAction.rename,
       LibraryFileAction.recycle => native.FileAction.recycle,
@@ -105,9 +127,19 @@ LibraryFileRecord fileRecordFromRust(journal.FileOperationRecord value) {
         native.FileAction.deletePermanently,
       }.contains(value.authorization.request.action) &&
       head.issue?.kind == native.FileOperationIssueKind.sourceChanged;
+  final metadataFailure = switch (head.issue?.kind) {
+    native.FileOperationIssueKind.metadataUnsupported =>
+      "file_metadata_unsupported",
+    native.FileOperationIssueKind.metadataInvalid => "file_metadata_invalid",
+    native.FileOperationIssueKind.captureTimeMissing =>
+      "file_metadata_time_missing",
+    _ => null,
+  };
   return LibraryFileRecord(
     id: value.id,
-    action: fileActionFromRust(value.authorization.request.action),
+    action: value.authorization.request.metadataEdit != null
+        ? LibraryFileAction.editMetadata
+        : fileActionFromRust(value.authorization.request.action),
     source: value.authorization.request.source.state.absolutePath,
     destination:
         head.receipt?.destination?.state.absolutePath ??
@@ -146,12 +178,15 @@ LibraryFileRecord fileRecordFromRust(journal.FileOperationRecord value) {
     canRetry:
         head.copied == null &&
         !changedDeletion &&
+        head.issue?.kind != native.FileOperationIssueKind.metadataUnsupported &&
         {
           journal.FileOperationPhase.failed,
           journal.FileOperationPhase.cancelled,
         }.contains(head.phase),
     detail: head.issue?.message,
-    failure: changedDeletion
+    failure: metadataFailure != null
+        ? LibraryFileFailure(metadataFailure, head.issue!.message)
+        : changedDeletion
         ? LibraryFileFailure(
             "file_operation_source_unverified",
             head.issue!.message,

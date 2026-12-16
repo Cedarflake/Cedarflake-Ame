@@ -55,42 +55,64 @@ impl MetadataExtractor for KamadakExifExtractor {
         };
 
         inspection.camera = camera::extract(&exif, source_path, &mut inspection.issues);
-        let candidates = [
-            CaptureCandidate {
-                date_tag: Tag::DateTimeOriginal,
-                subsecond_tag: Tag::SubSecTimeOriginal,
-                offset_tag: Tag::OffsetTimeOriginal,
-                source: CaptureTimeSource::Original,
-            },
-            CaptureCandidate {
-                date_tag: Tag::DateTimeDigitized,
-                subsecond_tag: Tag::SubSecTimeDigitized,
-                offset_tag: Tag::OffsetTimeDigitized,
-                source: CaptureTimeSource::Digitized,
-            },
-            CaptureCandidate {
-                date_tag: Tag::DateTime,
-                subsecond_tag: Tag::SubSecTime,
-                offset_tag: Tag::OffsetTime,
-                source: CaptureTimeSource::Image,
-            },
-        ];
-        for candidate in candidates {
-            match capture_time(&exif, &candidate) {
-                Ok(Some(capture_time)) => {
-                    inspection.capture_time = Some(capture_time);
-                    break;
-                }
-                Ok(None) => {}
-                Err(message) => inspection.issues.push(metadata_issue(
-                    source_path,
-                    "capture_time_invalid",
-                    message,
-                )),
-            }
-        }
+        inspection.capture_time = first_capture_time(&exif, |message| {
+            inspection
+                .issues
+                .push(metadata_issue(source_path, "capture_time_invalid", message));
+        });
         inspection
     }
+}
+
+/// Some writers place the first value directly after a child directory's entries.
+/// kamadak-exif reports that child's forbidden continuation after parsing all
+/// entries. Never follow it, or salvage any missing or truncated field.
+pub(super) fn complete_primary_fields(raw: Vec<u8>) -> Option<Exif> {
+    match Reader::new().continue_on_error(true).read_raw(raw) {
+        Ok(exif) => Some(exif),
+        Err(exif::Error::PartialResult(result)) => {
+            let (exif, issues) = result.into_inner();
+            issues
+                .iter()
+                .all(|issue| matches!(issue, exif::Error::InvalidFormat("Unexpected next IFD")))
+                .then_some(exif)
+        }
+        Err(_) => None,
+    }
+}
+
+pub(super) fn first_capture_time(
+    exif: &Exif,
+    mut issue: impl FnMut(String),
+) -> Option<CaptureTimeEvidence> {
+    let candidates = [
+        CaptureCandidate {
+            date_tag: Tag::DateTimeOriginal,
+            subsecond_tag: Tag::SubSecTimeOriginal,
+            offset_tag: Tag::OffsetTimeOriginal,
+            source: CaptureTimeSource::Original,
+        },
+        CaptureCandidate {
+            date_tag: Tag::DateTimeDigitized,
+            subsecond_tag: Tag::SubSecTimeDigitized,
+            offset_tag: Tag::OffsetTimeDigitized,
+            source: CaptureTimeSource::Digitized,
+        },
+        CaptureCandidate {
+            date_tag: Tag::DateTime,
+            subsecond_tag: Tag::SubSecTime,
+            offset_tag: Tag::OffsetTime,
+            source: CaptureTimeSource::Image,
+        },
+    ];
+    for candidate in candidates {
+        match capture_time(exif, &candidate) {
+            Ok(Some(value)) => return Some(value),
+            Ok(None) => {}
+            Err(message) => issue(message),
+        }
+    }
+    None
 }
 
 struct CaptureCandidate {

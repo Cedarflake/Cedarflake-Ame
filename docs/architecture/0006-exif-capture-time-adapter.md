@@ -179,7 +179,8 @@ information-sheet interaction before this extension receives integrated acceptan
   fixture coverage remains mandatory; any observed process termination triggers worker isolation or
   replacement.
 - This decision covers capture-time, display-orientation and the bounded camera make/model extension.
-  It does not admit metadata writing, XMP, GPS, camera serial numbers, RAW decoding, or video metadata.
+  [ADR 0047](0047-metadata-copies.md) covers edits to exported copies. The catalog reader here
+  does not write files, parse XMP or collect GPS, camera serial numbers, RAW or video metadata.
 
 ## Replacement strategy
 

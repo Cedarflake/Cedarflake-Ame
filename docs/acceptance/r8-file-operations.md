@@ -7,6 +7,25 @@ The [roadmap](../roadmap.md) owns delivery status. The
 owns authorization and file-operation behavior. Windows Sandbox is the local isolation
 route; hosted Windows checks provide repeatable integration coverage.
 
+## R13 - Metadata copies
+
+The JPEG and static PNG fixtures cover EXIF correction across a leap day, offset and
+subsecond handling, removal of embedded previews, GPS and descriptive fields, preserved
+orientation and pixel equality. The compact EXIF fixture recovers a complete capture date
+from a child directory missing its terminator. A truncated date, bad field pointer or
+ambiguous container prevents publication.
+
+In Windows Sandbox, cancelling before execution produced no output. A conflict left the
+occupied file untouched and published an edited copy with a new identity and corrected
+camera and capture time. Removing its metadata produced the original PNG bytes. Neither
+operation wrote a source-path report. A separate organization run retained report-only retry.
+
+In the x64 desktop client, a PNG and two JPEGs, including a compact EXIF directory, each
+produced one edited copy and one privacy copy. Importing the destination recovered the
+2024 leap-day timestamp and a Chinese camera model on the edited set. The privacy set
+contained neither. The operation journal identified the edits, and all three source files
+matched their initial bytes.
+
 ## R11 - Templates
 
 A Windows Sandbox run on four disposable PNGs exercised four-level filing, including dates and

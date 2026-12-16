@@ -13,6 +13,7 @@ import '../domain/file_operation_task.dart';
 import '../domain/file_operations.dart';
 import '../domain/gallery_groups.dart';
 import '../domain/gallery_metadata_filter.dart';
+import '../domain/media_metadata.dart';
 import '../domain/organization.dart';
 import '../domain/organization_queue.dart';
 import '../domain/photo_quality.dart';

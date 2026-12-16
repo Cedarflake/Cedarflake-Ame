@@ -58,3 +58,4 @@ Recorded decisions:
 - [ADR 0044: Export bounded local diagnostics independently of catalog startup](0044-local-diagnostic-export.md)
 - [ADR 0045: Microsoft Store owns packaged deployment and updates](0045-microsoft-store-distribution.md)
 - [ADR 0046: Local photo observations](0046-local-photo-observations.md)
+- [ADR 0047: Export edits to photo metadata](0047-metadata-copies.md)

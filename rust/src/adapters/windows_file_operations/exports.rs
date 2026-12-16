@@ -1,21 +1,15 @@
-use std::fs::{File, OpenOptions};
 use std::io::{BufWriter, Write};
-use std::os::windows::fs::OpenOptionsExt;
-use std::os::windows::io::AsRawHandle;
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{SystemTime, UNIX_EPOCH};
-
-use windows_sys::Win32::Storage::FileSystem::{
-    DELETE, FILE_DISPOSITION_INFO, FILE_GENERIC_WRITE, FILE_SHARE_READ, FileDispositionInfo,
-    SetFileInformationByHandle,
-};
 
 use crate::adapters::PublicationGuardedFileDiscovery;
 use crate::domain::ScanError;
 use crate::domain::file_operations::{FileOperationDirectory, FileOperationIssueKind};
 use crate::ports::file_operation_exports::{FileExportReportWriter, NativeFileExports};
 
-use super::{WindowsFileOperations, rename, scope};
+use super::{
+    WindowsFileOperations,
+    pending_output::{PendingOutput, unique_suffix},
+    scope,
+};
 
 impl NativeFileExports for WindowsFileOperations {
     fn organization_directory(
@@ -33,42 +27,23 @@ impl NativeFileExports for WindowsFileOperations {
         let lane = super::mutation_lane().map_err(|issue| report_error(issue.message))?;
         let guard = scope::open_directory(root, FileOperationIssueKind::DestinationChanged)
             .map_err(|issue| report_error(issue.message))?;
-        for _ in 0..16 {
-            let name = unique_name();
-            let temporary = guard.operation_path(&format!(".{name}.tmp"));
-            let opened = OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .access_mode(FILE_GENERIC_WRITE | DELETE)
-                .share_mode(FILE_SHARE_READ)
-                .open(&temporary);
-            match opened {
-                Ok(file) => {
-                    return Ok(Box::new(ReportWriter {
-                        writer: BufWriter::with_capacity(16 * 1024, file),
-                        guard,
-                        root: root.path.clone(),
-                        name,
-                        published: false,
-                        _lane: lane,
-                    }));
-                }
-                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
-                Err(error) => return Err(report_error(error.to_string())),
-            }
-        }
-        Err(report_error(
-            "Could not allocate a unique result-report filename",
-        ))
+        let output =
+            PendingOutput::create(&guard).map_err(|error| report_error(error.to_string()))?;
+        Ok(Box::new(ReportWriter {
+            writer: BufWriter::with_capacity(16 * 1024, output),
+            guard,
+            root: root.path.clone(),
+            name: format!("Ame-整理结果-{}.txt", unique_suffix()),
+            _lane: lane,
+        }))
     }
 }
 
 struct ReportWriter {
-    writer: BufWriter<File>,
+    writer: BufWriter<PendingOutput>,
     guard: PublicationGuardedFileDiscovery,
     root: String,
     name: String,
-    published: bool,
     _lane: std::sync::MutexGuard<'static, ()>,
 }
 
@@ -82,49 +57,17 @@ impl FileExportReportWriter for ReportWriter {
     fn finish(mut self: Box<Self>) -> Result<String, ScanError> {
         self.writer
             .flush()
-            .and_then(|()| self.writer.get_ref().sync_all())
+            .and_then(|()| self.writer.get_ref().file().sync_all())
             .map_err(|error| report_error(error.to_string()))?;
-        rename::rename(
-            self.writer.get_ref(),
-            &self.guard.operation_path(&self.name),
-        )
-        .map_err(|error| report_error(error.to_string()))?;
-        self.published = true;
+        self.writer
+            .get_mut()
+            .publish(&self.guard.operation_path(&self.name))
+            .map_err(|error| report_error(error.to_string()))?;
         Ok(std::path::Path::new(&self.root)
             .join(&self.name)
             .to_string_lossy()
             .into_owned())
     }
-}
-
-impl Drop for ReportWriter {
-    fn drop(&mut self) {
-        if !self.published {
-            let disposition = FILE_DISPOSITION_INFO { DeleteFile: true };
-            // SAFETY: ADR 0042; this is the exact create-new temporary handle owned by the writer,
-            // with DELETE access and no write/delete sharing. No existing report or media is opened.
-            unsafe {
-                SetFileInformationByHandle(
-                    self.writer.get_ref().as_raw_handle(),
-                    FileDispositionInfo,
-                    std::ptr::from_ref(&disposition).cast(),
-                    std::mem::size_of_val(&disposition) as u32,
-                );
-            }
-        }
-    }
-}
-
-fn unique_name() -> String {
-    static NEXT: AtomicU64 = AtomicU64::new(0);
-    let time = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_nanos();
-    format!(
-        "Ame-整理结果-{time}-{}.txt",
-        NEXT.fetch_add(1, Ordering::Relaxed)
-    )
 }
 
 fn report_error(message: impl Into<String>) -> ScanError {

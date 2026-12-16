@@ -11,6 +11,7 @@ import 'file_operation_exports.dart';
 import 'file_operations.dart';
 import 'gallery_groups.dart';
 import 'gallery_metadata_filter.dart';
+import 'media_metadata.dart';
 import 'organization.dart';
 import 'organization_queue.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
@@ -97,6 +98,7 @@ class FileOperationCommand {
   final String? newName;
   final FileOrganizationRule organizationRule;
   final String? template;
+  final PhotoMetadataEdit? metadataEdit;
 
   const FileOperationCommand({
     required this.action,
@@ -104,6 +106,7 @@ class FileOperationCommand {
     this.newName,
     required this.organizationRule,
     this.template,
+    this.metadataEdit,
   });
 
   @override
@@ -112,7 +115,8 @@ class FileOperationCommand {
       destinationDirectory.hashCode ^
       newName.hashCode ^
       organizationRule.hashCode ^
-      template.hashCode;
+      template.hashCode ^
+      metadataEdit.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -123,7 +127,8 @@ class FileOperationCommand {
           destinationDirectory == other.destinationDirectory &&
           newName == other.newName &&
           organizationRule == other.organizationRule &&
-          template == other.template;
+          template == other.template &&
+          metadataEdit == other.metadataEdit;
 }
 
 class FileOperationPreparationProgress {

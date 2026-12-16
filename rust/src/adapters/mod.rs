@@ -43,6 +43,8 @@ pub use windows_file_operations::WindowsFileOperations;
 #[cfg(test)]
 mod local_metadata_inventory;
 mod media_inspector;
+#[cfg(any(windows, test))]
+mod metadata_copy;
 mod persistent_journal;
 #[cfg(test)]
 pub(crate) use persistent_journal::{

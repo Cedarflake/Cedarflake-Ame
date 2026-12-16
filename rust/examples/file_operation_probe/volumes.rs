@@ -60,6 +60,7 @@ pub(super) fn recycle_fallback(engine: &WindowsFileOperations, scenario: &str) -
     file.sync_all()?;
     drop(file);
     let request = FileOperationRequest {
+        metadata_edit: None,
         action: FileAction::Recycle,
         source: engine.inspect_source(source.to_str().ok_or("Invalid fallback source")?)?,
         destination: None,

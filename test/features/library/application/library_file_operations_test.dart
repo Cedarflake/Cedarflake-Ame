@@ -5,6 +5,8 @@ import "package:cedarflake_ame/features/library/application/ports/directory_pick
 import "package:cedarflake_ame/features/library/presentation/widgets/library_file_menu.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_duplicate_group_thumbnail.dart";
 import "package:cedarflake_ame/app/presentation/ame_dialog.dart";
+import "package:cedarflake_ame/app/presentation/ame_localizations.dart";
+import "package:cedarflake_ame/features/library/presentation/coordination/library_metadata_edit_draft.dart";
 import "package:cedarflake_ame/app/presentation/ame_loading_indicator.dart";
 import "package:cedarflake_ame/features/library/application/library_file_operations.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
@@ -257,6 +259,101 @@ void main() {
     },
   );
 
+  testWidgets(
+    "metadata copies never reuse hidden changes after switching to privacy",
+    (tester) async {
+      final backend = _Backend()
+        ..summary = const LibraryFileSelectionSummary(3, 900);
+      final strings = await AppLocalizations.delegate.load(
+        const Locale.fromSubtags(languageCode: "zh", scriptCode: "Hans"),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: applicationTestOverrides([
+            libraryFileOperationsProvider.overrideWithValue(backend),
+            directoryPickerProvider.overrideWithValue(_ExportPicker()),
+          ]),
+          child: LocalizedTestApp(
+            home: Scaffold(
+              body: LibraryFileMenu(
+                selection: LibraryOrganizationSelection(
+                  query: const LibraryGalleryQuery(),
+                  catalogRevision: BigInt.one,
+                  allMatching: true,
+                  assetIds: const [],
+                ),
+                enabled: true,
+                onCommitted: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      Future<void> choose(String label) async {
+        final target = find.text(label).last;
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await choose(strings.file);
+      await choose(strings.editPhotoMetadata);
+      await choose(strings.chooseFolder);
+      bool canSave() =>
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, strings.metadataSaveCopy),
+              )
+              .onPressed !=
+          null;
+      expect(canSave(), isFalse);
+      await choose(strings.metadataKeepTime);
+      await choose(strings.metadataEarlier);
+      final hours = find.byKey(const ValueKey("metadata-hours"));
+      await tester.enterText(hours, "24");
+      await tester.pumpAndSettle();
+      expect(canSave(), isFalse);
+      await tester.enterText(hours, "1");
+      await tester.pumpAndSettle();
+      expect(canSave(), isTrue);
+      await tester.enterText(
+        find.byKey(const ValueKey("metadata-artist")),
+        "Test artist",
+      );
+      await tester.pumpAndSettle();
+      await choose(strings.metadataPrivate);
+      expect(backend.commands, isEmpty);
+      await choose(strings.metadataSaveCopy);
+      final command = backend.commands.single;
+      expect(command.action, LibraryFileAction.editMetadata);
+      expect(command.directory, r"C:\Destination");
+      expect(command.rule, LibraryFileOrganizationRule.direct);
+      expect(command.metadataEdit!.stripPrivate, isTrue);
+      expect(command.metadataEdit!.artist, isNull);
+      expect(command.metadataEdit!.shiftMinutes, isNull);
+    },
+  );
+  test("a clock change needs a real local date or a nonzero signed offset", () {
+    final draft = LibraryMetadataEditDraft()..change = CaptureChange.set;
+    draft.fields[MetadataInput.date] = "2023-02-29";
+    draft.fields[MetadataInput.clock] = "23:59:59";
+    expect(draft.edit, isNull);
+    draft.fields[MetadataInput.date] = "2024-02-29";
+    expect(draft.edit!.captureTime, "2024-02-29T23:59:59");
+    draft.fields[MetadataInput.clock] = "24:00:00";
+    expect(draft.edit, isNull);
+    draft.change = CaptureChange.earlier;
+    expect(draft.edit, isNull);
+    draft.fields[MetadataInput.days] = "1";
+    draft.fields[MetadataInput.minutes] = "30";
+    expect(draft.edit!.shiftMinutes, -1470);
+    draft.change = CaptureChange.later;
+    expect(draft.edit!.shiftMinutes, 1470);
+    expect(draft.edit!.captureTime, isNull);
+    draft.fields[MetadataInput.artist] = "猫" * 43;
+    expect(draft.edit, isNull);
+  });
   testWidgets(
     "a large template window reuses the visible ordinals after field edits",
     (tester) async {

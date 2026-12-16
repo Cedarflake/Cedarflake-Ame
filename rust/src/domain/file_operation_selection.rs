@@ -70,6 +70,7 @@ pub struct FileOperationCommand {
     pub new_name: Option<String>,
     pub organization_rule: FileOrganizationRule,
     pub template: Option<String>,
+    pub metadata_edit: Option<super::media_metadata::PhotoMetadataEdit>,
 }
 
 #[derive(Clone, Debug)]

@@ -9239,12 +9239,15 @@ impl SseDecode for crate::domain::file_operation_selection::FileOperationCommand
         let mut var_organizationRule =
             <crate::domain::file_operation_exports::FileOrganizationRule>::sse_decode(deserializer);
         let mut var_template = <Option<String>>::sse_decode(deserializer);
+        let mut var_metadataEdit =
+            <Option<crate::domain::media_metadata::PhotoMetadataEdit>>::sse_decode(deserializer);
         return crate::domain::file_operation_selection::FileOperationCommand {
             action: var_action,
             destination_directory: var_destinationDirectory,
             new_name: var_newName,
             organization_rule: var_organizationRule,
             template: var_template,
+            metadata_edit: var_metadataEdit,
         };
     }
 }
@@ -9300,7 +9303,10 @@ impl SseDecode for crate::domain::file_operations::FileOperationIssueKind {
             5 => crate::domain::file_operations::FileOperationIssueKind::DifferentVolume,
             6 => crate::domain::file_operations::FileOperationIssueKind::Cancelled,
             7 => crate::domain::file_operations::FileOperationIssueKind::NativeFailure,
-            8 => crate::domain::file_operations::FileOperationIssueKind::OutcomeUnknown,
+            8 => crate::domain::file_operations::FileOperationIssueKind::MetadataUnsupported,
+            9 => crate::domain::file_operations::FileOperationIssueKind::MetadataInvalid,
+            10 => crate::domain::file_operations::FileOperationIssueKind::CaptureTimeMissing,
+            11 => crate::domain::file_operations::FileOperationIssueKind::OutcomeUnknown,
             _ => unreachable!("Invalid variant for FileOperationIssueKind: {}", inner),
         };
     }
@@ -9398,10 +9404,13 @@ impl SseDecode for crate::domain::file_operations::FileOperationRequest {
             <Option<crate::domain::file_operations::FileOperationDestination>>::sse_decode(
                 deserializer,
             );
+        let mut var_metadataEdit =
+            <Option<crate::domain::media_metadata::PhotoMetadataEdit>>::sse_decode(deserializer);
         return crate::domain::file_operations::FileOperationRequest {
             action: var_action,
             source: var_source,
             destination: var_destination,
+            metadata_edit: var_metadataEdit,
         };
     }
 }
@@ -11367,6 +11376,17 @@ impl SseDecode for Option<i16> {
     }
 }
 
+impl SseDecode for Option<i32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<i32>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<i64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -11460,6 +11480,19 @@ impl SseDecode for Option<crate::domain::organization::OrganizationSelection> {
         if (<bool>::sse_decode(deserializer)) {
             return Some(
                 <crate::domain::organization::OrganizationSelection>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::domain::media_metadata::PhotoMetadataEdit> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(
+                <crate::domain::media_metadata::PhotoMetadataEdit>::sse_decode(deserializer),
             );
         } else {
             return None;
@@ -12541,6 +12574,26 @@ impl SseDecode for crate::domain::photo_index::PhotoIndexStage {
             5 => crate::domain::photo_index::PhotoIndexStage::Cancelled,
             6 => crate::domain::photo_index::PhotoIndexStage::Failed,
             _ => unreachable!("Invalid variant for PhotoIndexStage: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::domain::media_metadata::PhotoMetadataEdit {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_stripPrivate = <bool>::sse_decode(deserializer);
+        let mut var_captureTime = <Option<String>>::sse_decode(deserializer);
+        let mut var_shiftMinutes = <Option<i32>>::sse_decode(deserializer);
+        let mut var_cameraMake = <Option<String>>::sse_decode(deserializer);
+        let mut var_cameraModel = <Option<String>>::sse_decode(deserializer);
+        let mut var_artist = <Option<String>>::sse_decode(deserializer);
+        return crate::domain::media_metadata::PhotoMetadataEdit {
+            strip_private: var_stripPrivate,
+            capture_time: var_captureTime,
+            shift_minutes: var_shiftMinutes,
+            camera_make: var_cameraMake,
+            camera_model: var_cameraModel,
+            artist: var_artist,
         };
     }
 }
@@ -15800,6 +15853,7 @@ impl flutter_rust_bridge::IntoDart
             self.new_name.into_into_dart().into_dart(),
             self.organization_rule.into_into_dart().into_dart(),
             self.template.into_into_dart().into_dart(),
+            self.metadata_edit.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -15891,7 +15945,10 @@ impl flutter_rust_bridge::IntoDart for crate::domain::file_operations::FileOpera
             Self::DifferentVolume => 5.into_dart(),
             Self::Cancelled => 6.into_dart(),
             Self::NativeFailure => 7.into_dart(),
-            Self::OutcomeUnknown => 8.into_dart(),
+            Self::MetadataUnsupported => 8.into_dart(),
+            Self::MetadataInvalid => 9.into_dart(),
+            Self::CaptureTimeMissing => 10.into_dart(),
+            Self::OutcomeUnknown => 11.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -16036,6 +16093,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::file_operations::FileOpera
             self.action.into_into_dart().into_dart(),
             self.source.into_into_dart().into_dart(),
             self.destination.into_into_dart().into_dart(),
+            self.metadata_edit.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -18658,6 +18716,31 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_index::PhotoIndexSta
     for crate::domain::photo_index::PhotoIndexStage
 {
     fn into_into_dart(self) -> crate::domain::photo_index::PhotoIndexStage {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::media_metadata::PhotoMetadataEdit {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.strip_private.into_into_dart().into_dart(),
+            self.capture_time.into_into_dart().into_dart(),
+            self.shift_minutes.into_into_dart().into_dart(),
+            self.camera_make.into_into_dart().into_dart(),
+            self.camera_model.into_into_dart().into_dart(),
+            self.artist.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::media_metadata::PhotoMetadataEdit
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::media_metadata::PhotoMetadataEdit>
+    for crate::domain::media_metadata::PhotoMetadataEdit
+{
+    fn into_into_dart(self) -> crate::domain::media_metadata::PhotoMetadataEdit {
         self
     }
 }
@@ -21286,6 +21369,10 @@ impl SseEncode for crate::domain::file_operation_selection::FileOperationCommand
             serializer,
         );
         <Option<String>>::sse_encode(self.template, serializer);
+        <Option<crate::domain::media_metadata::PhotoMetadataEdit>>::sse_encode(
+            self.metadata_edit,
+            serializer,
+        );
     }
 }
 
@@ -21329,7 +21416,10 @@ impl SseEncode for crate::domain::file_operations::FileOperationIssueKind {
                 crate::domain::file_operations::FileOperationIssueKind::DifferentVolume => 5,
                 crate::domain::file_operations::FileOperationIssueKind::Cancelled => 6,
                 crate::domain::file_operations::FileOperationIssueKind::NativeFailure => 7,
-                crate::domain::file_operations::FileOperationIssueKind::OutcomeUnknown => 8,
+                crate::domain::file_operations::FileOperationIssueKind::MetadataUnsupported => 8,
+                crate::domain::file_operations::FileOperationIssueKind::MetadataInvalid => 9,
+                crate::domain::file_operations::FileOperationIssueKind::CaptureTimeMissing => 10,
+                crate::domain::file_operations::FileOperationIssueKind::OutcomeUnknown => 11,
                 _ => {
                     unimplemented!("");
                 }
@@ -21425,6 +21515,10 @@ impl SseEncode for crate::domain::file_operations::FileOperationRequest {
         <crate::domain::file_operations::FileOperationSource>::sse_encode(self.source, serializer);
         <Option<crate::domain::file_operations::FileOperationDestination>>::sse_encode(
             self.destination,
+            serializer,
+        );
+        <Option<crate::domain::media_metadata::PhotoMetadataEdit>>::sse_encode(
+            self.metadata_edit,
             serializer,
         );
     }
@@ -23002,6 +23096,16 @@ impl SseEncode for Option<i16> {
     }
 }
 
+impl SseEncode for Option<i32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <i32>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<i64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -23080,6 +23184,16 @@ impl SseEncode for Option<crate::domain::organization::OrganizationSelection> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::domain::organization::OrganizationSelection>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::domain::media_metadata::PhotoMetadataEdit> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::domain::media_metadata::PhotoMetadataEdit>::sse_encode(value, serializer);
         }
     }
 }
@@ -23968,6 +24082,18 @@ impl SseEncode for crate::domain::photo_index::PhotoIndexStage {
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::domain::media_metadata::PhotoMetadataEdit {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.strip_private, serializer);
+        <Option<String>>::sse_encode(self.capture_time, serializer);
+        <Option<i32>>::sse_encode(self.shift_minutes, serializer);
+        <Option<String>>::sse_encode(self.camera_make, serializer);
+        <Option<String>>::sse_encode(self.camera_model, serializer);
+        <Option<String>>::sse_encode(self.artist, serializer);
     }
 }
 

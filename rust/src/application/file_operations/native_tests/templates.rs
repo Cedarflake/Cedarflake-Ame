@@ -81,6 +81,7 @@ fn file_operation_sandbox_template_examples_bound_the_copy_and_rename() {
     assert!(copy.naming_examples("[album]".into(), false, 3, 3).is_err());
     assert_eq!(fs::read_dir(&export).unwrap().count(), 0);
     let command = |template: &str| FileOperationCommand {
+        metadata_edit: None,
         action: FileAction::Copy,
         organization_rule: FileOrganizationRule::Template,
         destination_directory: Some(export.to_string_lossy().into_owned()),
@@ -120,6 +121,7 @@ fn file_operation_sandbox_template_examples_bound_the_copy_and_rename() {
     let conflict = source.join(&reviewed[0].destination);
     fs::write(&conflict, b"existing").unwrap();
     let command = FileOperationCommand {
+        metadata_edit: None,
         action: FileAction::Rename,
         destination_directory: None,
         organization_rule: FileOrganizationRule::Template,

@@ -99,6 +99,144 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @editPhotoMetadata.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑元数据'**
+  String get editPhotoMetadata;
+
+  /// No description provided for @metadataSaveCopy.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存副本'**
+  String get metadataSaveCopy;
+
+  /// No description provided for @metadataFields.
+  ///
+  /// In zh, this message translates to:
+  /// **'修改信息'**
+  String get metadataFields;
+
+  /// No description provided for @metadataPrivate.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除隐私信息'**
+  String get metadataPrivate;
+
+  /// No description provided for @metadataCopyHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅填写需要修改的字段。副本不含内嵌缩略图和厂商备注。'**
+  String get metadataCopyHelp;
+
+  /// No description provided for @metadataScrubHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除拍摄时间、位置、相机信息、作者和备注等信息。保留画面、方向、颜色配置和文件名。'**
+  String get metadataScrubHelp;
+
+  /// No description provided for @metadataCopyFormats.
+  ///
+  /// In zh, this message translates to:
+  /// **'支持不超过 64 MiB 的 JPEG 和静态 PNG。重名时自动编号。'**
+  String get metadataCopyFormats;
+
+  /// No description provided for @metadataArtist.
+  ///
+  /// In zh, this message translates to:
+  /// **'作者'**
+  String get metadataArtist;
+
+  /// No description provided for @metadataKeepTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'保持不变'**
+  String get metadataKeepTime;
+
+  /// No description provided for @metadataSetTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'指定时间'**
+  String get metadataSetTime;
+
+  /// No description provided for @metadataEarlier.
+  ///
+  /// In zh, this message translates to:
+  /// **'提前'**
+  String get metadataEarlier;
+
+  /// No description provided for @metadataLater.
+  ///
+  /// In zh, this message translates to:
+  /// **'推后'**
+  String get metadataLater;
+
+  /// No description provided for @metadataTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'时间'**
+  String get metadataTime;
+
+  /// No description provided for @metadataDayCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'天'**
+  String get metadataDayCount;
+
+  /// No description provided for @metadataHourCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'小时'**
+  String get metadataHourCount;
+
+  /// No description provided for @metadataMinuteCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'分钟'**
+  String get metadataMinuteCount;
+
+  /// No description provided for @metadataInvalidTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'按 24 小时制输入时分秒，如 14:30:00。'**
+  String get metadataInvalidTime;
+
+  /// No description provided for @metadataInvalidShift.
+  ///
+  /// In zh, this message translates to:
+  /// **'请填写有效的时长，小时不超过 23，分钟不超过 59。'**
+  String get metadataInvalidShift;
+
+  /// No description provided for @metadataShiftHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'按每张照片的拍摄时间调整，缺少拍摄时间的文件不会生成副本。'**
+  String get metadataShiftHint;
+
+  /// No description provided for @metadataTextInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请缩短文字并移除控制字符。'**
+  String get metadataTextInvalid;
+
+  /// No description provided for @metadataInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取或写入图片信息，未保存副本。'**
+  String get metadataInvalid;
+
+  /// No description provided for @metadataUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'此文件不支持编辑。请选择 64 MiB 以内的 JPEG 或静态 PNG。'**
+  String get metadataUnsupported;
+
+  /// No description provided for @metadataNoTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'缺少拍摄时间，请改用「指定时间」。'**
+  String get metadataNoTime;
+
   /// No description provided for @filePatternSave.
   ///
   /// In zh, this message translates to:

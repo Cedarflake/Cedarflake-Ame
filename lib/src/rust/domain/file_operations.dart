@@ -5,6 +5,7 @@
 
 import '../domain.dart';
 import '../frb_generated.dart';
+import 'media_metadata.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 enum FileAction { copy, move, rename, recycle, deletePermanently }
@@ -72,6 +73,9 @@ enum FileOperationIssueKind {
   differentVolume,
   cancelled,
   nativeFailure,
+  metadataUnsupported,
+  metadataInvalid,
+  captureTimeMissing,
   outcomeUnknown,
 }
 
@@ -99,15 +103,21 @@ class FileOperationRequest {
   final FileAction action;
   final FileOperationSource source;
   final FileOperationDestination? destination;
+  final PhotoMetadataEdit? metadataEdit;
 
   const FileOperationRequest({
     required this.action,
     required this.source,
     this.destination,
+    this.metadataEdit,
   });
 
   @override
-  int get hashCode => action.hashCode ^ source.hashCode ^ destination.hashCode;
+  int get hashCode =>
+      action.hashCode ^
+      source.hashCode ^
+      destination.hashCode ^
+      metadataEdit.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -116,7 +126,8 @@ class FileOperationRequest {
           runtimeType == other.runtimeType &&
           action == other.action &&
           source == other.source &&
-          destination == other.destination;
+          destination == other.destination &&
+          metadataEdit == other.metadataEdit;
 }
 
 class FileOperationSource {

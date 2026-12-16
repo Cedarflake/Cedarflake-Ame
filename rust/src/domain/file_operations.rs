@@ -42,6 +42,7 @@ pub struct FileOperationRequest {
     pub action: FileAction,
     pub source: FileOperationSource,
     pub destination: Option<FileOperationDestination>,
+    pub metadata_edit: Option<super::media_metadata::PhotoMetadataEdit>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -55,6 +56,9 @@ pub enum FileOperationIssueKind {
     DifferentVolume,
     Cancelled,
     NativeFailure,
+    MetadataUnsupported,
+    MetadataInvalid,
+    CaptureTimeMissing,
     OutcomeUnknown,
 }
 

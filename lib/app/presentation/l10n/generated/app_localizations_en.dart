@@ -11,6 +11,84 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get editPhotoMetadata => 'Edit metadata';
+
+  @override
+  String get metadataSaveCopy => 'Save copies';
+
+  @override
+  String get metadataFields => 'Edit fields';
+
+  @override
+  String get metadataPrivate => 'Remove private data';
+
+  @override
+  String get metadataCopyHelp =>
+      'Fill in only the fields to change. Copies omit embedded thumbnails and maker notes.';
+
+  @override
+  String get metadataScrubHelp =>
+      'Remove capture time, location, camera details, authorship and comments. Keep the image, orientation, color profile and filename.';
+
+  @override
+  String get metadataCopyFormats =>
+      'JPEG and still PNG up to 64 MiB. Duplicate names are numbered.';
+
+  @override
+  String get metadataArtist => 'Artist';
+
+  @override
+  String get metadataKeepTime => 'Keep existing time';
+
+  @override
+  String get metadataSetTime => 'Set date and time';
+
+  @override
+  String get metadataEarlier => 'Shift earlier';
+
+  @override
+  String get metadataLater => 'Shift later';
+
+  @override
+  String get metadataTime => 'Time';
+
+  @override
+  String get metadataDayCount => 'Days';
+
+  @override
+  String get metadataHourCount => 'Hours';
+
+  @override
+  String get metadataMinuteCount => 'Minutes';
+
+  @override
+  String get metadataInvalidTime => 'Enter a 24-hour time such as 14:30:00.';
+
+  @override
+  String get metadataInvalidShift =>
+      'Enter a duration with 0–23 hours and 0–59 minutes.';
+
+  @override
+  String get metadataShiftHint =>
+      'Adjust each capture time separately. Files without a capture time won’t be copied.';
+
+  @override
+  String get metadataTextInvalid =>
+      'Shorten the text and remove any control characters.';
+
+  @override
+  String get metadataInvalid =>
+      'Couldn’t read or write the metadata. No copy was saved.';
+
+  @override
+  String get metadataUnsupported =>
+      'Choose a JPEG or still PNG file no larger than 64 MiB.';
+
+  @override
+  String get metadataNoTime =>
+      'No capture time found. Choose Set date and time.';
+
+  @override
   String get filePatternSave => 'Save template';
 
   @override

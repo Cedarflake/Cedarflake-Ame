@@ -6,17 +6,16 @@ import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/directory_picker.dart";
-import "../../../../app/presentation/ame_choice.dart";
 import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_dialog_location.dart";
-import "../../../../app/presentation/ame_disclosure.dart";
 import "../../application/library_file_operations.dart";
 import "../../application/library_file_selection.dart";
 import "../../domain/library_file_operations.dart";
 import "../library_file_strings.dart";
 import "library_path_text.dart";
 import "library_file_template_field.dart";
-import "library_file_pattern_menu.dart";
+import "library_file_organization_fields.dart";
+import "library_metadata_editor.dart";
 
 class LibraryFileActionSubmission {
   const LibraryFileActionSubmission(this.completion);
@@ -76,6 +75,7 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
   LibraryFileSelectionSummary? _summary;
   LibraryFileFailure? _failure;
   String? _directory;
+  LibraryMetadataEdit? _metadataEdit;
   String? _reviewedTemplate;
   int _templateGeneration = 0;
   bool _permanent = false;
@@ -153,7 +153,9 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final metadata = widget.action == LibraryFileAction.editMetadata;
     final destination =
+        metadata ||
         widget.action == LibraryFileAction.copy ||
         widget.action == LibraryFileAction.move;
     final rename = widget.action == LibraryFileAction.rename;
@@ -167,11 +169,12 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
         _failure == null &&
         !_picking &&
         (!destination || _directory != null) &&
+        (!metadata || _metadataEdit != null) &&
         (custom
             ? _reviewedTemplate != null
             : !rename || _name.text.trim().isNotEmpty);
     final label = LibraryFileStrings.action(context.l10n, widget.action);
-    final title = context.l10n.photoOperation(label);
+    final title = metadata ? label : context.l10n.photoOperation(label);
     final count = _summary?.files ?? 0;
     final preparationFailed = _summary == null && _failure != null;
     final generation = _templateGeneration;
@@ -186,7 +189,7 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _FileField(
+              LibraryFileField(
                 label: context.l10n.destinationFolder,
                 child: _directory == null
                     ? Align(
@@ -205,49 +208,20 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                         ),
                       ),
               ),
-              const SizedBox(height: 4),
-              _FileField(
-                label: context.l10n.folderStructure,
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: AmeChoice<LibraryFileOrganizationRule>.menu(
-                    value: _rule,
-                    maximumHeight: filePatternMenuHeight(context),
-                    entries: [
-                      for (final rule in LibraryFileOrganizationRule.values)
-                        AmeChoiceEntry(
-                          value: rule,
-                          label: LibraryFileStrings.rule(context.l10n, rule),
-                        ),
-                    ],
-                    onSelected: (value) {
-                      if (value != null && value != _rule) {
-                        setState(() {
-                          _rule = value;
-                          _reviewedTemplate = null;
-                          _templateGeneration++;
-                        });
-                      }
-                    },
-                  ),
+              if (metadata)
+                LibraryMetadataEditor(
+                  selection: widget.session.selection,
+                  onChanged: (edit) => setState(() => _metadataEdit = edit),
+                )
+              else
+                LibraryFileOrganizationFields(
+                  rule: _rule,
+                  onChanged: (value) => setState(() {
+                    _rule = value;
+                    _reviewedTemplate = null;
+                    _templateGeneration++;
+                  }),
                 ),
-              ),
-              AmeDisclosure(
-                child: _rule == LibraryFileOrganizationRule.direct || custom
-                    ? null
-                    : SizedBox(
-                        width: double.infinity,
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            LibraryFileStrings.ruleDescription(
-                              context.l10n,
-                              _rule,
-                            ),
-                          ),
-                        ),
-                      ),
-              ),
             ],
           )
         : null;
@@ -268,13 +242,20 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                         ? LibraryFileAction.deletePermanently
                         : widget.action,
                     directory: _directory,
+                    metadataEdit: _metadataEdit,
                     name: rename && !batchRename ? _name.text.trim() : null,
                     template: custom ? _reviewedTemplate : null,
                     rule: custom ? LibraryFileOrganizationRule.template : _rule,
                   ),
                 )
               : null,
-          child: Text(_permanent ? context.l10n.deletePermanently : label),
+          child: Text(
+            _permanent
+                ? context.l10n.deletePermanently
+                : metadata
+                ? context.l10n.metadataSaveCopy
+                : label,
+          ),
         ),
     ];
     return AmeDialog(
@@ -417,28 +398,6 @@ class _PreviewActions extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _FileField extends StatelessWidget {
-  const _FileField({required this.label, required this.child});
-  final String label;
-  final Widget child;
-  @override
-  Widget build(BuildContext context) {
-    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-    if (scale > 1.3 || MediaQuery.sizeOf(context).width < 540) {
-      return AmeDialogField(label: label, child: child);
-    }
-    return Row(
-      children: [
-        SizedBox(
-          width: 132 * scale,
-          child: Text(label, style: Theme.of(context).textTheme.labelLarge),
-        ),
-        Expanded(child: child),
-      ],
     );
   }
 }

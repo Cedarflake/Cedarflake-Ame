@@ -196,6 +196,7 @@ class _Draft implements LibraryFileSelectionDraft {
               destinationDirectory: command.directory,
               newName: command.name,
               template: command.template,
+              metadataEdit: metadataEditToRust(command),
               organizationRule: fileOrganizationRuleToRust(command.rule),
             ),
             ownerWindow: await platform.ownerWindow(),

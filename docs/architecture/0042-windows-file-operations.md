@@ -245,6 +245,13 @@ complete set on temporary disk storage, rejecting any mismatch before export or 
 Walk at most eight validated directories under the held root. Batch renames keep each source
 parent and use the same tested handle-bound rename and conflict allocation as a single file.
 
+## Metadata exports
+
+A [metadata copy](0047-metadata-copies.md) journals the explicit edit alongside the copy
+authorization. Its new payload uses a create-new temporary file and the report writer's
+handle-bound, non-replacing publication and cleanup. Compare the completed size with the
+encoder's output size. A move can never carry an edit or accept a transformed copy receipt.
+
 ## FFI and resource safety
 
 Export organization creates only validated child directories beneath the identity-pinned export

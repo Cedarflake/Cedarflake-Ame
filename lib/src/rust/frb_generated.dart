@@ -9000,6 +9000,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int dco_decode_box_autoadd_i_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_i_64(raw);
@@ -9145,6 +9151,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_organization_selection(raw);
+  }
+
+  @protected
+  PhotoMetadataEdit dco_decode_box_autoadd_photo_metadata_edit(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_photo_metadata_edit(raw);
   }
 
   @protected
@@ -10082,14 +10094,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   FileOperationCommand dco_decode_file_operation_command(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return FileOperationCommand(
       action: dco_decode_file_action(arr[0]),
       destinationDirectory: dco_decode_opt_String(arr[1]),
       newName: dco_decode_opt_String(arr[2]),
       organizationRule: dco_decode_file_organization_rule(arr[3]),
       template: dco_decode_opt_String(arr[4]),
+      metadataEdit: dco_decode_opt_box_autoadd_photo_metadata_edit(arr[5]),
     );
   }
 
@@ -10191,14 +10204,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   FileOperationRequest dco_decode_file_operation_request(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return FileOperationRequest(
       action: dco_decode_file_action(arr[0]),
       source: dco_decode_file_operation_source(arr[1]),
       destination: dco_decode_opt_box_autoadd_file_operation_destination(
         arr[2],
       ),
+      metadataEdit: dco_decode_opt_box_autoadd_photo_metadata_edit(arr[3]),
     );
   }
 
@@ -11499,6 +11513,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int? dco_decode_opt_box_autoadd_i_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_i_32(raw);
+  }
+
+  @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_i_64(raw);
@@ -11565,6 +11585,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return raw == null
         ? null
         : dco_decode_box_autoadd_organization_selection(raw);
+  }
+
+  @protected
+  PhotoMetadataEdit? dco_decode_opt_box_autoadd_photo_metadata_edit(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_photo_metadata_edit(raw);
   }
 
   @protected
@@ -12343,6 +12371,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PhotoIndexStage dco_decode_photo_index_stage(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return PhotoIndexStage.values[raw as int];
+  }
+
+  @protected
+  PhotoMetadataEdit dco_decode_photo_metadata_edit(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return PhotoMetadataEdit(
+      stripPrivate: dco_decode_bool(arr[0]),
+      captureTime: dco_decode_opt_String(arr[1]),
+      shiftMinutes: dco_decode_opt_box_autoadd_i_32(arr[2]),
+      cameraMake: dco_decode_opt_String(arr[3]),
+      cameraModel: dco_decode_opt_String(arr[4]),
+      artist: dco_decode_opt_String(arr[5]),
+    );
   }
 
   @protected
@@ -14076,6 +14120,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int sse_decode_box_autoadd_i_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_i_32(deserializer));
+  }
+
+  @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_i_64(deserializer));
@@ -14249,6 +14299,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_organization_selection(deserializer));
+  }
+
+  @protected
+  PhotoMetadataEdit sse_decode_box_autoadd_photo_metadata_edit(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_photo_metadata_edit(deserializer));
   }
 
   @protected
@@ -15354,12 +15412,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_newName = sse_decode_opt_String(deserializer);
     var var_organizationRule = sse_decode_file_organization_rule(deserializer);
     var var_template = sse_decode_opt_String(deserializer);
+    var var_metadataEdit = sse_decode_opt_box_autoadd_photo_metadata_edit(
+      deserializer,
+    );
     return FileOperationCommand(
       action: var_action,
       destinationDirectory: var_destinationDirectory,
       newName: var_newName,
       organizationRule: var_organizationRule,
       template: var_template,
+      metadataEdit: var_metadataEdit,
     );
   }
 
@@ -15476,10 +15538,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_destination = sse_decode_opt_box_autoadd_file_operation_destination(
       deserializer,
     );
+    var var_metadataEdit = sse_decode_opt_box_autoadd_photo_metadata_edit(
+      deserializer,
+    );
     return FileOperationRequest(
       action: var_action,
       source: var_source,
       destination: var_destination,
+      metadataEdit: var_metadataEdit,
     );
   }
 
@@ -17319,6 +17385,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int? sse_decode_opt_box_autoadd_i_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_i_32(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -17416,6 +17493,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_organization_selection(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  PhotoMetadataEdit? sse_decode_opt_box_autoadd_photo_metadata_edit(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_photo_metadata_edit(deserializer));
     } else {
       return null;
     }
@@ -18391,6 +18481,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return PhotoIndexStage.values[inner];
+  }
+
+  @protected
+  PhotoMetadataEdit sse_decode_photo_metadata_edit(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_stripPrivate = sse_decode_bool(deserializer);
+    var var_captureTime = sse_decode_opt_String(deserializer);
+    var var_shiftMinutes = sse_decode_opt_box_autoadd_i_32(deserializer);
+    var var_cameraMake = sse_decode_opt_String(deserializer);
+    var var_cameraModel = sse_decode_opt_String(deserializer);
+    var var_artist = sse_decode_opt_String(deserializer);
+    return PhotoMetadataEdit(
+      stripPrivate: var_stripPrivate,
+      captureTime: var_captureTime,
+      shiftMinutes: var_shiftMinutes,
+      cameraMake: var_cameraMake,
+      cameraModel: var_cameraModel,
+      artist: var_artist,
+    );
   }
 
   @protected
@@ -20350,6 +20461,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_i_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_i_64(
     PlatformInt64 self,
     SseSerializer serializer,
@@ -20536,6 +20653,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_organization_selection(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_photo_metadata_edit(
+    PhotoMetadataEdit self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_photo_metadata_edit(self, serializer);
   }
 
   @protected
@@ -21464,6 +21590,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.newName, serializer);
     sse_encode_file_organization_rule(self.organizationRule, serializer);
     sse_encode_opt_String(self.template, serializer);
+    sse_encode_opt_box_autoadd_photo_metadata_edit(
+      self.metadataEdit,
+      serializer,
+    );
   }
 
   @protected
@@ -21569,6 +21699,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_file_operation_source(self.source, serializer);
     sse_encode_opt_box_autoadd_file_operation_destination(
       self.destination,
+      serializer,
+    );
+    sse_encode_opt_box_autoadd_photo_metadata_edit(
+      self.metadataEdit,
       serializer,
     );
   }
@@ -23136,6 +23270,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_i_32(int? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_i_32(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_i_64(
     PlatformInt64? self,
     SseSerializer serializer,
@@ -23236,6 +23380,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_organization_selection(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_photo_metadata_edit(
+    PhotoMetadataEdit? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_photo_metadata_edit(self, serializer);
     }
   }
 
@@ -24023,6 +24180,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_photo_metadata_edit(
+    PhotoMetadataEdit self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.stripPrivate, serializer);
+    sse_encode_opt_String(self.captureTime, serializer);
+    sse_encode_opt_box_autoadd_i_32(self.shiftMinutes, serializer);
+    sse_encode_opt_String(self.cameraMake, serializer);
+    sse_encode_opt_String(self.cameraModel, serializer);
+    sse_encode_opt_String(self.artist, serializer);
   }
 
   @protected
