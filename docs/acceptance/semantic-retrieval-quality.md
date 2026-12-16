@@ -98,3 +98,17 @@ Native checks compared sharp and blurred versions of the same pattern, flat and 
 inputs and a reduced 5,040 × 3,456 JPEG with its original dimensions retained. Incomplete
 groups and ties produced no recommendation. Clearing results kept independent OCR records
 and the manual choice. Measuring field accuracy requires a separately labeled collection.
+
+## Photo locations
+
+In a network-disabled x64 Windows Sandbox, the client started with location reading off.
+Ten of twelve disposable JPEG copies contained synthetic GPS fixes. Two untagged files
+stayed outside the map. The place list included a grid cell away from mapped cities.
+Choosing Tokyo on the map and in the list returned the three expected files. The viewer
+showed the recorded coordinates. A saved rule resolved to the selected area.
+
+Zoom, pan, reset, compact and wide layouts, pause, resume and cancellation of a clear action
+were exercised. Confirming erasure restored all twelve images, removed the fixes and left
+text recognition and quality checks off. Fixtures cover invalid coordinates, stale generations
+and observations added after a filter was applied. City labels are approximate under
+[ADR 0048](../architecture/0048-offline-photo-locations.md).

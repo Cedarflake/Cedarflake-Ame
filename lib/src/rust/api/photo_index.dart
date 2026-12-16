@@ -5,6 +5,7 @@
 
 import '../domain.dart';
 import '../domain/photo_index.dart';
+import '../domain/photo_place.dart';
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -36,6 +37,22 @@ Future<PhotoText?> loadPhotoText({
   required String location,
   required BigInt generation,
 }) => RustLib.instance.api.crateApiPhotoIndexLoadPhotoText(
+  location: location,
+  generation: generation,
+);
+
+Future<PhotoPlacePage> loadPhotoPlaces({
+  required BigInt cursor,
+  required int offset,
+}) => RustLib.instance.api.crateApiPhotoIndexLoadPhotoPlaces(
+  cursor: cursor,
+  offset: offset,
+);
+
+Future<PhotoCoordinates?> loadPhotoCoordinates({
+  required String location,
+  required BigInt generation,
+}) => RustLib.instance.api.crateApiPhotoIndexLoadPhotoCoordinates(
   location: location,
   generation: generation,
 );

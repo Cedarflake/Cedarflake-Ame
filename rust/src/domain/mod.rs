@@ -34,6 +34,7 @@ pub mod organization_conflicts;
 pub mod organization_queue;
 pub mod organization_review;
 pub mod photo_index;
+pub mod photo_place;
 pub mod photo_quality;
 pub mod rule_album;
 pub mod sidebar_order;

@@ -33,6 +33,12 @@ pub(crate) trait PhotoIndexStore {
         observation: Result<&PhotoObservation, &str>,
     ) -> Result<Option<u64>, ScanError>;
     fn photo_text(&self, location: &str, generation: u64) -> Result<Option<PhotoText>, ScanError>;
+    fn place_counts(&self, cursor: u64, offset: u32) -> Result<Vec<(u32, u64)>, ScanError>;
+    fn photo_coordinates(
+        &self,
+        location: &str,
+        generation: u64,
+    ) -> Result<Option<crate::domain::photo_place::PhotoCoordinates>, ScanError>;
     fn retry_skipped(&mut self, kind: PhotoIndexKind) -> Result<(), ScanError>;
     fn discard_retired(&mut self, kind: PhotoIndexKind) -> Result<usize, ScanError>;
 }

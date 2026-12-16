@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 pub enum PhotoIndexKind {
     Text,
     Quality,
+    Places,
 }
 
 impl PhotoIndexKind {
@@ -11,12 +12,14 @@ impl PhotoIndexKind {
         match self {
             Self::Text => "text",
             Self::Quality => "quality",
+            Self::Places => "places",
         }
     }
 
     pub(crate) fn pipeline(self) -> &'static str {
         match self {
             Self::Quality => "detail768-box9-clip20-s480-v1",
+            Self::Places => "exif-gps-ne512-35km-grid01-v1",
             Self::Text => "ppocr5-mobile-4d97c44a-5825fc7e-db960-ctc-v1",
         }
     }
@@ -104,6 +107,7 @@ pub(crate) struct IndexKey {
 #[derive(Debug, Serialize, Deserialize)]
 pub(crate) enum PhotoObservation {
     Text(Vec<PhotoTextLine>),
+    Location(Option<super::photo_place::LocatedPhoto>),
     Quality(super::photo_quality::PhotoQuality),
 }
 
@@ -111,6 +115,7 @@ impl PhotoObservation {
     pub(crate) fn kind(&self) -> PhotoIndexKind {
         match self {
             Self::Text(_) => PhotoIndexKind::Text,
+            Self::Location(_) => PhotoIndexKind::Places,
             Self::Quality(_) => PhotoIndexKind::Quality,
         }
     }
@@ -118,6 +123,7 @@ impl PhotoObservation {
     pub(crate) fn valid(&self) -> bool {
         match self {
             Self::Quality(value) => value.valid(),
+            Self::Location(point) => point.is_none_or(|p| p.area_id > 0 && p.coordinates.valid()),
             Self::Text(lines) => {
                 lines.len() <= 128
                     && lines.iter().all(PhotoTextLine::valid)
@@ -129,6 +135,7 @@ impl PhotoObservation {
     pub(crate) fn search_text(&self) -> String {
         match self {
             Self::Quality(value) => value.tags(),
+            Self::Location(point) => point.map(|p| p.area_id.to_string()).unwrap_or_default(),
             Self::Text(lines) => lines
                 .iter()
                 .map(|line| line.text.as_str())

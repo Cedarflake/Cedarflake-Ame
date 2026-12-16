@@ -29,7 +29,7 @@ impl ModelSource {
     pub(super) fn for_kind(kind: PhotoIndexKind, install: bool) -> Option<Self> {
         let family = match kind {
             PhotoIndexKind::Text => Family::Text,
-            PhotoIndexKind::Quality => return None,
+            PhotoIndexKind::Quality | PhotoIndexKind::Places => return None,
         };
         Some(Self {
             kind: family,

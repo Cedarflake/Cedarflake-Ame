@@ -70,6 +70,7 @@ import 'domain/organization_queue.dart';
 import 'domain/organization_review.dart';
 import 'domain/persistent_journal.dart';
 import 'domain/photo_index.dart';
+import 'domain/photo_place.dart';
 import 'domain/photo_quality.dart';
 import 'domain/rule_album.dart';
 import 'domain/semantic_results.dart';
@@ -696,10 +697,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PhotoCoordinates dco_decode_box_autoadd_photo_coordinates(dynamic raw);
+
+  @protected
   PhotoMetadataEdit dco_decode_box_autoadd_photo_metadata_edit(dynamic raw);
 
   @protected
   PhotoText dco_decode_box_autoadd_photo_text(dynamic raw);
+
+  @protected
+  PlaceFilter dco_decode_box_autoadd_place_filter(dynamic raw);
 
   @protected
   PreviewRequest dco_decode_box_autoadd_preview_request(dynamic raw);
@@ -1341,6 +1348,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<PhotoPlaceGroup> dco_decode_list_photo_place_group(dynamic raw);
+
+  @protected
   List<PhotoTextLine> dco_decode_list_photo_text_line(dynamic raw);
 
   @protected
@@ -1540,12 +1550,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PhotoCoordinates? dco_decode_opt_box_autoadd_photo_coordinates(dynamic raw);
+
+  @protected
   PhotoMetadataEdit? dco_decode_opt_box_autoadd_photo_metadata_edit(
     dynamic raw,
   );
 
   @protected
   PhotoText? dco_decode_opt_box_autoadd_photo_text(dynamic raw);
+
+  @protected
+  PlaceFilter? dco_decode_opt_box_autoadd_place_filter(dynamic raw);
 
   @protected
   QualityAdvantage? dco_decode_opt_box_autoadd_quality_advantage(dynamic raw);
@@ -1763,6 +1779,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   dco_decode_persistent_journal_continuity_state(dynamic raw);
 
   @protected
+  PhotoCoordinates dco_decode_photo_coordinates(dynamic raw);
+
+  @protected
   PhotoIndexKind dco_decode_photo_index_kind(dynamic raw);
 
   @protected
@@ -1775,10 +1794,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PhotoMetadataEdit dco_decode_photo_metadata_edit(dynamic raw);
 
   @protected
+  PhotoPlace dco_decode_photo_place(dynamic raw);
+
+  @protected
+  PhotoPlaceGroup dco_decode_photo_place_group(dynamic raw);
+
+  @protected
+  PhotoPlacePage dco_decode_photo_place_page(dynamic raw);
+
+  @protected
   PhotoText dco_decode_photo_text(dynamic raw);
 
   @protected
   PhotoTextLine dco_decode_photo_text_line(dynamic raw);
+
+  @protected
+  PlaceFilter dco_decode_place_filter(dynamic raw);
 
   @protected
   PreviewCleanupEvent dco_decode_preview_cleanup_event(dynamic raw);
@@ -2566,12 +2597,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PhotoCoordinates sse_decode_box_autoadd_photo_coordinates(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PhotoMetadataEdit sse_decode_box_autoadd_photo_metadata_edit(
     SseDeserializer deserializer,
   );
 
   @protected
   PhotoText sse_decode_box_autoadd_photo_text(SseDeserializer deserializer);
+
+  @protected
+  PlaceFilter sse_decode_box_autoadd_place_filter(SseDeserializer deserializer);
 
   @protected
   PreviewRequest sse_decode_box_autoadd_preview_request(
@@ -3393,6 +3432,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<PhotoPlaceGroup> sse_decode_list_photo_place_group(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<PhotoTextLine> sse_decode_list_photo_text_line(
     SseDeserializer deserializer,
   );
@@ -3636,12 +3680,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PhotoCoordinates? sse_decode_opt_box_autoadd_photo_coordinates(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PhotoMetadataEdit? sse_decode_opt_box_autoadd_photo_metadata_edit(
     SseDeserializer deserializer,
   );
 
   @protected
   PhotoText? sse_decode_opt_box_autoadd_photo_text(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PlaceFilter? sse_decode_opt_box_autoadd_place_filter(
     SseDeserializer deserializer,
   );
 
@@ -3921,6 +3975,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   sse_decode_persistent_journal_continuity_state(SseDeserializer deserializer);
 
   @protected
+  PhotoCoordinates sse_decode_photo_coordinates(SseDeserializer deserializer);
+
+  @protected
   PhotoIndexKind sse_decode_photo_index_kind(SseDeserializer deserializer);
 
   @protected
@@ -3937,10 +3994,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PhotoPlace sse_decode_photo_place(SseDeserializer deserializer);
+
+  @protected
+  PhotoPlaceGroup sse_decode_photo_place_group(SseDeserializer deserializer);
+
+  @protected
+  PhotoPlacePage sse_decode_photo_place_page(SseDeserializer deserializer);
+
+  @protected
   PhotoText sse_decode_photo_text(SseDeserializer deserializer);
 
   @protected
   PhotoTextLine sse_decode_photo_text_line(SseDeserializer deserializer);
+
+  @protected
+  PlaceFilter sse_decode_place_filter(SseDeserializer deserializer);
 
   @protected
   PreviewCleanupEvent sse_decode_preview_cleanup_event(
@@ -4877,6 +4946,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_photo_coordinates(
+    PhotoCoordinates self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_photo_metadata_edit(
     PhotoMetadataEdit self,
     SseSerializer serializer,
@@ -4885,6 +4960,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_photo_text(
     PhotoText self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_place_filter(
+    PlaceFilter self,
     SseSerializer serializer,
   );
 
@@ -5912,6 +5993,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_photo_place_group(
+    List<PhotoPlaceGroup> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_photo_text_line(
     List<PhotoTextLine> self,
     SseSerializer serializer,
@@ -6201,6 +6288,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_photo_coordinates(
+    PhotoCoordinates? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_photo_metadata_edit(
     PhotoMetadataEdit? self,
     SseSerializer serializer,
@@ -6209,6 +6302,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_photo_text(
     PhotoText? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_place_filter(
+    PlaceFilter? self,
     SseSerializer serializer,
   );
 
@@ -6549,6 +6648,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_photo_coordinates(
+    PhotoCoordinates self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_photo_index_kind(
     PhotoIndexKind self,
     SseSerializer serializer,
@@ -6573,10 +6678,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_photo_place(PhotoPlace self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_photo_place_group(
+    PhotoPlaceGroup self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_place_page(
+    PhotoPlacePage self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_photo_text(PhotoText self, SseSerializer serializer);
 
   @protected
   void sse_encode_photo_text_line(PhotoTextLine self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_place_filter(PlaceFilter self, SseSerializer serializer);
 
   @protected
   void sse_encode_preview_cleanup_event(

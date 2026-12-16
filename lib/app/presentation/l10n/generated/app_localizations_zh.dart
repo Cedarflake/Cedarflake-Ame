@@ -118,6 +118,59 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filePatternLimit => '模板数量已达上限，请先删除一个模板或替换已有模板。';
 
   @override
+  String get placeTitle => '拍摄地点';
+
+  @override
+  String get placeSettings => '在离线地图上查看带有位置信息的照片';
+
+  @override
+  String get placeIntro => '在本机读取照片中的 GPS 坐标，按拍摄地点整理。地图和地名可离线使用。';
+
+  @override
+  String placeNear(String name) {
+    return '$name附近';
+  }
+
+  @override
+  String get placeCoordinates => 'GPS 坐标';
+
+  @override
+  String get placeStart => '读取地点';
+
+  @override
+  String get placePreparing => '正在准备读取拍摄地点';
+
+  @override
+  String get placeStopping => '正在暂停读取拍摄地点';
+
+  @override
+  String get placeClear => '清除地点记录';
+
+  @override
+  String get placeConfirm => '清除地点记录？';
+
+  @override
+  String get placeClearBody => '停止读取并清除图库中的地点记录。原图中的 GPS 信息和已保存的筛选条件会保留。';
+
+  @override
+  String get placeFailure => '无法读取拍摄地点，请重试。';
+
+  @override
+  String get placeMissing => '没有找到带有 GPS 坐标的照片';
+
+  @override
+  String get placeReset => '显示整个地图';
+
+  @override
+  String get placeOverview => '图库中的拍摄地点';
+
+  @override
+  String get placeListFailure => '无法加载地点列表';
+
+  @override
+  String get placeChoose => '选择地点后会在当前范围内筛选图片。';
+
+  @override
   String get qualityTitle => '画质检查';
 
   @override

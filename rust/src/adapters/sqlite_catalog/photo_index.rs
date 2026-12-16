@@ -182,6 +182,78 @@ impl PhotoIndexStore for SqliteCatalog {
         Ok(Some(PhotoText { lines, issue }))
     }
 
+    fn place_counts(&self, cursor: u64, offset: u32) -> Result<Vec<(u32, u64)>, ScanError> {
+        let kind = PhotoIndexKind::Places;
+        let mut statement = self
+            .connection
+            .prepare_cached(
+                "SELECT p.search_text, COUNT(*)
+             FROM photo_observations p
+             JOIN asset_locations a ON a.location_id=p.location_id
+                AND a.source_generation=p.source_generation AND a.asset_id=p.asset_id
+             JOIN library_roots r ON r.active_scan_id=a.scan_id AND r.id=a.root_id
+             WHERE p.kind='places' AND p.pipeline=?1 AND p.id<=?2 AND p.search_text<>''
+             GROUP BY p.search_text ORDER BY COUNT(*) DESC,p.search_text
+             LIMIT ?3 OFFSET ?4",
+            )
+            .map_err(database_error)?;
+        let rows = statement
+            .query_map(
+                params![
+                    kind.pipeline(),
+                    sqlite_integer(cursor, "place cursor")?,
+                    crate::domain::photo_place::PAGE_SIZE + 1,
+                    offset
+                ],
+                |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)),
+            )
+            .map_err(database_error)?;
+        rows.map(|row| {
+            let (key, count) = row.map_err(database_error)?;
+            Ok((
+                key.parse().map_err(|_| invalid())?,
+                super::sqlite_unsigned(count, "place count")?,
+            ))
+        })
+        .collect()
+    }
+
+    fn photo_coordinates(
+        &self,
+        location: &str,
+        generation: u64,
+    ) -> Result<Option<crate::domain::photo_place::PhotoCoordinates>, ScanError> {
+        let payload: Option<String> = self
+            .connection
+            .query_row(
+                "SELECT p.payload FROM photo_observations p
+             JOIN asset_locations a ON a.location_id=p.location_id
+                AND a.source_generation=p.source_generation AND a.asset_id=p.asset_id
+             JOIN library_roots r ON r.active_scan_id=a.scan_id AND r.id=a.root_id
+             WHERE p.kind='places' AND p.pipeline=?1 AND p.location_id=?2
+                AND p.source_generation=?3 AND p.issue IS NULL",
+                params![
+                    PhotoIndexKind::Places.pipeline(),
+                    location,
+                    sqlite_integer(generation, "source generation")?
+                ],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(database_error)?;
+        let Some(payload) = payload else {
+            return Ok(None);
+        };
+        let result: PhotoObservation = serde_json::from_str(&payload).map_err(|_| invalid())?;
+        if !result.valid() {
+            return Err(invalid());
+        }
+        let PhotoObservation::Location(point) = result else {
+            return Err(invalid());
+        };
+        Ok(point.map(|p| p.coordinates))
+    }
+
     fn retry_skipped(&mut self, kind: PhotoIndexKind) -> Result<(), ScanError> {
         let tx = self.begin_write()?;
         tx.execute(

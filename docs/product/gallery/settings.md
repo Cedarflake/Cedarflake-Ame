@@ -163,3 +163,7 @@ Text recognition in Image analysis is off until the user chooses to download and
 Its dialog shows local progress and skipped files. Pausing keeps recognized results available.
 Clearing removes the local text index after confirmation. Source pictures and album membership
 stay independent of this setting.
+
+Place indexing is off by default in Image analysis. Enabling it reads embedded coordinates locally.
+Pause keeps existing results available. Clear removes the location results after confirmation.
+Saved location conditions retain the selected area.

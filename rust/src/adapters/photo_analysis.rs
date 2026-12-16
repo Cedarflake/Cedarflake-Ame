@@ -1,3 +1,5 @@
+mod location;
+pub(crate) mod places;
 mod quality;
 
 use super::classification_image_input::pixels;
@@ -37,7 +39,7 @@ impl PhotoAnalyzer for LocalPhotoAnalyzer {
         cancel: &AtomicBool,
         progress: &mut dyn FnMut(u64, u64),
     ) -> Result<(), ScanError> {
-        if self.kind == PhotoIndexKind::Quality {
+        if matches!(self.kind, PhotoIndexKind::Quality | PhotoIndexKind::Places) {
             return Ok(());
         }
         VisionSession::prepare(
@@ -85,6 +87,10 @@ impl PhotoAnalyzer for LocalPhotoAnalyzer {
         candidate: &FingerprintCandidate,
         cancel: &AtomicBool,
     ) -> Result<PhotoObservation, ScanError> {
+        if self.kind == PhotoIndexKind::Places {
+            let source = self.revalidate(candidate)?;
+            return location::inspect(source.source_file()).map(PhotoObservation::Location);
+        }
         if self.kind == PhotoIndexKind::Quality {
             let size = (candidate.location.width, candidate.location.height);
             let image = {

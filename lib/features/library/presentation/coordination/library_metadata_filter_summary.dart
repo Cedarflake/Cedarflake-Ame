@@ -1,6 +1,7 @@
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../domain/library_metadata_filter.dart";
 import "../library_filter_strings.dart";
+import "../library_place_strings.dart";
 import "library_metadata_filter_draft.dart";
 
 typedef LibraryMetadataFilterCondition = ({
@@ -68,6 +69,11 @@ class LibraryMetadataFilterSummary {
       (
         label: strings.filterHeight(_numberRange(filter.height)),
         remaining: filter.copyWith(height: const LibraryNumberRange()),
+      ),
+    if (filter.place case final place?)
+      (
+        label: libraryPlaceLabel(strings, place.area),
+        remaining: filter.copyWith(clearPlace: true),
       ),
     if (filter.quality case final quality?)
       (

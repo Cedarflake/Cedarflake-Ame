@@ -61,6 +61,32 @@ pub fn load_photo_text(location: String, generation: u64) -> Result<Option<Photo
     }
 }
 
+pub fn load_photo_places(
+    cursor: u64,
+    offset: u32,
+) -> Result<crate::domain::photo_place::PhotoPlacePage, ScanError> {
+    #[cfg(all(windows, feature = "classification-worker"))]
+    return crate::application::photo_index::photo_places(cursor, offset);
+    #[cfg(not(all(windows, feature = "classification-worker")))]
+    {
+        let _ = (cursor, offset);
+        Err(super::classification::unsupported())
+    }
+}
+
+pub fn load_photo_coordinates(
+    location: String,
+    generation: u64,
+) -> Result<Option<crate::domain::photo_place::PhotoCoordinates>, ScanError> {
+    #[cfg(all(windows, feature = "classification-worker"))]
+    return crate::application::photo_index::photo_coordinates(&location, generation);
+    #[cfg(not(all(windows, feature = "classification-worker")))]
+    {
+        let _ = (location, generation);
+        Err(super::classification::unsupported())
+    }
+}
+
 impl DesktopPhotoIndex {
     pub fn progress(&self, foreground_busy: bool) -> Result<PhotoIndexProgress, ScanError> {
         #[cfg(all(windows, feature = "classification-worker"))]

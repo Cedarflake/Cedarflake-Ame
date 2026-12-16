@@ -309,6 +309,108 @@ abstract class AppLocalizations {
   /// **'模板数量已达上限，请先删除一个模板或替换已有模板。'**
   String get filePatternLimit;
 
+  /// No description provided for @placeTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍摄地点'**
+  String get placeTitle;
+
+  /// No description provided for @placeSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'在离线地图上查看带有位置信息的照片'**
+  String get placeSettings;
+
+  /// No description provided for @placeIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'在本机读取照片中的 GPS 坐标，按拍摄地点整理。地图和地名可离线使用。'**
+  String get placeIntro;
+
+  /// No description provided for @placeNear.
+  ///
+  /// In zh, this message translates to:
+  /// **'{name}附近'**
+  String placeNear(String name);
+
+  /// No description provided for @placeCoordinates.
+  ///
+  /// In zh, this message translates to:
+  /// **'GPS 坐标'**
+  String get placeCoordinates;
+
+  /// No description provided for @placeStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'读取地点'**
+  String get placeStart;
+
+  /// No description provided for @placePreparing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备读取拍摄地点'**
+  String get placePreparing;
+
+  /// No description provided for @placeStopping.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在暂停读取拍摄地点'**
+  String get placeStopping;
+
+  /// No description provided for @placeClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除地点记录'**
+  String get placeClear;
+
+  /// No description provided for @placeConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除地点记录？'**
+  String get placeConfirm;
+
+  /// No description provided for @placeClearBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止读取并清除图库中的地点记录。原图中的 GPS 信息和已保存的筛选条件会保留。'**
+  String get placeClearBody;
+
+  /// No description provided for @placeFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取拍摄地点，请重试。'**
+  String get placeFailure;
+
+  /// No description provided for @placeMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有找到带有 GPS 坐标的照片'**
+  String get placeMissing;
+
+  /// No description provided for @placeReset.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示整个地图'**
+  String get placeReset;
+
+  /// No description provided for @placeOverview.
+  ///
+  /// In zh, this message translates to:
+  /// **'图库中的拍摄地点'**
+  String get placeOverview;
+
+  /// No description provided for @placeListFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法加载地点列表'**
+  String get placeListFailure;
+
+  /// No description provided for @placeChoose.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择地点后会在当前范围内筛选图片。'**
+  String get placeChoose;
+
   /// No description provided for @qualityTitle.
   ///
   /// In zh, this message translates to:

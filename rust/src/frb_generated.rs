@@ -51,7 +51,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1747582837;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1842572781;
 
 // Section: executor
 
@@ -5414,6 +5414,78 @@ fn wire__crate__api__catalog__load_paused_library_scan_impl(
         },
     )
 }
+fn wire__crate__api__photo_index__load_photo_coordinates_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "load_photo_coordinates",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_location = <String>::sse_decode(&mut deserializer);
+            let api_generation = <u64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::domain::ScanError>((move || {
+                    let output_ok = crate::api::photo_index::load_photo_coordinates(
+                        api_location,
+                        api_generation,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__photo_index__load_photo_places_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "load_photo_places",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_cursor = <u64>::sse_decode(&mut deserializer);
+            let api_offset = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::domain::ScanError>((move || {
+                    let output_ok =
+                        crate::api::photo_index::load_photo_places(api_cursor, api_offset)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__photo_index__load_photo_text_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -9908,6 +9980,8 @@ impl SseDecode for crate::domain::gallery_metadata_filter::GalleryMetadataFilter
         let mut var_imageTextCursor = <Option<u64>>::sse_decode(deserializer);
         let mut var_quality =
             <Option<crate::domain::photo_quality::QualityFilter>>::sse_decode(deserializer);
+        let mut var_place =
+            <Option<crate::domain::photo_place::PlaceFilter>>::sse_decode(deserializer);
         return crate::domain::gallery_metadata_filter::GalleryMetadataFilter {
             extensions: var_extensions,
             bytes: var_bytes,
@@ -9918,6 +9992,7 @@ impl SseDecode for crate::domain::gallery_metadata_filter::GalleryMetadataFilter
             image_text: var_imageText,
             image_text_cursor: var_imageTextCursor,
             quality: var_quality,
+            place: var_place,
         };
     }
 }
@@ -10852,6 +10927,20 @@ impl SseDecode for Vec<crate::domain::organization::OrganizationSelection> {
     }
 }
 
+impl SseDecode for Vec<crate::domain::photo_place::PhotoPlaceGroup> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::domain::photo_place::PhotoPlaceGroup>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::domain::photo_index::PhotoTextLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -11487,6 +11576,19 @@ impl SseDecode for Option<crate::domain::organization::OrganizationSelection> {
     }
 }
 
+impl SseDecode for Option<crate::domain::photo_place::PhotoCoordinates> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::domain::photo_place::PhotoCoordinates>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::domain::media_metadata::PhotoMetadataEdit> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -11505,6 +11607,19 @@ impl SseDecode for Option<crate::domain::photo_index::PhotoText> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::domain::photo_index::PhotoText>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::domain::photo_place::PlaceFilter> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::domain::photo_place::PlaceFilter>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -12525,6 +12640,18 @@ impl SseDecode for crate::domain::persistent_journal::PersistentJournalContinuit
     }
 }
 
+impl SseDecode for crate::domain::photo_place::PhotoCoordinates {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_latitudeE5 = <i32>::sse_decode(deserializer);
+        let mut var_longitudeE5 = <i32>::sse_decode(deserializer);
+        return crate::domain::photo_place::PhotoCoordinates {
+            latitude_e5: var_latitudeE5,
+            longitude_e5: var_longitudeE5,
+        };
+    }
+}
+
 impl SseDecode for crate::domain::photo_index::PhotoIndexKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -12532,6 +12659,7 @@ impl SseDecode for crate::domain::photo_index::PhotoIndexKind {
         return match inner {
             0 => crate::domain::photo_index::PhotoIndexKind::Text,
             1 => crate::domain::photo_index::PhotoIndexKind::Quality,
+            2 => crate::domain::photo_index::PhotoIndexKind::Places,
             _ => unreachable!("Invalid variant for PhotoIndexKind: {}", inner),
         };
     }
@@ -12598,6 +12726,50 @@ impl SseDecode for crate::domain::media_metadata::PhotoMetadataEdit {
     }
 }
 
+impl SseDecode for crate::domain::photo_place::PhotoPlace {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <u32>::sse_decode(deserializer);
+        let mut var_center =
+            <crate::domain::photo_place::PhotoCoordinates>::sse_decode(deserializer);
+        let mut var_english = <String>::sse_decode(deserializer);
+        let mut var_chinese = <String>::sse_decode(deserializer);
+        let mut var_japanese = <String>::sse_decode(deserializer);
+        return crate::domain::photo_place::PhotoPlace {
+            id: var_id,
+            center: var_center,
+            english: var_english,
+            chinese: var_chinese,
+            japanese: var_japanese,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::photo_place::PhotoPlaceGroup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_area = <crate::domain::photo_place::PhotoPlace>::sse_decode(deserializer);
+        let mut var_files = <u64>::sse_decode(deserializer);
+        return crate::domain::photo_place::PhotoPlaceGroup {
+            area: var_area,
+            files: var_files,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::photo_place::PhotoPlacePage {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_groups =
+            <Vec<crate::domain::photo_place::PhotoPlaceGroup>>::sse_decode(deserializer);
+        let mut var_nextOffset = <Option<u32>>::sse_decode(deserializer);
+        return crate::domain::photo_place::PhotoPlacePage {
+            groups: var_groups,
+            next_offset: var_nextOffset,
+        };
+    }
+}
+
 impl SseDecode for crate::domain::photo_index::PhotoText {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -12627,6 +12799,18 @@ impl SseDecode for crate::domain::photo_index::PhotoTextLine {
             top: var_top,
             right: var_right,
             bottom: var_bottom,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::photo_place::PlaceFilter {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_area = <crate::domain::photo_place::PhotoPlace>::sse_decode(deserializer);
+        let mut var_cursor = <u64>::sse_decode(deserializer);
+        return crate::domain::photo_place::PlaceFilter {
+            area: var_area,
+            cursor: var_cursor,
         };
     }
 }
@@ -13643,62 +13827,64 @@ fn pde_ffi_dispatcher_primary_impl(
 126 => wire__crate__api__organization_review__load_organization_continuation_impl(port, ptr, rust_vec_len, data_len),
 127 => wire__crate__api__organization__load_organization_history_impl(port, ptr, rust_vec_len, data_len),
 128 => wire__crate__api__catalog__load_paused_library_scan_impl(port, ptr, rust_vec_len, data_len),
-129 => wire__crate__api__photo_index__load_photo_text_impl(port, ptr, rust_vec_len, data_len),
-130 => wire__crate__api__catalog__load_recoverable_library_scan_impl(port, ptr, rust_vec_len, data_len),
-131 => wire__crate__api__similar_image_review__load_similar_groups_impl(port, ptr, rust_vec_len, data_len),
-132 => wire__crate__api__similar_image_review__load_similar_members_impl(port, ptr, rust_vec_len, data_len),
-133 => wire__crate__api__storage__load_storage_status_impl(port, ptr, rust_vec_len, data_len),
-134 => wire__crate__api__file_operations__load_unfinished_file_operations_impl(port, ptr, rust_vec_len, data_len),
-135 => wire__crate__api__viewer_source__load_viewer_neighbors_impl(port, ptr, rust_vec_len, data_len),
-136 => wire__crate__api__preview__materialize_library_preview_impl(port, ptr, rust_vec_len, data_len),
-137 => wire__crate__api__application_updates__open_application_updates_impl(port, ptr, rust_vec_len, data_len),
-138 => wire__crate__api__classification__open_classification_session_impl(port, ptr, rust_vec_len, data_len),
-139 => wire__crate__api__file_operations__open_file_selection_impl(port, ptr, rust_vec_len, data_len),
-140 => wire__crate__api__organization_batch__open_gallery_organization_selection_impl(port, ptr, rust_vec_len, data_len),
-141 => wire__crate__api__similar_images__open_similar_image_analysis_impl(port, ptr, rust_vec_len, data_len),
-143 => wire__crate__api__photo_index__photo_index_counts_impl(port, ptr, rust_vec_len, data_len),
-144 => wire__crate__api__photo_index__photo_index_enabled_impl(port, ptr, rust_vec_len, data_len),
-145 => wire__crate__api__synchronization__poll_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
-146 => wire__crate__api__organization__prepare_organization_selection_impl(port, ptr, rust_vec_len, data_len),
-147 => wire__crate__api__semantic_search__prepare_semantic_search_impl(port, ptr, rust_vec_len, data_len),
-148 => wire__crate__api__file_operations__recover_file_operations_impl(port, ptr, rust_vec_len, data_len),
-149 => wire__crate__api__classification_installation__recover_model_installation_impl(port, ptr, rust_vec_len, data_len),
-150 => wire__crate__api__catalog__relocate_library_root_impl(port, ptr, rust_vec_len, data_len),
-151 => wire__crate__api__classification_terms__remove_classification_term_impl(port, ptr, rust_vec_len, data_len),
-152 => wire__crate__api__catalog__remove_library_root_impl(port, ptr, rust_vec_len, data_len),
-153 => wire__crate__api__rule_album__remove_rule_album_impl(port, ptr, rust_vec_len, data_len),
-154 => wire__crate__api__organization__rename_organization_album_impl(port, ptr, rust_vec_len, data_len),
-155 => wire__crate__api__sidebar_order__reorder_sidebar_entry_impl(port, ptr, rust_vec_len, data_len),
-158 => wire__crate__api__classification_terms__reset_all_classification_terms_impl(port, ptr, rust_vec_len, data_len),
-159 => wire__crate__api__classification_terms__reset_classification_term_impl(port, ptr, rust_vec_len, data_len),
-160 => wire__crate__api__rule_album__resolve_rule_album_impl(port, ptr, rust_vec_len, data_len),
-161 => wire__crate__api__organization_archive__restore_organization_archive_impl(port, ptr, rust_vec_len, data_len),
-162 => wire__crate__api__catalog__resume_library_scan_impl(port, ptr, rust_vec_len, data_len),
-163 => wire__crate__api__classification_retry__retry_failed_classification_impl(port, ptr, rust_vec_len, data_len),
-164 => wire__crate__api__semantic_search__retry_semantic_index_impl(port, ptr, rust_vec_len, data_len),
-165 => wire__crate__api__classification_settings__save_classification_acceleration_impl(port, ptr, rust_vec_len, data_len),
-166 => wire__crate__api__classification_settings__save_classification_settings_impl(port, ptr, rust_vec_len, data_len),
-167 => wire__crate__api__classification_terms__save_classification_term_impl(port, ptr, rust_vec_len, data_len),
-168 => wire__crate__api__rule_album__save_rule_album_impl(port, ptr, rust_vec_len, data_len),
-169 => wire__crate__api__catalog__scan_library_impl(port, ptr, rust_vec_len, data_len),
-170 => wire__crate__api__exact_duplicate_review__seek_exact_duplicate_review_groups_impl(port, ptr, rust_vec_len, data_len),
-171 => wire__crate__api__similar_image_review__seek_similar_groups_impl(port, ptr, rust_vec_len, data_len),
-172 => wire__crate__api__classification__select_classification_installation_impl(port, ptr, rust_vec_len, data_len),
-173 => wire__crate__api__semantic_search__semantic_index_status_impl(port, ptr, rust_vec_len, data_len),
-174 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_ignored_impl(port, ptr, rust_vec_len, data_len),
-175 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_preference_impl(port, ptr, rust_vec_len, data_len),
-176 => wire__crate__api__organization__set_organization_favorite_impl(port, ptr, rust_vec_len, data_len),
-177 => wire__crate__api__similar_image_review__set_similar_ignored_impl(port, ptr, rust_vec_len, data_len),
-178 => wire__crate__api__similar_image_review__set_similar_preference_impl(port, ptr, rust_vec_len, data_len),
-179 => wire__crate__api__storage__start_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
-180 => wire__crate__api__synchronization__start_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
-181 => wire__crate__api__photo_index__start_photo_index_impl(port, ptr, rust_vec_len, data_len),
-182 => wire__crate__api__organization__step_organization_history_impl(port, ptr, rust_vec_len, data_len),
-183 => wire__crate__api__synchronization__stop_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
-185 => wire__crate__api__organization__undo_organization_operation_impl(port, ptr, rust_vec_len, data_len),
-186 => wire__crate__api__similar_image_review__undo_similar_exclusion_impl(port, ptr, rust_vec_len, data_len),
-187 => wire__crate__api__storage__update_storage_settings_impl(port, ptr, rust_vec_len, data_len),
-188 => wire__crate__api__file_operations__write_file_export_report_impl(port, ptr, rust_vec_len, data_len),
+129 => wire__crate__api__photo_index__load_photo_coordinates_impl(port, ptr, rust_vec_len, data_len),
+130 => wire__crate__api__photo_index__load_photo_places_impl(port, ptr, rust_vec_len, data_len),
+131 => wire__crate__api__photo_index__load_photo_text_impl(port, ptr, rust_vec_len, data_len),
+132 => wire__crate__api__catalog__load_recoverable_library_scan_impl(port, ptr, rust_vec_len, data_len),
+133 => wire__crate__api__similar_image_review__load_similar_groups_impl(port, ptr, rust_vec_len, data_len),
+134 => wire__crate__api__similar_image_review__load_similar_members_impl(port, ptr, rust_vec_len, data_len),
+135 => wire__crate__api__storage__load_storage_status_impl(port, ptr, rust_vec_len, data_len),
+136 => wire__crate__api__file_operations__load_unfinished_file_operations_impl(port, ptr, rust_vec_len, data_len),
+137 => wire__crate__api__viewer_source__load_viewer_neighbors_impl(port, ptr, rust_vec_len, data_len),
+138 => wire__crate__api__preview__materialize_library_preview_impl(port, ptr, rust_vec_len, data_len),
+139 => wire__crate__api__application_updates__open_application_updates_impl(port, ptr, rust_vec_len, data_len),
+140 => wire__crate__api__classification__open_classification_session_impl(port, ptr, rust_vec_len, data_len),
+141 => wire__crate__api__file_operations__open_file_selection_impl(port, ptr, rust_vec_len, data_len),
+142 => wire__crate__api__organization_batch__open_gallery_organization_selection_impl(port, ptr, rust_vec_len, data_len),
+143 => wire__crate__api__similar_images__open_similar_image_analysis_impl(port, ptr, rust_vec_len, data_len),
+145 => wire__crate__api__photo_index__photo_index_counts_impl(port, ptr, rust_vec_len, data_len),
+146 => wire__crate__api__photo_index__photo_index_enabled_impl(port, ptr, rust_vec_len, data_len),
+147 => wire__crate__api__synchronization__poll_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
+148 => wire__crate__api__organization__prepare_organization_selection_impl(port, ptr, rust_vec_len, data_len),
+149 => wire__crate__api__semantic_search__prepare_semantic_search_impl(port, ptr, rust_vec_len, data_len),
+150 => wire__crate__api__file_operations__recover_file_operations_impl(port, ptr, rust_vec_len, data_len),
+151 => wire__crate__api__classification_installation__recover_model_installation_impl(port, ptr, rust_vec_len, data_len),
+152 => wire__crate__api__catalog__relocate_library_root_impl(port, ptr, rust_vec_len, data_len),
+153 => wire__crate__api__classification_terms__remove_classification_term_impl(port, ptr, rust_vec_len, data_len),
+154 => wire__crate__api__catalog__remove_library_root_impl(port, ptr, rust_vec_len, data_len),
+155 => wire__crate__api__rule_album__remove_rule_album_impl(port, ptr, rust_vec_len, data_len),
+156 => wire__crate__api__organization__rename_organization_album_impl(port, ptr, rust_vec_len, data_len),
+157 => wire__crate__api__sidebar_order__reorder_sidebar_entry_impl(port, ptr, rust_vec_len, data_len),
+160 => wire__crate__api__classification_terms__reset_all_classification_terms_impl(port, ptr, rust_vec_len, data_len),
+161 => wire__crate__api__classification_terms__reset_classification_term_impl(port, ptr, rust_vec_len, data_len),
+162 => wire__crate__api__rule_album__resolve_rule_album_impl(port, ptr, rust_vec_len, data_len),
+163 => wire__crate__api__organization_archive__restore_organization_archive_impl(port, ptr, rust_vec_len, data_len),
+164 => wire__crate__api__catalog__resume_library_scan_impl(port, ptr, rust_vec_len, data_len),
+165 => wire__crate__api__classification_retry__retry_failed_classification_impl(port, ptr, rust_vec_len, data_len),
+166 => wire__crate__api__semantic_search__retry_semantic_index_impl(port, ptr, rust_vec_len, data_len),
+167 => wire__crate__api__classification_settings__save_classification_acceleration_impl(port, ptr, rust_vec_len, data_len),
+168 => wire__crate__api__classification_settings__save_classification_settings_impl(port, ptr, rust_vec_len, data_len),
+169 => wire__crate__api__classification_terms__save_classification_term_impl(port, ptr, rust_vec_len, data_len),
+170 => wire__crate__api__rule_album__save_rule_album_impl(port, ptr, rust_vec_len, data_len),
+171 => wire__crate__api__catalog__scan_library_impl(port, ptr, rust_vec_len, data_len),
+172 => wire__crate__api__exact_duplicate_review__seek_exact_duplicate_review_groups_impl(port, ptr, rust_vec_len, data_len),
+173 => wire__crate__api__similar_image_review__seek_similar_groups_impl(port, ptr, rust_vec_len, data_len),
+174 => wire__crate__api__classification__select_classification_installation_impl(port, ptr, rust_vec_len, data_len),
+175 => wire__crate__api__semantic_search__semantic_index_status_impl(port, ptr, rust_vec_len, data_len),
+176 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_ignored_impl(port, ptr, rust_vec_len, data_len),
+177 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_preference_impl(port, ptr, rust_vec_len, data_len),
+178 => wire__crate__api__organization__set_organization_favorite_impl(port, ptr, rust_vec_len, data_len),
+179 => wire__crate__api__similar_image_review__set_similar_ignored_impl(port, ptr, rust_vec_len, data_len),
+180 => wire__crate__api__similar_image_review__set_similar_preference_impl(port, ptr, rust_vec_len, data_len),
+181 => wire__crate__api__storage__start_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
+182 => wire__crate__api__synchronization__start_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
+183 => wire__crate__api__photo_index__start_photo_index_impl(port, ptr, rust_vec_len, data_len),
+184 => wire__crate__api__organization__step_organization_history_impl(port, ptr, rust_vec_len, data_len),
+185 => wire__crate__api__synchronization__stop_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
+187 => wire__crate__api__organization__undo_organization_operation_impl(port, ptr, rust_vec_len, data_len),
+188 => wire__crate__api__similar_image_review__undo_similar_exclusion_impl(port, ptr, rust_vec_len, data_len),
+189 => wire__crate__api__storage__update_storage_settings_impl(port, ptr, rust_vec_len, data_len),
+190 => wire__crate__api__file_operations__write_file_export_report_impl(port, ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -13735,10 +13921,10 @@ fn pde_ffi_dispatcher_sync_impl(
 78 => wire__crate__api__organization_archive__create_organization_archive_task_impl(ptr, rust_vec_len, data_len),
 79 => wire__crate__api__organization_cleanup__create_organization_cleanup_task_impl(ptr, rust_vec_len, data_len),
 82 => wire__crate__api__diagnostics__diagnostic_storage_versions_impl(ptr, rust_vec_len, data_len),
-142 => wire__crate__api__catalog__pause_library_scan_impl(ptr, rust_vec_len, data_len),
-156 => wire__crate__api__synchronization__reserve_library_synchronization_start_ticket_impl(ptr, rust_vec_len, data_len),
-157 => wire__crate__api__synchronization__reserve_library_synchronization_stop_fence_impl(ptr, rust_vec_len, data_len),
-184 => wire__crate__api__catalog__suspend_library_scan_impl(ptr, rust_vec_len, data_len),
+144 => wire__crate__api__catalog__pause_library_scan_impl(ptr, rust_vec_len, data_len),
+158 => wire__crate__api__synchronization__reserve_library_synchronization_start_ticket_impl(ptr, rust_vec_len, data_len),
+159 => wire__crate__api__synchronization__reserve_library_synchronization_stop_fence_impl(ptr, rust_vec_len, data_len),
+186 => wire__crate__api__catalog__suspend_library_scan_impl(ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -16743,6 +16929,7 @@ impl flutter_rust_bridge::IntoDart
             self.image_text.into_into_dart().into_dart(),
             self.image_text_cursor.into_into_dart().into_dart(),
             self.quality.into_into_dart().into_dart(),
+            self.place.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -18646,11 +18833,33 @@ impl
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::photo_place::PhotoCoordinates {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.latitude_e5.into_into_dart().into_dart(),
+            self.longitude_e5.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::photo_place::PhotoCoordinates
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_place::PhotoCoordinates>
+    for crate::domain::photo_place::PhotoCoordinates
+{
+    fn into_into_dart(self) -> crate::domain::photo_place::PhotoCoordinates {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::domain::photo_index::PhotoIndexKind {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::Text => 0.into_dart(),
             Self::Quality => 1.into_dart(),
+            Self::Places => 2.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -18745,6 +18954,72 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::media_metadata::PhotoMetad
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::photo_place::PhotoPlace {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.center.into_into_dart().into_dart(),
+            self.english.into_into_dart().into_dart(),
+            self.chinese.into_into_dart().into_dart(),
+            self.japanese.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::photo_place::PhotoPlace
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_place::PhotoPlace>
+    for crate::domain::photo_place::PhotoPlace
+{
+    fn into_into_dart(self) -> crate::domain::photo_place::PhotoPlace {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::photo_place::PhotoPlaceGroup {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.area.into_into_dart().into_dart(),
+            self.files.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::photo_place::PhotoPlaceGroup
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_place::PhotoPlaceGroup>
+    for crate::domain::photo_place::PhotoPlaceGroup
+{
+    fn into_into_dart(self) -> crate::domain::photo_place::PhotoPlaceGroup {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::photo_place::PhotoPlacePage {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.groups.into_into_dart().into_dart(),
+            self.next_offset.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::photo_place::PhotoPlacePage
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_place::PhotoPlacePage>
+    for crate::domain::photo_place::PhotoPlacePage
+{
+    fn into_into_dart(self) -> crate::domain::photo_place::PhotoPlacePage {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::domain::photo_index::PhotoText {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -18787,6 +19062,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_index::PhotoTextLine
     for crate::domain::photo_index::PhotoTextLine
 {
     fn into_into_dart(self) -> crate::domain::photo_index::PhotoTextLine {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::photo_place::PlaceFilter {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.area.into_into_dart().into_dart(),
+            self.cursor.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::photo_place::PlaceFilter
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_place::PlaceFilter>
+    for crate::domain::photo_place::PlaceFilter
+{
+    fn into_into_dart(self) -> crate::domain::photo_place::PlaceFilter {
         self
     }
 }
@@ -21929,6 +22225,7 @@ impl SseEncode for crate::domain::gallery_metadata_filter::GalleryMetadataFilter
         <String>::sse_encode(self.image_text, serializer);
         <Option<u64>>::sse_encode(self.image_text_cursor, serializer);
         <Option<crate::domain::photo_quality::QualityFilter>>::sse_encode(self.quality, serializer);
+        <Option<crate::domain::photo_place::PlaceFilter>>::sse_encode(self.place, serializer);
     }
 }
 
@@ -22669,6 +22966,16 @@ impl SseEncode for Vec<crate::domain::organization::OrganizationSelection> {
     }
 }
 
+impl SseEncode for Vec<crate::domain::photo_place::PhotoPlaceGroup> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::domain::photo_place::PhotoPlaceGroup>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::domain::photo_index::PhotoTextLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -23188,6 +23495,16 @@ impl SseEncode for Option<crate::domain::organization::OrganizationSelection> {
     }
 }
 
+impl SseEncode for Option<crate::domain::photo_place::PhotoCoordinates> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::domain::photo_place::PhotoCoordinates>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::domain::media_metadata::PhotoMetadataEdit> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -23204,6 +23521,16 @@ impl SseEncode for Option<crate::domain::photo_index::PhotoText> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::domain::photo_index::PhotoText>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::domain::photo_place::PlaceFilter> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::domain::photo_place::PlaceFilter>::sse_encode(value, serializer);
         }
     }
 }
@@ -24034,6 +24361,14 @@ crate::domain::persistent_journal::PersistentJournalContinuityState::Unavailable
     }
 }
 
+impl SseEncode for crate::domain::photo_place::PhotoCoordinates {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.latitude_e5, serializer);
+        <i32>::sse_encode(self.longitude_e5, serializer);
+    }
+}
+
 impl SseEncode for crate::domain::photo_index::PhotoIndexKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -24041,6 +24376,7 @@ impl SseEncode for crate::domain::photo_index::PhotoIndexKind {
             match self {
                 crate::domain::photo_index::PhotoIndexKind::Text => 0,
                 crate::domain::photo_index::PhotoIndexKind::Quality => 1,
+                crate::domain::photo_index::PhotoIndexKind::Places => 2,
                 _ => {
                     unimplemented!("");
                 }
@@ -24097,6 +24433,33 @@ impl SseEncode for crate::domain::media_metadata::PhotoMetadataEdit {
     }
 }
 
+impl SseEncode for crate::domain::photo_place::PhotoPlace {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.id, serializer);
+        <crate::domain::photo_place::PhotoCoordinates>::sse_encode(self.center, serializer);
+        <String>::sse_encode(self.english, serializer);
+        <String>::sse_encode(self.chinese, serializer);
+        <String>::sse_encode(self.japanese, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::photo_place::PhotoPlaceGroup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::domain::photo_place::PhotoPlace>::sse_encode(self.area, serializer);
+        <u64>::sse_encode(self.files, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::photo_place::PhotoPlacePage {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::domain::photo_place::PhotoPlaceGroup>>::sse_encode(self.groups, serializer);
+        <Option<u32>>::sse_encode(self.next_offset, serializer);
+    }
+}
+
 impl SseEncode for crate::domain::photo_index::PhotoText {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -24114,6 +24477,14 @@ impl SseEncode for crate::domain::photo_index::PhotoTextLine {
         <f32>::sse_encode(self.top, serializer);
         <f32>::sse_encode(self.right, serializer);
         <f32>::sse_encode(self.bottom, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::photo_place::PlaceFilter {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::domain::photo_place::PhotoPlace>::sse_encode(self.area, serializer);
+        <u64>::sse_encode(self.cursor, serializer);
     }
 }
 

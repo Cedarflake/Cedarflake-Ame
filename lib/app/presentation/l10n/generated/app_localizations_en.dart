@@ -131,6 +131,62 @@ class AppLocalizationsEn extends AppLocalizations {
       'No more templates can be added. Delete or replace a saved template.';
 
   @override
+  String get placeTitle => 'Places';
+
+  @override
+  String get placeSettings => 'Browse geotagged photos on an offline map';
+
+  @override
+  String get placeIntro =>
+      'Read GPS coordinates from photos on this PC to group them by place. The map and place names work offline.';
+
+  @override
+  String placeNear(String name) {
+    return 'Near $name';
+  }
+
+  @override
+  String get placeCoordinates => 'GPS coordinates';
+
+  @override
+  String get placeStart => 'Find places';
+
+  @override
+  String get placePreparing => 'Preparing to read locations';
+
+  @override
+  String get placeStopping => 'Pausing location indexing';
+
+  @override
+  String get placeClear => 'Clear places';
+
+  @override
+  String get placeConfirm => 'Clear saved locations?';
+
+  @override
+  String get placeClearBody =>
+      'Stop indexing and clear location results. The GPS data in the photos and your saved filters will remain.';
+
+  @override
+  String get placeFailure => 'Couldn’t read photo locations. Try again.';
+
+  @override
+  String get placeMissing => 'No photos with GPS coordinates found';
+
+  @override
+  String get placeReset => 'Show the whole map';
+
+  @override
+  String get placeOverview => 'Places in your library';
+
+  @override
+  String get placeListFailure => 'Couldn’t load places';
+
+  @override
+  String get placeChoose =>
+      'Choose a place to filter photos in the current view.';
+
+  @override
   String get qualityTitle => 'Photo quality';
 
   @override

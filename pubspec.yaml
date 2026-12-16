@@ -52,3 +52,4 @@ flutter:
     - assets/licenses/metadata.txt
     - assets/branding/ame_light.png
     - assets/branding/ame_outline.png
+    - assets/map/land.json

@@ -23,6 +23,10 @@ private metadata from a copy leaves its visual contents, filename and color prof
 Saving a rule album stores its name, search terms, scope and filters in the local catalog.
 Removing the rule album removes the saved query.
 
+If you enable Places, Ame reads GPS coordinates embedded in photos and stores them in the
+local catalog. The map and place names work offline. You can pause indexing or clear the
+location results in Settings. Saved rules can retain a selected area until you remove them.
+
 If you enable photo quality checks, Ame stores focus, exposure and resolution measurements
 locally. You can pause checking or clear the results in Settings.
 

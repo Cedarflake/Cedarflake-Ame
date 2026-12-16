@@ -8,12 +8,14 @@ import "../../../../app/presentation/ame_menu.dart";
 import "../../../../app/presentation/ame_menu_choice.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../application/library_photo_index_controller.dart";
+import "../../application/library_places.dart";
 import "../../domain/library_gallery_group.dart";
 import "../../domain/library_models.dart";
 import "../coordination/library_metadata_filter_summary.dart";
 import "../coordination/library_search.dart";
 import "library_rule_editor.dart";
 import "library_quality_dialog.dart";
+import "library_places_dialog.dart";
 import "library_metadata_filter_sheet.dart";
 
 sealed class _FilterAction {
@@ -29,6 +31,7 @@ enum _FilterChoice implements _FilterAction {
   similarGroups,
   metadata,
   quality,
+  places,
   saveRule,
   updateRule,
 }
@@ -46,6 +49,7 @@ class LibraryGalleryFilter extends StatefulWidget {
     required this.onChanged,
     this.search,
     this.qualityIndex,
+    this.places,
     this.scopeLabel,
     super.key,
   });
@@ -53,6 +57,7 @@ class LibraryGalleryFilter extends StatefulWidget {
   final LibraryGalleryQuery query;
   final LibrarySearch? search;
   final LibraryPhotoIndexController? qualityIndex;
+  final LibraryPlaces? places;
   final String? scopeLabel;
   final ValueChanged<LibraryGalleryQuery> onChanged;
 
@@ -75,15 +80,9 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
     }
   }
 
-  Future<void> _quality() async {
+  Future<void> _applyIndex(Future<LibraryMetadataFilter?> result) async {
     final opening = query;
-    final index = widget.qualityIndex;
-    if (index == null) return;
-    final filter = await showLibraryQuality(
-      context,
-      index,
-      filter: opening.metadataFilter,
-    );
+    final filter = await result;
     if (mounted &&
         filter != null &&
         query == opening &&
@@ -132,6 +131,7 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
         context.l10n.similarOnly,
         context.l10n.mergeDuplicates,
         if (widget.qualityIndex != null) context.l10n.qualityTitle,
+        if (widget.places != null) context.l10n.placeTitle,
         context.l10n.moreFilters,
         if (canUpdate) context.l10n.ruleUpdate,
         if (canSave) context.l10n.ruleSave,
@@ -186,6 +186,15 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
             child: AmeMenuItemContent(
               icon: Symbols.center_focus_strong_rounded,
               label: context.l10n.qualityTitle,
+            ),
+          ),
+        if (widget.places != null)
+          PopupMenuItem(
+            key: const Key("library-places-filter"),
+            value: _FilterChoice.places,
+            child: AmeMenuItemContent(
+              icon: Symbols.map_rounded,
+              label: context.l10n.placeTitle,
             ),
           ),
         PopupMenuItem(
@@ -281,7 +290,21 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
       case _FilterChoice.updateRule:
         unawaited(_saveRule(update: true));
       case _FilterChoice.quality:
-        unawaited(_quality());
+        if (widget.qualityIndex case final index?) {
+          unawaited(
+            _applyIndex(
+              showLibraryQuality(context, index, filter: query.metadataFilter),
+            ),
+          );
+        }
+      case _FilterChoice.places:
+        if (widget.places case final places?) {
+          unawaited(
+            _applyIndex(
+              showLibraryPlaces(context, places, filter: query.metadataFilter),
+            ),
+          );
+        }
       case _FilterChoice.metadata:
         unawaited(_editMetadata());
       case _UpdateMetadata(:final openingQuery, :final filter):
@@ -307,6 +330,7 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
             groupFilter: LibraryGalleryGroupFilter.similar,
           ),
           _FilterChoice.quality ||
+          _FilterChoice.places ||
           _FilterChoice.metadata ||
           _FilterChoice.saveRule ||
           _FilterChoice.updateRule => query,

@@ -31,6 +31,39 @@ pub(crate) fn photo_text(id: &str, generation: u64) -> Result<Option<PhotoText>,
     store()?.photo_text(id, generation)
 }
 
+pub(crate) fn photo_places(
+    cursor: u64,
+    offset: u32,
+) -> Result<crate::domain::photo_place::PhotoPlacePage, ScanError> {
+    use crate::domain::photo_place::{PAGE_SIZE, PhotoPlaceGroup, PhotoPlacePage};
+    let mut rows = store()?.place_counts(cursor, offset)?;
+    let next_offset = (rows.len() > PAGE_SIZE as usize)
+        .then(|| offset.checked_add(PAGE_SIZE))
+        .flatten();
+    rows.truncate(PAGE_SIZE as usize);
+    let groups = rows
+        .into_iter()
+        .map(|(id, files)| {
+            Ok(PhotoPlaceGroup {
+                area: production::area(id)?,
+                files,
+            })
+        })
+        .collect::<Result<Vec<_>, ScanError>>()?;
+    Ok(PhotoPlacePage {
+        groups,
+        next_offset,
+    })
+}
+
+pub(crate) fn photo_coordinates(
+    location: &str,
+    generation: u64,
+) -> Result<Option<crate::domain::photo_place::PhotoCoordinates>, ScanError> {
+    crate::domain::organization::validate_identifier(location)?;
+    store()?.photo_coordinates(location, generation)
+}
+
 #[derive(Default)]
 struct Signals {
     cancel: AtomicBool,

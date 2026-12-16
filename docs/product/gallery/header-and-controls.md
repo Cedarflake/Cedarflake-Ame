@@ -253,6 +253,13 @@ Source/folder/date/search scope still limits gallery membership. A group spannin
 silently widen that scope. Pending and unreadable files remain visible. Review can retain preferred
 copies and ignored groups without changing source files. Perceptual similarity remains distinct.
 
+### Photo locations
+
+Open Places from Filter. The [offline map](../../architecture/0048-offline-photo-locations.md)
+and place list show the same page of results for the library. Choose a nearby place or coordinate
+area to restrict the current view. This condition composes with folder, date and search conditions
+and can be saved in a rule album. Image information shows the GPS coordinates on indexed photos.
+
 ### Rule albums
 
 A folder, collection, applied filter, or completed text search can be saved from Filter.

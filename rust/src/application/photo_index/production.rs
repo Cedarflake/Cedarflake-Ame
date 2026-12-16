@@ -17,3 +17,7 @@ pub(super) fn has_capacity() -> bool {
     const MIN_HEADROOM: u64 = 1536 * 1024 * 1024;
     capacity.available_bytes >= MIN_HEADROOM && capacity.commit_headroom_bytes >= MIN_HEADROOM
 }
+
+pub(super) fn area(id: u32) -> Result<crate::domain::photo_place::PhotoPlace, ScanError> {
+    crate::adapters::photo_analysis::places::area(id)
+}

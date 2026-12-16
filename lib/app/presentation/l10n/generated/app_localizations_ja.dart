@@ -120,6 +120,61 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filePatternLimit => '保存数が上限に達しました。既存のテンプレートを削除するか置き換えてください。';
 
   @override
+  String get placeTitle => '撮影場所';
+
+  @override
+  String get placeSettings => '位置情報のある写真をオフライン地図で表示';
+
+  @override
+  String get placeIntro =>
+      'この PC で写真の GPS 座標を読み取り、撮影場所ごとにまとめます。地図と地名はオフラインで利用できます。';
+
+  @override
+  String placeNear(String name) {
+    return '$name周辺';
+  }
+
+  @override
+  String get placeCoordinates => 'GPS 座標';
+
+  @override
+  String get placeStart => '撮影場所を読み取る';
+
+  @override
+  String get placePreparing => '撮影場所の読み取りを準備しています';
+
+  @override
+  String get placeStopping => '撮影場所の読み取りを一時停止しています';
+
+  @override
+  String get placeClear => '撮影場所の記録を消去';
+
+  @override
+  String get placeConfirm => '撮影場所の記録を消去しますか？';
+
+  @override
+  String get placeClearBody =>
+      '読み取りを停止し、ライブラリの撮影場所の記録を消去します。元の写真の GPS 情報と保存した条件は残ります。';
+
+  @override
+  String get placeFailure => '撮影場所を読み取れませんでした。もう一度お試しください。';
+
+  @override
+  String get placeMissing => 'GPS 座標のある写真がありません';
+
+  @override
+  String get placeReset => '地図全体を表示';
+
+  @override
+  String get placeOverview => 'ライブラリ内の撮影場所';
+
+  @override
+  String get placeListFailure => '撮影場所を読み込めませんでした';
+
+  @override
+  String get placeChoose => '撮影場所を選択すると、現在の範囲内で写真を絞り込みます。';
+
+  @override
   String get qualityTitle => '画質チェック';
 
   @override

@@ -9,6 +9,7 @@ import "../../../../app/presentation/ame_transient_feedback.dart";
 import "../../../settings/application/ame_preferences.dart";
 import "../../application/library_platform_actions.dart";
 import "../../application/library_controller.dart";
+import "../../application/library_places.dart";
 import "../../domain/library_models.dart";
 import "library_asset_information_sheet.dart";
 import "library_image_viewer.dart";
@@ -128,8 +129,13 @@ class _LibraryDuplicateReviewViewerState
                 : null,
             openBehavior: preferences.viewerOpenBehavior,
             wheelBehavior: preferences.viewerWheelBehavior,
-            onInformation: () =>
-                unawaited(showLibraryAssetInformation(context, asset)),
+            onInformation: () => unawaited(
+              showLibraryAssetInformation(
+                context,
+                asset,
+                places: ref.read(libraryPlacesProvider),
+              ),
+            ),
             onCopyPath: () => unawaited(
               Clipboard.setData(ClipboardData(text: asset.displayPath)),
             ),

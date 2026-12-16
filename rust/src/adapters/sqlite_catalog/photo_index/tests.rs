@@ -158,3 +158,72 @@ fn quality_filter_freezes_publication_and_keeps_recognized_text_when_cleared() {
     query.metadata_filter.quality = None;
     assert_eq!(ids(&mut db, &query), ["b"]);
 }
+
+#[test]
+fn photo_index_places_reject_stale_fixes_and_do_not_include_untagged_files() {
+    use crate::domain::photo_place::{LocatedPhoto, PhotoCoordinates, PhotoPlace, PlaceFilter};
+
+    let (_dir, mut db) = super::super::organization::tests::fixture();
+    let kind = PhotoIndexKind::Places;
+    assert!(!db.index_enabled(kind).unwrap());
+    db.set_index_enabled(kind, true, false).unwrap();
+    let a = db.index_candidate(kind, "a").unwrap().unwrap().location;
+    let b = db.index_candidate(kind, "b").unwrap().unwrap().location;
+    let c = db.index_candidate(kind, "c").unwrap().unwrap().location;
+    let fix = LocatedPhoto {
+        area_id: 1_159_151_609,
+        coordinates: PhotoCoordinates {
+            latitude_e5: 3_568_696,
+            longitude_e5: 13_974_946,
+        },
+    };
+    let location = PhotoObservation::Location(Some(fix));
+    db.record_observation(kind, "first", &b, Ok(&PhotoObservation::Location(None)))
+        .unwrap()
+        .unwrap();
+    let cursor = db
+        .record_observation(kind, "first", &a, Ok(&location))
+        .unwrap()
+        .unwrap();
+    let next = db
+        .record_observation(kind, "second", &c, Ok(&location))
+        .unwrap()
+        .unwrap();
+    assert_eq!(db.place_counts(cursor, 0).unwrap(), [(fix.area_id, 1)]);
+    assert_eq!(db.place_counts(next, 0).unwrap(), [(fix.area_id, 2)]);
+    assert!(db.place_counts(next, 1).unwrap().is_empty());
+    let mut query = GalleryQuery::default();
+    query.metadata_filter.place = Some(PlaceFilter {
+        area: PhotoPlace {
+            id: fix.area_id,
+            center: fix.coordinates,
+            english: "Tokyo".into(),
+            chinese: "东京".into(),
+            japanese: "東京".into(),
+        },
+        cursor,
+    });
+    assert_eq!(ids(&mut db, &query), ["a"]);
+    query.metadata_filter.place.as_mut().unwrap().cursor = next;
+    assert_eq!(ids(&mut db, &query).len(), 2);
+    query.root_id = Some(a.root_id.clone());
+    assert_eq!(ids(&mut db, &query), ["a"]);
+    db.set_index_enabled(kind, false, false).unwrap();
+    assert_eq!(
+        db.photo_coordinates("a", a.source_generation).unwrap(),
+        Some(fix.coordinates)
+    );
+    db.connection.execute("UPDATE asset_locations SET source_generation=source_generation+1 WHERE location_id='a'",[]).unwrap();
+    assert_eq!(
+        db.photo_coordinates("a", a.source_generation).unwrap(),
+        None
+    );
+    assert!(ids(&mut db, &query).is_empty());
+    assert_eq!(db.place_counts(next, 0).unwrap(), [(fix.area_id, 1)]);
+    db.set_index_enabled(kind, false, true).unwrap();
+    assert!(db.place_counts(next, 0).unwrap().is_empty());
+    assert_eq!(
+        db.photo_coordinates("c", c.source_generation).unwrap(),
+        None
+    );
+}

@@ -29,10 +29,12 @@ class LibraryPhotoIndexControls extends StatelessWidget {
     required this.actions,
     required this.labels,
     required this.onCleared,
+    this.contentWidth = 440,
     super.key,
   });
 
   final String title;
+  final double contentWidth;
   final bool ready;
   final String? error;
   final List<Widget> children;
@@ -146,6 +148,7 @@ class LibraryPhotoIndexControls extends StatelessWidget {
     final controls = _controls(context);
     return AmeDialog(
       title: title,
+      contentWidth: contentWidth,
       content: AmeDialogBody(
         error: error,
         children: [

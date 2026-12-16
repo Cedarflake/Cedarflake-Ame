@@ -114,3 +114,25 @@ pub(super) fn push_quality(
     parameters.push(Value::Integer(quality.cursor as i64));
     parameters.push(Value::Text(format!(" {} ", quality.issue.key())));
 }
+
+pub(super) fn push_place(
+    filter: &crate::domain::gallery_metadata_filter::GalleryMetadataFilter,
+    clauses: &mut Vec<String>,
+    parameters: &mut Vec<Value>,
+) {
+    let Some(place) = &filter.place else { return };
+    clauses.push(
+        "EXISTS(SELECT 1 FROM photo_observations p
+        WHERE p.kind='places' AND p.pipeline=? AND p.location_id=locations.location_id
+          AND p.source_generation=locations.source_generation AND p.asset_id=locations.asset_id
+          AND p.id<=? AND p.search_text=?)"
+            .to_owned(),
+    );
+    parameters.push(Value::Text(
+        crate::domain::photo_index::PhotoIndexKind::Places
+            .pipeline()
+            .into(),
+    ));
+    parameters.push(Value::Integer(place.cursor as i64));
+    parameters.push(Value::Text(place.area.id.to_string()));
+}

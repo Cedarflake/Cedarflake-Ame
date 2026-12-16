@@ -40,6 +40,8 @@ pub struct GalleryMetadataFilter {
     pub image_text_cursor: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quality: Option<super::photo_quality::QualityFilter>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub place: Option<super::photo_place::PlaceFilter>,
 }
 
 impl GalleryMetadataFilter {
@@ -81,6 +83,7 @@ impl GalleryMetadataFilter {
             || self
                 .quality
                 .is_some_and(|value| value.cursor > i64::MAX as u64)
+            || self.place.as_ref().is_some_and(|place| !place.valid())
             || self.camera_text.chars().count() > 128
             || self.camera_text.chars().any(char::is_control)
         {

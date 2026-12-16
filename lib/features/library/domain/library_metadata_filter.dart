@@ -1,3 +1,5 @@
+import "library_place.dart";
+
 enum LibraryDateField { capture, created, modified }
 
 class LibraryNumberRange {
@@ -53,6 +55,7 @@ class LibraryMetadataFilter {
     this.imageText = "",
     this.imageTextCursor,
     this.quality,
+    this.place,
   });
 
   final List<String> extensions;
@@ -64,6 +67,7 @@ class LibraryMetadataFilter {
   final String imageText;
   final int? imageTextCursor;
   final LibraryQualityFilter? quality;
+  final LibraryPlaceFilter? place;
 
   LibraryMetadataFilter copyWith({
     List<String>? extensions,
@@ -76,6 +80,8 @@ class LibraryMetadataFilter {
     int? imageTextCursor,
     LibraryQualityFilter? quality,
     bool clearQuality = false,
+    LibraryPlaceFilter? place,
+    bool clearPlace = false,
   }) => LibraryMetadataFilter(
     extensions: extensions ?? this.extensions,
     bytes: bytes ?? this.bytes,
@@ -85,6 +91,7 @@ class LibraryMetadataFilter {
     cameraText: cameraText ?? this.cameraText,
     imageText: imageText ?? this.imageText,
     quality: clearQuality ? null : quality ?? this.quality,
+    place: clearPlace ? null : place ?? this.place,
     imageTextCursor: imageText?.trim().isEmpty == true
         ? null
         : imageTextCursor ?? this.imageTextCursor,
@@ -111,6 +118,7 @@ class LibraryMetadataFilter {
     cameraText: cameraText.trim(),
     imageText: imageText.trim(),
     quality: quality,
+    place: place,
     imageTextCursor: imageText.trim().isEmpty ? null : imageTextCursor,
   );
 
@@ -127,6 +135,7 @@ class LibraryMetadataFilter {
     imageText,
     imageTextCursor,
     quality,
+    place,
   );
 
   @override
@@ -143,5 +152,6 @@ class LibraryMetadataFilter {
       cameraText == other.cameraText &&
       imageText == other.imageText &&
       imageTextCursor == other.imageTextCursor &&
-      quality == other.quality;
+      quality == other.quality &&
+      place == other.place;
 }
