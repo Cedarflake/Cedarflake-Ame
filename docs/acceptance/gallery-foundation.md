@@ -44,9 +44,13 @@ characters in its name. Another execution selected the third image. The check re
 pixels, the expected filename and position for each image, and return to the host on Escape.
 The Rust fixtures cover the bounded 65-entry directory window, replacement and lease release.
 
-The Windows SDK accepted a fixture package with the single-file MSIX association. Manifest tests
-cover both architectures. MSI registry source and the quoted command were inspected. Package
-installation, default app selection and removal still require the installed-client check.
+On 2026-12-17, separate offline x64 Windows Sandbox sessions installed an MSI fixture using
+the production image-association component and a guest-signed MSIX fixture built with the
+production manifest. Both used the Debug runner. Windows listed Ame for BMP, GIF, JPEG, JPG,
+PNG and WebP. Invoking the Shell handler first for a PNG and then for a JPEG with spaces and
+non-ASCII characters in their paths decoded both images in the same process. Source hashes
+and existing default choices stayed unchanged. Uninstall removed all six registrations.
+This checks association wiring only. ARM64 coverage here is limited to manifest tests.
 
 ## Viewer menu component admission
 
