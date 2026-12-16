@@ -178,6 +178,7 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
   Widget build(BuildContext context) {
     final strings = context.l10n;
     final theme = Theme.of(context);
+    const tabShape = BorderRadius.vertical(top: Radius.circular(12));
     final note = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -185,22 +186,21 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: false, label: Text(strings.metadataFields)),
-            ButtonSegment(value: true, label: Text(strings.metadataPrivate)),
-          ],
-          selected: {_draft.removePrivate},
-          onSelectionChanged: (values) =>
-              _change(() => _draft.removePrivate = values.single),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          _draft.removePrivate
-              ? strings.metadataScrubHelp
-              : strings.metadataCopyHelp,
-          style: _draft.removePrivate ? theme.textTheme.bodyMedium : note,
+        DefaultTabController(
+          length: 2,
+          child: TabBar(
+            indicatorSize: TabBarIndicatorSize.label,
+            splashBorderRadius: tabShape,
+            tabs: [
+              Tab(text: strings.metadataFields),
+              Tab(text: strings.metadataPrivate),
+            ],
+            onTap: (index) {
+              if (_draft.removePrivate != (index == 1)) {
+                _change(() => _draft.removePrivate = index == 1);
+              }
+            },
+          ),
         ),
         AmeDisclosure(
           child: _draft.removePrivate
@@ -266,9 +266,16 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
                 ),
         ),
         const SizedBox(height: 16),
-        Text(strings.metadataCopyFormats, style: note),
-        const SizedBox(height: 4),
         widget.destination,
+        const SizedBox(height: 8),
+        Text(
+          _draft.removePrivate
+              ? strings.metadataScrubHelp
+              : strings.metadataCopyHelp,
+          style: note,
+        ),
+        const SizedBox(height: 4),
+        Text(strings.metadataCopyFormats, style: note),
       ],
     );
   }
