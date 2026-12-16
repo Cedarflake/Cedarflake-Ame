@@ -2,7 +2,6 @@ import "dart:async";
 
 import "package:material_ui/material_ui.dart";
 
-import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/library_photo_index_controller.dart";
 import "../../domain/library_metadata_filter.dart";
@@ -54,62 +53,30 @@ class _QualityDialogState extends State<_QualityDialog> {
       builder: (context, _) {
         final status = index.status;
         final showChoices = _ready && filter != null && status.completed > 0;
-        return AmeDialog(
+        return LibraryPhotoIndexControls(
           title: strings.qualityTitle,
-          content: AmeDialogBody(
-            error: status.stage == LibraryIndexStage.failed
-                ? strings.qualityFailure
-                : null,
-            children: [
-              if (showChoices) ...[
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    for (final flag in LibraryQualityIssue.values)
-                      ChoiceChip(
-                        key: ValueKey("quality-${flag.name}"),
-                        label: Text(qualityIssueLabel(strings, flag)),
-                        showCheckmark: false,
-                        selected: _issue == flag,
-                        onSelected: (_) => setState(() => _issue = flag),
-                      ),
-                  ],
-                ),
-                if (_issue == LibraryQualityIssue.small)
-                  Text(
-                    strings.qualitySizeHint,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-              ],
-              if (_ready)
-                LibraryPhotoIndexControls(
-                  index: index,
-                  labels: (
-                    id: "quality",
-                    intro: strings.qualityIntro,
-                    prepare: strings.qualityCheck,
-                    start: strings.qualityStart,
-                    resume: strings.resume,
-                    stopping: strings.qualityPause,
-                    clear: strings.qualityErase,
-                    confirm: strings.qualityRemoval,
-                    impact: strings.qualityRemovalBody,
-                    progress: strings.qualityProgress,
-                  ),
-                  onCleared: () {
-                    if (filter != null && filter.quality != null) {
-                      Navigator.pop(
-                        context,
-                        filter.copyWith(clearQuality: true),
-                      );
-                    }
-                  },
-                )
-              else
-                Text(strings.qualityCheck),
-            ],
+          index: index,
+          ready: _ready,
+          labels: (
+            id: "quality",
+            intro: strings.qualityIntro,
+            prepare: strings.qualityCheck,
+            start: strings.qualityStart,
+            resume: strings.resume,
+            stopping: strings.qualityPause,
+            clear: strings.qualityErase,
+            confirm: strings.qualityRemoval,
+            impact: strings.qualityRemovalBody,
+            progress: strings.qualityProgress,
           ),
+          onCleared: () {
+            if (filter != null && filter.quality != null) {
+              Navigator.pop(context, filter.copyWith(clearQuality: true));
+            }
+          },
+          error: status.stage == LibraryIndexStage.failed
+              ? strings.qualityFailure
+              : null,
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -126,6 +93,29 @@ class _QualityDialogState extends State<_QualityDialog> {
                 ),
                 child: Text(strings.apply),
               ),
+          ],
+          children: [
+            if (showChoices) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final flag in LibraryQualityIssue.values)
+                    ChoiceChip(
+                      key: ValueKey("quality-${flag.name}"),
+                      label: Text(qualityIssueLabel(strings, flag)),
+                      showCheckmark: false,
+                      selected: _issue == flag,
+                      onSelected: (_) => setState(() => _issue = flag),
+                    ),
+                ],
+              ),
+              if (_issue == LibraryQualityIssue.small)
+                Text(
+                  strings.qualitySizeHint,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+            ],
           ],
         );
       },

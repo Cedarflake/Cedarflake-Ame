@@ -21,12 +21,22 @@ typedef LibraryIndexLabels = ({
 
 class LibraryPhotoIndexControls extends StatelessWidget {
   const LibraryPhotoIndexControls({
+    required this.title,
     required this.index,
+    required this.ready,
+    required this.error,
+    required this.children,
+    required this.actions,
     required this.labels,
     required this.onCleared,
     super.key,
   });
 
+  final String title;
+  final bool ready;
+  final String? error;
+  final List<Widget> children;
+  final List<Widget> actions;
   final LibraryPhotoIndexController index;
   final LibraryIndexLabels labels;
   final VoidCallback onCleared;
@@ -55,13 +65,11 @@ class LibraryPhotoIndexControls extends StatelessWidget {
     if (context.mounted && index.erased != previous) onCleared();
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _progress(BuildContext context) {
     final strings = context.l10n;
     final p = index.status;
     final idle = p.stage == LibraryIndexStage.off;
     final missing = idle && p.cursor == 0;
-    final failed = p.stage == LibraryIndexStage.failed;
     final percent = p.packageSize == 0
         ? 0
         : (p.downloaded * 100 ~/ p.packageSize).clamp(0, 100);
@@ -94,43 +102,76 @@ class LibraryPhotoIndexControls extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Text(strings.photoTextSkipped(p.skipped)),
           ),
-        if (p.stage != LibraryIndexStage.stopping)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                if (p.active ||
-                    (p.stage == LibraryIndexStage.finished && index.enabled))
-                  TextButton(
-                    key: Key("pause-${labels.id}"),
-                    onPressed: () => index.disable(),
-                    child: Text(strings.pause),
-                  ),
-                if (idle || failed || (!p.active && p.skipped > 0))
-                  FilledButton.tonal(
-                    key: Key("enable-${labels.id}"),
-                    onPressed: () =>
-                        index.enable(retry: failed || p.skipped > 0),
-                    child: Text(
-                      failed || p.skipped > 0
-                          ? strings.retry
-                          : missing
-                          ? labels.start
-                          : labels.resume,
-                    ),
-                  ),
-                if (p.cursor > 0)
-                  TextButton(
-                    key: Key("erase-${labels.id}"),
-                    onPressed: () => _clear(context),
-                    child: Text(labels.clear),
-                  ),
-              ],
-            ),
-          ),
       ],
+    );
+  }
+
+  List<Widget> _controls(BuildContext context) {
+    final strings = context.l10n;
+    final p = index.status;
+    if (!ready || p.stage == LibraryIndexStage.stopping) return const [];
+    final idle = p.stage == LibraryIndexStage.off;
+    final failed = p.stage == LibraryIndexStage.failed;
+    final missing = idle && p.cursor == 0;
+    return [
+      if (p.active || (p.stage == LibraryIndexStage.finished && index.enabled))
+        TextButton(
+          key: Key("pause-${labels.id}"),
+          onPressed: () => index.disable(),
+          child: Text(strings.pause),
+        ),
+      if (idle || failed || (!p.active && p.skipped > 0))
+        FilledButton.tonal(
+          key: Key("enable-${labels.id}"),
+          onPressed: () => index.enable(retry: failed || p.skipped > 0),
+          child: Text(
+            failed || p.skipped > 0
+                ? strings.retry
+                : missing
+                ? labels.start
+                : labels.resume,
+          ),
+        ),
+      if (p.cursor > 0)
+        TextButton(
+          key: Key("erase-${labels.id}"),
+          onPressed: () => _clear(context),
+          child: Text(labels.clear),
+        ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controls = _controls(context);
+    return AmeDialog(
+      title: title,
+      content: AmeDialogBody(
+        error: error,
+        children: [
+          ...children,
+          if (ready) _progress(context) else Text(labels.prepare),
+        ],
+      ),
+      actions: controls.isEmpty
+          ? actions
+          : [
+              OverflowBar(
+                alignment: MainAxisAlignment.spaceBetween,
+                spacing: 12,
+                overflowSpacing: 4,
+                overflowAlignment: OverflowBarAlignment.end,
+                children: [
+                  Wrap(spacing: 8, runSpacing: 4, children: controls),
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: actions,
+                  ),
+                ],
+              ),
+            ],
     );
   }
 }

@@ -3,7 +3,6 @@ import "dart:async";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "library_photo_index_controls.dart";
 import "../../application/library_photo_index_controller.dart";
@@ -86,50 +85,28 @@ class _PhotoTextDialogState extends State<_PhotoTextDialog> {
         final p = index.status;
         final failed = p.stage == LibraryIndexStage.failed;
         final canSearch = p.completed > 0 || widget.initial?.isNotEmpty == true;
-        return AmeDialog(
+        return LibraryPhotoIndexControls(
           title: strings.photoTextTitle,
-          content: AmeDialogBody(
-            error: failed ? strings.photoTextFailure : null,
-            children: [
-              if (widget.initial != null && canSearch)
-                TextField(
-                  key: const Key("photo-text-query"),
-                  controller: _input,
-                  autofocus: true,
-                  decoration: InputDecoration(
-                    labelText: strings.photoTextPrompt,
-                    errorText: _invalid ? strings.photoTextLimit : null,
-                  ),
-                  onChanged: (_) {
-                    if (_invalid) setState(() => _invalid = false);
-                  },
-                  onSubmitted: (_) => _apply(),
-                ),
-              if (_ready)
-                LibraryPhotoIndexControls(
-                  index: index,
-                  labels: (
-                    id: "photo-text",
-                    intro: strings.photoTextHelp,
-                    prepare: strings.photoTextPrepare,
-                    start: strings.photoTextInstall,
-                    resume: strings.photoTextResume,
-                    stopping: strings.photoTextStopping,
-                    clear: strings.photoTextClear,
-                    confirm: strings.photoTextRemoval,
-                    impact: strings.photoTextRemovalBody,
-                    progress: strings.photoTextProgress,
-                  ),
-                  onCleared: () {
-                    if (widget.initial?.isNotEmpty == true) {
-                      Navigator.pop(context, "");
-                    }
-                  },
-                )
-              else
-                Text(strings.photoTextPrepare),
-            ],
+          index: index,
+          ready: _ready,
+          labels: (
+            id: "photo-text",
+            intro: strings.photoTextHelp,
+            prepare: strings.photoTextPrepare,
+            start: strings.photoTextInstall,
+            resume: strings.photoTextResume,
+            stopping: strings.photoTextStopping,
+            clear: strings.photoTextClear,
+            confirm: strings.photoTextRemoval,
+            impact: strings.photoTextRemovalBody,
+            progress: strings.photoTextProgress,
           ),
+          onCleared: () {
+            if (widget.initial?.isNotEmpty == true) {
+              Navigator.pop(context, "");
+            }
+          },
+          error: failed ? strings.photoTextFailure : null,
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
@@ -145,6 +122,22 @@ class _PhotoTextDialogState extends State<_PhotoTextDialog> {
                       : _apply,
                   child: Text(strings.photoTextFind),
                 ),
+              ),
+          ],
+          children: [
+            if (widget.initial != null && canSearch)
+              TextField(
+                key: const Key("photo-text-query"),
+                controller: _input,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: strings.photoTextPrompt,
+                  errorText: _invalid ? strings.photoTextLimit : null,
+                ),
+                onChanged: (_) {
+                  if (_invalid) setState(() => _invalid = false);
+                },
+                onSubmitted: (_) => _apply(),
               ),
           ],
         );
