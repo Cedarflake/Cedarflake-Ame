@@ -185,7 +185,8 @@ class NoGalleryResults extends StatelessWidget {
         title: switch (queue) {
           LibraryOrganizationQueue.pending => context.l10n.noPendingPhotos,
           LibraryOrganizationQueue.deferred => context.l10n.noDeferredPhotos,
-          LibraryOrganizationQueue.ignored => context.l10n.noIgnoredPhotos,
+          LibraryOrganizationQueue.ignored =>
+            context.l10n.noOrganizationNeededPhotos,
         },
         detail: context.l10n.organizationEmptyHint,
       );

@@ -87,7 +87,7 @@ extension AmeMessageText on AmeMessage {
       AmeLabel.galleryReturnFailed => strings.galleryReturnFailed,
       AmeLabel.analysisDeviceFailed => strings.analysisDeviceFailed,
       AmeLabel.analysisDeviceRetry => strings.analysisDeviceRetry,
-      AmeLabel.ignored => strings.ignored,
+      AmeLabel.ignored => strings.markedNoOrganizationNeeded,
       AmeLabel.libraryRefreshPending => strings.libraryRefreshPending,
       AmeLabel.libraryUpdateBlocked => strings.libraryUpdateBlocked,
       AmeLabel.manualUpdateDetail => strings.manualUpdateDetail,

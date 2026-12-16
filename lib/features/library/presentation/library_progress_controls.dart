@@ -25,7 +25,6 @@ class LibraryProgressControls {
     AppLocalizations strings,
     LibraryOrganizationDisposition disposition, {
     bool hasConflict = false,
-    bool multiple = false,
   }) : defer = disposition == LibraryOrganizationDisposition.deferred
            ? LibraryProgressControl(
                LibraryProgressAction.restore,
@@ -42,13 +41,13 @@ class LibraryProgressControls {
        ignore = disposition == LibraryOrganizationDisposition.ignored
            ? LibraryProgressControl(
                LibraryProgressAction.restore,
-               strings.unignore,
+               strings.moveToPending,
                Symbols.remove_circle_rounded,
                !hasConflict,
              )
            : LibraryProgressControl(
                LibraryProgressAction.ignore,
-               multiple ? strings.ignoreSelected : strings.ignorePhoto,
+               strings.noOrganizationNeeded,
                Symbols.hide_image_rounded,
                !hasConflict,
              );
@@ -57,19 +56,12 @@ class LibraryProgressControls {
     AppLocalizations strings,
     LibraryOrganizationQueue queue, {
     bool hasConflict = false,
-  }) => LibraryProgressControls.forDisposition(
-    strings,
-    switch (queue) {
-      LibraryOrganizationQueue.pending =>
-        LibraryOrganizationDisposition.pending,
-      LibraryOrganizationQueue.deferred =>
-        LibraryOrganizationDisposition.deferred,
-      LibraryOrganizationQueue.ignored =>
-        LibraryOrganizationDisposition.ignored,
-    },
-    hasConflict: hasConflict,
-    multiple: true,
-  );
+  }) => LibraryProgressControls.forDisposition(strings, switch (queue) {
+    LibraryOrganizationQueue.pending => LibraryOrganizationDisposition.pending,
+    LibraryOrganizationQueue.deferred =>
+      LibraryOrganizationDisposition.deferred,
+    LibraryOrganizationQueue.ignored => LibraryOrganizationDisposition.ignored,
+  }, hasConflict: hasConflict);
 
   final LibraryProgressControl defer;
   final LibraryProgressControl ignore;

@@ -93,7 +93,7 @@ class LibraryReviewToolbar extends StatelessWidget {
   ) => switch (queue) {
     LibraryOrganizationQueue.pending => strings.toOrganize,
     LibraryOrganizationQueue.deferred => strings.organizeLater,
-    LibraryOrganizationQueue.ignored => strings.ignored,
+    LibraryOrganizationQueue.ignored => strings.noOrganizationNeeded,
   };
 
   static IconData _icon(LibraryOrganizationQueue queue) => switch (queue) {

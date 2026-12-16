@@ -90,7 +90,7 @@ enters the front of `待整理`. The former group's completion is not evidence t
 has been organized.
 
 This automatic invalidation differs from deliberately removing a group from an album: deliberate
-removal records `已忽略`; unhandled changed content returns to `待整理`. A same-path replacement cannot
+removal records `无需整理`; unhandled changed content returns to `待整理`. A same-path replacement cannot
 inherit decisions solely from its path or name. Revalidate current identity and content evidence
 before applying either a saved decision or a pending user operation.
 
@@ -103,28 +103,25 @@ Each current group has one organization state, shared by ordinary browsing and o
 | `待整理` | A new or newly independent group with no applicable organization decision. |
 | `稍后整理` | Explicitly deferred work, or an unresolved album-assignment conflict. |
 | `已整理` | A group with a successfully committed, unambiguous album assignment. |
-| `已忽略` | A deliberate choice to leave a group unassigned, including removing it from its album. |
+| `无需整理` | A deliberate choice to leave a group unassigned, including removing it from its album. |
 
 Successfully adding a group to an album marks it organized in the same operation. No extra
 `标为已整理`, `保存并完成`, or `完成并下一张` step is required. Moving an organized group to another album
 preserves its organized state. Removing it from its album, including by deleting that album,
-records `已忽略` rather than returning old work to the pending queue.
+records `无需整理` rather than returning old work to the pending queue.
 
-Ignoring a group leaves it visible in the ordinary gallery. The user can restore it to pending or
-assign it to an album. A newly imported group with no album starts pending, not ignored. Organization
-ignore is separate from R3's duplicate-review ignore decision; neither changes the other's state,
-gallery folding, or source files.
+Newly imported groups start in `待整理`. Choosing `无需整理` leaves the group visible in the gallery
+and available for album assignment. This choice is independent of the `已忽略` list for duplicate
+and similar groups. Neither action changes how the gallery folds duplicates or touches source files.
 
-In organization mode, an already-deferred or ignored group replaces the corresponding action with
-`取消稍后整理` or `取消忽略`. This returns it to pending and preserves Favorites. Gallery selection,
-detailed viewing and the album tray share this state-based behavior. Selection and viewer controls
-place defer and ignore in their More menu; batch ignore uses `忽略所选`. Conflicting assignments stay
-in deferred work until an explicit album choice resolves them.
+In organization mode, the More menu and album tray offer `稍后整理` and `无需整理` for one or more
+photos. On a deferred group, `取消稍后整理` returns it to pending. On a group marked `无需整理`,
+`移回待整理` does the same. Both preserve Favorites. A group with conflicting assignments stays
+in deferred work until an explicit album choice resolves the conflict.
 
 Ordinary browsing uses these same transitions and counts. It remains in the current gallery or
 viewer after an album operation; it does not enter organization mode or advance to another image.
-Explicit ignore and defer controls belong to organization mode only; ordinary browsing, albums and
-Favorites omit them from both the album tray and More menu.
+In ordinary browsing, albums and Favorites, the album tray and More menu omit these queue actions.
 Cancelling a picker changes nothing. Repeated assignment to the same album is idempotent. Counts
 include each group once, regardless of physical-copy count or display mode, and reconcile when
 groups merge or split.
@@ -193,9 +190,9 @@ authority and use the same gallery/viewer. They do not count as extra manual-alb
 appear in the album tray. Manual albums retain their creation, rename, deletion, ordering, and
 membership controls; classification results follow the [R5 rules](r5-classification.md).
 
-Classification predictions and retries do not change R4's `待整理`, `稍后整理`, `已整理`, or `已忽略`
+Classification predictions and retries do not change R4's `待整理`, `稍后整理`, `已整理`, or `无需整理`
 state. Assigning a manual album from any supported view still completes organization; removing that
-assignment still records `已忽略`. Favorite changes remain independent.
+assignment still records `无需整理`. Favorite changes remain independent.
 
 Manual albums, Favorites, and smart albums remain ordinary browsing scopes without R4 organization
 mode. The removed manual-classification workflow exposes no confirmation/correction, deferral,

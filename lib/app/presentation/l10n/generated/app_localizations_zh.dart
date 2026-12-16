@@ -965,7 +965,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ignored => '已忽略';
 
   @override
-  String get restoredToInbox => '已恢复待整理';
+  String get restoredToInbox => '已移回待整理';
 
   @override
   String get relocationUnsupported => '当前扫描服务不支持重新定位图库。';
@@ -1826,13 +1826,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get organizeLater => '稍后整理';
 
   @override
-  String get unignore => '取消忽略';
+  String get moveToPending => '移回待整理';
 
   @override
-  String get ignoreSelected => '忽略所选';
+  String get markedNoOrganizationNeeded => '已标为无需整理';
 
   @override
-  String get ignorePhoto => '忽略此图';
+  String get noOrganizationNeeded => '无需整理';
 
   @override
   String get photoAnalysisPaused => '图片分析已暂停';
@@ -2513,7 +2513,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saving => '正在保存';
 
   @override
-  String get deleteAlbumImpact => '其中的图片组将进入已忽略。图片文件和收藏状态会保留。';
+  String get deleteAlbumImpact => '相册中的图片将标为「无需整理」。图片文件和收藏状态会保留。';
 
   @override
   String get albumName => '相册名称';
@@ -2618,7 +2618,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get deleteAlbumsImpact => '这些相册中的图片组将进入已忽略。图片文件和收藏状态会保留。';
+  String get deleteAlbumsImpact => '这些相册中的图片将标为「无需整理」。图片文件和收藏状态会保留。';
 
   @override
   String get deleteAlbum => '删除相册';
@@ -3029,7 +3029,7 @@ class AppLocalizationsZh extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String ignoredString = ignoredNumberFormat.format(ignored);
 
-    return '$totalString 张图片 · 已整理 $organizedString · 待整理 $pendingString · 已忽略 $ignoredString';
+    return '$totalString 张图片 · 已整理 $organizedString · 待整理 $pendingString · 无需整理 $ignoredString';
   }
 
   @override
@@ -3045,7 +3045,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noDeferredPhotos => '没有稍后整理的图片';
 
   @override
-  String get noIgnoredPhotos => '没有已忽略的图片';
+  String get noOrganizationNeededPhotos => '没有标为「无需整理」的图片';
 
   @override
   String get organizationEmptyHint => '可以切换整理队列，或在更多菜单中退出整理模式。';

@@ -1862,13 +1862,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get organizeLater => 'あとで整理';
 
   @override
-  String get unignore => '除外を解除';
+  String get moveToPending => '「未整理」に戻す';
 
   @override
-  String get ignoreSelected => '選択した写真を除外';
+  String get markedNoOrganizationNeeded => '「整理不要」にしました';
 
   @override
-  String get ignorePhoto => '写真を除外';
+  String get noOrganizationNeeded => '整理不要';
 
   @override
   String get photoAnalysisPaused => '写真の解析を一時停止しました';
@@ -2563,7 +2563,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get deleteAlbumImpact =>
-      'このアルバムの写真グループは「除外済み」に移動します。写真ファイルとお気に入りはそのまま残ります。';
+      'このアルバムの写真は「整理不要」になります。写真ファイルとお気に入りはそのまま残ります。';
 
   @override
   String get albumName => 'アルバム名';
@@ -2669,7 +2669,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get deleteAlbumsImpact =>
-      'これらのアルバムの写真グループは「除外済み」に移動します。写真ファイルとお気に入りはそのまま残ります。';
+      'これらのアルバムの写真は「整理不要」になります。写真ファイルとお気に入りはそのまま残ります。';
 
   @override
   String get deleteAlbum => 'アルバムを削除';
@@ -3080,7 +3080,7 @@ class AppLocalizationsJa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String ignoredString = ignoredNumberFormat.format(ignored);
 
-    return '写真 $totalString 枚・整理済み $organizedString 枚・未整理 $pendingString 枚・除外済み $ignoredString 枚';
+    return '写真 $totalString 枚・整理済み $organizedString 枚・未整理 $pendingString 枚・整理不要 $ignoredString 枚';
   }
 
   @override
@@ -3096,7 +3096,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noDeferredPhotos => '「あとで整理」に写真はありません';
 
   @override
-  String get noIgnoredPhotos => '除外した写真はありません';
+  String get noOrganizationNeededPhotos => '「整理不要」の写真はありません';
 
   @override
   String get organizationEmptyHint => '「その他」メニューで整理対象を切り替えるか、整理モードを終了してください。';

@@ -89,11 +89,21 @@ void main() {
             ? LibraryOrganizationDisposition.deferred
             : LibraryOrganizationDisposition.ignored;
         await tester.pumpAndSettle();
-        await tester.tap(find.text(deferred ? "稍后整理" : "忽略此图"));
+        await tester.tap(
+          find.text(
+            deferred
+                ? testChinese.organizeLater
+                : testChinese.noOrganizationNeeded,
+          ),
+        );
         await tester.pumpAndSettle();
         expect(writes, isEmpty);
         await open(tester);
-        await tester.tap(find.text(deferred ? "取消稍后整理" : "取消忽略"));
+        await tester.tap(
+          find.text(
+            deferred ? testChinese.removeFromLater : testChinese.moveToPending,
+          ),
+        );
         await tester.pumpAndSettle();
         expect(writes, [LibraryProgressAction.restore]);
       },

@@ -1938,7 +1938,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoredToInbox.
   ///
   /// In zh, this message translates to:
-  /// **'已恢复待整理'**
+  /// **'已移回待整理'**
   String get restoredToInbox;
 
   /// No description provided for @relocationUnsupported.
@@ -3357,23 +3357,23 @@ abstract class AppLocalizations {
   /// **'稍后整理'**
   String get organizeLater;
 
-  /// No description provided for @unignore.
+  /// No description provided for @moveToPending.
   ///
   /// In zh, this message translates to:
-  /// **'取消忽略'**
-  String get unignore;
+  /// **'移回待整理'**
+  String get moveToPending;
 
-  /// No description provided for @ignoreSelected.
+  /// No description provided for @markedNoOrganizationNeeded.
   ///
   /// In zh, this message translates to:
-  /// **'忽略所选'**
-  String get ignoreSelected;
+  /// **'已标为无需整理'**
+  String get markedNoOrganizationNeeded;
 
-  /// No description provided for @ignorePhoto.
+  /// No description provided for @noOrganizationNeeded.
   ///
   /// In zh, this message translates to:
-  /// **'忽略此图'**
-  String get ignorePhoto;
+  /// **'无需整理'**
+  String get noOrganizationNeeded;
 
   /// No description provided for @photoAnalysisPaused.
   ///
@@ -4602,7 +4602,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAlbumImpact.
   ///
   /// In zh, this message translates to:
-  /// **'其中的图片组将进入已忽略。图片文件和收藏状态会保留。'**
+  /// **'相册中的图片将标为「无需整理」。图片文件和收藏状态会保留。'**
   String get deleteAlbumImpact;
 
   /// No description provided for @albumName.
@@ -4800,7 +4800,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAlbumsImpact.
   ///
   /// In zh, this message translates to:
-  /// **'这些相册中的图片组将进入已忽略。图片文件和收藏状态会保留。'**
+  /// **'这些相册中的图片将标为「无需整理」。图片文件和收藏状态会保留。'**
   String get deleteAlbumsImpact;
 
   /// No description provided for @deleteAlbum.
@@ -5448,7 +5448,7 @@ abstract class AppLocalizations {
   /// No description provided for @organizationCounts.
   ///
   /// In zh, this message translates to:
-  /// **'{total} 张图片 · 已整理 {organized} · 待整理 {pending} · 已忽略 {ignored}'**
+  /// **'{total} 张图片 · 已整理 {organized} · 待整理 {pending} · 无需整理 {ignored}'**
   String organizationCounts(int total, int organized, int pending, int ignored);
 
   /// No description provided for @organizationMode.
@@ -5475,11 +5475,11 @@ abstract class AppLocalizations {
   /// **'没有稍后整理的图片'**
   String get noDeferredPhotos;
 
-  /// No description provided for @noIgnoredPhotos.
+  /// No description provided for @noOrganizationNeededPhotos.
   ///
   /// In zh, this message translates to:
-  /// **'没有已忽略的图片'**
-  String get noIgnoredPhotos;
+  /// **'没有标为「无需整理」的图片'**
+  String get noOrganizationNeededPhotos;
 
   /// No description provided for @organizationEmptyHint.
   ///

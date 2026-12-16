@@ -1035,7 +1035,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ignored => 'Ignored';
 
   @override
-  String get restoredToInbox => 'Returned to To organize';
+  String get restoredToInbox => 'Returned to “To organize”';
 
   @override
   String get relocationUnsupported =>
@@ -2038,13 +2038,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get organizeLater => 'Organize later';
 
   @override
-  String get unignore => 'Stop ignoring';
+  String get moveToPending => 'Back to “To organize”';
 
   @override
-  String get ignoreSelected => 'Ignore selected photos';
+  String get markedNoOrganizationNeeded => 'Marked as “No action needed”';
 
   @override
-  String get ignorePhoto => 'Ignore photo';
+  String get noOrganizationNeeded => 'No action needed';
 
   @override
   String get photoAnalysisPaused => 'Photo analysis paused';
@@ -2778,7 +2778,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAlbumImpact =>
-      'Photo groups in this album will move to Ignored. Photo files and favorites will be kept.';
+      'Photos in this album will be marked as “No action needed”. Files and favorites will be kept.';
 
   @override
   String get albumName => 'Album name';
@@ -2890,7 +2890,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAlbumsImpact =>
-      'Photo groups in these albums will move to Ignored. Photo files and favorites will be kept.';
+      'Photos in these albums will be marked as “No action needed”. Files and favorites will be kept.';
 
   @override
   String get deleteAlbum => 'Delete album';
@@ -3349,7 +3349,7 @@ class AppLocalizationsEn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String ignoredString = ignoredNumberFormat.format(ignored);
 
-    return 'Photos: $totalString · Organized: $organizedString · To organize: $pendingString · Ignored: $ignoredString';
+    return 'Photos: $totalString · Organized: $organizedString · To organize: $pendingString · No action needed: $ignoredString';
   }
 
   @override
@@ -3365,7 +3365,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDeferredPhotos => 'No photos to organize later';
 
   @override
-  String get noIgnoredPhotos => 'No ignored photos';
+  String get noOrganizationNeededPhotos =>
+      'No photos marked as “No action needed”';
 
   @override
   String get organizationEmptyHint =>

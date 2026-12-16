@@ -22,6 +22,7 @@ import "../support/library_organization_fixture.dart";
 import "../support/library_review_fixture.dart";
 import "support/library_screen_fixture.dart";
 import "../../../support/application_test_bindings.dart";
+import "../../../support/localized_test_app.dart" show testChinese;
 
 void main() {
   testWidgets(
@@ -212,7 +213,10 @@ void main() {
         tester.getRect(reviewToolbar).right,
         closeTo(tester.getRect(browsingToolbar).right, .1),
       );
-      expect(find.text("12 张图片 · 已整理 4 · 待整理 6 · 已忽略 1"), findsOneWidget);
+      expect(
+        find.text(testChinese.organizationCounts(12, 4, 6, 1)),
+        findsOneWidget,
+      );
       expect(find.text("拍摄日期未知"), findsNothing);
       expect(review.starts, isEmpty);
       await tester.tap(find.byKey(const Key("library-review-queues")));
@@ -239,7 +243,10 @@ void main() {
       await tester.pumpAndSettle();
       final remove = find.byKey(const Key("library-review-menu-defer"));
       expect(
-        find.descendant(of: remove, matching: find.text("取消稍后整理")),
+        find.descendant(
+          of: remove,
+          matching: find.text(testChinese.removeFromLater),
+        ),
         findsOneWidget,
       );
       await tester.tap(remove);

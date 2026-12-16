@@ -177,7 +177,7 @@ write. Old model tasks, pages, and viewer callbacks cannot publish into a newer 
 | Publish a prediction | Update compatible evidence and derived results | None |
 | Recover failed analysis | Resume the compatible shared task when its recovery condition is met | None |
 | Add or move to a manual album | None | Apply R4 membership and organized-state rules |
-| Remove from the last manual album | None | Become `已忽略` under R4 |
+| Remove from the last manual album | None | Become `无需整理` under R4 |
 | Favorite or unfavorite | None | Change Favorite only |
 
 Adding an item to a manual album from a smart-album view uses the existing tray and ordinary-mode

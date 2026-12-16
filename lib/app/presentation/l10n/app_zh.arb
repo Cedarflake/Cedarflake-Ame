@@ -370,7 +370,7 @@
   "displayRefreshSuperseded": "图库已保存，但当前显示刷新已被其他操作替换，请重试刷新显示。",
   "deferredOrganization": "已移至稍后整理",
   "ignored": "已忽略",
-  "restoredToInbox": "已恢复待整理",
+  "restoredToInbox": "已移回待整理",
   "relocationUnsupported": "当前扫描服务不支持重新定位图库。",
   "albumRemovalRemaining": "相册信息已更新，请重试剩余项目。",
   "albumRemovalFailed": "未能删除“{name}”，请重试。",
@@ -878,9 +878,9 @@
   "photos": "图片",
   "removeFromLater": "取消稍后整理",
   "organizeLater": "稍后整理",
-  "unignore": "取消忽略",
-  "ignoreSelected": "忽略所选",
-  "ignorePhoto": "忽略此图",
+  "moveToPending": "移回待整理",
+  "markedNoOrganizationNeeded": "已标为无需整理",
+  "noOrganizationNeeded": "无需整理",
   "photoAnalysisPaused": "图片分析已暂停",
   "searchUnavailable": "搜索暂时不可用",
   "retryAnalysis": "重试分析",
@@ -1247,7 +1247,7 @@
   "confirmDeleteAlbum": "删除相册？",
   "save": "保存",
   "saving": "正在保存",
-  "deleteAlbumImpact": "其中的图片组将进入已忽略。图片文件和收藏状态会保留。",
+  "deleteAlbumImpact": "相册中的图片将标为「无需整理」。图片文件和收藏状态会保留。",
   "albumName": "相册名称",
   "chooseAlbumIcon": "选择相册图标",
   "albumIconTravel": "旅行",
@@ -1288,7 +1288,7 @@
       }
     }
   },
-  "deleteAlbumsImpact": "这些相册中的图片组将进入已忽略。图片文件和收藏状态会保留。",
+  "deleteAlbumsImpact": "这些相册中的图片将标为「无需整理」。图片文件和收藏状态会保留。",
   "deleteAlbum": "删除相册",
   "selectPageAlbums": "全选本页相册",
   "selectAllAlbums": "全选相册",
@@ -1507,7 +1507,7 @@
       }
     }
   },
-  "organizationCounts": "{total} 张图片 · 已整理 {organized} · 待整理 {pending} · 已忽略 {ignored}",
+  "organizationCounts": "{total} 张图片 · 已整理 {organized} · 待整理 {pending} · 无需整理 {ignored}",
   "@organizationCounts": {
     "placeholders": {
       "total": {
@@ -1532,7 +1532,7 @@
   "exitOrganization": "退出整理",
   "noPendingPhotos": "没有待整理图片",
   "noDeferredPhotos": "没有稍后整理的图片",
-  "noIgnoredPhotos": "没有已忽略的图片",
+  "noOrganizationNeededPhotos": "没有标为「无需整理」的图片",
   "organizationEmptyHint": "可以切换整理队列，或在更多菜单中退出整理模式。",
   "noCategoryPhotos": "还没有这个分类的图片",
   "categoryEmptyHint": "可以切换分类或返回图库。",

@@ -46,7 +46,7 @@ width and animate size changes rather than reserving space for every possible la
 [ ] 用户相册 A
 [ ] 用户相册 B
 
-[忽略此图] [稍后整理] [新建相册]                         [加入相册]
+[无需整理] [稍后整理] [新建相册]                         [加入相册]
 ```
 
 - only user albums are destinations; Favorites have a separate action and never appear here;
@@ -54,9 +54,9 @@ width and animate size changes rather than reserving space for every possible la
   selected; checking a different album replaces the previous choice for the complete image group;
 - the checkbox conveys the selection; omit a separate `已选择` summary and routine whole-group
   explanation above the list. Retain actionable conflict feedback;
-- `忽略此图` (`忽略所选` for a batch) and `稍后整理` appear only in organization mode.
+- `无需整理` and `稍后整理` appear only in organization mode.
   Ordinary Library/folder browsing, albums and Favorites omit both actions from the tray and menus;
-- replace an already-applied defer or ignore action with `取消稍后整理` or `取消忽略`, returning that group
+- replace an already-applied defer or ignore action with `取消稍后整理` or `移回待整理`, returning that group
   to pending without changing Favorites or source files. Apply the same state-based choice to gallery
   selection, the detailed viewer and its album tray. Unresolved album conflicts cannot be removed from
   deferred work before an album choice resolves them;
