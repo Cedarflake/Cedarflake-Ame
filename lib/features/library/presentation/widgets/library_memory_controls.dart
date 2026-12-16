@@ -5,10 +5,10 @@ import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../../app/presentation/ame_choice.dart";
+import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../../../app/presentation/ame_transient_feedback.dart";
-import "../../../../app/presentation/ame_tray.dart";
 import "../../../../app/window/ame_window_fullscreen.dart";
 import "../../application/library_catalog.dart";
 import "../../application/library_controller.dart";
@@ -64,7 +64,7 @@ class _LibraryMemoryControlsState extends ConsumerState<LibraryMemoryControls> {
   }
 
   Future<void> _start() async {
-    final options = await showAmeTray<_Playback>(
+    final options = await showDialog<_Playback>(
       context: context,
       builder: (context) => _PlaybackOptions(initial: _options),
     );
@@ -221,35 +221,30 @@ class _PlaybackOptionsState extends State<_PlaybackOptions> {
   @override
   Widget build(BuildContext context) {
     final strings = context.l10n;
-    return AmeTray(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return AmeDialog(
+      title: strings.slideshow,
+      contentWidth: 336,
+      content: AmeDialogBody(
         children: [
-          Text(
-            strings.slideshow,
-            style: Theme.of(context).textTheme.titleLarge,
+          AmeDialogField(
+            label: strings.slideshowInterval,
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<int>(
+                showSelectedIcon: false,
+                selected: {_seconds},
+                segments: [
+                  for (final seconds in [3, 5, 10])
+                    ButtonSegment(
+                      value: seconds,
+                      label: Text(strings.slideshowSeconds(seconds)),
+                    ),
+                ],
+                onSelectionChanged: (values) =>
+                    setState(() => _seconds = values.single),
+              ),
+            ),
           ),
-          const SizedBox(height: 16),
-          Text(
-            strings.slideshowInterval,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          const SizedBox(height: 8),
-          SegmentedButton<int>(
-            showSelectedIcon: false,
-            selected: {_seconds},
-            segments: [
-              for (final seconds in [3, 5, 10])
-                ButtonSegment(
-                  value: seconds,
-                  label: Text(strings.slideshowSeconds(seconds)),
-                ),
-            ],
-            onSelectionChanged: (values) =>
-                setState(() => _seconds = values.single),
-          ),
-          const SizedBox(height: 8),
           SwitchListTile(
             shape: AmeChoiceTileStyle.shape,
             overlayColor: AmeChoiceTileStyle.controlOverlay,
@@ -258,27 +253,21 @@ class _PlaybackOptionsState extends State<_PlaybackOptions> {
             value: _shuffle,
             onChanged: (value) => setState(() => _shuffle = value),
           ),
-          const SizedBox(height: 12),
-          OverflowBar(
-            alignment: MainAxisAlignment.end,
-            spacing: 8,
-            children: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(strings.cancel),
-              ),
-              FilledButton.icon(
-                key: const Key("memory-play"),
-                icon: const Icon(Symbols.play_arrow_rounded),
-                onPressed: () => Navigator.of(
-                  context,
-                ).pop((seconds: _seconds, shuffle: _shuffle)),
-                label: Text(strings.slideshowPlay),
-              ),
-            ],
-          ),
         ],
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(strings.cancel),
+        ),
+        FilledButton.icon(
+          key: const Key("memory-play"),
+          icon: const Icon(Symbols.play_arrow_rounded),
+          onPressed: () =>
+              Navigator.pop(context, (seconds: _seconds, shuffle: _shuffle)),
+          label: Text(strings.slideshowPlay),
+        ),
+      ],
     );
   }
 }
