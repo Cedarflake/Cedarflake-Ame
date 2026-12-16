@@ -39,11 +39,12 @@ framework date picker retain their own interaction owners; they are not converte
   enlarged text sizes, place the preview below the fields. Preserve the visible position while
   editing. The composer has presets, draggable fields, keyboard move actions and an editable
   separator at each join. Copy and Move add a subfolder choice to each join. Manual input edits
-  the same pattern. Put the preset menu beside the pattern title and the field and editing
-  actions one row below. Keep each drop-down bounded and independently scrollable. Save a
-  named pattern from the lower end of the editor. In two columns the editor determines the
-  preview height, with independent scrolling for longer lists. Align the collision hint with the
-  preview column in the action row when space allows.
+  the same pattern. Align the field, hint and preview across both input modes. Put the preset
+  menu beside the pattern title and the field and editing actions one row below.
+  Keep each drop-down bounded and independently scrollable. Save a named pattern from the
+  lower end of the editor in two columns or beside the editing actions when stacked.
+  In two columns the editor determines the preview height, with independent scrolling for
+  longer lists. Align the collision hint with the preview column in the action row when space allows.
 - Preparation uses a centered, icon-only loading indicator in the content area. A failed read shows
   its explanation there instead of leaving unavailable form controls and consequences underneath.
 - Size short confirmations and error states to their content. Keep related controls compact; do not

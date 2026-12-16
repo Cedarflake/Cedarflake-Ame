@@ -200,18 +200,6 @@ class LibraryFilePatternComposer extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 8),
-        Text(
-          switch (rename) {
-            _ when draft.fields.isEmpty => strings.filePartsEmpty,
-            false when draft.depth >= 8 => strings.filePartsDepth,
-            true => strings.filePartsHint,
-            false => strings.filePartsLevelHint,
-          },
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
       ],
     );
   }

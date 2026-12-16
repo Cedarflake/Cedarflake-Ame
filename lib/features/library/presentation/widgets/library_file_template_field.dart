@@ -149,6 +149,8 @@ class _LibraryFileTemplateFieldState
       "file_template_invalid" when !_manual => strings.filePartsInvalid,
       _ => LibraryFileStrings.failure(strings, failure),
     };
+    final fieldError =
+        _manual && failure?.code.startsWith("file_template_") == true;
     final edit = TextButton.icon(
       key: const Key("file-toggle-mode"),
       onPressed: _toggleMode,
@@ -222,15 +224,12 @@ class _LibraryFileTemplateFieldState
             focusNode: _focus,
             autofocus: true,
             onChanged: _change,
+            style: theme.textTheme.bodyMedium,
             decoration: InputDecoration(
-              errorText: failure?.code.startsWith("file_template_") == true
-                  ? error
-                  : null,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(vertical: 6),
+              errorText: fieldError ? error : null,
               errorMaxLines: 3,
-              helperText: widget.rename
-                  ? strings.fileTemplateNameHelp
-                  : strings.fileTemplatePathHelp,
-              helperMaxLines: 5,
             ),
           ),
         ] else
@@ -241,11 +240,33 @@ class _LibraryFileTemplateFieldState
             rename: widget.rename,
             onChange: _compose,
           ),
-        AmeDialogError.transition(
-          _manual && failure?.code.startsWith("file_template_") == true
-              ? null
-              : error,
-        ),
+        if (!fieldError) ...[
+          const SizedBox(height: 8),
+          // Both modes share the taller hint so line wrapping cannot shift the preview.
+          DefaultTextStyle.merge(
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            child: IndexedStack(
+              index: _manual ? 1 : 0,
+              alignment: AlignmentDirectional.topStart,
+              children: [
+                Text(switch (widget.rename) {
+                  _ when _draft.fields.isEmpty => strings.filePartsEmpty,
+                  false when _draft.depth >= 8 => strings.filePartsDepth,
+                  true => strings.filePartsHint,
+                  false => strings.filePartsLevelHint,
+                }),
+                Text(
+                  widget.rename
+                      ? strings.fileTemplateNameHelp
+                      : strings.fileTemplatePathHelp,
+                ),
+              ],
+            ),
+          ),
+        ],
+        AmeDialogError.transition(fieldError ? null : error),
       ],
     );
     final results = LibraryFilePreviewTable(
