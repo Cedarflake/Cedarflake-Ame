@@ -19,7 +19,6 @@ class LibraryMetadataEditDraft {
 
   final LibraryCameraMetadata? camera;
   final fields = <MetadataInput, String>{};
-  bool removePrivate = false;
   CaptureChange change = CaptureChange.keep;
 
   String text(MetadataInput input) => fields[input]?.trim() ?? "";
@@ -65,7 +64,6 @@ class LibraryMetadataEditDraft {
   }
 
   LibraryMetadataEdit? get edit {
-    if (removePrivate) return const LibraryMetadataEdit.removePrivate();
     String? field(MetadataInput input) =>
         text(input).isEmpty ? null : text(input);
     const labels = [

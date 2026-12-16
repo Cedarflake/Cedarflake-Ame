@@ -44,6 +44,7 @@ abstract final class LibraryFileStrings {
       switch (action) {
         LibraryFileAction.copy => strings.copy,
         LibraryFileAction.editMetadata => strings.editPhotoMetadata,
+        LibraryFileAction.removePrivateMetadata => strings.metadataPrivate,
         LibraryFileAction.move => strings.move,
         LibraryFileAction.rename => strings.rename,
         LibraryFileAction.recycle ||

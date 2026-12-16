@@ -75,7 +75,10 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
   LibraryFileSelectionSummary? _summary;
   LibraryFileFailure? _failure;
   String? _directory;
-  LibraryMetadataEdit? _metadataEdit;
+  late LibraryMetadataEdit? _metadataEdit =
+      widget.action == LibraryFileAction.removePrivateMetadata
+      ? const LibraryMetadataEdit.removePrivate()
+      : null;
   String? _reviewedTemplate;
   int _templateGeneration = 0;
   bool _permanent = false;
@@ -174,7 +177,9 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final metadata = widget.action == LibraryFileAction.editMetadata;
+    final metadata =
+        widget.action == LibraryFileAction.editMetadata ||
+        widget.action == LibraryFileAction.removePrivateMetadata;
     final destination =
         metadata ||
         widget.action == LibraryFileAction.copy ||
@@ -205,29 +210,32 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
         count > 0 &&
         window.width >= 900 &&
         MediaQuery.textScalerOf(context).scale(14) < 20;
-    final options = !destination
-        ? null
-        : metadata
-        ? LibraryMetadataEditor(
-            destination: _destinationField(context),
-            selection: widget.session.selection,
-            onChanged: (edit) => setState(() => _metadataEdit = edit),
-          )
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _destinationField(context),
-              LibraryFileOrganizationFields(
-                rule: _rule,
-                onChanged: (value) => setState(() {
-                  _rule = value;
-                  _reviewedTemplate = null;
-                  _templateGeneration++;
-                }),
-              ),
-            ],
-          );
+    final options = switch (widget.action) {
+      LibraryFileAction.editMetadata => LibraryMetadataEditor(
+        destination: _destinationField(context),
+        selection: widget.session.selection,
+        onChanged: (edit) => setState(() => _metadataEdit = edit),
+      ),
+      LibraryFileAction.removePrivateMetadata => LibraryMetadataPrivacy(
+        destination: _destinationField(context),
+      ),
+      LibraryFileAction.copy || LibraryFileAction.move => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _destinationField(context),
+          LibraryFileOrganizationFields(
+            rule: _rule,
+            onChanged: (value) => setState(() {
+              _rule = value;
+              _reviewedTemplate = null;
+              _templateGeneration++;
+            }),
+          ),
+        ],
+      ),
+      _ => null,
+    };
     final actions = <Widget>[
       TextButton(
         onPressed: () => Navigator.pop(context),

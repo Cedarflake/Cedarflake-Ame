@@ -9,10 +9,15 @@ import "../../domain/library_organization.dart";
 
 metadata.PhotoMetadataEdit? metadataEditToRust(LibraryFileCommand command) {
   final edit = command.metadataEdit;
-  if ((command.action == LibraryFileAction.editMetadata) != (edit != null)) {
+  final stripPrivate = switch (command.action) {
+    LibraryFileAction.editMetadata => false,
+    LibraryFileAction.removePrivateMetadata => true,
+    _ => null,
+  };
+  if (edit?.stripPrivate != stripPrivate) {
     throw const LibraryFileFailure(
       "file_metadata_edit_invalid",
-      "Missing or unexpected metadata edit",
+      "Metadata edit does not match the requested operation",
     );
   }
   return edit == null
@@ -30,7 +35,8 @@ metadata.PhotoMetadataEdit? metadataEditToRust(LibraryFileCommand command) {
 native.FileAction fileActionToRust(LibraryFileAction action) =>
     switch (action) {
       LibraryFileAction.copy ||
-      LibraryFileAction.editMetadata => native.FileAction.copy,
+      LibraryFileAction.editMetadata ||
+      LibraryFileAction.removePrivateMetadata => native.FileAction.copy,
       LibraryFileAction.move => native.FileAction.move,
       LibraryFileAction.rename => native.FileAction.rename,
       LibraryFileAction.recycle => native.FileAction.recycle,
@@ -137,9 +143,11 @@ LibraryFileRecord fileRecordFromRust(journal.FileOperationRecord value) {
   };
   return LibraryFileRecord(
     id: value.id,
-    action: value.authorization.request.metadataEdit != null
-        ? LibraryFileAction.editMetadata
-        : fileActionFromRust(value.authorization.request.action),
+    action: switch (value.authorization.request.metadataEdit?.stripPrivate) {
+      true => LibraryFileAction.removePrivateMetadata,
+      false => LibraryFileAction.editMetadata,
+      null => fileActionFromRust(value.authorization.request.action),
+    },
     source: value.authorization.request.source.state.absolutePath,
     destination:
         head.receipt?.destination?.state.absolutePath ??

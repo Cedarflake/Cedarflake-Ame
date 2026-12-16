@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../../app/presentation/ame_choice.dart";
 import "../../../../app/presentation/ame_date_picker_calendar.dart";
+import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_disclosure.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/library_controller.dart";
@@ -178,7 +179,6 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
   Widget build(BuildContext context) {
     final strings = context.l10n;
     final theme = Theme.of(context);
-    const tabShape = BorderRadius.vertical(top: Radius.circular(12));
     final note = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -186,96 +186,97 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DefaultTabController(
-          length: 2,
-          child: TabBar(
-            indicatorSize: TabBarIndicatorSize.label,
-            splashBorderRadius: tabShape,
-            tabs: [
-              Tab(text: strings.metadataFields),
-              Tab(text: strings.metadataPrivate),
-            ],
-            onTap: (index) {
-              if (_draft.removePrivate != (index == 1)) {
-                _change(() => _draft.removePrivate = index == 1);
-              }
-            },
-          ),
+        AmeChoice<CaptureChange>(
+          width: 440,
+          label: strings.timeTaken,
+          value: _draft.change,
+          entries: [
+            AmeChoiceEntry(
+              value: CaptureChange.keep,
+              label: strings.metadataKeepTime,
+            ),
+            AmeChoiceEntry(
+              value: CaptureChange.set,
+              label: strings.metadataSetTime,
+            ),
+            AmeChoiceEntry(
+              value: CaptureChange.earlier,
+              label: strings.metadataEarlier,
+            ),
+            AmeChoiceEntry(
+              value: CaptureChange.later,
+              label: strings.metadataLater,
+            ),
+          ],
+          onSelected: (value) {
+            if (value != null) {
+              _change(() => _draft.change = value);
+            }
+          },
         ),
         AmeDisclosure(
-          child: _draft.removePrivate
-              ? null
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 16),
-                    AmeChoice<CaptureChange>(
-                      width: 440,
-                      label: strings.timeTaken,
-                      value: _draft.change,
-                      entries: [
-                        AmeChoiceEntry(
-                          value: CaptureChange.keep,
-                          label: strings.metadataKeepTime,
-                        ),
-                        AmeChoiceEntry(
-                          value: CaptureChange.set,
-                          label: strings.metadataSetTime,
-                        ),
-                        AmeChoiceEntry(
-                          value: CaptureChange.earlier,
-                          label: strings.metadataEarlier,
-                        ),
-                        AmeChoiceEntry(
-                          value: CaptureChange.later,
-                          label: strings.metadataLater,
-                        ),
-                      ],
-                      onSelected: (value) {
-                        if (value != null) {
-                          _change(() => _draft.change = value);
-                        }
-                      },
-                    ),
-                    AmeDisclosure(
-                      child: switch (_timing(note)) {
-                        final timing? => Padding(
-                          padding: const EdgeInsets.only(top: 16),
-                          child: timing,
-                        ),
-                        null => null,
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    _row([
-                      _field(
-                        MetadataInput.make,
-                        strings.cameraMake,
-                        hint: _draft.camera?.make,
-                      ),
-                      _field(
-                        MetadataInput.model,
-                        strings.cameraModel,
-                        hint: _draft.camera?.model,
-                      ),
-                    ]),
-                    const SizedBox(height: 16),
-                    _field(MetadataInput.artist, strings.metadataArtist),
-                  ],
-                ),
+          child: switch (_timing(note)) {
+            final timing? => Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: timing,
+            ),
+            null => null,
+          },
         ),
+        const SizedBox(height: 16),
+        _row([
+          _field(
+            MetadataInput.make,
+            strings.cameraMake,
+            hint: _draft.camera?.make,
+          ),
+          _field(
+            MetadataInput.model,
+            strings.cameraModel,
+            hint: _draft.camera?.model,
+          ),
+        ]),
+        const SizedBox(height: 16),
+        _field(MetadataInput.artist, strings.metadataArtist),
         const SizedBox(height: 16),
         widget.destination,
         const SizedBox(height: 8),
-        Text(
-          _draft.removePrivate
-              ? strings.metadataScrubHelp
-              : strings.metadataCopyHelp,
-          style: note,
-        ),
+        Text(strings.metadataCopyHelp, style: note),
         const SizedBox(height: 4),
         Text(strings.metadataCopyFormats, style: note),
+      ],
+    );
+  }
+}
+
+class LibraryMetadataPrivacy extends StatelessWidget {
+  const LibraryMetadataPrivacy({required this.destination, super.key});
+
+  final Widget destination;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.l10n;
+    final theme = Theme.of(context);
+    return AmeDialogBody(
+      children: [
+        AmeDialogItem(
+          icon: Symbols.remove_circle_rounded,
+          title: strings.metadataRemoves,
+          subtitle: strings.metadataRemovedFields,
+        ),
+        AmeDialogItem(
+          icon: Symbols.check_circle_rounded,
+          title: strings.metadataKeeps,
+          subtitle: strings.metadataKeptFields,
+        ),
+        destination,
+        Text(
+          strings.metadataCopyFormats,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }

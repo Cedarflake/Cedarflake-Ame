@@ -7,6 +7,7 @@ enum LibraryFileAction {
   move,
   rename,
   editMetadata,
+  removePrivateMetadata,
   recycle,
   deletePermanently,
 }

@@ -260,7 +260,7 @@ void main() {
   );
 
   testWidgets(
-    "metadata copies never reuse hidden changes after switching to privacy",
+    "privacy copies require their own destination and discard cancelled edits",
     (tester) async {
       final backend = _Backend()
         ..summary = const LibraryFileSelectionSummary(3, 900);
@@ -325,11 +325,16 @@ void main() {
         "Test artist",
       );
       await tester.pumpAndSettle();
+      await choose(strings.cancel);
+      await choose(strings.file);
       await choose(strings.metadataPrivate);
+      expect(canSave(), isFalse);
+      await choose(strings.chooseFolder);
+      expect(canSave(), isTrue);
       expect(backend.commands, isEmpty);
       await choose(strings.metadataSaveCopy);
       final command = backend.commands.single;
-      expect(command.action, LibraryFileAction.editMetadata);
+      expect(command.action, LibraryFileAction.removePrivateMetadata);
       expect(command.directory, r"C:\Destination");
       expect(command.rule, LibraryFileOrganizationRule.direct);
       expect(command.metadataEdit!.stripPrivate, isTrue);

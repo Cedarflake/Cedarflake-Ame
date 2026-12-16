@@ -17,9 +17,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get metadataSaveCopy => 'コピーを保存';
 
   @override
-  String get metadataFields => '情報を変更';
-
-  @override
   String get metadataPrivate => '個人情報を削除';
 
   @override
@@ -27,8 +24,16 @@ class AppLocalizationsJa extends AppLocalizations {
       '変更する項目だけを入力してください。コピーには埋め込みサムネイルとメーカー独自のメモは含まれません。';
 
   @override
-  String get metadataScrubHelp =>
-      '撮影日時、位置、カメラ情報、作成者、コメントなどを削除します。画像、向き、カラープロファイル、ファイル名は保持します。';
+  String get metadataRemoves => '削除する情報';
+
+  @override
+  String get metadataRemovedFields => '撮影日時、位置情報、カメラ情報、作成者、コメントなど';
+
+  @override
+  String get metadataKeeps => '保持する情報';
+
+  @override
+  String get metadataKeptFields => '画像の内容、向き、カラープロファイル、ファイル名';
 
   @override
   String get metadataCopyFormats =>

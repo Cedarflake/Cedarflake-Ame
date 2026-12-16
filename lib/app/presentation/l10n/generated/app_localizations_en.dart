@@ -17,9 +17,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get metadataSaveCopy => 'Save copies';
 
   @override
-  String get metadataFields => 'Edit fields';
-
-  @override
   String get metadataPrivate => 'Remove private data';
 
   @override
@@ -27,8 +24,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Fill in only the fields to change. Copies omit embedded thumbnails and maker notes.';
 
   @override
-  String get metadataScrubHelp =>
-      'Remove capture time, location, camera details, authorship and comments. Keep the image, orientation, color profile and filename.';
+  String get metadataRemoves => 'Removed';
+
+  @override
+  String get metadataRemovedFields =>
+      'Capture time, location, camera details, author, comments and other descriptive metadata';
+
+  @override
+  String get metadataKeeps => 'Kept';
+
+  @override
+  String get metadataKeptFields =>
+      'Image content, orientation, color profile and filename';
 
   @override
   String get metadataCopyFormats =>

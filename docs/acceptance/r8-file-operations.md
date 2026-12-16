@@ -23,8 +23,8 @@ operation wrote a source-path report. A separate organization run retained repor
 In the x64 desktop client, a PNG and two JPEGs, including a compact EXIF directory, each
 produced one edited copy and one privacy copy. Importing the destination recovered the
 2024 leap-day timestamp and a Chinese camera model on the edited set. The privacy set
-contained neither. The operation journal identified the edits, and all three source files
-matched their initial bytes.
+contained neither. File and single-photo context menus opened separate dialogs. The operation
+journal distinguished three edits from three privacy copies. All sources matched their initial bytes.
 
 ## R11 - Templates
 

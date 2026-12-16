@@ -17,16 +17,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get metadataSaveCopy => '保存副本';
 
   @override
-  String get metadataFields => '修改信息';
-
-  @override
   String get metadataPrivate => '清除隐私信息';
 
   @override
   String get metadataCopyHelp => '仅填写需要修改的字段。副本不含内嵌缩略图和厂商备注。';
 
   @override
-  String get metadataScrubHelp => '移除拍摄时间、位置、相机信息、作者和备注等信息。保留画面、方向、颜色配置和文件名。';
+  String get metadataRemoves => '移除';
+
+  @override
+  String get metadataRemovedFields => '拍摄时间、位置、相机信息、作者和备注等';
+
+  @override
+  String get metadataKeeps => '保留';
+
+  @override
+  String get metadataKeptFields => '图片内容、方向、颜色配置和文件名';
 
   @override
   String get metadataCopyFormats => '支持不超过 64 MiB 的 JPEG 和静态 PNG。重名时自动编号。';

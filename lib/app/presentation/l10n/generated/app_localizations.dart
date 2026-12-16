@@ -111,12 +111,6 @@ abstract class AppLocalizations {
   /// **'保存副本'**
   String get metadataSaveCopy;
 
-  /// No description provided for @metadataFields.
-  ///
-  /// In zh, this message translates to:
-  /// **'修改信息'**
-  String get metadataFields;
-
   /// No description provided for @metadataPrivate.
   ///
   /// In zh, this message translates to:
@@ -129,11 +123,29 @@ abstract class AppLocalizations {
   /// **'仅填写需要修改的字段。副本不含内嵌缩略图和厂商备注。'**
   String get metadataCopyHelp;
 
-  /// No description provided for @metadataScrubHelp.
+  /// No description provided for @metadataRemoves.
   ///
   /// In zh, this message translates to:
-  /// **'移除拍摄时间、位置、相机信息、作者和备注等信息。保留画面、方向、颜色配置和文件名。'**
-  String get metadataScrubHelp;
+  /// **'移除'**
+  String get metadataRemoves;
+
+  /// No description provided for @metadataRemovedFields.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍摄时间、位置、相机信息、作者和备注等'**
+  String get metadataRemovedFields;
+
+  /// No description provided for @metadataKeeps.
+  ///
+  /// In zh, this message translates to:
+  /// **'保留'**
+  String get metadataKeeps;
+
+  /// No description provided for @metadataKeptFields.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片内容、方向、颜色配置和文件名'**
+  String get metadataKeptFields;
 
   /// No description provided for @metadataCopyFormats.
   ///
