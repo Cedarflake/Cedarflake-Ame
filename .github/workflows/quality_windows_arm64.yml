@@ -46,14 +46,14 @@ jobs:
         with:
           repository: flutter/flutter
           fetch-depth: 0
-          ref: 06f1c24345a29b26fc388ca8072f2b03a36a4d82
+          ref: 493b58a7f990b9f69491a0116208c713946ece77
           path: build/flutter-sdk
           persist-credentials: false
 
       - name: Select the native toolchain
         shell: pwsh
         run: |
-          if ((git -C build/flutter-sdk rev-parse HEAD) -cne '06f1c24345a29b26fc388ca8072f2b03a36a4d82') {
+          if ((git -C build/flutter-sdk rev-parse HEAD) -cne '493b58a7f990b9f69491a0116208c713946ece77') {
             throw 'Unexpected Flutter framework revision'
           }
           (Resolve-Path build/flutter-sdk/bin).Path >> $env:GITHUB_PATH

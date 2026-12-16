@@ -96,19 +96,19 @@ and [bitmap formats](https://learn.microsoft.com/en-us/windows/win32/dataxchg/cl
 
 ## Windows SDK and renderer
 
-Pin the complete official Flutter SDK at `06f1c24345a29b26fc388ca8072f2b03a36a4d82`
-(`3.51.0-1.0.pre-357`), with engine content hash `8704787395874d2ec76656b8703cc5ddb1ec3527`
-and Dart `3.15.0-177.0.dev`. This fixed master revision includes the upstream ANGLE/D3D11
-multithread protection required for reliable Windows GIF playback. The previous stable 3.50.0
-SDK reproduced native crashes; the matching patched SDK passed the
-[local graphics checks](../acceptance/unsigned-windows-release.md#windows-graphics-patch-validation--2026-11-28).
-Use this revision for the first Beta rather than following the moving master branch.
+Pin the complete Flutter 3.50.3 stable SDK at `493b58a7f990b9f69491a0116208c713946ece77`
+with Dart `3.14.3` and engine content hash `c2f14115add05f48beb96e5b5fbd13086b6e8dd7`.
+The [3.50.2 backport](https://github.com/flutter/flutter/commit/ec45c676296cb3c6b996577a91e3eaa4eaa3ea00)
+added D3D11 multithread protection to Windows ANGLE. The
+[3.50.3 engine](https://github.com/flutter/flutter/blob/493b58a7f990b9f69491a0116208c713946ece77/engine/src/flutter/shell/platform/windows/egl/manager.cc#L361-L397)
+retains the protection that required the earlier pre-release pin. The original GIF reproducer
+failed on 3.50.0. The [graphics qualification](../acceptance/unsigned-windows-release.md#stable-flutter-3503)
+covers the move to stable.
 
-Hosted workflows check out this exact revision through the existing setup action; native ARM64
-builds bootstrap from the same framework commit. Local commands accept an explicit `FLUTTER_ROOT`
-and use both Flutter and Dart from that prepared SDK. Keep workflow pins, generated localizations
-and the dependency lock consistent. Flutter retains its BSD-3-Clause license; this upgrade
-introduces no additional renderer dependency or source-media authority.
+Hosted x64 jobs use the exact stable release. Native ARM64 jobs bootstrap the same framework
+revision. Local commands accept an explicit `FLUTTER_ROOT` and use Flutter and Dart from that SDK.
+Keep workflow pins, generated localizations and the dependency lock consistent. Flutter retains
+its BSD-3-Clause license. This change adds no renderer dependency or source-media authority.
 
 Flutter 3.47 makes Windows Impeller available by default. Ame explicitly selects Skia using
 `DartProject::set_impeller_switch(ImpellerSwitch::Disabled)`. The earlier stable-SDK comparison
@@ -125,12 +125,10 @@ owns the actual comparisons, native-library provenance and verification coverage
 version references identify the framework sources inspected for those decisions.
 
 The public switch is the renderer rollback boundary. A future measured improvement can remove the
-explicit disablement after the affected Windows clients pass. Prefer a stable SDK containing the
-same graphics repair once its affected client and hosted checks pass. An SDK rollback restores the
-framework pin, generated files and dependency lock together and rebuilds the complete runtime;
-never mix engine DLLs and Dart payloads. Returning to 3.50.0 also restores its known Windows GIF
-crash and therefore blocks Beta qualification. Preserve the image I/O scheduling and native
-lifecycle checks when changing either path.
+explicit disablement after the affected Windows clients pass. Future SDK changes must preserve
+the graphics fix and pass the affected client, image I/O scheduling and native lifecycle checks.
+To roll back, restore the previous qualified framework pin, generated files and dependency lock
+together, then rebuild the complete runtime.
 
 ## Standalone Material library
 
