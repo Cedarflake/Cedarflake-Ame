@@ -65,7 +65,12 @@ class _LibraryMetadataFilterSheetState
       dateField: _dateField,
     ).parse(context.l10n);
     if (result.filter case final filter?) {
-      Navigator.of(context).pop(filter);
+      Navigator.of(context).pop(
+        filter.copyWith(
+          imageText: widget.filter.imageText,
+          imageTextCursor: widget.filter.imageTextCursor,
+        ),
+      );
       return;
     }
     setState(() => _errors = result.errors);

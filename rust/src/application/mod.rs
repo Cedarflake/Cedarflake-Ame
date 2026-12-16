@@ -49,6 +49,8 @@ pub(crate) mod organization_cleanup;
 pub(crate) mod organization_conflicts;
 pub(crate) mod organization_review;
 mod persistent_journal_continuity;
+#[cfg(all(windows, feature = "classification-worker"))]
+pub(crate) mod photo_index;
 mod preview;
 mod preview_cleanup;
 mod preview_health;

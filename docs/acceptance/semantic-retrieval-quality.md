@@ -54,3 +54,17 @@ No automatic caption prefix, scope-relative threshold, translation dictionary or
 admission threshold follows from these experiments. Chinese queries retain their existing encoding
 and relevance threshold; the English normalization correction does not establish an improvement in
 Chinese-language accuracy.
+
+## Image text search
+
+The Windows x64 client downloaded and verified both mobile OCR files and indexed three isolated
+screenshots. A literal query for `Cedarflake` returned one image. The viewer highlighted its line,
+selected that line by a rectangle and sent the three recognized lines to the recording clipboard
+adapter. Escape returned to the image and then to the gallery. Pausing and clearing in Settings
+removed the results. One English sample confused lowercase L and uppercase I in *Album*.
+These fixtures verify the workflow and do not measure recognition accuracy across a collection.
+
+Native checks cover CTC repeats, disconnected noise, source replacement, screenshot priority,
+literal multilingual search, the selection boundary during indexing, retry and migration rollback.
+The desktop lifecycle checks cover pause and removal, coalesced background reads, no unattended
+downloads and rejection of late results for a different source generation.

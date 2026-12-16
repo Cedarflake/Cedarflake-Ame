@@ -19,6 +19,19 @@ fn serve(input: &mut impl Read, output: &mut impl Write) -> Result<(), RuntimeEr
     let Some(start) = protocol::read(input)? else {
         return Ok(());
     };
+    if let Request::StartVision {
+        version,
+        session,
+        kind,
+        models,
+        runtime,
+    } = start.message
+    {
+        if version != protocol::VERSION || session == 0 {
+            return Err(RuntimeError::Protocol);
+        }
+        return super::vision::serve(input, output, session, kind, &models, &runtime);
+    }
     let Request::Start {
         version,
         session,
@@ -59,7 +72,9 @@ fn serve(input: &mut impl Read, output: &mut impl Write) -> Result<(), RuntimeEr
                 session, request, ..
             }
             | Request::Stop { session, request } => (*session, *request),
-            Request::Start { .. } => return Err(RuntimeError::Protocol),
+            Request::Start { .. } | Request::StartVision { .. } | Request::ReadPhoto { .. } => {
+                return Err(RuntimeError::Protocol);
+            }
         };
         if incoming_session != session || request <= previous_request {
             return Err(RuntimeError::Protocol);
@@ -94,7 +109,7 @@ fn serve(input: &mut impl Read, output: &mut impl Write) -> Result<(), RuntimeEr
     Ok(())
 }
 
-fn fail(
+pub(super) fn fail(
     output: &mut impl Write,
     session: u64,
     request: Option<u64>,

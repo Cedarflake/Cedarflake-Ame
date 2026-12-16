@@ -1,0 +1,10 @@
+PP-OCRv5 mobile text detection and recognition
+Upstream model weights copyright Baidu and the respective PaddleOCR rights holders.
+Apache License, Version 2.0
+https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det
+https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_rec
+
+ONNX conversion distributed by RapidAI / RapidOCR v3.10.0
+https://github.com/RapidAI/RapidOCR/blob/main/python/MODEL_LICENSES.md
+https://www.modelscope.cn/models/RapidAI/RapidOCR
+The downloaded model files are unmodified.

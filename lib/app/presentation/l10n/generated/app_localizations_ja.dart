@@ -11,6 +11,108 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get analysisSettings => '画像の解析';
+
+  @override
+  String get photoTextSettingsHelp => 'この PC で画像内の文字を認識、検索、コピーします';
+
+  @override
+  String get photoTextTitle => '画像内の文字';
+
+  @override
+  String get photoTextAction => '文字を抽出';
+
+  @override
+  String get photoTextHelp =>
+      '約 21.5 MB のモデルをダウンロードして、この PC で中国語、英語、日本語を認識します。スクリーンショットを優先します。';
+
+  @override
+  String get photoTextPrompt => '画像内の文字を検索';
+
+  @override
+  String filterImageText(String text) {
+    return '画像内の文字 · $text';
+  }
+
+  @override
+  String get photoTextInstall => 'ダウンロードして有効にする';
+
+  @override
+  String get photoTextOff => 'オフ';
+
+  @override
+  String get photoTextPrepare => '文字認識を準備中';
+
+  @override
+  String photoTextDownloading(int percent) {
+    return '文字認識モデルをダウンロード中 · $percent%';
+  }
+
+  @override
+  String photoTextProgress(int count, int total) {
+    return '$total 枚中 $count 枚の文字を認識済み';
+  }
+
+  @override
+  String photoTextSkipped(int count) {
+    return '読み取れなかった画像 $count 枚をスキップしました。';
+  }
+
+  @override
+  String get photoTextWaiting => 'PC が空き次第再開します';
+
+  @override
+  String get photoTextFailure => '文字認識が中断されました。ストレージとネットワーク接続を確認して再試行してください。';
+
+  @override
+  String get photoTextStopping => '文字認識を一時停止中';
+
+  @override
+  String get photoTextClear => '認識結果を消去';
+
+  @override
+  String get photoTextRemoval => '認識結果を消去して文字認識を一時停止しますか？';
+
+  @override
+  String get photoTextRemovalBody => '再び文字認識を行うまで、画像内の文字は検索できません。元の画像は残ります。';
+
+  @override
+  String get photoTextNone => 'この画像から文字を認識できませんでした。';
+
+  @override
+  String get photoTextUnavailable => '現在この画像の文字を認識できません。';
+
+  @override
+  String get photoTextSelect => 'ドラッグして範囲を選択するか、行をクリックしてください。';
+
+  @override
+  String get photoTextCopyAll => 'すべての文字をコピー';
+
+  @override
+  String get photoTextCopySelection => '選択した文字をコピー';
+
+  @override
+  String get photoTextCopied => '文字をコピーしました';
+
+  @override
+  String get photoTextCopyFailed => '文字をコピーできません。もう一度お試しください。';
+
+  @override
+  String get photoTextRead => 'この画像の文字を認識中';
+
+  @override
+  String get photoTextFind => '検索';
+
+  @override
+  String get photoTextResume => '文字認識を再開';
+
+  @override
+  String get photoTextManage => '文字認識を管理';
+
+  @override
+  String get photoTextLimit => '128 文字以内の 1 行の文字列を入力してください。';
+
+  @override
   String get fileTemplateCustom => 'フォルダーをカスタマイズ';
 
   @override

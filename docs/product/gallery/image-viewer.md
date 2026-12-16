@@ -7,7 +7,7 @@ shared principles; the roadmap owns current delivery order and acceptance status
 
 ## Single-image loading and zoom
 
-The single-image viewer's More menu contains Copy and Open submenus and a Delete action. Copy offers the
+The single-image viewer offers Copy and Open submenus, Extract text for library images, and Delete. Copy offers the
 decoded image and its path; Open offers File Explorer, the default application and the Windows
 application picker. Selecting another application opens the original file without changing its
 default association. Cancelling the picker returns normally. These actions are shared by gallery
@@ -15,7 +15,12 @@ and duplicate-review previews. Delete uses the existing file-operation confirmat
 not repeated in the top toolbar. Menu input takes focus; arrows navigate menu levels rather
 than images, Escape returns one level, and dismissal restores the More button.
 
-In the single-image viewer, `Ctrl+C` and Copy > `复制图片` copy the current
+Text-search matches are highlighted by line in the oriented image coordinate space. Extract
+text accepts click selection, a dragged rectangle or Select All. Copy uses reading order and
+copies all recognized lines when none is selected. Escape first leaves selection. A different
+location or source generation clears the selection and ignores late reads.
+
+In normal viewing, `Ctrl+C` and Copy > `复制图片` copy the current
 decoded image to the Windows clipboard. Copy includes the viewing rotation, keeps the full
 image rather than the zoomed viewport, and takes one frame for animated images. Text inputs
 retain their normal text-copy shortcut. This action is separate from copying files to a folder.

@@ -12,6 +12,19 @@ const MAX_CONTROL_BYTES: usize = 32 * 1024;
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub(super) enum Request {
+    StartVision {
+        version: u32,
+        session: u64,
+        kind: crate::domain::photo_index::PhotoIndexKind,
+        models: PathBuf,
+        runtime: PathBuf,
+    },
+    ReadPhoto {
+        session: u64,
+        request: u64,
+        width: u32,
+        height: u32,
+    },
     Start {
         version: u32,
         session: u64,
@@ -38,6 +51,8 @@ pub(super) enum Request {
 #[derive(Clone, Copy)]
 pub(super) enum ExpectedResponse {
     Ready(EncoderBackend),
+    VisionReady([u8; 32]),
+    Photo(u64),
     Encoded(u64),
     Stopped(u64),
 }
@@ -45,6 +60,10 @@ pub(super) enum ExpectedResponse {
 impl Request {
     pub fn expected_response(&self) -> ExpectedResponse {
         match self {
+            Self::StartVision { kind, .. } => {
+                ExpectedResponse::VisionReady(*blake3::hash(kind.pipeline().as_bytes()).as_bytes())
+            }
+            Self::ReadPhoto { request, .. } => ExpectedResponse::Photo(*request),
             Self::Start { backend, .. } => ExpectedResponse::Ready(*backend),
             Self::Image { request, .. } | Self::Text { request, .. } => {
                 ExpectedResponse::Encoded(*request)
@@ -94,6 +113,11 @@ impl Failure {
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub(super) enum Response {
+    Photo {
+        session: u64,
+        request: u64,
+        length: u32,
+    },
     Ready {
         version: u32,
         session: u64,
@@ -117,6 +141,22 @@ pub(super) enum Response {
 impl Response {
     pub fn validate(&self, session: u64, expected: ExpectedResponse) -> Result<(), RuntimeError> {
         match (self, expected) {
+            (
+                Self::Ready {
+                    version,
+                    session: incoming,
+                    contract,
+                },
+                ExpectedResponse::VisionReady(digest),
+            ) if *version == VERSION && *incoming == session && *contract == digest => Ok(()),
+            (
+                Self::Photo {
+                    session: incoming,
+                    request,
+                    ..
+                },
+                ExpectedResponse::Photo(expected),
+            ) if *incoming == session && *request == expected => Ok(()),
             (
                 Self::Ready {
                     version,
@@ -153,10 +193,10 @@ impl Response {
                 expected,
             ) if *incoming == session => {
                 let expected_request = match expected {
-                    ExpectedResponse::Ready(_) => None,
-                    ExpectedResponse::Encoded(request) | ExpectedResponse::Stopped(request) => {
-                        Some(request)
-                    }
+                    ExpectedResponse::Ready(_) | ExpectedResponse::VisionReady(_) => None,
+                    ExpectedResponse::Encoded(request)
+                    | ExpectedResponse::Photo(request)
+                    | ExpectedResponse::Stopped(request) => Some(request),
                 };
                 if *request == expected_request {
                     Err(failure.into_error())
@@ -175,6 +215,12 @@ pub(super) trait Message: Serialize + DeserializeOwned {
 
 impl Message for Request {
     fn payload_length(&self) -> usize {
+        if let Self::ReadPhoto { width, height, .. } = self {
+            if !(1..=1920).contains(width) || !(1..=1920).contains(height) {
+                return usize::MAX;
+            }
+            return (*width as usize) * (*height as usize) * 3;
+        }
         if matches!(self, Self::Image { .. }) {
             IMAGE_VALUES * 4
         } else {
@@ -185,6 +231,13 @@ impl Message for Request {
 
 impl Message for Response {
     fn payload_length(&self) -> usize {
+        if let Self::Photo { length, .. } = self {
+            return if (1..=131072).contains(length) {
+                *length as usize
+            } else {
+                usize::MAX
+            };
+        }
         if matches!(self, Self::Encoded { .. }) {
             EMBEDDING_VALUES * 4
         } else {
@@ -230,7 +283,7 @@ pub(super) fn read<T: Message>(stream: &mut impl Read) -> Result<Option<Frame<T>
     let mut control = vec![0; control_length];
     stream.read_exact(&mut control)?;
     let message: T = serde_json::from_slice(&control).map_err(|_| RuntimeError::Protocol)?;
-    if payload_length != message.payload_length() {
+    if payload_length > 1920 * 1920 * 3 || payload_length != message.payload_length() {
         return Err(RuntimeError::Protocol);
     }
     let mut payload = vec![0; payload_length];

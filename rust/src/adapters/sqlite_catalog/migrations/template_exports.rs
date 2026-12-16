@@ -37,6 +37,7 @@ fn rebuild(connection: &Connection, batches: &str) -> Result<(), ScanError> {
 
 #[cfg(test)]
 pub(super) fn legacy(connection: &Connection) {
+    super::photo_index::legacy(connection);
     rebuild(connection, &super::album_year_exports::batches_schema()).unwrap();
 }
 

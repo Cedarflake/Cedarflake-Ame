@@ -40,7 +40,8 @@ closed are synchronized after the next launch.
 
 Search by filename, path, natural-language description, or a related image. Searches can be scoped
 to folders or albums and combined with filters for format, capture/creation/modification dates,
-dimensions, file size, and camera information.
+dimensions, file size, and camera information. Optional local text recognition lets you search for
+words inside images and select or copy recognized lines in the viewer.
 
 Duplicate-only and similar-group filters keep the gallery's photo wall and timeline for browsing
 and comparison within the current collection.

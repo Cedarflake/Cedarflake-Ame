@@ -58,6 +58,8 @@ mod migrations;
 mod operation_diagnostics;
 mod organization;
 mod organization_archive;
+#[cfg(all(windows, feature = "classification-worker"))]
+mod photo_index;
 pub(crate) use organization::SqliteOrganizationBatch;
 mod lane_session;
 #[cfg_attr(

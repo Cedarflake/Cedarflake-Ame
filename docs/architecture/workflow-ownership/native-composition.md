@@ -522,3 +522,10 @@ and repeated close cannot release capacity twice. Adapter replacement retains th
 Only these named factory edges are admitted. Their neighboring business functions, new adapter
 dependencies, SQL and engine types receive no exemption. Boundary tests reject same-file policy
 dependencies, missing decision/lifetime/replacement metadata, duplicate admission and stale entries.
+
+## Photo index resources
+
+The photo index binds its analyzer and capacity probe in `photo_index/production`. One job
+consumes local image pixels with a bounded worker and opens source guards again for publication.
+The catalog retains matched lines by location, generation, asset and pipeline. Replacing the
+runtime preserves this contract and does not change file access or the user's indexing choice.

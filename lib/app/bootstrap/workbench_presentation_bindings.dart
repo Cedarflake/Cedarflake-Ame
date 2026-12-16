@@ -7,6 +7,7 @@ import "../../features/library/application/library_album_pages.dart";
 import "../../features/diagnostics/presentation/diagnostic_feedback.dart";
 import "../../features/library/presentation/library_workbench_destinations.dart";
 import "../../features/library/presentation/widgets/library_album_picker.dart";
+import "../../features/library/presentation/widgets/library_photo_text_dialog.dart";
 import "../../features/settings/presentation/default_album_picker.dart";
 import "../../features/settings/presentation/pages/ame_settings_page.dart";
 import "../../features/settings/presentation/widgets/organization_record_feedback.dart";
@@ -18,6 +19,7 @@ List<Override> workbenchPresentationBindings() => [
         AmeSettingsPage(
           hasLibraryRoots: hasLibraryRoots,
           libraryRootIds: libraryRootIds,
+          managePhotoText: (context) => showLibraryPhotoText(context),
         ),
   ),
   libraryRecordFeedbackProvider.overrideWithValue(

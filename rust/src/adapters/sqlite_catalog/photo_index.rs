@@ -1,0 +1,207 @@
+use super::{SqliteCatalog, database_error, sqlite_integer};
+use crate::domain::exact_duplicates::FingerprintCandidate;
+use crate::domain::photo_index::{
+    IndexKey, PhotoIndexKind, PhotoIndexProgress, PhotoObservation, PhotoText,
+};
+use crate::domain::{AssetLocationView, ScanError};
+use crate::ports::photo_index::PhotoIndexStore;
+use crate::ports::{CatalogRepository, IncrementalCatalogRepository};
+use rusqlite::{OptionalExtension, params};
+
+const ACTIVE:&str="FROM asset_locations a INDEXED BY asset_locations_gallery_search
+ JOIN library_roots r ON r.active_scan_id=a.scan_id AND r.id=a.root_id
+ LEFT JOIN photo_observations p ON p.kind=?1 AND p.pipeline=?2
+ AND p.location_id=a.location_id AND p.source_generation=a.source_generation AND p.asset_id=a.asset_id";
+
+fn invalid() -> ScanError {
+    ScanError::new(
+        "photo_index_invalid",
+        "The stored observation does not match its analysis contract",
+    )
+}
+
+impl PhotoIndexStore for SqliteCatalog {
+    fn index_enabled(&self, kind: PhotoIndexKind) -> Result<bool, ScanError> {
+        self.connection
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM photo_index_settings WHERE kind=?1 AND enabled=1)",
+                [kind.key()],
+                |row| row.get(0),
+            )
+            .map_err(database_error)
+    }
+
+    fn set_index_enabled(
+        &mut self,
+        kind: PhotoIndexKind,
+        enabled: bool,
+        clear: bool,
+    ) -> Result<(), ScanError> {
+        if enabled && clear {
+            return Err(invalid());
+        }
+        let tx = self.begin_user_interactive_write()?;
+        tx.execute(
+            "INSERT INTO photo_index_settings(kind,enabled) VALUES (?1,?2)
+          ON CONFLICT(kind) DO UPDATE SET enabled=excluded.enabled",
+            params![kind.key(), enabled],
+        )
+        .map_err(database_error)?;
+        if clear {
+            let removed = tx
+                .execute("DELETE FROM photo_observations WHERE kind=?1", [kind.key()])
+                .map_err(database_error)?;
+            if removed > 0 {
+                tx.execute("UPDATE catalog_state SET revision = revision + 1", [])
+                    .map_err(database_error)?;
+            }
+        }
+        tx.commit().map_err(database_error)
+    }
+
+    fn index_counts(&self, kind: PhotoIndexKind) -> Result<PhotoIndexProgress, ScanError> {
+        self.connection.query_row(&format!(
+            "SELECT COUNT(*),COUNT(p.id)-COUNT(p.issue),COUNT(p.issue),COALESCE(MAX(p.id),0) {ACTIVE}"
+        ),params![kind.key(),kind.pipeline()], |row|Ok(PhotoIndexProgress{
+            total:row.get::<_,i64>(0)? as u64,completed:row.get::<_,i64>(1)? as u64,skipped:row.get::<_,i64>(2)? as u64,cursor:row.get::<_,i64>(3)? as u64,..Default::default()
+        })).map_err(database_error)
+    }
+
+    fn index_page(
+        &self,
+        kind: PhotoIndexKind,
+        priority: bool,
+        after: i64,
+    ) -> Result<Vec<IndexKey>, ScanError> {
+        let mut query=self.connection.prepare_cached(&format!(
+            "SELECT a.gallery_search_id,a.location_id {ACTIVE}
+             WHERE a.gallery_search_id>?3 AND p.id IS NULL
+               AND (lower(a.relative_path) LIKE '%screenshot%' OR lower(a.relative_path) LIKE '%screen shot%'
+                    OR a.relative_path LIKE '%屏幕截图%' OR a.relative_path LIKE '%スクリーンショット%')=?4
+             ORDER BY a.gallery_search_id LIMIT 32"
+        )).map_err(database_error)?;
+        query
+            .query_map(
+                params![kind.key(), kind.pipeline(), after, priority],
+                |row| {
+                    Ok(IndexKey {
+                        position: row.get(0)?,
+                        location_id: row.get(1)?,
+                    })
+                },
+            )
+            .map_err(database_error)?
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(database_error)
+    }
+
+    fn index_candidate(
+        &self,
+        kind: PhotoIndexKind,
+        id: &str,
+    ) -> Result<Option<FingerprintCandidate>, ScanError> {
+        let Some(location) = self.load_active_location(id)? else {
+            return Ok(None);
+        };
+        let existing: bool = self
+            .connection
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM photo_observations WHERE kind=?1 AND pipeline=?2
+               AND location_id=?3 AND source_generation=?4 AND asset_id=?5)",
+                params![
+                    kind.key(),
+                    kind.pipeline(),
+                    id,
+                    sqlite_integer(location.source_generation, "source generation")?,
+                    location.asset_id
+                ],
+                |row| row.get(0),
+            )
+            .map_err(database_error)?;
+        if existing {
+            return Ok(None);
+        }
+        Ok(self
+            .load_incremental_catalog_root(&location.root_id)?
+            .map(|root| FingerprintCandidate { location, root }))
+    }
+
+    fn record_observation(
+        &mut self,
+        kind: PhotoIndexKind,
+        run: &str,
+        location: &AssetLocationView,
+        observation: Result<&PhotoObservation, &str>,
+    ) -> Result<Option<u64>, ScanError> {
+        let (payload, text, issue) = match observation {
+            Ok(value) if value.kind() == kind && value.valid() => (
+                Some(serde_json::to_string(value).map_err(|_| invalid())?),
+                value.search_text(),
+                None,
+            ),
+            Ok(_) => return Err(invalid()),
+            Err(code) => (None, String::new(), Some(code)),
+        };
+        let generation = sqlite_integer(location.source_generation, "source generation")?;
+        let tx = self.begin_write()?;
+        let inserted=tx.execute(
+            "INSERT INTO photo_observations(kind,pipeline,run_id,asset_id,location_id,source_generation,payload,search_text,issue)
+               SELECT ?1,?2,?3,?4,?5,?6,?7,?8,?9 WHERE EXISTS(
+                 SELECT 1 FROM asset_locations a JOIN library_roots r ON r.active_scan_id=a.scan_id
+                 WHERE a.asset_id=?4 AND a.location_id=?5 AND a.source_generation=?6 AND a.scan_id=?10)
+               AND EXISTS(SELECT 1 FROM photo_index_settings WHERE kind=?1 AND enabled=1)
+               ON CONFLICT(kind,pipeline,location_id,source_generation,asset_id) DO NOTHING",
+            params![kind.key(),kind.pipeline(),run,location.asset_id,location.location_id,generation,payload,text,issue,location.scan_id],
+        ).map_err(database_error)?;
+        let cursor = (inserted == 1).then(|| tx.last_insert_rowid() as u64);
+        tx.commit().map_err(database_error)?;
+        Ok(cursor)
+    }
+
+    fn photo_text(&self, location: &str, generation: u64) -> Result<Option<PhotoText>, ScanError> {
+        let row:Option<(Option<String>,Option<String>)>=self.connection.query_row(
+            "SELECT p.payload,p.issue FROM photo_observations p
+             JOIN asset_locations a ON a.location_id=p.location_id AND a.source_generation=p.source_generation AND a.asset_id=p.asset_id
+             JOIN library_roots r ON r.active_scan_id=a.scan_id
+             WHERE p.kind='text' AND p.pipeline=?1 AND p.location_id=?2 AND p.source_generation=?3",
+            params![PhotoIndexKind::Text.pipeline(),location,sqlite_integer(generation,"source generation")?],|r|Ok((r.get(0)?,r.get(1)?))
+        ).optional().map_err(database_error)?;
+        let Some((payload, issue)) = row else {
+            return Ok(None);
+        };
+        let lines = match payload {
+            Some(json) => {
+                match serde_json::from_str::<PhotoObservation>(&json).map_err(|_| invalid())? {
+                    item @ PhotoObservation::Text(_) if !item.valid() => return Err(invalid()),
+                    PhotoObservation::Text(lines) => lines,
+                }
+            }
+            None => vec![],
+        };
+        Ok(Some(PhotoText { lines, issue }))
+    }
+
+    fn retry_skipped(&mut self, kind: PhotoIndexKind) -> Result<(), ScanError> {
+        let tx = self.begin_write()?;
+        tx.execute(
+            "DELETE FROM photo_observations WHERE kind=?1 AND pipeline=?2 AND issue IS NOT NULL",
+            params![kind.key(), kind.pipeline()],
+        )
+        .map_err(database_error)?;
+        tx.commit().map_err(database_error)
+    }
+
+    fn discard_retired(&mut self, kind: PhotoIndexKind) -> Result<usize, ScanError> {
+        let tx = self.begin_write()?;
+        let count=tx.execute("DELETE FROM photo_observations WHERE id IN (
+            SELECT p.id FROM photo_observations p WHERE p.kind=?1 AND NOT EXISTS (
+                SELECT 1 FROM asset_locations a JOIN library_roots r ON r.active_scan_id=a.scan_id
+                WHERE a.asset_id=p.asset_id AND a.location_id=p.location_id AND a.source_generation=p.source_generation
+            ) LIMIT 256)",[kind.key()]).map_err(database_error)?;
+        tx.commit().map_err(database_error)?;
+        Ok(count)
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -2,6 +2,8 @@
 mod analysis_source;
 pub(crate) mod application_data;
 mod catalog_capacity;
+#[cfg(all(windows, feature = "classification-worker"))]
+pub(crate) mod photo_analysis;
 pub(crate) use catalog_capacity::LocalCatalogCapacity;
 mod classification_feature_cache;
 mod semantic_feature_store;

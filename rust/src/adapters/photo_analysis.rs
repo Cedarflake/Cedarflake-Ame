@@ -1,0 +1,114 @@
+use super::classification_image_input::pixels;
+use super::classification_runtime::vision::VisionSession;
+use super::{PreviewPublicationGuard, open_viewer_source_guard};
+use crate::domain::exact_duplicates::{FingerprintCandidate, MAX_FINGERPRINT_SOURCE_BYTES};
+use crate::domain::photo_index::{PhotoIndexKind, PhotoObservation};
+use crate::domain::{ExpectedFileState, ScanError};
+use crate::ports::photo_index::PhotoAnalyzer;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
+
+pub(crate) struct LocalPhotoAnalyzer {
+    kind: PhotoIndexKind,
+    models: PathBuf,
+    data: PathBuf,
+    worker: Option<VisionSession>,
+}
+
+impl LocalPhotoAnalyzer {
+    pub(crate) fn new(kind: PhotoIndexKind, models: PathBuf, data: PathBuf) -> Self {
+        Self {
+            kind,
+            models,
+            data,
+            worker: None,
+        }
+    }
+}
+
+impl PhotoAnalyzer for LocalPhotoAnalyzer {
+    type Proof = PreviewPublicationGuard;
+
+    fn ensure_ready(
+        &mut self,
+        install: bool,
+        cancel: &AtomicBool,
+        progress: &mut dyn FnMut(u64, u64),
+    ) -> Result<(), ScanError> {
+        VisionSession::prepare(
+            self.kind,
+            &self.models,
+            &self.data,
+            install,
+            cancel,
+            progress,
+        )
+    }
+
+    fn revalidate(&self, candidate: &FingerprintCandidate) -> Result<Self::Proof, ScanError> {
+        let source = &candidate.location;
+        let root = &candidate.root;
+        let identity = root
+            .publication_root_identity
+            .as_ref()
+            .ok_or_else(unavailable)?;
+        if source.file_size == 0
+            || source.file_size > MAX_FINGERPRINT_SOURCE_BYTES
+            || source.file_identity.is_none()
+        {
+            return Err(unavailable());
+        }
+        let expected = ExpectedFileState {
+            absolute_path: source.absolute_path.clone(),
+            file_size: source.file_size,
+            modified_unix_ms: source.modified_unix_ms,
+            file_identity: source.file_identity.clone(),
+            source_revision: source.source_revision.clone(),
+        };
+        open_viewer_source_guard(
+            &expected,
+            Path::new(&root.root_path),
+            Path::new(&source.relative_path),
+            identity,
+        )
+        .map(|(_, guard)| guard)
+        .map_err(|issue| ScanError::new(issue.code, issue.message))
+    }
+
+    fn analyze(
+        &mut self,
+        candidate: &FingerprintCandidate,
+        cancel: &AtomicBool,
+    ) -> Result<PhotoObservation, ScanError> {
+        let image = {
+            let source = self.revalidate(candidate)?;
+            pixels::decode(source.source_file(), cancel)?
+        };
+        let rgb = if image.width().max(image.height()) > 1920 {
+            image
+                .resize(1920, 1920, image::imageops::FilterType::Triangle)
+                .into_rgb8()
+        } else {
+            image.into_rgb8()
+        };
+        if self.worker.is_none() {
+            self.worker = Some(VisionSession::start(
+                self.kind,
+                &self.models,
+                &self.data,
+                cancel,
+            )?);
+        }
+        self.worker
+            .as_mut()
+            .ok_or_else(unavailable)?
+            .read(rgb, cancel)
+    }
+}
+
+fn unavailable() -> ScanError {
+    ScanError::new(
+        "photo_index_unavailable",
+        "The source has no current local identity",
+    )
+}

@@ -18,6 +18,7 @@ pub mod organization_batch;
 pub mod organization_cleanup;
 pub mod organization_conflicts;
 pub mod organization_review;
+pub mod photo_index;
 pub mod preview;
 pub mod semantic_search;
 pub mod sidebar_order;

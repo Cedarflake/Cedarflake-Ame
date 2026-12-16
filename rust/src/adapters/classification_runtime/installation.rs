@@ -62,6 +62,30 @@ pub(crate) fn prepare(
     )
 }
 
+pub(super) fn prepare_vision(
+    models: &Path,
+    runtime: &Path,
+    source: super::vision::ModelSource,
+    cancel: &AtomicBool,
+    progress: &mut dyn FnMut(u64, u64),
+) -> Result<(), ScanError> {
+    let package = prepare_with(
+        models,
+        runtime,
+        source.files(),
+        &[&binaries::native().cpu, &binaries::native().cpu_provider],
+        &mut HttpsModelDownload::for_vision(source),
+        cancel,
+        &mut |p| {
+            if matches!(p.phase, ModelInstallationPhase::Downloading) {
+                progress(p.completed_bytes, p.total_bytes)
+            }
+        },
+    )?;
+    drop(package);
+    Ok(())
+}
+
 fn prepare_with(
     models: &Path,
     runtime: &Path,
@@ -132,7 +156,7 @@ fn prepare_with(
         files.push(verify_file_cancellable(&path, artifact, cancelled).map_err(runtime_error)?);
         completed_bytes += artifact.length;
     }
-    for (name, contents) in NOTICES {
+    for (name, contents) in download.notices() {
         install_notice(root, name, contents, cancelled, &mut files)?;
     }
     check_cancelled(cancelled)?;

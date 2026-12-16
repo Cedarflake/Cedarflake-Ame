@@ -202,6 +202,7 @@ pub(super) fn query_bytes(query: &GalleryQuery) -> usize {
             .map_or(0, String::capacity)
         + query.search_text.capacity()
         + filter.camera_text.capacity()
+        + filter.image_text.capacity()
         + filter.extensions.capacity() * size_of::<String>()
         + filter
             .extensions

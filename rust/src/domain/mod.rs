@@ -33,6 +33,7 @@ pub mod organization_cleanup;
 pub mod organization_conflicts;
 pub mod organization_queue;
 pub mod organization_review;
+pub mod photo_index;
 pub mod sidebar_order;
 pub(crate) mod similar_images;
 pub use exact_duplicates::{

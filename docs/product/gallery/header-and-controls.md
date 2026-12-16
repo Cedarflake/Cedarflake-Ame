@@ -235,6 +235,11 @@ latent filter intent available for the next explicit filter change.
 Starting a new semantic description or reference establishes a new relevance order and opens its
 first result. Refining filters or explicitly updating the same semantic search preserves position;
 entering and returning from the shared viewer retains the current result.
+The search menu's Text in images action adds a literal filter to the current search. The first
+use offers an optional local model download. The filter is removable like other conditions.
+Applying it again includes later recognition results without changing previous selections. See
+[local photo observations](../../architecture/0046-local-photo-observations.md).
+
 Semantic search displays candidates admitted by its relevance rule, ordered by relevance. The result
 limit never pads the list with unrelated candidates. An empty search explains that no matches were
 found and retains the current scope/filter controls for refinement.

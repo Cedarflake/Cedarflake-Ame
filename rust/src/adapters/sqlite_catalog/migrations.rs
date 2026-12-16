@@ -63,6 +63,7 @@ mod organization_review_order;
 mod organization_transitions;
 mod persistent_journal_baseline;
 mod persistent_journal_range_history;
+mod photo_index;
 mod preferred_copy_index;
 mod preview_expectation_repair;
 mod queue_retirement_indexes;

@@ -99,6 +99,192 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @analysisSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片分析'**
+  String get analysisSettings;
+
+  /// No description provided for @photoTextSettingsHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'在本机识别、搜索和复制图片中的文字'**
+  String get photoTextSettingsHelp;
+
+  /// No description provided for @photoTextTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片文字'**
+  String get photoTextTitle;
+
+  /// No description provided for @photoTextAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'提取文字'**
+  String get photoTextAction;
+
+  /// No description provided for @photoTextHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载约 21.5 MB 的模型，在此电脑上识别中文、英文和日文。截图会优先处理。'**
+  String get photoTextHelp;
+
+  /// No description provided for @photoTextPrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索图片中的文字'**
+  String get photoTextPrompt;
+
+  /// No description provided for @filterImageText.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片文字 · {text}'**
+  String filterImageText(String text);
+
+  /// No description provided for @photoTextInstall.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载并启用'**
+  String get photoTextInstall;
+
+  /// No description provided for @photoTextOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'已关闭'**
+  String get photoTextOff;
+
+  /// No description provided for @photoTextPrepare.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备文字识别'**
+  String get photoTextPrepare;
+
+  /// No description provided for @photoTextDownloading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载识别模型 · {percent}%'**
+  String photoTextDownloading(int percent);
+
+  /// No description provided for @photoTextProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'已识别 {count} / {total} 张图片'**
+  String photoTextProgress(int count, int total);
+
+  /// No description provided for @photoTextSkipped.
+  ///
+  /// In zh, this message translates to:
+  /// **'已跳过 {count} 张暂时无法读取的图片。'**
+  String photoTextSkipped(int count);
+
+  /// No description provided for @photoTextWaiting.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待电脑空闲后继续'**
+  String get photoTextWaiting;
+
+  /// No description provided for @photoTextFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'文字识别中断了。请检查本地存储和网络连接后重试。'**
+  String get photoTextFailure;
+
+  /// No description provided for @photoTextStopping.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在暂停识别'**
+  String get photoTextStopping;
+
+  /// No description provided for @photoTextClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除识别结果'**
+  String get photoTextClear;
+
+  /// No description provided for @photoTextRemoval.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除图片文字并暂停识别？'**
+  String get photoTextRemoval;
+
+  /// No description provided for @photoTextRemovalBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新识别后才能再次按图片文字搜索。原图会保留。'**
+  String get photoTextRemovalBody;
+
+  /// No description provided for @photoTextNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'这张图片中没有识别到文字。'**
+  String get photoTextNone;
+
+  /// No description provided for @photoTextUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法识别这张图片。'**
+  String get photoTextUnavailable;
+
+  /// No description provided for @photoTextSelect.
+  ///
+  /// In zh, this message translates to:
+  /// **'拖动框选文字，或点击一行来选择。'**
+  String get photoTextSelect;
+
+  /// No description provided for @photoTextCopyAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制全部文字'**
+  String get photoTextCopyAll;
+
+  /// No description provided for @photoTextCopySelection.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制所选文字'**
+  String get photoTextCopySelection;
+
+  /// No description provided for @photoTextCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制文字'**
+  String get photoTextCopied;
+
+  /// No description provided for @photoTextCopyFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法复制文字，请重试。'**
+  String get photoTextCopyFailed;
+
+  /// No description provided for @photoTextRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在识别这张图片'**
+  String get photoTextRead;
+
+  /// No description provided for @photoTextFind.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索'**
+  String get photoTextFind;
+
+  /// No description provided for @photoTextResume.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续识别'**
+  String get photoTextResume;
+
+  /// No description provided for @photoTextManage.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理文字识别'**
+  String get photoTextManage;
+
+  /// No description provided for @photoTextLimit.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入不超过 128 个字符的单行文字。'**
+  String get photoTextLimit;
+
   /// No description provided for @fileTemplateCustom.
   ///
   /// In zh, this message translates to:

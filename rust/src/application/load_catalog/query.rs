@@ -130,6 +130,11 @@ fn update_metadata_identity(
         update_query_identity(hasher, extension);
     }
     update_query_identity(hasher, &filter.camera_text);
+    if !filter.image_text.is_empty() {
+        hasher.update(b"image-text-v1");
+        update_query_identity(hasher, &filter.image_text);
+        hasher.update(&filter.image_text_cursor.unwrap_or_default().to_le_bytes());
+    }
     for range in [&filter.bytes, &filter.width, &filter.height] {
         for value in [range.minimum, range.maximum] {
             hasher.update(&[u8::from(value.is_some())]);

@@ -609,6 +609,8 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                           );
                           return LibraryImageViewer(
                             asset: viewerAsset,
+                            imageTextQuery:
+                                state.query.metadataFilter.imageText,
                             canDelete: !_review.busy,
                             organizationActions:
                                 LibraryViewerOrganizationControls(

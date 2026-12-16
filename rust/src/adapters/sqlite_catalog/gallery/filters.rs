@@ -129,6 +129,7 @@ pub(super) fn push_location_filters(
         }
     }
     super::search::push_text_filter(&query.search_text, clauses, parameters);
+    super::search::push_image_text(&query.metadata_filter, clauses, parameters);
     super::metadata_filters::push_filters(&query.metadata_filter, clauses, parameters);
     super::memories::push_filter(&query.collection, clauses, parameters);
 }

@@ -18,6 +18,10 @@ rust.GalleryMetadataFilter mapLibraryMetadataFilter(
     end: filter.date.end,
   ),
   cameraText: filter.cameraText,
+  imageText: filter.imageText,
+  imageTextCursor: filter.imageTextCursor == null
+      ? null
+      : BigInt.from(filter.imageTextCursor!),
 );
 
 LibraryMetadataFilter mapRustMetadataFilter(
@@ -37,6 +41,8 @@ LibraryMetadataFilter mapRustMetadataFilter(
     end: filter.date.end,
   ),
   cameraText: filter.cameraText,
+  imageText: filter.imageText,
+  imageTextCursor: filter.imageTextCursor?.toInt(),
 );
 
 rust.GalleryNumberRange _toRange(LibraryNumberRange range) =>

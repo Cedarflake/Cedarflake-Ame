@@ -1,0 +1,241 @@
+import "dart:async";
+import "package:flutter/foundation.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+
+import "../domain/library_photo_index.dart";
+import "library_foreground_reads.dart";
+import "ports/library_photo_index_service.dart";
+
+final libraryTextIndexProvider = Provider<LibraryPhotoIndexController?>(
+  (_) => null,
+);
+
+class LibraryPhotoIndexController extends ChangeNotifier {
+  LibraryPhotoIndexController(this._service, this.kind, this._foreground);
+  final LibraryPhotoIndexService _service;
+  final LibraryPhotoIndex kind;
+  final LibraryForegroundReads _foreground;
+  LibraryIndexJob? _job;
+  LibraryIndexProgress _status = const LibraryIndexProgress(
+    LibraryIndexStage.off,
+  );
+  LibraryIndexProgress get status => _status;
+  Future<void> _tail = Future.value();
+  Timer? _timer;
+  Timer? _cooldown;
+  String? _priority;
+  bool _enabled = false;
+  bool _checked = false;
+  bool _closed = false;
+  bool _suspended = false;
+  bool _changed = false;
+  bool _install = false;
+  bool _retry = false;
+  int _erased = 0;
+  bool get enabled => _enabled;
+  bool get checked => _checked;
+  int get erased => _erased;
+  bool get _blocked => _suspended || _cooldown?.isActive == true;
+  bool get _requested => _enabled || _install;
+
+  void _publish(LibraryIndexProgress value) {
+    if (_closed) return;
+    _status = value;
+    notifyListeners();
+  }
+
+  // Never overlap a new native job with the previous writer's cancellation.
+  Future<void> _serial(Future<void> Function() work) {
+    return _tail = _tail.then((_) async {
+      if (_closed) return;
+      try {
+        try {
+          await work();
+        } on Object {
+          await _retire();
+          rethrow;
+        }
+      } on Object {
+        _checked = true;
+        _install = false;
+        _publish(status.at(LibraryIndexStage.failed));
+      }
+    });
+  }
+
+  Future<void> restore() => _serial(() async {
+    if (_checked) return;
+    _enabled = await _service.enabled(kind);
+    _checked = true;
+    _publish(status);
+    if (_enabled) _schedule(const Duration(milliseconds: 900));
+  });
+
+  Future<void> inspect() => _serial(() async {
+    if (_job != null || _install) return;
+    _enabled = await _service.enabled(kind);
+    _checked = true;
+    final value = await _service.counts(kind);
+    _publish(value.at(status.stage));
+    if (_enabled && _timer == null && status.stage == LibraryIndexStage.off) {
+      _schedule(Duration.zero);
+    }
+  });
+
+  Future<void> enable({bool retry = false}) => _serial(() async {
+    if (_job != null) return;
+    _timer?.cancel();
+    _install = true;
+    _retry = retry;
+    _checked = true;
+    _publish(status.at(LibraryIndexStage.preparing));
+    await _start();
+  });
+
+  Future<void> disable({bool clear = false}) => _serial(() async {
+    _timer?.cancel();
+    _timer = null;
+    _install = false;
+    _retry = false;
+    _priority = null;
+    _publish(status.at(LibraryIndexStage.stopping));
+    await _retire();
+    await _service.disable(kind, clear: clear);
+    _enabled = false;
+    if (clear) _erased++;
+    final value = clear
+        ? const LibraryIndexProgress(LibraryIndexStage.off)
+        : await _service.counts(kind);
+    _publish(value.at(LibraryIndexStage.off));
+  });
+
+  Future<void> prioritize(String location) => _serial(() async {
+    final job = _job;
+    if (job != null) {
+      await job.prioritize(location);
+      return;
+    }
+    _priority = location;
+    if (_requested && status.stage != LibraryIndexStage.failed) {
+      _schedule(Duration.zero);
+    }
+  });
+
+  Future<LibraryPhotoText?> text(String location, BigInt generation) =>
+      _service.text(location, generation);
+
+  void catalogChanged() {
+    if (_closed || !_requested || status.stage == LibraryIndexStage.failed) {
+      return;
+    }
+    _changed = true;
+    if (_job == null && _timer == null) _schedule(const Duration(seconds: 2));
+  }
+
+  void setSuspended(bool value) {
+    if (_suspended == value || _closed) return;
+    _suspended = value;
+    if (value) {
+      _pause();
+    } else if (_requested) {
+      _schedule(const Duration(seconds: 1));
+    }
+  }
+
+  void memoryPressure() {
+    if (_closed) return;
+    _cooldown?.cancel();
+    _cooldown = Timer(const Duration(seconds: 20), () {
+      if (_requested) _schedule(Duration.zero);
+    });
+    _pause();
+  }
+
+  void _pause() {
+    _timer?.cancel();
+    _timer = null;
+    unawaited(
+      _serial(() async {
+        if (!_requested) return;
+        await _retire();
+        _publish(status.at(LibraryIndexStage.waiting));
+        if (!_blocked) _schedule(Duration.zero);
+      }),
+    );
+  }
+
+  void _schedule(Duration delay) {
+    if (_closed || _blocked || !_requested || _job != null) return;
+    _timer?.cancel();
+    _timer = Timer(delay, () {
+      _timer = null;
+      unawaited(_serial(_start));
+    });
+  }
+
+  Future<void> _start() async {
+    if (!_requested || _job != null || _closed) return;
+    if (_blocked || _foreground.isBusy) {
+      _publish(status.at(LibraryIndexStage.waiting));
+      _schedule(const Duration(milliseconds: 600));
+      return;
+    }
+    _changed = false;
+    final job = await _service.start(kind, enable: _install, retry: _retry);
+    _job = job;
+    _retry = false;
+    if (_priority case final id?) {
+      _priority = null;
+      await job.prioritize(id);
+    }
+    await _read(job);
+  }
+
+  Future<void> _read(LibraryIndexJob job) async {
+    if (_closed || !identical(job, _job)) return;
+    var progress = await job.progress(foregroundBusy: _foreground.isBusy);
+    if (_closed) return;
+    if (progress.stage == LibraryIndexStage.preparing && progress.total == 0) {
+      progress = status.at(LibraryIndexStage.preparing);
+    }
+    if (progress.stage == LibraryIndexStage.reading ||
+        progress.stage == LibraryIndexStage.finished ||
+        progress.stage == LibraryIndexStage.waiting) {
+      _enabled = true;
+      _install = false;
+    }
+    if (progress.active && progress.stage != LibraryIndexStage.waiting) {
+      _publish(progress);
+      _timer = Timer(
+        const Duration(milliseconds: 400),
+        () => unawaited(_serial(() => _read(job))),
+      );
+      return;
+    }
+    await _retire();
+    _install = false;
+    if (progress.stage == LibraryIndexStage.off) _enabled = false;
+    _publish(progress);
+    if (progress.stage == LibraryIndexStage.waiting) {
+      _schedule(const Duration(seconds: 10));
+    } else if (progress.stage == LibraryIndexStage.finished && _changed) {
+      _schedule(const Duration(seconds: 2));
+    }
+  }
+
+  Future<void> _retire() async {
+    _timer?.cancel();
+    _timer = null;
+    final job = _job;
+    _job = null;
+    await job?.close();
+  }
+
+  Future<void> close() {
+    if (_closed) return _tail;
+    _closed = true;
+    _cooldown?.cancel();
+    _timer?.cancel();
+    return _tail = _tail.whenComplete(_retire);
+  }
+}

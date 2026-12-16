@@ -155,7 +155,8 @@ safe or authenticate a repository already controlled by an attacker. Model hosts
 ordinary connection/request metadata. Owners:
 [model installation](0034-versioned-classification-contracts.md#managed-model-installation),
 [`download admission`](../../rust/src/adapters/classification_runtime/installation/download.rs),
-[`pinned model manifest`](../../rust/src/adapters/classification_runtime/model_distribution.json).
+[`pinned model manifest`](../../rust/src/adapters/classification_runtime/model_distribution.json),
+[image-text model delivery](0046-local-photo-observations.md#model-delivery).
 
 ### T6 — An organization archive imports forged authority or exhausts storage
 

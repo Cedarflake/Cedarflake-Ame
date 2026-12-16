@@ -1,0 +1,133 @@
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum PhotoIndexKind {
+    Text,
+}
+
+impl PhotoIndexKind {
+    pub(crate) fn key(self) -> &'static str {
+        match self {
+            Self::Text => "text",
+        }
+    }
+
+    pub(crate) fn pipeline(self) -> &'static str {
+        match self {
+            Self::Text => "ppocr5-mobile-4d97c44a-5825fc7e-db960-ctc-v1",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PhotoIndexStage {
+    Preparing,
+    Downloading,
+    Reading,
+    Waiting,
+    Finished,
+    Cancelled,
+    Failed,
+}
+
+#[derive(Clone, Debug)]
+pub struct PhotoIndexProgress {
+    pub stage: PhotoIndexStage,
+    pub completed: u64,
+    pub skipped: u64,
+    pub total: u64,
+    pub cursor: u64,
+    pub downloaded_bytes: u64,
+    pub package_bytes: u64,
+    pub issue: Option<String>,
+}
+
+impl Default for PhotoIndexProgress {
+    fn default() -> Self {
+        Self {
+            stage: PhotoIndexStage::Preparing,
+            completed: 0,
+            skipped: 0,
+            total: 0,
+            cursor: 0,
+            downloaded_bytes: 0,
+            package_bytes: 0,
+            issue: None,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PhotoTextLine {
+    pub text: String,
+    pub confidence: f32,
+    pub left: f32,
+    pub top: f32,
+    pub right: f32,
+    pub bottom: f32,
+}
+
+impl PhotoTextLine {
+    pub(crate) fn valid(&self) -> bool {
+        !self.text.trim().is_empty()
+            && self.text.len() <= 2048
+            && !self.text.chars().any(char::is_control)
+            && [
+                self.left,
+                self.top,
+                self.right,
+                self.bottom,
+                self.confidence,
+            ]
+            .iter()
+            .all(|v| (0.0..=1.0).contains(v))
+            && self.left < self.right
+            && self.top < self.bottom
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct PhotoText {
+    pub lines: Vec<PhotoTextLine>,
+    pub issue: Option<String>,
+}
+
+pub(crate) struct IndexKey {
+    pub position: i64,
+    pub location_id: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub(crate) enum PhotoObservation {
+    Text(Vec<PhotoTextLine>),
+}
+
+impl PhotoObservation {
+    pub(crate) fn kind(&self) -> PhotoIndexKind {
+        match self {
+            Self::Text(_) => PhotoIndexKind::Text,
+        }
+    }
+
+    pub(crate) fn valid(&self) -> bool {
+        match self {
+            Self::Text(lines) => {
+                lines.len() <= 128
+                    && lines.iter().all(PhotoTextLine::valid)
+                    && lines.iter().map(|line| line.text.len()).sum::<usize>() <= 32768
+            }
+        }
+    }
+
+    pub(crate) fn search_text(&self) -> String {
+        match self {
+            Self::Text(lines) => lines
+                .iter()
+                .map(|line| line.text.as_str())
+                .collect::<Vec<_>>()
+                .join(" ")
+                .to_lowercase(),
+        }
+    }
+}

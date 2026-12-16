@@ -46,7 +46,10 @@ pub(super) fn prepare_reference(
     Ok(ReferenceImagePixels { whole, content })
 }
 
-fn decode(mut source: impl Read + Seek, cancelled: &AtomicBool) -> Result<DynamicImage, ScanError> {
+pub(in crate::adapters) fn decode(
+    mut source: impl Read + Seek,
+    cancelled: &AtomicBool,
+) -> Result<DynamicImage, ScanError> {
     check_cancelled(cancelled)?;
     source.seek(SeekFrom::Start(0)).map_err(read_error)?;
     let guarded = CancellableReader { source, cancelled };

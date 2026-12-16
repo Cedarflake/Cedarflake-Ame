@@ -11,6 +11,107 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get analysisSettings => '图片分析';
+
+  @override
+  String get photoTextSettingsHelp => '在本机识别、搜索和复制图片中的文字';
+
+  @override
+  String get photoTextTitle => '图片文字';
+
+  @override
+  String get photoTextAction => '提取文字';
+
+  @override
+  String get photoTextHelp => '下载约 21.5 MB 的模型，在此电脑上识别中文、英文和日文。截图会优先处理。';
+
+  @override
+  String get photoTextPrompt => '搜索图片中的文字';
+
+  @override
+  String filterImageText(String text) {
+    return '图片文字 · $text';
+  }
+
+  @override
+  String get photoTextInstall => '下载并启用';
+
+  @override
+  String get photoTextOff => '已关闭';
+
+  @override
+  String get photoTextPrepare => '正在准备文字识别';
+
+  @override
+  String photoTextDownloading(int percent) {
+    return '正在下载识别模型 · $percent%';
+  }
+
+  @override
+  String photoTextProgress(int count, int total) {
+    return '已识别 $count / $total 张图片';
+  }
+
+  @override
+  String photoTextSkipped(int count) {
+    return '已跳过 $count 张暂时无法读取的图片。';
+  }
+
+  @override
+  String get photoTextWaiting => '等待电脑空闲后继续';
+
+  @override
+  String get photoTextFailure => '文字识别中断了。请检查本地存储和网络连接后重试。';
+
+  @override
+  String get photoTextStopping => '正在暂停识别';
+
+  @override
+  String get photoTextClear => '清除识别结果';
+
+  @override
+  String get photoTextRemoval => '清除图片文字并暂停识别？';
+
+  @override
+  String get photoTextRemovalBody => '重新识别后才能再次按图片文字搜索。原图会保留。';
+
+  @override
+  String get photoTextNone => '这张图片中没有识别到文字。';
+
+  @override
+  String get photoTextUnavailable => '暂时无法识别这张图片。';
+
+  @override
+  String get photoTextSelect => '拖动框选文字，或点击一行来选择。';
+
+  @override
+  String get photoTextCopyAll => '复制全部文字';
+
+  @override
+  String get photoTextCopySelection => '复制所选文字';
+
+  @override
+  String get photoTextCopied => '已复制文字';
+
+  @override
+  String get photoTextCopyFailed => '无法复制文字，请重试。';
+
+  @override
+  String get photoTextRead => '正在识别这张图片';
+
+  @override
+  String get photoTextFind => '搜索';
+
+  @override
+  String get photoTextResume => '继续识别';
+
+  @override
+  String get photoTextManage => '管理文字识别';
+
+  @override
+  String get photoTextLimit => '请输入不超过 128 个字符的单行文字。';
+
+  @override
   String get fileTemplateCustom => '自定义层级';
 
   @override

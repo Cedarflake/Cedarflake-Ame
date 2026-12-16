@@ -1,0 +1,89 @@
+use crate::domain::ScanError;
+use crate::domain::photo_index::{PhotoIndexKind, PhotoIndexProgress, PhotoText};
+
+#[flutter_rust_bridge::frb(opaque)]
+pub struct DesktopPhotoIndex {
+    #[cfg(all(windows, feature = "classification-worker"))]
+    task: crate::application::photo_index::PhotoIndexTask,
+}
+
+pub fn photo_index_enabled(kind: PhotoIndexKind) -> Result<bool, ScanError> {
+    #[cfg(all(windows, feature = "classification-worker"))]
+    return crate::application::photo_index::enabled(kind);
+    #[cfg(not(all(windows, feature = "classification-worker")))]
+    {
+        let _ = kind;
+        Ok(false)
+    }
+}
+
+pub fn start_photo_index(
+    kind: PhotoIndexKind,
+    enable: bool,
+    retry: bool,
+) -> Result<DesktopPhotoIndex, ScanError> {
+    #[cfg(all(windows, feature = "classification-worker"))]
+    return crate::application::photo_index::PhotoIndexTask::start(kind, enable, retry)
+        .map(|task| DesktopPhotoIndex { task });
+    #[cfg(not(all(windows, feature = "classification-worker")))]
+    {
+        let _ = (kind, enable, retry);
+        Err(super::classification::unsupported())
+    }
+}
+
+pub fn photo_index_counts(kind: PhotoIndexKind) -> Result<PhotoIndexProgress, ScanError> {
+    #[cfg(all(windows, feature = "classification-worker"))]
+    return crate::application::photo_index::counts(kind);
+    #[cfg(not(all(windows, feature = "classification-worker")))]
+    {
+        let _ = kind;
+        Err(super::classification::unsupported())
+    }
+}
+pub fn disable_photo_index(kind: PhotoIndexKind, clear: bool) -> Result<(), ScanError> {
+    #[cfg(all(windows, feature = "classification-worker"))]
+    return crate::application::photo_index::disable(kind, clear);
+    #[cfg(not(all(windows, feature = "classification-worker")))]
+    {
+        let _ = (kind, clear);
+        Err(super::classification::unsupported())
+    }
+}
+
+pub fn load_photo_text(location: String, generation: u64) -> Result<Option<PhotoText>, ScanError> {
+    #[cfg(all(windows, feature = "classification-worker"))]
+    return crate::application::photo_index::photo_text(&location, generation);
+    #[cfg(not(all(windows, feature = "classification-worker")))]
+    {
+        let _ = (location, generation);
+        Err(super::classification::unsupported())
+    }
+}
+
+impl DesktopPhotoIndex {
+    pub fn progress(&self, foreground_busy: bool) -> Result<PhotoIndexProgress, ScanError> {
+        #[cfg(all(windows, feature = "classification-worker"))]
+        return Ok(self.task.progress(foreground_busy));
+        #[cfg(not(all(windows, feature = "classification-worker")))]
+        {
+            let _ = foreground_busy;
+            Err(super::classification::unsupported())
+        }
+    }
+    pub fn prioritize(&self, location: String) -> Result<(), ScanError> {
+        #[cfg(all(windows, feature = "classification-worker"))]
+        return self.task.prioritize(location);
+        #[cfg(not(all(windows, feature = "classification-worker")))]
+        {
+            let _ = location;
+            Err(super::classification::unsupported())
+        }
+    }
+    pub fn close(&self) -> Result<(), ScanError> {
+        #[cfg(all(windows, feature = "classification-worker"))]
+        return self.task.close();
+        #[cfg(not(all(windows, feature = "classification-worker")))]
+        Ok(())
+    }
+}

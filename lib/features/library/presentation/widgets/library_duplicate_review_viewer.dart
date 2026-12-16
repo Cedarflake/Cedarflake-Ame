@@ -116,6 +116,7 @@ class _LibraryDuplicateReviewViewerState
         return LibraryViewerActivity(
           isActive: !_closing,
           child: LibraryImageViewer(
+            imageTextQuery: "",
             asset: asset,
             canDelete: !_navigating && !_closing,
             onBack: _back,

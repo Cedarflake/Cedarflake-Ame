@@ -34,6 +34,10 @@ pub struct GalleryMetadataFilter {
     pub height: GalleryNumberRange,
     pub date: GalleryDateRange,
     pub camera_text: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub image_text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image_text_cursor: Option<u64>,
 }
 
 impl GalleryMetadataFilter {
@@ -52,6 +56,10 @@ impl GalleryMetadataFilter {
         self.extensions.sort_unstable();
         self.extensions.dedup();
         self.camera_text = self.camera_text.trim().to_owned();
+        self.image_text = self.image_text.trim().to_owned();
+        if self.image_text.is_empty() {
+            self.image_text_cursor = None;
+        }
         if self.date.start.is_none() && self.date.end.is_none() {
             self.date.field = GalleryDateField::Capture;
         }
@@ -64,6 +72,10 @@ impl GalleryMetadataFilter {
                     || extension.len() > 16
                     || !extension.bytes().all(|byte| byte.is_ascii_alphanumeric())
             })
+            || self.image_text.chars().count() > 128
+            || self.image_text.chars().any(char::is_control)
+            || (!self.image_text.is_empty() && self.image_text_cursor.is_none())
+            || self.image_text_cursor.is_some_and(|n| n > i64::MAX as u64)
             || self.camera_text.chars().count() > 128
             || self.camera_text.chars().any(char::is_control)
         {

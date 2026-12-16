@@ -12,6 +12,9 @@ const DOWNLOAD_BASE: &str = "https://huggingface.co/onnx-community/siglip2-base-
 const NETWORK_TIMEOUT: Duration = Duration::from_secs(10);
 
 pub(super) trait ModelDownload {
+    fn notices(&self) -> [(&'static str, &'static [u8]); 2] {
+        super::NOTICES
+    }
     fn open(&mut self, artifact: &Artifact, offset: u64) -> Result<DownloadBody, ScanError>;
 }
 
@@ -22,15 +25,27 @@ pub(super) struct DownloadBody {
 
 pub(super) struct HttpsModelDownload {
     client: Option<Client>,
+    vision: Option<super::super::vision::ModelSource>,
 }
 
 impl HttpsModelDownload {
     pub fn new() -> Self {
-        Self { client: None }
+        Self {
+            client: None,
+            vision: None,
+        }
+    }
+
+    pub(super) fn for_vision(source: super::super::vision::ModelSource) -> Self {
+        Self {
+            client: None,
+            vision: Some(source),
+        }
     }
 
     fn client(&mut self) -> Result<&Client, ScanError> {
         if self.client.is_none() {
+            let source = self.vision;
             self.client = Some(
                 Client::builder()
                     .https_only(true)
@@ -39,8 +54,12 @@ impl HttpsModelDownload {
                     .pool_max_idle_per_host(0)
                     .retry(reqwest::retry::never())
                     .user_agent("Cedarflake-Ame-model-installation/1")
-                    .redirect(redirect::Policy::custom(|attempt| {
-                        if attempt.previous().len() >= 5 || !admitted_url(attempt.url()) {
+                    .redirect(redirect::Policy::custom(move |attempt| {
+                        let allowed = source.map_or_else(
+                            || admitted_url(attempt.url()),
+                            |source| source.allows(attempt.url()),
+                        );
+                        if attempt.previous().len() >= 5 || !allowed {
                             attempt.error("Model download redirect was rejected")
                         } else {
                             attempt.follow()
@@ -55,15 +74,26 @@ impl HttpsModelDownload {
 }
 
 impl ModelDownload for HttpsModelDownload {
+    fn notices(&self) -> [(&'static str, &'static [u8]); 2] {
+        let mut notices = super::NOTICES;
+        if let Some(source) = self.vision {
+            notices[1].1 = source.notice();
+        }
+        notices
+    }
     fn open(&mut self, artifact: &Artifact, offset: u64) -> Result<DownloadBody, ScanError> {
         let directory = if artifact.name.ends_with(".onnx") {
             "onnx/"
         } else {
             ""
         };
+        let url = match self.vision {
+            Some(source) => source.url(artifact.name)?.to_owned(),
+            None => format!("{DOWNLOAD_BASE}/{directory}{}", artifact.name),
+        };
         let mut request = self
             .client()?
-            .get(format!("{DOWNLOAD_BASE}/{directory}{}", artifact.name))
+            .get(url)
             .header(reqwest::header::ACCEPT_ENCODING, "identity");
         if offset > 0 {
             request = request.header(reqwest::header::RANGE, format!("bytes={offset}-"));

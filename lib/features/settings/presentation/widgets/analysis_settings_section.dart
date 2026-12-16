@@ -15,7 +15,8 @@ import "settings_section.dart";
 typedef _DeviceChoice = ({bool gpuEnabled, String? preferredGpuId});
 
 class AnalysisSettingsSection extends ConsumerStatefulWidget {
-  const AnalysisSettingsSection({super.key});
+  const AnalysisSettingsSection({this.managePhotoText, super.key});
+  final void Function(BuildContext)? managePhotoText;
 
   @override
   ConsumerState<AnalysisSettingsSection> createState() =>
@@ -120,7 +121,9 @@ class _AnalysisSettingsSectionState
       });
     }
     return SettingsSection(
-      title: context.l10n.smartAlbums,
+      title: widget.managePhotoText == null
+          ? context.l10n.smartAlbums
+          : context.l10n.analysisSettings,
       children: [
         LayoutBuilder(
           builder: (context, constraints) => SettingsRow(
@@ -130,6 +133,15 @@ class _AnalysisSettingsSectionState
             trailing: _deviceMenu(settings, constraints.maxWidth / 2),
           ),
         ),
+        if (widget.managePhotoText case final manage?)
+          SettingsRow(
+            key: const Key("settings-photo-text"),
+            title: context.l10n.photoTextTitle,
+            icon: Symbols.text_snippet_rounded,
+            subtitle: Text(context.l10n.photoTextSettingsHelp),
+            trailing: const Icon(Symbols.chevron_right_rounded),
+            onTap: () => manage(context),
+          ),
       ],
     );
   }

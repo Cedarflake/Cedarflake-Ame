@@ -1,3 +1,4 @@
+import "dart:async";
 import "package:material_ui/material_ui.dart";
 import "package:material_symbols_icons/symbols.dart";
 
@@ -8,6 +9,7 @@ import "../../../../app/presentation/ame_menu_choice.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../domain/library_view_preferences.dart";
 import "../coordination/library_search.dart";
+import "library_photo_text_dialog.dart";
 
 class LibrarySearchBar extends StatelessWidget {
   const LibrarySearchBar({
@@ -96,7 +98,7 @@ class LibrarySearchBar extends StatelessWidget {
   }
 }
 
-enum _SearchChoice { content, fileName, currentScope, entireLibrary }
+enum _SearchChoice { content, fileName, imageText, currentScope, entireLibrary }
 
 class _SearchMenu extends StatelessWidget {
   const _SearchMenu({required this.search, required this.enabled});
@@ -112,6 +114,7 @@ class _SearchMenu extends StatelessWidget {
       labels: [
         context.l10n.searchContent,
         context.l10n.searchNamePath,
+        context.l10n.photoTextTitle,
         context.l10n.searchCurrentScope,
         context.l10n.searchEntireLibrary,
       ],
@@ -129,6 +132,14 @@ class _SearchMenu extends StatelessWidget {
           label: context.l10n.searchNamePath,
           icon: Symbols.text_fields_rounded,
           isSelected: search.mode == LibrarySearchMode.fileName,
+        ),
+        ameMenuChoice(
+          key: const Key("search-image-text"),
+          value: _SearchChoice.imageText,
+          label: context.l10n.photoTextTitle,
+          icon: Symbols.text_snippet_rounded,
+          isToggle: true,
+          isSelected: search.readQuery().metadataFilter.imageText.isNotEmpty,
         ),
         const PopupMenuDivider(height: AmeMenuMetrics.dividerHeight),
         ameMenuChoice(
@@ -150,6 +161,8 @@ class _SearchMenu extends StatelessWidget {
             search.selectMode(LibrarySearchMode.content);
           case _SearchChoice.fileName:
             search.selectMode(LibrarySearchMode.fileName);
+          case _SearchChoice.imageText:
+            unawaited(showLibraryPhotoText(context, search: search));
           case _SearchChoice.currentScope:
             search.selectScope(false);
           case _SearchChoice.entireLibrary:

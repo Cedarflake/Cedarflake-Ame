@@ -61,6 +61,11 @@ class LibraryMetadataFilterSummary {
         label: strings.filterHeight(_numberRange(filter.height)),
         remaining: filter.copyWith(height: const LibraryNumberRange()),
       ),
+    if (filter.imageText.isNotEmpty)
+      (
+        label: strings.filterImageText(filter.imageText),
+        remaining: filter.copyWith(imageText: ""),
+      ),
     if (filter.cameraText.isNotEmpty)
       (
         label: strings.filterCamera(filter.cameraText),

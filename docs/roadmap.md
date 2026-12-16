@@ -58,7 +58,7 @@ source safety and applicable package checks pass. Retain the R10 large-library b
 | 1 | Open individual images from Windows and browse adjacent files without importing a folder | [Viewer verified](acceptance/gallery-foundation.md#open-a-local-image-from-windows), installed associations pending |
 | 2 | On this day, with exclusions and slideshow playback | [Desktop verified](acceptance/gallery-foundation.md#on-this-day) |
 | 3 · R11 | Directory templates, date filing and batch rename previews | [Desktop and Sandbox verified](acceptance/r8-file-operations.md#r11---templates) |
-| 4 | Local text recognition, search, highlighting and copying | In progress |
+| 4 | Local text recognition, search, highlighting and copying | [Desktop verified](acceptance/semantic-retrieval-quality.md#image-text-search) |
 | 5 | Rule-based albums and saved searches | Planned |
 | 6 · R12 | Sharpness, exposure, resolution and explainable similar-image recommendations | Planned |
 | 7 · R13 | Capture-time correction, EXIF editing and privacy cleanup | Planned |

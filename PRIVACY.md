@@ -1,6 +1,6 @@
 # Cedarflake Ame Privacy Statement
 
-Last updated: 2026-11-28
+Last updated: 2026-12-16
 
 This statement describes how Cedarflake Ame ("Ame"), published by Cedarflake and maintained by
 the Cedarflake Ame contributors, handles information. It covers the Microsoft Store, MSI and
@@ -18,6 +18,9 @@ classification results, favorites, albums, organization decisions, file-operatio
 preferences and task records on your device. Search input is processed locally; search features
 and search/filter state used to resume organization sessions may also be saved locally.
 
+If you enable text recognition, Ame stores recognized words and their positions in the local
+catalog for search and copying. You can pause recognition or clear its results in Settings.
+
 Duplicate detection, similar-image comparison, smart-album classification and semantic search run
 on your device. Ame does not upload your images, image metadata, search input or library records
 to the project maintainers or a remote AI service, and does not use them to train an online model.
@@ -34,6 +37,8 @@ Ame uses HTTPS for its own update and model downloads:
   downloading.
 - When model installation or recovery requires a download, Ame retrieves model files from
   Hugging Face and its download infrastructure. Image analysis then runs locally.
+- When you request text recognition models, Ame downloads them from
+  [ModelScope](https://www.modelscope.cn/models/RapidAI/RapidOCR) and its download servers.
 
 These services receive normal connection and request information, such as your IP address,
 request time, requested release/model resource and application request headers. These requests

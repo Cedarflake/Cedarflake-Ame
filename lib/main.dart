@@ -15,6 +15,7 @@ import "app/bootstrap/library_classification_bindings.dart";
 import "app/bootstrap/library_duplicate_bindings.dart";
 import "app/bootstrap/library_file_bindings.dart";
 import "app/bootstrap/library_organization_bindings.dart";
+import "app/bootstrap/library_photo_index_bindings.dart";
 import "app/bootstrap/library_platform_bindings.dart";
 import "app/bootstrap/library_read_bindings.dart";
 import "app/bootstrap/library_scan_bindings.dart";
@@ -131,13 +132,17 @@ Future<void> main() async {
         final classificationOwner = classificationBindings.lifecycle;
         classificationLifecycle = classificationOwner;
         shutdownCoordinator.register(classificationOwner.close);
+        final indexes = LibraryPhotoIndexBindings();
+        shutdownCoordinator.register(indexes.close);
         final classificationEnvironment = AmeAnalysisEnvironment(
           onSuspendedChanged: (suspended) {
             classificationOwner.setSuspended(suspended);
+            indexes.text.setSuspended(suspended);
             similarAnalysisBindings.scheduler.setSuspended(suspended);
           },
           onMemoryPressure: () {
             classificationOwner.memoryPressure();
+            indexes.text.memoryPressure();
             similarAnalysisBindings.scheduler.memoryPressure();
           },
           onError: (error, stack) {
@@ -163,6 +168,7 @@ Future<void> main() async {
             ...storageRequirements,
             ...workbenchPresentationRequirements,
             ...libraryReadRequirements,
+            ...indexes.requirements,
             ...libraryScanRequirements,
             ...libraryDuplicateRequirements,
             ...libraryExactAnalysisRequirements,
@@ -186,6 +192,7 @@ Future<void> main() async {
             ...storageBindings(),
             ...workbenchPresentationBindings(),
             ...reads.overrides,
+            ...indexes.overrides,
             ...libraryScanBindings(),
             ...duplicates.overrides,
             ...exactAnalysisBindings.overrides,
@@ -206,6 +213,7 @@ Future<void> main() async {
         );
         updateBindings.attachNotifications(container);
         diagnostics.attach(container);
+        indexes.attach(container);
         final activation = AmeFileActivation();
         shutdownCoordinator.register(activation.dispose);
         return UncontrolledProviderScope(

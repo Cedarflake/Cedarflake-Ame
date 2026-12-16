@@ -11,6 +11,112 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get analysisSettings => 'Image analysis';
+
+  @override
+  String get photoTextSettingsHelp =>
+      'Recognize, search and copy text on this PC';
+
+  @override
+  String get photoTextTitle => 'Text in images';
+
+  @override
+  String get photoTextAction => 'Extract text';
+
+  @override
+  String get photoTextHelp =>
+      'Download a 21.5 MB model to read Chinese, English and Japanese on this PC. Screenshots are processed first.';
+
+  @override
+  String get photoTextPrompt => 'Find text in images';
+
+  @override
+  String filterImageText(String text) {
+    return 'Image text · $text';
+  }
+
+  @override
+  String get photoTextInstall => 'Download and enable';
+
+  @override
+  String get photoTextOff => 'Off';
+
+  @override
+  String get photoTextPrepare => 'Preparing text recognition';
+
+  @override
+  String photoTextDownloading(int percent) {
+    return 'Downloading recognition models · $percent%';
+  }
+
+  @override
+  String photoTextProgress(int count, int total) {
+    return '$count of $total images indexed';
+  }
+
+  @override
+  String photoTextSkipped(int count) {
+    return 'Skipped $count images that could not be read.';
+  }
+
+  @override
+  String get photoTextWaiting => 'Waiting for this PC to be idle';
+
+  @override
+  String get photoTextFailure =>
+      'Text recognition stopped. Check your storage and connection and try again.';
+
+  @override
+  String get photoTextStopping => 'Pausing recognition';
+
+  @override
+  String get photoTextClear => 'Clear recognized text';
+
+  @override
+  String get photoTextRemoval => 'Clear recognized text and pause recognition?';
+
+  @override
+  String get photoTextRemovalBody =>
+      'Text search will be available again after indexing. Original images are kept.';
+
+  @override
+  String get photoTextNone => 'No text was recognized in this image.';
+
+  @override
+  String get photoTextUnavailable =>
+      'Unable to read text in this image right now.';
+
+  @override
+  String get photoTextSelect => 'Drag to select text or click a line.';
+
+  @override
+  String get photoTextCopyAll => 'Copy all text';
+
+  @override
+  String get photoTextCopySelection => 'Copy selection';
+
+  @override
+  String get photoTextCopied => 'Text copied';
+
+  @override
+  String get photoTextCopyFailed => 'Couldn’t copy the text. Try again.';
+
+  @override
+  String get photoTextRead => 'Reading this image';
+
+  @override
+  String get photoTextFind => 'Search';
+
+  @override
+  String get photoTextResume => 'Resume recognition';
+
+  @override
+  String get photoTextManage => 'Manage text recognition';
+
+  @override
+  String get photoTextLimit => 'Enter a single line with up to 128 characters.';
+
+  @override
   String get fileTemplateCustom => 'Custom folders';
 
   @override

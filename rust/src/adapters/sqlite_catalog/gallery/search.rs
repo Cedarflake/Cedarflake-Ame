@@ -55,3 +55,38 @@ fn candidate_terms(search: &str) -> Option<String> {
     }
     Some(terms.into_iter().collect::<Vec<_>>().join(" AND "))
 }
+
+pub(super) fn push_image_text(
+    filter: &crate::domain::gallery_metadata_filter::GalleryMetadataFilter,
+    clauses: &mut Vec<String>,
+    parameters: &mut Vec<Value>,
+) {
+    let text = filter.image_text.trim().to_lowercase();
+    if text.is_empty() {
+        return;
+    }
+    let mut sql = String::from(
+        "(locations.location_id, locations.source_generation, locations.asset_id) IN (
+         SELECT location_id,source_generation,asset_id FROM photo_observations
+         WHERE kind='text' AND pipeline=? AND id<=? AND instr(search_text,?)>0",
+    );
+    parameters.push(Value::Text(
+        crate::domain::photo_index::PhotoIndexKind::Text
+            .pipeline()
+            .into(),
+    ));
+    parameters.push(Value::Integer(
+        filter.image_text_cursor.unwrap_or_default() as i64
+    ));
+    if let Some(terms) = candidate_terms(&text) {
+        sql.push_str(
+            " AND id IN (SELECT rowid FROM photo_text_terms WHERE photo_text_terms MATCH ?)",
+        );
+        parameters.push(Value::Text(text));
+        parameters.push(Value::Text(terms));
+    } else {
+        parameters.push(Value::Text(text));
+    }
+    sql.push(')');
+    clauses.push(sql);
+}

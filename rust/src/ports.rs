@@ -51,6 +51,8 @@ pub(crate) mod organization_batch;
 pub(crate) mod organization_cleanup;
 pub(crate) mod organization_conflicts;
 pub(crate) mod organization_review;
+#[cfg(all(windows, feature = "classification-worker"))]
+pub(crate) mod photo_index;
 pub(crate) mod preview_cache_storage;
 pub(crate) mod preview_source;
 #[cfg(windows)]

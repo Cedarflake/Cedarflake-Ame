@@ -35,6 +35,8 @@ class GalleryMetadataFilter {
   final GalleryNumberRange height;
   final GalleryDateRange date;
   final String cameraText;
+  final String imageText;
+  final BigInt? imageTextCursor;
 
   const GalleryMetadataFilter({
     required this.extensions,
@@ -43,6 +45,8 @@ class GalleryMetadataFilter {
     required this.height,
     required this.date,
     required this.cameraText,
+    required this.imageText,
+    this.imageTextCursor,
   });
 
   @override
@@ -52,7 +56,9 @@ class GalleryMetadataFilter {
       width.hashCode ^
       height.hashCode ^
       date.hashCode ^
-      cameraText.hashCode;
+      cameraText.hashCode ^
+      imageText.hashCode ^
+      imageTextCursor.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -64,7 +70,9 @@ class GalleryMetadataFilter {
           width == other.width &&
           height == other.height &&
           date == other.date &&
-          cameraText == other.cameraText;
+          cameraText == other.cameraText &&
+          imageText == other.imageText &&
+          imageTextCursor == other.imageTextCursor;
 }
 
 class GalleryNumberRange {

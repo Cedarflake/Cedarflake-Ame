@@ -25,6 +25,7 @@ import 'api/organization_batch.dart';
 import 'api/organization_cleanup.dart';
 import 'api/organization_conflicts.dart';
 import 'api/organization_review.dart';
+import 'api/photo_index.dart';
 import 'api/preview.dart';
 import 'api/semantic_search.dart';
 import 'api/sidebar_order.dart';
@@ -69,6 +70,7 @@ import 'domain/organization_conflicts.dart';
 import 'domain/organization_queue.dart';
 import 'domain/organization_review.dart';
 import 'domain/persistent_journal.dart';
+import 'domain/photo_index.dart';
 import 'domain/semantic_results.dart';
 import 'domain/sidebar_order.dart';
 import 'domain/similar_images.dart';
@@ -100,6 +102,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_DesktopModelInstallationPtr => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_DesktopPhotoIndexPtr => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex;
 
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_FileActionTaskPtr => wire
@@ -161,6 +167,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   DesktopModelInstallation
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
+    dynamic raw,
+  );
+
+  @protected
+  DesktopPhotoIndex
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
     dynamic raw,
   );
 
@@ -243,6 +255,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  DesktopPhotoIndex
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    dynamic raw,
+  );
+
+  @protected
   FileActionTask
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerFileActionTask(
     dynamic raw,
@@ -317,6 +335,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   DesktopModelInstallation
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
+    dynamic raw,
+  );
+
+  @protected
+  DesktopPhotoIndex
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
     dynamic raw,
   );
 
@@ -668,6 +692,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PhotoText dco_decode_box_autoadd_photo_text(dynamic raw);
+
+  @protected
   PreviewRequest dco_decode_box_autoadd_preview_request(dynamic raw);
 
   @protected
@@ -924,6 +951,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ExternalPhoto dco_decode_external_photo(dynamic raw);
+
+  @protected
+  double dco_decode_f_32(dynamic raw);
 
   @protected
   FileAction dco_decode_file_action(dynamic raw);
@@ -1292,6 +1322,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<PhotoTextLine> dco_decode_list_photo_text_line(dynamic raw);
+
+  @protected
   Uint16List dco_decode_list_prim_u_16_strict(dynamic raw);
 
   @protected
@@ -1480,6 +1513,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OrganizationSelection? dco_decode_opt_box_autoadd_organization_selection(
     dynamic raw,
   );
+
+  @protected
+  PhotoText? dco_decode_opt_box_autoadd_photo_text(dynamic raw);
 
   @protected
   RecoverableScan? dco_decode_opt_box_autoadd_recoverable_scan(dynamic raw);
@@ -1688,6 +1724,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   dco_decode_persistent_journal_continuity_state(dynamic raw);
 
   @protected
+  PhotoIndexKind dco_decode_photo_index_kind(dynamic raw);
+
+  @protected
+  PhotoIndexProgress dco_decode_photo_index_progress(dynamic raw);
+
+  @protected
+  PhotoIndexStage dco_decode_photo_index_stage(dynamic raw);
+
+  @protected
+  PhotoText dco_decode_photo_text(dynamic raw);
+
+  @protected
+  PhotoTextLine dco_decode_photo_text_line(dynamic raw);
+
+  @protected
   PreviewCleanupEvent dco_decode_preview_cleanup_event(dynamic raw);
 
   @protected
@@ -1835,6 +1886,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  DesktopPhotoIndex
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   FileActionTask
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerFileActionTask(
     SseDeserializer deserializer,
@@ -1913,6 +1970,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  DesktopPhotoIndex
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   FileActionTask
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerFileActionTask(
     SseDeserializer deserializer,
@@ -1987,6 +2050,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   DesktopModelInstallation
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DesktopPhotoIndex
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
     SseDeserializer deserializer,
   );
 
@@ -2434,6 +2503,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PhotoText sse_decode_box_autoadd_photo_text(SseDeserializer deserializer);
+
+  @protected
   PreviewRequest sse_decode_box_autoadd_preview_request(
     SseDeserializer deserializer,
   );
@@ -2758,6 +2830,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ExternalPhoto sse_decode_external_photo(SseDeserializer deserializer);
+
+  @protected
+  double sse_decode_f_32(SseDeserializer deserializer);
 
   @protected
   FileAction sse_decode_file_action(SseDeserializer deserializer);
@@ -3230,6 +3305,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<PhotoTextLine> sse_decode_list_photo_text_line(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   Uint16List sse_decode_list_prim_u_16_strict(SseDeserializer deserializer);
 
   @protected
@@ -3458,6 +3538,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OrganizationSelection? sse_decode_opt_box_autoadd_organization_selection(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoText? sse_decode_opt_box_autoadd_photo_text(
     SseDeserializer deserializer,
   );
 
@@ -3722,6 +3807,23 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   sse_decode_persistent_journal_continuity_state(SseDeserializer deserializer);
 
   @protected
+  PhotoIndexKind sse_decode_photo_index_kind(SseDeserializer deserializer);
+
+  @protected
+  PhotoIndexProgress sse_decode_photo_index_progress(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoIndexStage sse_decode_photo_index_stage(SseDeserializer deserializer);
+
+  @protected
+  PhotoText sse_decode_photo_text(SseDeserializer deserializer);
+
+  @protected
+  PhotoTextLine sse_decode_photo_text_line(SseDeserializer deserializer);
+
+  @protected
   PreviewCleanupEvent sse_decode_preview_cleanup_event(
     SseDeserializer deserializer,
   );
@@ -3923,6 +4025,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    DesktopPhotoIndex self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerFileActionTask(
     FileActionTask self,
     SseSerializer serializer,
@@ -4014,6 +4123,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    DesktopPhotoIndex self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerFileActionTask(
     FileActionTask self,
     SseSerializer serializer,
@@ -4100,6 +4216,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
     DesktopModelInstallation self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    DesktopPhotoIndex self,
     SseSerializer serializer,
   );
 
@@ -4612,6 +4735,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_photo_text(
+    PhotoText self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_preview_request(
     PreviewRequest self,
     SseSerializer serializer,
@@ -5018,6 +5147,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_external_photo(ExternalPhoto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_f_32(double self, SseSerializer serializer);
 
   @protected
   void sse_encode_file_action(FileAction self, SseSerializer serializer);
@@ -5608,6 +5740,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_photo_text_line(
+    List<PhotoTextLine> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_16_strict(
     Uint16List self,
     SseSerializer serializer,
@@ -5878,6 +6016,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_organization_selection(
     OrganizationSelection? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_photo_text(
+    PhotoText? self,
     SseSerializer serializer,
   );
 
@@ -6200,6 +6344,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_photo_index_kind(
+    PhotoIndexKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_index_progress(
+    PhotoIndexProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_index_stage(
+    PhotoIndexStage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_text(PhotoText self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_photo_text_line(PhotoTextLine self, SseSerializer serializer);
+
+  @protected
   void sse_encode_preview_cleanup_event(
     PreviewCleanupEvent self,
     SseSerializer serializer,
@@ -6474,6 +6642,22 @@ class RustLibWire implements BaseWire {
       );
 
   void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+        ptr,
+      );
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+        ptr,
+      );
+
+  void
   rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerFileActionTask(
     int ptr,
   ) => wasmModule
@@ -6661,6 +6845,16 @@ extension type RustLibWasmModule._(JSObject _) implements JSObject {
 
   external void
   rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
+    int ptr,
+  );
+
+  external void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    int ptr,
+  );
+
+  external void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
     int ptr,
   );
 
