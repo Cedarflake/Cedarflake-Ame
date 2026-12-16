@@ -8,29 +8,58 @@ import "../../features/library/application/library_photo_index_controller.dart";
 import "../../features/library/domain/library_photo_index.dart";
 
 class LibraryPhotoIndexBindings {
-  final text = LibraryPhotoIndexController(
-    const RustLibraryPhotoIndex(),
-    LibraryPhotoIndex.text,
-    libraryForegroundReads,
-  );
+  final _indexes = {
+    for (final kind in LibraryPhotoIndex.values)
+      kind: LibraryPhotoIndexController(
+        const RustLibraryPhotoIndex(),
+        kind,
+        libraryForegroundReads,
+      ),
+  };
   ProviderSubscription<BigInt?>? _changes;
   List<Override> get overrides => [
-    libraryTextIndexProvider.overrideWithValue(text),
+    libraryTextIndexProvider.overrideWithValue(
+      _indexes[LibraryPhotoIndex.text],
+    ),
+    libraryQualityIndexProvider.overrideWithValue(
+      _indexes[LibraryPhotoIndex.quality],
+    ),
   ];
   List<ProviderListenable<Object?>> get requirements => [
     libraryTextIndexProvider,
+    libraryQualityIndexProvider,
   ];
   void attach(ProviderContainer container) {
     _changes = container.listen(
       libraryControllerProvider.select((state) => state.catalogRevision),
-      (_, _) => text.catalogChanged(),
+      (_, _) {
+        for (final index in _indexes.values) {
+          index.catalogChanged();
+        }
+      },
     );
-    unawaited(text.restore());
+    for (final index in _indexes.values) {
+      unawaited(index.restore());
+    }
+  }
+
+  void memoryPressure() {
+    for (final index in _indexes.values) {
+      index.memoryPressure();
+    }
+  }
+
+  void setSuspended(bool value) {
+    for (final index in _indexes.values) {
+      index.setSuspended(value);
+    }
   }
 
   Future<void> close() async {
     _changes?.close();
-    await text.close();
-    text.dispose();
+    await Future.wait(_indexes.values.map((index) => index.close()));
+    for (final index in _indexes.values) {
+      index.dispose();
+    }
   }
 }

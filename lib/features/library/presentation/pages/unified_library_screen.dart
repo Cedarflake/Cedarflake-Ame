@@ -24,6 +24,7 @@ import "../../application/library_folder_controller.dart";
 import "../../application/library_layout_manifest_catalog.dart";
 import "../../application/library_organization_actions.dart";
 import "../../application/library_rule_albums.dart";
+import "../../application/library_photo_index_controller.dart";
 import "../../application/library_organization_conflicts.dart";
 import "../../application/library_organization_publication.dart";
 import "../../application/library_platform_actions.dart";
@@ -1001,6 +1002,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                           },
                         ),
                   filter: LibraryGalleryFilter(
+                    qualityIndex: ref.watch(libraryQualityIndexProvider),
                     search:
                         _review.isActive ||
                             ref.watch(libraryRuleStoreProvider) == null

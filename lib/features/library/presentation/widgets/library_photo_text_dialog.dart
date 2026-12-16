@@ -5,7 +5,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
-import "../../../../app/presentation/ame_progress.dart";
+import "library_photo_index_controls.dart";
 import "../../application/library_photo_index_controller.dart";
 import "../../domain/library_photo_index.dart";
 import "../coordination/library_search.dart";
@@ -76,34 +76,6 @@ class _PhotoTextDialogState extends State<_PhotoTextDialog> {
     Navigator.of(context).pop(text);
   }
 
-  Future<void> _clear() async {
-    final accepted = await showDialog<bool>(
-      context: context,
-      builder: (context) => AmeDialog(
-        title: context.l10n.photoTextRemoval,
-        content: Text(context.l10n.photoTextRemovalBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.photoTextClear),
-          ),
-        ],
-      ),
-    );
-    if (accepted == true && mounted) {
-      await widget.index.disable(clear: true);
-      if (mounted &&
-          widget.index.status.stage == LibraryIndexStage.off &&
-          widget.initial?.isNotEmpty == true) {
-        Navigator.pop(context, "");
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final index = widget.index;
@@ -112,24 +84,8 @@ class _PhotoTextDialogState extends State<_PhotoTextDialog> {
       listenable: index,
       builder: (context, _) {
         final p = index.status;
-        final active = p.active;
-        final idle = p.stage == LibraryIndexStage.off;
-        final missing = idle && p.cursor == 0;
         final failed = p.stage == LibraryIndexStage.failed;
         final canSearch = p.completed > 0 || widget.initial?.isNotEmpty == true;
-        final percent = p.packageSize == 0
-            ? 0
-            : (p.downloaded * 100 ~/ p.packageSize).clamp(0, 100);
-        final label = switch (p.stage) {
-          LibraryIndexStage.preparing => strings.photoTextPrepare,
-          LibraryIndexStage.downloading => strings.photoTextDownloading(
-            percent,
-          ),
-          LibraryIndexStage.waiting => strings.photoTextWaiting,
-          LibraryIndexStage.stopping => strings.photoTextStopping,
-          LibraryIndexStage.off when missing => strings.photoTextHelp,
-          _ => strings.photoTextProgress(p.completed, p.total),
-        };
         return AmeDialog(
           title: strings.photoTextTitle,
           content: AmeDialogBody(
@@ -149,52 +105,28 @@ class _PhotoTextDialogState extends State<_PhotoTextDialog> {
                   },
                   onSubmitted: (_) => _apply(),
                 ),
-              if (_ready) ...[
-                Text(label),
-                if (p.stage == LibraryIndexStage.downloading ||
-                    (p.stage == LibraryIndexStage.reading && p.total > 0))
-                  AmeLinearProgress(
-                    value: p.stage == LibraryIndexStage.downloading
-                        ? percent / 100
-                        : ((p.completed + p.skipped) / p.total).clamp(0, 1),
-                    semanticsLabel: label,
+              if (_ready)
+                LibraryPhotoIndexControls(
+                  index: index,
+                  labels: (
+                    id: "photo-text",
+                    intro: strings.photoTextHelp,
+                    prepare: strings.photoTextPrepare,
+                    start: strings.photoTextInstall,
+                    resume: strings.photoTextResume,
+                    stopping: strings.photoTextStopping,
+                    clear: strings.photoTextClear,
+                    confirm: strings.photoTextRemoval,
+                    impact: strings.photoTextRemovalBody,
+                    progress: strings.photoTextProgress,
                   ),
-                if (p.skipped > 0) Text(strings.photoTextSkipped(p.skipped)),
-                if (p.stage != LibraryIndexStage.stopping)
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [
-                      if (active ||
-                          (p.stage == LibraryIndexStage.finished &&
-                              index.enabled))
-                        TextButton(
-                          key: const Key("pause-photo-text"),
-                          onPressed: () => index.disable(),
-                          child: Text(strings.pause),
-                        ),
-                      if (idle || failed || (!active && p.skipped > 0))
-                        FilledButton.tonal(
-                          key: const Key("enable-photo-text"),
-                          onPressed: () =>
-                              index.enable(retry: failed || p.skipped > 0),
-                          child: Text(
-                            failed || p.skipped > 0
-                                ? strings.retry
-                                : missing
-                                ? strings.photoTextInstall
-                                : strings.photoTextResume,
-                          ),
-                        ),
-                      if (p.cursor > 0)
-                        TextButton(
-                          key: const Key("erase-photo-text"),
-                          onPressed: _clear,
-                          child: Text(strings.photoTextClear),
-                        ),
-                    ],
-                  ),
-              ] else
+                  onCleared: () {
+                    if (widget.initial?.isNotEmpty == true) {
+                      Navigator.pop(context, "");
+                    }
+                  },
+                )
+              else
                 Text(strings.photoTextPrepare),
             ],
           ),

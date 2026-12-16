@@ -462,3 +462,65 @@ fn review_reads_do_not_walk_unrelated_fingerprints() {
         "reading the same groups and members must not walk 4096 unrelated fingerprints: {before} -> {after}"
     );
 }
+
+#[test]
+fn quality_comparison_requires_every_current_member_and_preserves_preference() {
+    use crate::domain::photo_index::{PhotoIndexKind, PhotoObservation};
+    use crate::domain::photo_quality::{PhotoQuality, QualityAdvantage};
+    use crate::ports::photo_index::PhotoIndexStore;
+    let (_dir, mut db, run) = evidence_fixture();
+    finish(&mut db, &run);
+    let degree = SimilarityDegree::Standard;
+    let group = db
+        .load_similar_groups(degree, false, "")
+        .unwrap()
+        .groups
+        .remove(0);
+    let read = |db: &SqliteCatalog| {
+        db.load_similar_members(&group.group_id, degree, None)
+            .unwrap()
+    };
+    let initial = read(&db);
+    let a = &initial.members[0].candidate.location;
+    let b = &initial.members[1].candidate.location;
+    let key = SimilarReviewContext {
+        group_id: group.group_id.clone(),
+        degree,
+        revision: initial.decision.revision,
+    };
+    let choice = SimilarMemberSelection {
+        content: initial.members[1].content.clone(),
+        source: selected(&db, &b.location_id),
+    };
+    db.prefer_similar_member(&key, &choice, true).unwrap();
+    let kind = PhotoIndexKind::Quality;
+    db.set_index_enabled(kind, true, false).unwrap();
+    let observation = |detail| {
+        PhotoObservation::Quality(PhotoQuality {
+            detail: Some(detail),
+            mean: 122,
+            width: 1024,
+            height: 768,
+            dark: 0,
+            bright: 0,
+        })
+    };
+    db.record_observation(kind, "compare", a, Ok(&observation(828)))
+        .unwrap()
+        .unwrap();
+    assert!(read(&db).recommendation.is_none());
+    db.record_observation(kind, "compare", b, Ok(&observation(230)))
+        .unwrap()
+        .unwrap();
+    let result = read(&db);
+    assert_eq!(
+        result.recommendation,
+        Some((a.location_id.clone(), QualityAdvantage::Detail))
+    );
+    assert!(result.members[1].preferred);
+    assert!(!result.members[0].preferred);
+    db.set_index_enabled(kind, false, true).unwrap();
+    let cleared = read(&db);
+    assert!(cleared.recommendation.is_none());
+    assert!(cleared.members[1].preferred);
+}

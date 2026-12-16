@@ -137,12 +137,12 @@ Future<void> main() async {
         final classificationEnvironment = AmeAnalysisEnvironment(
           onSuspendedChanged: (suspended) {
             classificationOwner.setSuspended(suspended);
-            indexes.text.setSuspended(suspended);
+            indexes.setSuspended(suspended);
             similarAnalysisBindings.scheduler.setSuspended(suspended);
           },
           onMemoryPressure: () {
             classificationOwner.memoryPressure();
-            indexes.text.memoryPressure();
+            indexes.memoryPressure();
             similarAnalysisBindings.scheduler.memoryPressure();
           },
           onError: (error, stack) {

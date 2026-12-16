@@ -69,6 +69,7 @@ import 'domain/organization_queue.dart';
 import 'domain/organization_review.dart';
 import 'domain/persistent_journal.dart';
 import 'domain/photo_index.dart';
+import 'domain/photo_quality.dart';
 import 'domain/rule_album.dart';
 import 'domain/semantic_results.dart';
 import 'domain/sidebar_order.dart';
@@ -9159,6 +9160,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  QualityAdvantage dco_decode_box_autoadd_quality_advantage(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_quality_advantage(raw);
+  }
+
+  @protected
+  QualityFilter dco_decode_box_autoadd_quality_filter(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_quality_filter(raw);
+  }
+
+  @protected
   RecoverableScan dco_decode_box_autoadd_recoverable_scan(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_recoverable_scan(raw);
@@ -10538,8 +10551,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   GalleryMetadataFilter dco_decode_gallery_metadata_filter(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return GalleryMetadataFilter(
       extensions: dco_decode_list_String(arr[0]),
       bytes: dco_decode_gallery_number_range(arr[1]),
@@ -10549,6 +10562,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       cameraText: dco_decode_String(arr[5]),
       imageText: dco_decode_String(arr[6]),
       imageTextCursor: dco_decode_opt_box_autoadd_u_64(arr[7]),
+      quality: dco_decode_opt_box_autoadd_quality_filter(arr[8]),
     );
   }
 
@@ -11560,6 +11574,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  QualityAdvantage? dco_decode_opt_box_autoadd_quality_advantage(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_quality_advantage(raw);
+  }
+
+  @protected
+  QualityFilter? dco_decode_opt_box_autoadd_quality_filter(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_quality_filter(raw);
+  }
+
+  @protected
   RecoverableScan? dco_decode_opt_box_autoadd_recoverable_scan(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_recoverable_scan(raw);
@@ -12423,6 +12449,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  QualityAdvantage dco_decode_quality_advantage(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return QualityAdvantage.values[raw as int];
+  }
+
+  @protected
+  QualityFilter dco_decode_quality_filter(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return QualityFilter(
+      issue: dco_decode_quality_issue(arr[0]),
+      cursor: dco_decode_u_64(arr[1]),
+    );
+  }
+
+  @protected
+  QualityIssue dco_decode_quality_issue(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return QualityIssue.values[raw as int];
+  }
+
+  @protected
   RecoverableScan dco_decode_recoverable_scan(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -12791,15 +12841,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SimilarReviewMember dco_decode_similar_review_member(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return SimilarReviewMember(
-      preferred: dco_decode_bool(arr[0]),
-      content: dco_decode_similar_content_key(arr[1]),
-      representative: dco_decode_asset_location_view(arr[2]),
-      availability: dco_decode_duplicate_location_availability(arr[3]),
-      locationCount: dco_decode_u_64(arr[4]),
-      distance: dco_decode_u_8(arr[5]),
+      qualityAdvantage: dco_decode_opt_box_autoadd_quality_advantage(arr[0]),
+      preferred: dco_decode_bool(arr[1]),
+      content: dco_decode_similar_content_key(arr[2]),
+      representative: dco_decode_asset_location_view(arr[3]),
+      availability: dco_decode_duplicate_location_availability(arr[4]),
+      locationCount: dco_decode_u_64(arr[5]),
+      distance: dco_decode_u_8(arr[6]),
     );
   }
 
@@ -14212,6 +14263,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_preview_request(deserializer));
+  }
+
+  @protected
+  QualityAdvantage sse_decode_box_autoadd_quality_advantage(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_quality_advantage(deserializer));
+  }
+
+  @protected
+  QualityFilter sse_decode_box_autoadd_quality_filter(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_quality_filter(deserializer));
   }
 
   @protected
@@ -15848,6 +15915,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_cameraText = sse_decode_String(deserializer);
     var var_imageText = sse_decode_String(deserializer);
     var var_imageTextCursor = sse_decode_opt_box_autoadd_u_64(deserializer);
+    var var_quality = sse_decode_opt_box_autoadd_quality_filter(deserializer);
     return GalleryMetadataFilter(
       extensions: var_extensions,
       bytes: var_bytes,
@@ -15857,6 +15925,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       cameraText: var_cameraText,
       imageText: var_imageText,
       imageTextCursor: var_imageTextCursor,
+      quality: var_quality,
     );
   }
 
@@ -17366,6 +17435,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  QualityAdvantage? sse_decode_opt_box_autoadd_quality_advantage(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_quality_advantage(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  QualityFilter? sse_decode_opt_box_autoadd_quality_filter(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_quality_filter(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   RecoverableScan? sse_decode_opt_box_autoadd_recoverable_scan(
     SseDeserializer deserializer,
   ) {
@@ -18434,6 +18529,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  QualityAdvantage sse_decode_quality_advantage(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return QualityAdvantage.values[inner];
+  }
+
+  @protected
+  QualityFilter sse_decode_quality_filter(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_issue = sse_decode_quality_issue(deserializer);
+    var var_cursor = sse_decode_u_64(deserializer);
+    return QualityFilter(issue: var_issue, cursor: var_cursor);
+  }
+
+  @protected
+  QualityIssue sse_decode_quality_issue(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return QualityIssue.values[inner];
+  }
+
+  @protected
   RecoverableScan sse_decode_recoverable_scan(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_scanId = sse_decode_String(deserializer);
@@ -18869,6 +18986,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_qualityAdvantage = sse_decode_opt_box_autoadd_quality_advantage(
+      deserializer,
+    );
     var var_preferred = sse_decode_bool(deserializer);
     var var_content = sse_decode_similar_content_key(deserializer);
     var var_representative = sse_decode_asset_location_view(deserializer);
@@ -18878,6 +18998,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_locationCount = sse_decode_u_64(deserializer);
     var var_distance = sse_decode_u_8(deserializer);
     return SimilarReviewMember(
+      qualityAdvantage: var_qualityAdvantage,
       preferred: var_preferred,
       content: var_content,
       representative: var_representative,
@@ -20436,6 +20557,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_quality_advantage(
+    QualityAdvantage self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_quality_advantage(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_quality_filter(
+    QualityFilter self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_quality_filter(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_recoverable_scan(
     RecoverableScan self,
     SseSerializer serializer,
@@ -21789,6 +21928,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.cameraText, serializer);
     sse_encode_String(self.imageText, serializer);
     sse_encode_opt_box_autoadd_u_64(self.imageTextCursor, serializer);
+    sse_encode_opt_box_autoadd_quality_filter(self.quality, serializer);
   }
 
   @protected
@@ -23113,6 +23253,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_quality_advantage(
+    QualityAdvantage? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_quality_advantage(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_quality_filter(
+    QualityFilter? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_quality_filter(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_recoverable_scan(
     RecoverableScan? self,
     SseSerializer serializer,
@@ -23980,6 +24146,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_quality_advantage(
+    QualityAdvantage self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_quality_filter(QualityFilter self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_quality_issue(self.issue, serializer);
+    sse_encode_u_64(self.cursor, serializer);
+  }
+
+  @protected
+  void sse_encode_quality_issue(QualityIssue self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
   void sse_encode_recoverable_scan(
     RecoverableScan self,
     SseSerializer serializer,
@@ -24346,6 +24534,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_box_autoadd_quality_advantage(
+      self.qualityAdvantage,
+      serializer,
+    );
     sse_encode_bool(self.preferred, serializer);
     sse_encode_similar_content_key(self.content, serializer);
     sse_encode_asset_location_view(self.representative, serializer);

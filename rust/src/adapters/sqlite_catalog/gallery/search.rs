@@ -90,3 +90,27 @@ pub(super) fn push_image_text(
     sql.push(')');
     clauses.push(sql);
 }
+
+pub(super) fn push_quality(
+    filter: &crate::domain::gallery_metadata_filter::GalleryMetadataFilter,
+    clauses: &mut Vec<String>,
+    parameters: &mut Vec<Value>,
+) {
+    let Some(quality) = filter.quality else {
+        return;
+    };
+    clauses.push(
+        "EXISTS(SELECT 1 FROM photo_observations q
+        WHERE q.kind='quality' AND q.pipeline=? AND q.location_id=locations.location_id
+          AND q.source_generation=locations.source_generation AND q.asset_id=locations.asset_id
+          AND q.id<=? AND instr(' '||q.search_text||' ',?)>0)"
+            .to_owned(),
+    );
+    parameters.push(Value::Text(
+        crate::domain::photo_index::PhotoIndexKind::Quality
+            .pipeline()
+            .into(),
+    ));
+    parameters.push(Value::Integer(quality.cursor as i64));
+    parameters.push(Value::Text(format!(" {} ", quality.issue.key())));
+}

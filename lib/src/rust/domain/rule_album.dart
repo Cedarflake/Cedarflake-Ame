@@ -11,6 +11,7 @@ import 'gallery_metadata_filter.dart';
 import 'organization.dart';
 import 'organization_queue.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+import 'photo_quality.dart';
 import 'semantic_results.dart';
 
 class RuleAlbum {

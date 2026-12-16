@@ -82,3 +82,19 @@ Reopening used the new members of the original root. Conflicting names, stale re
 mixed literal/description inputs were rejected. A failed schema 89 upgrade rolled back.
 The search-session fixture reran a saved description with an extension filter against a new
 result set and superseded a delayed rule read. It did not evaluate model accuracy.
+
+## Photo quality
+
+A Windows desktop session in Sandbox checked low resolution and both exposure filters.
+Each selected the intended image among five fixtures. Clearing filters restored the complete
+selection. The same composition at 768 and 1,536 pixels formed one similar group and showed
+a resolution reason on the larger image. Neither member became preferred. Text recognition
+remained off. The settings actions paused and erased only quality observations.
+A second run included a 6,000 × 4,000 camera JPEG. All six images completed. In the open
+similar group, the reason disappeared after erasure and returned after reanalysis without
+reopening the group. Returning from Settings after clearing results removed stale matches.
+
+Native checks compared sharp and blurred versions of the same pattern, flat and transparent
+inputs and a reduced 5,040 × 3,456 JPEG with its original dimensions retained. Incomplete
+groups and ties produced no recommendation. Clearing results kept independent OCR records
+and the manual choice. Measuring field accuracy requires a separately labeled collection.

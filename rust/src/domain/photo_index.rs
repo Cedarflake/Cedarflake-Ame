@@ -3,17 +3,20 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum PhotoIndexKind {
     Text,
+    Quality,
 }
 
 impl PhotoIndexKind {
     pub(crate) fn key(self) -> &'static str {
         match self {
             Self::Text => "text",
+            Self::Quality => "quality",
         }
     }
 
     pub(crate) fn pipeline(self) -> &'static str {
         match self {
+            Self::Quality => "detail768-box9-clip20-s480-v1",
             Self::Text => "ppocr5-mobile-4d97c44a-5825fc7e-db960-ctc-v1",
         }
     }
@@ -101,17 +104,20 @@ pub(crate) struct IndexKey {
 #[derive(Debug, Serialize, Deserialize)]
 pub(crate) enum PhotoObservation {
     Text(Vec<PhotoTextLine>),
+    Quality(super::photo_quality::PhotoQuality),
 }
 
 impl PhotoObservation {
     pub(crate) fn kind(&self) -> PhotoIndexKind {
         match self {
             Self::Text(_) => PhotoIndexKind::Text,
+            Self::Quality(_) => PhotoIndexKind::Quality,
         }
     }
 
     pub(crate) fn valid(&self) -> bool {
         match self {
+            Self::Quality(value) => value.valid(),
             Self::Text(lines) => {
                 lines.len() <= 128
                     && lines.iter().all(PhotoTextLine::valid)
@@ -122,6 +128,7 @@ impl PhotoObservation {
 
     pub(crate) fn search_text(&self) -> String {
         match self {
+            Self::Quality(value) => value.tags(),
             Self::Text(lines) => lines
                 .iter()
                 .map(|line| line.text.as_str())

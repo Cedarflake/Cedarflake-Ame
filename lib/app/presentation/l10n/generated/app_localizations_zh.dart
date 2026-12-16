@@ -11,6 +11,65 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get qualityTitle => '画质检查';
+
+  @override
+  String get qualitySettings => '检查清晰度、曝光和分辨率，为相似图片提供选择建议';
+
+  @override
+  String get qualityIntro => '在本机检查图库中的图片。检查后可以按画质筛选，并在相似组里查看推荐理由。';
+
+  @override
+  String get qualitySoft => '可能模糊';
+
+  @override
+  String get qualityDark => '可能欠曝';
+
+  @override
+  String get qualityBright => '可能过曝';
+
+  @override
+  String get qualitySmall => '分辨率较低';
+
+  @override
+  String get qualitySizeHint => '短边不足 480 像素，或总像素少于 50 万。';
+
+  @override
+  String get qualityStart => '开始检查';
+
+  @override
+  String get qualityCheck => '正在准备画质检查';
+
+  @override
+  String get qualityPause => '正在暂停检查';
+
+  @override
+  String qualityProgress(int count, int total) {
+    return '已检查 $count / $total 张图片';
+  }
+
+  @override
+  String get qualityFailure => '画质检查中断了，请重试。';
+
+  @override
+  String get qualityErase => '清除检查结果';
+
+  @override
+  String get qualityRemoval => '清除画质检查结果？';
+
+  @override
+  String get qualityRemovalBody => '检查会暂停。下次检查前，画质筛选和相似组推荐将不可用。';
+
+  @override
+  String get qualityPickDetail => '推荐 · 细节更清晰';
+
+  @override
+  String get qualityPickExposure => '推荐 · 曝光更均衡';
+
+  @override
+  String get qualityPickResolution => '推荐 · 分辨率更高';
+
+  @override
   String get ruleAlbums => '规则相册';
 
   @override

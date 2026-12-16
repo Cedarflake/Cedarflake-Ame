@@ -70,6 +70,7 @@ import 'domain/organization_queue.dart';
 import 'domain/organization_review.dart';
 import 'domain/persistent_journal.dart';
 import 'domain/photo_index.dart';
+import 'domain/photo_quality.dart';
 import 'domain/rule_album.dart';
 import 'domain/semantic_results.dart';
 import 'domain/sidebar_order.dart';
@@ -696,6 +697,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PreviewRequest dco_decode_box_autoadd_preview_request(dynamic raw);
+
+  @protected
+  QualityAdvantage dco_decode_box_autoadd_quality_advantage(dynamic raw);
+
+  @protected
+  QualityFilter dco_decode_box_autoadd_quality_filter(dynamic raw);
 
   @protected
   RecoverableScan dco_decode_box_autoadd_recoverable_scan(dynamic raw);
@@ -1527,6 +1534,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PhotoText? dco_decode_opt_box_autoadd_photo_text(dynamic raw);
 
   @protected
+  QualityAdvantage? dco_decode_opt_box_autoadd_quality_advantage(dynamic raw);
+
+  @protected
+  QualityFilter? dco_decode_opt_box_autoadd_quality_filter(dynamic raw);
+
+  @protected
   RecoverableScan? dco_decode_opt_box_autoadd_recoverable_scan(dynamic raw);
 
   @protected
@@ -1758,6 +1771,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PreviewStatus dco_decode_preview_status(dynamic raw);
+
+  @protected
+  QualityAdvantage dco_decode_quality_advantage(dynamic raw);
+
+  @protected
+  QualityFilter dco_decode_quality_filter(dynamic raw);
+
+  @protected
+  QualityIssue dco_decode_quality_issue(dynamic raw);
 
   @protected
   RecoverableScan dco_decode_recoverable_scan(dynamic raw);
@@ -2528,6 +2550,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PreviewRequest sse_decode_box_autoadd_preview_request(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  QualityAdvantage sse_decode_box_autoadd_quality_advantage(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  QualityFilter sse_decode_box_autoadd_quality_filter(
     SseDeserializer deserializer,
   );
 
@@ -3581,6 +3613,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  QualityAdvantage? sse_decode_opt_box_autoadd_quality_advantage(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  QualityFilter? sse_decode_opt_box_autoadd_quality_filter(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RecoverableScan? sse_decode_opt_box_autoadd_recoverable_scan(
     SseDeserializer deserializer,
   );
@@ -3872,6 +3914,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PreviewStatus sse_decode_preview_status(SseDeserializer deserializer);
+
+  @protected
+  QualityAdvantage sse_decode_quality_advantage(SseDeserializer deserializer);
+
+  @protected
+  QualityFilter sse_decode_quality_filter(SseDeserializer deserializer);
+
+  @protected
+  QualityIssue sse_decode_quality_issue(SseDeserializer deserializer);
 
   @protected
   RecoverableScan sse_decode_recoverable_scan(SseDeserializer deserializer);
@@ -4793,6 +4844,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_preview_request(
     PreviewRequest self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_quality_advantage(
+    QualityAdvantage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_quality_filter(
+    QualityFilter self,
     SseSerializer serializer,
   );
 
@@ -6094,6 +6157,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_quality_advantage(
+    QualityAdvantage? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_quality_filter(
+    QualityFilter? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_recoverable_scan(
     RecoverableScan? self,
     SseSerializer serializer,
@@ -6455,6 +6530,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_preview_status(PreviewStatus self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_quality_advantage(
+    QualityAdvantage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_quality_filter(QualityFilter self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_quality_issue(QualityIssue self, SseSerializer serializer);
 
   @protected
   void sse_encode_recoverable_scan(

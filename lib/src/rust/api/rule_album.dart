@@ -9,6 +9,7 @@ import '../domain/gallery_groups.dart';
 import '../domain/gallery_metadata_filter.dart';
 import '../domain/organization.dart';
 import '../domain/organization_queue.dart';
+import '../domain/photo_quality.dart';
 import '../domain/rule_album.dart';
 import '../domain/semantic_results.dart';
 import '../frb_generated.dart';

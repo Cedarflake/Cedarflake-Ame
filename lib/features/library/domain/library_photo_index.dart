@@ -1,4 +1,4 @@
-enum LibraryPhotoIndex { text }
+enum LibraryPhotoIndex { text, quality }
 
 enum LibraryIndexStage {
   off,

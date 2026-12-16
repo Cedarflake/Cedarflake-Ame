@@ -63,6 +63,8 @@ class LibrarySimilarGroupRange {
   final LibrarySimilarGroups page;
 }
 
+enum LibraryQualityAdvantage { exposure, detail, resolution }
+
 class LibrarySimilarMember {
   const LibrarySimilarMember({
     required this.content,
@@ -71,6 +73,7 @@ class LibrarySimilarMember {
     required this.locationCount,
     required this.distance,
     required this.preferred,
+    this.qualityAdvantage,
   });
   final LibrarySimilarContent content;
   final LibraryAsset asset;
@@ -78,6 +81,7 @@ class LibrarySimilarMember {
   final int locationCount;
   final int distance;
   final bool preferred;
+  final LibraryQualityAdvantage? qualityAdvantage;
 }
 
 class LibrarySimilarMembers {

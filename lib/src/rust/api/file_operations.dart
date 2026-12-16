@@ -15,6 +15,7 @@ import '../domain/gallery_groups.dart';
 import '../domain/gallery_metadata_filter.dart';
 import '../domain/organization.dart';
 import '../domain/organization_queue.dart';
+import '../domain/photo_quality.dart';
 import '../domain/semantic_results.dart';
 import '../domain/similar_images/review.dart';
 import '../frb_generated.dart';

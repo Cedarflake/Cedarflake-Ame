@@ -21,10 +21,7 @@ impl Model {
         if std::env::var("ORT_DISABLE_TELEMETRY").as_deref() != Ok("1") {
             return Err(RuntimeError::Configuration);
         }
-        let source = ModelSource {
-            kind,
-            install: false,
-        };
+        let source = ModelSource::for_kind(kind, false).ok_or(RuntimeError::Configuration)?;
         let native = binaries::native();
         let mut guards = artifacts::pin_directory(runtime)?;
         guards.extend(artifacts::pin_directory(models)?);
@@ -58,8 +55,8 @@ impl Model {
                 .with_optimization_level(GraphOptimizationLevel::Level1)?
                 .commit_from_file(models.join(name))
         };
-        let reader = match kind {
-            PhotoIndexKind::Text => TextReader::new(
+        let reader = match source.kind {
+            super::source::Family::Text => TextReader::new(
                 session(super::source::DETECTOR.name)
                     .map_err(|_| RuntimeError::RuntimeUnavailable)?,
                 session(super::source::READER.name)

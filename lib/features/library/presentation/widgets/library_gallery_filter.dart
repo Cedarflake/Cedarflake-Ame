@@ -7,11 +7,13 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_menu.dart";
 import "../../../../app/presentation/ame_menu_choice.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
+import "../../application/library_photo_index_controller.dart";
 import "../../domain/library_gallery_group.dart";
 import "../../domain/library_models.dart";
 import "../coordination/library_metadata_filter_summary.dart";
 import "../coordination/library_search.dart";
 import "library_rule_editor.dart";
+import "library_quality_dialog.dart";
 import "library_metadata_filter_sheet.dart";
 
 sealed class _FilterAction {
@@ -26,6 +28,7 @@ enum _FilterChoice implements _FilterAction {
   exactGroups,
   similarGroups,
   metadata,
+  quality,
   saveRule,
   updateRule,
 }
@@ -42,12 +45,14 @@ class LibraryGalleryFilter extends StatefulWidget {
     required this.query,
     required this.onChanged,
     this.search,
+    this.qualityIndex,
     this.scopeLabel,
     super.key,
   });
 
   final LibraryGalleryQuery query;
   final LibrarySearch? search;
+  final LibraryPhotoIndexController? qualityIndex;
   final String? scopeLabel;
   final ValueChanged<LibraryGalleryQuery> onChanged;
 
@@ -66,6 +71,23 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
     );
     if (!mounted || filter == null || query != openingQuery) return;
     if (filter != query.metadataFilter) {
+      widget.onChanged(query.copyWith(metadataFilter: filter));
+    }
+  }
+
+  Future<void> _quality() async {
+    final opening = query;
+    final index = widget.qualityIndex;
+    if (index == null) return;
+    final filter = await showLibraryQuality(
+      context,
+      index,
+      filter: opening.metadataFilter,
+    );
+    if (mounted &&
+        filter != null &&
+        query == opening &&
+        filter != query.metadataFilter) {
       widget.onChanged(query.copyWith(metadataFilter: filter));
     }
   }
@@ -109,6 +131,7 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
         context.l10n.duplicatesOnly,
         context.l10n.similarOnly,
         context.l10n.mergeDuplicates,
+        if (widget.qualityIndex != null) context.l10n.qualityTitle,
         context.l10n.moreFilters,
         if (canUpdate) context.l10n.ruleUpdate,
         if (canSave) context.l10n.ruleSave,
@@ -156,6 +179,15 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
           indicatorWidth: AmeMenuMetrics.iconSize,
         ),
         const PopupMenuDivider(height: AmeMenuMetrics.dividerHeight),
+        if (widget.qualityIndex != null)
+          PopupMenuItem(
+            key: const Key("library-quality-filter"),
+            value: _FilterChoice.quality,
+            child: AmeMenuItemContent(
+              icon: Symbols.center_focus_strong_rounded,
+              label: context.l10n.qualityTitle,
+            ),
+          ),
         PopupMenuItem(
           value: _FilterChoice.metadata,
           child: Padding(
@@ -248,6 +280,8 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
         unawaited(_saveRule(update: false));
       case _FilterChoice.updateRule:
         unawaited(_saveRule(update: true));
+      case _FilterChoice.quality:
+        unawaited(_quality());
       case _FilterChoice.metadata:
         unawaited(_editMetadata());
       case _UpdateMetadata(:final openingQuery, :final filter):
@@ -272,6 +306,7 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
           _FilterChoice.similarGroups => query.copyWith(
             groupFilter: LibraryGalleryGroupFilter.similar,
           ),
+          _FilterChoice.quality ||
           _FilterChoice.metadata ||
           _FilterChoice.saveRule ||
           _FilterChoice.updateRule => query,

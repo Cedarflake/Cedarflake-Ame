@@ -23,13 +23,13 @@ import "../widgets/updates/application_updates_section.dart";
 class AmeSettingsPage extends ConsumerWidget {
   const AmeSettingsPage({
     required this.hasLibraryRoots,
-    this.managePhotoText,
+    this.analysisTools = const [],
     this.libraryRootIds = const <String>{},
     super.key,
   });
 
   final bool hasLibraryRoots;
-  final void Function(BuildContext)? managePhotoText;
+  final List<AnalysisSettingsTool> analysisTools;
   final Set<String> libraryRootIds;
 
   @override
@@ -250,9 +250,7 @@ class AmeSettingsPage extends ConsumerWidget {
                         const SizedBox(height: 28),
                         const AlbumSettingsSection(),
                         const SizedBox(height: 28),
-                        AnalysisSettingsSection(
-                          managePhotoText: managePhotoText,
-                        ),
+                        AnalysisSettingsSection(tools: analysisTools),
                         const SizedBox(height: 28),
                         const OrganizationArchiveSection(),
                         const SizedBox(height: 28),

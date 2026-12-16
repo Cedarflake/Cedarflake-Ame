@@ -10,6 +10,10 @@ final libraryTextIndexProvider = Provider<LibraryPhotoIndexController?>(
   (_) => null,
 );
 
+final libraryQualityIndexProvider = Provider<LibraryPhotoIndexController?>(
+  (_) => null,
+);
+
 class LibraryPhotoIndexController extends ChangeNotifier {
   LibraryPhotoIndexController(this._service, this.kind, this._foreground);
   final LibraryPhotoIndexService _service;

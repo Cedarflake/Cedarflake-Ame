@@ -66,9 +66,24 @@ class LibrarySimilarMemberCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (member.qualityAdvantage case final reason?)
+          Text(
+            switch (reason) {
+              LibraryQualityAdvantage.detail => context.l10n.qualityPickDetail,
+              LibraryQualityAdvantage.resolution =>
+                context.l10n.qualityPickResolution,
+              LibraryQualityAdvantage.exposure =>
+                context.l10n.qualityPickExposure,
+            },
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         Text(
           member.asset.displayPath,
-          maxLines: 2,
+          maxLines: member.qualityAdvantage == null ? 2 : 1,
           overflow: TextOverflow.ellipsis,
         ),
         if (LibraryDuplicateStrings.availability(

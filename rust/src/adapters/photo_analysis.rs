@@ -1,3 +1,5 @@
+mod quality;
+
 use super::classification_image_input::pixels;
 use super::classification_runtime::vision::VisionSession;
 use super::{PreviewPublicationGuard, open_viewer_source_guard};
@@ -35,6 +37,9 @@ impl PhotoAnalyzer for LocalPhotoAnalyzer {
         cancel: &AtomicBool,
         progress: &mut dyn FnMut(u64, u64),
     ) -> Result<(), ScanError> {
+        if self.kind == PhotoIndexKind::Quality {
+            return Ok(());
+        }
         VisionSession::prepare(
             self.kind,
             &self.models,
@@ -80,6 +85,14 @@ impl PhotoAnalyzer for LocalPhotoAnalyzer {
         candidate: &FingerprintCandidate,
         cancel: &AtomicBool,
     ) -> Result<PhotoObservation, ScanError> {
+        if self.kind == PhotoIndexKind::Quality {
+            let size = (candidate.location.width, candidate.location.height);
+            let image = {
+                let source = self.revalidate(candidate)?;
+                pixels::sample(source.source_file(), size, quality::EDGE, cancel)?
+            };
+            return quality::measure(image, size, cancel).map(PhotoObservation::Quality);
+        }
         let image = {
             let source = self.revalidate(candidate)?;
             pixels::decode(source.source_file(), cancel)?

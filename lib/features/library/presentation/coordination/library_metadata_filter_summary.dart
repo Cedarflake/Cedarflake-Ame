@@ -8,6 +8,14 @@ typedef LibraryMetadataFilterCondition = ({
   LibraryMetadataFilter remaining,
 });
 
+String qualityIssueLabel(AppLocalizations strings, LibraryQualityIssue issue) =>
+    switch (issue) {
+      LibraryQualityIssue.softFocus => strings.qualitySoft,
+      LibraryQualityIssue.underexposed => strings.qualityDark,
+      LibraryQualityIssue.overexposed => strings.qualityBright,
+      LibraryQualityIssue.small => strings.qualitySmall,
+    };
+
 class LibraryMetadataFilterSummary {
   const LibraryMetadataFilterSummary(this.filter);
 
@@ -60,6 +68,11 @@ class LibraryMetadataFilterSummary {
       (
         label: strings.filterHeight(_numberRange(filter.height)),
         remaining: filter.copyWith(height: const LibraryNumberRange()),
+      ),
+    if (filter.quality case final quality?)
+      (
+        label: qualityIssueLabel(strings, quality.issue),
+        remaining: filter.copyWith(clearQuality: true),
       ),
     if (filter.imageText.isNotEmpty)
       (

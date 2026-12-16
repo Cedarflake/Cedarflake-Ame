@@ -4,10 +4,12 @@ import "package:flutter_riverpod/misc.dart";
 import "package:material_symbols_icons/symbols.dart";
 
 import "../../features/library/application/library_album_pages.dart";
+import "../../features/library/application/library_photo_index_controller.dart";
 import "../../features/diagnostics/presentation/diagnostic_feedback.dart";
 import "../../features/library/presentation/library_workbench_destinations.dart";
 import "../../features/library/presentation/widgets/library_album_picker.dart";
 import "../../features/library/presentation/widgets/library_photo_text_dialog.dart";
+import "../../features/library/presentation/widgets/library_quality_dialog.dart";
 import "../../features/settings/presentation/default_album_picker.dart";
 import "../../features/settings/presentation/pages/ame_settings_page.dart";
 import "../../features/settings/presentation/widgets/organization_record_feedback.dart";
@@ -19,7 +21,27 @@ List<Override> workbenchPresentationBindings() => [
         AmeSettingsPage(
           hasLibraryRoots: hasLibraryRoots,
           libraryRootIds: libraryRootIds,
-          managePhotoText: (context) => showLibraryPhotoText(context),
+          analysisTools: [
+            (
+              key: const Key("settings-photo-text"),
+              icon: Symbols.text_snippet_rounded,
+              title: context.l10n.photoTextTitle,
+              subtitle: context.l10n.photoTextSettingsHelp,
+              open: (context) => showLibraryPhotoText(context),
+            ),
+            if (ProviderScope.containerOf(
+                  context,
+                  listen: false,
+                ).read(libraryQualityIndexProvider)
+                case final quality?)
+              (
+                key: const Key("settings-quality"),
+                icon: Symbols.center_focus_strong_rounded,
+                title: context.l10n.qualityTitle,
+                subtitle: context.l10n.qualitySettings,
+                open: (context) => showLibraryQuality(context, quality),
+              ),
+          ],
         ),
   ),
   libraryRecordFeedbackProvider.overrideWithValue(

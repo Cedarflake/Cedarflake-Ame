@@ -33,7 +33,8 @@ impl VisionSession {
         cancel: &AtomicBool,
         progress: &mut dyn FnMut(u64, u64),
     ) -> Result<(), ScanError> {
-        let source = ModelSource { kind, install };
+        let source = ModelSource::for_kind(kind, install)
+            .ok_or_else(|| failure(RuntimeError::Configuration))?;
         installation::prepare_vision(
             &models.join(source.directory()),
             &data.join("classification-runtime"),
@@ -49,10 +50,8 @@ impl VisionSession {
         data: &Path,
         cancel: &AtomicBool,
     ) -> Result<Self, ScanError> {
-        let source = ModelSource {
-            kind,
-            install: false,
-        };
+        let source = ModelSource::for_kind(kind, false)
+            .ok_or_else(|| failure(RuntimeError::Configuration))?;
         let executable = data.with_file_name("cedarflake_ame_classification_worker.exe");
         let session = NEXT_SESSION.fetch_add(1, Ordering::Relaxed);
         let mut worker = Self {

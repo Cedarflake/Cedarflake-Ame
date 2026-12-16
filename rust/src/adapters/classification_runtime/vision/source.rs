@@ -15,25 +15,40 @@ pub(super) const READER: Artifact = Artifact {
 const TEXT_FILES: [&Artifact; 2] = [&DETECTOR, &READER];
 
 #[derive(Clone, Copy)]
+pub(super) enum Family {
+    Text,
+}
+
+#[derive(Clone, Copy)]
 pub(in crate::adapters::classification_runtime) struct ModelSource {
-    pub(super) kind: PhotoIndexKind,
+    pub(super) kind: Family,
     pub(super) install: bool,
 }
 
 impl ModelSource {
+    pub(super) fn for_kind(kind: PhotoIndexKind, install: bool) -> Option<Self> {
+        let family = match kind {
+            PhotoIndexKind::Text => Family::Text,
+            PhotoIndexKind::Quality => return None,
+        };
+        Some(Self {
+            kind: family,
+            install,
+        })
+    }
     pub fn files(self) -> &'static [&'static Artifact] {
         match self.kind {
-            PhotoIndexKind::Text => &TEXT_FILES,
+            Family::Text => &TEXT_FILES,
         }
     }
     pub fn directory(self) -> &'static str {
         match self.kind {
-            PhotoIndexKind::Text => "ppocr5-mobile-4d97c44a-5825fc7e",
+            Family::Text => "ppocr5-mobile-4d97c44a-5825fc7e",
         }
     }
     pub fn notice(self) -> &'static [u8] {
         match self.kind {
-            PhotoIndexKind::Text => include_bytes!("NOTICE.txt"),
+            Family::Text => include_bytes!("NOTICE.txt"),
         }
     }
     pub fn allows(self, url: &Url) -> bool {
@@ -43,7 +58,7 @@ impl ModelSource {
             && url.password().is_none()
             && url.port_or_known_default() == Some(443)
             && match self.kind {
-                PhotoIndexKind::Text => url.host_str().is_some_and(|host| {
+                Family::Text => url.host_str().is_some_and(|host| {
                     host == "modelscope.cn" || host.ends_with(".modelscope.cn")
                 }),
             }

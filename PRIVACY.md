@@ -20,6 +20,9 @@ and search/filter state used to resume organization sessions may also be saved l
 Saving a rule album stores its name, search terms, scope and filters in the local catalog.
 Removing the rule album removes the saved query.
 
+If you enable photo quality checks, Ame stores focus, exposure and resolution measurements
+locally. You can pause checking or clear the results in Settings.
+
 If you enable text recognition, Ame stores recognized words and their positions in the local
 catalog for search and copying. You can pause recognition or clear its results in Settings.
 

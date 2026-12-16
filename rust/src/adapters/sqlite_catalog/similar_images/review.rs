@@ -11,6 +11,7 @@ use super::super::{SqliteCatalog, database_error};
 
 mod decisions;
 pub(in crate::adapters::sqlite_catalog) mod projection;
+mod quality;
 mod queries;
 
 impl SimilarReviewRepository for SqliteCatalog {

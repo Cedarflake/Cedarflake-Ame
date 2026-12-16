@@ -38,6 +38,10 @@ class LibraryDateRange {
       end == other.end;
 }
 
+enum LibraryQualityIssue { softFocus, underexposed, overexposed, small }
+
+typedef LibraryQualityFilter = ({LibraryQualityIssue issue, int cursor});
+
 class LibraryMetadataFilter {
   const LibraryMetadataFilter({
     this.extensions = const [],
@@ -48,6 +52,7 @@ class LibraryMetadataFilter {
     this.cameraText = "",
     this.imageText = "",
     this.imageTextCursor,
+    this.quality,
   });
 
   final List<String> extensions;
@@ -58,6 +63,7 @@ class LibraryMetadataFilter {
   final String cameraText;
   final String imageText;
   final int? imageTextCursor;
+  final LibraryQualityFilter? quality;
 
   LibraryMetadataFilter copyWith({
     List<String>? extensions,
@@ -68,6 +74,8 @@ class LibraryMetadataFilter {
     String? cameraText,
     String? imageText,
     int? imageTextCursor,
+    LibraryQualityFilter? quality,
+    bool clearQuality = false,
   }) => LibraryMetadataFilter(
     extensions: extensions ?? this.extensions,
     bytes: bytes ?? this.bytes,
@@ -76,6 +84,7 @@ class LibraryMetadataFilter {
     date: date ?? this.date,
     cameraText: cameraText ?? this.cameraText,
     imageText: imageText ?? this.imageText,
+    quality: clearQuality ? null : quality ?? this.quality,
     imageTextCursor: imageText?.trim().isEmpty == true
         ? null
         : imageTextCursor ?? this.imageTextCursor,
@@ -101,6 +110,7 @@ class LibraryMetadataFilter {
         : date,
     cameraText: cameraText.trim(),
     imageText: imageText.trim(),
+    quality: quality,
     imageTextCursor: imageText.trim().isEmpty ? null : imageTextCursor,
   );
 
@@ -116,6 +126,7 @@ class LibraryMetadataFilter {
     cameraText,
     imageText,
     imageTextCursor,
+    quality,
   );
 
   @override
@@ -131,5 +142,6 @@ class LibraryMetadataFilter {
       date == other.date &&
       cameraText == other.cameraText &&
       imageText == other.imageText &&
-      imageTextCursor == other.imageTextCursor;
+      imageTextCursor == other.imageTextCursor &&
+      quality == other.quality;
 }

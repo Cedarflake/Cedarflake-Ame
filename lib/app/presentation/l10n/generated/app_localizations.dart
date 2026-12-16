@@ -99,6 +99,120 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @qualityTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'画质检查'**
+  String get qualityTitle;
+
+  /// No description provided for @qualitySettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查清晰度、曝光和分辨率，为相似图片提供选择建议'**
+  String get qualitySettings;
+
+  /// No description provided for @qualityIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'在本机检查图库中的图片。检查后可以按画质筛选，并在相似组里查看推荐理由。'**
+  String get qualityIntro;
+
+  /// No description provided for @qualitySoft.
+  ///
+  /// In zh, this message translates to:
+  /// **'可能模糊'**
+  String get qualitySoft;
+
+  /// No description provided for @qualityDark.
+  ///
+  /// In zh, this message translates to:
+  /// **'可能欠曝'**
+  String get qualityDark;
+
+  /// No description provided for @qualityBright.
+  ///
+  /// In zh, this message translates to:
+  /// **'可能过曝'**
+  String get qualityBright;
+
+  /// No description provided for @qualitySmall.
+  ///
+  /// In zh, this message translates to:
+  /// **'分辨率较低'**
+  String get qualitySmall;
+
+  /// No description provided for @qualitySizeHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'短边不足 480 像素，或总像素少于 50 万。'**
+  String get qualitySizeHint;
+
+  /// No description provided for @qualityStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始检查'**
+  String get qualityStart;
+
+  /// No description provided for @qualityCheck.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备画质检查'**
+  String get qualityCheck;
+
+  /// No description provided for @qualityPause.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在暂停检查'**
+  String get qualityPause;
+
+  /// No description provided for @qualityProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'已检查 {count} / {total} 张图片'**
+  String qualityProgress(int count, int total);
+
+  /// No description provided for @qualityFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'画质检查中断了，请重试。'**
+  String get qualityFailure;
+
+  /// No description provided for @qualityErase.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除检查结果'**
+  String get qualityErase;
+
+  /// No description provided for @qualityRemoval.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除画质检查结果？'**
+  String get qualityRemoval;
+
+  /// No description provided for @qualityRemovalBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查会暂停。下次检查前，画质筛选和相似组推荐将不可用。'**
+  String get qualityRemovalBody;
+
+  /// No description provided for @qualityPickDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐 · 细节更清晰'**
+  String get qualityPickDetail;
+
+  /// No description provided for @qualityPickExposure.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐 · 曝光更均衡'**
+  String get qualityPickExposure;
+
+  /// No description provided for @qualityPickResolution.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐 · 分辨率更高'**
+  String get qualityPickResolution;
+
   /// No description provided for @ruleAlbums.
   ///
   /// In zh, this message translates to:

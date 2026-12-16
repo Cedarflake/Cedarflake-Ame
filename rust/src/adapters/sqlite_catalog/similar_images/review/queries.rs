@@ -184,7 +184,9 @@ pub(super) fn members(
     } else {
         None
     };
+    let recommendation = super::quality::compare(connection, group_id, degree, total_members)?;
     Ok(SimilarMemberCandidates {
+        recommendation,
         members,
         total_members,
         next,

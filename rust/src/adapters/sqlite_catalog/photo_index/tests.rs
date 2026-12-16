@@ -111,3 +111,50 @@ fn photo_index_queue_prioritizes_screenshots_retries_skips_and_erases_terms() {
     assert_eq!(remaining, 0);
     assert!(db.photo_text("a", a.source_generation).unwrap().is_none());
 }
+
+#[test]
+fn quality_filter_freezes_publication_and_keeps_recognized_text_when_cleared() {
+    use crate::domain::photo_quality::{PhotoQuality, QualityFilter, QualityIssue};
+    let (_dir, mut db) = super::super::organization::tests::fixture();
+    let kind = PhotoIndexKind::Quality;
+    db.set_index_enabled(kind, true, false).unwrap();
+    db.set_index_enabled(TEXT, true, false).unwrap();
+    let a = db.index_candidate(kind, "a").unwrap().unwrap().location;
+    let b = db.index_candidate(kind, "b").unwrap().unwrap().location;
+    let value = PhotoObservation::Quality(PhotoQuality {
+        width: 120,
+        height: 90,
+        detail: Some(270),
+        dark: 0,
+        bright: 0,
+        mean: 125,
+    });
+    let cursor = db
+        .record_observation(kind, "analysis", &a, Ok(&value))
+        .unwrap()
+        .unwrap();
+    let current = db
+        .record_observation(kind, "analysis", &b, Ok(&value))
+        .unwrap()
+        .unwrap();
+    let mut query = GalleryQuery::default();
+    query.metadata_filter.quality = Some(QualityFilter {
+        issue: QualityIssue::Small,
+        cursor,
+    });
+    assert_eq!(ids(&mut db, &query), ["a"]);
+    query.metadata_filter.quality = Some(QualityFilter {
+        issue: QualityIssue::SoftFocus,
+        cursor: current,
+    });
+    assert_eq!(ids(&mut db, &query).len(), 2);
+    query.metadata_filter.image_text = "ame".into();
+    query.metadata_filter.image_text_cursor = db
+        .record_observation(TEXT, "text", &b, Ok(&label()))
+        .unwrap();
+    assert_eq!(ids(&mut db, &query), ["b"]);
+    db.set_index_enabled(kind, false, true).unwrap();
+    assert!(ids(&mut db, &query).is_empty());
+    query.metadata_filter.quality = None;
+    assert_eq!(ids(&mut db, &query), ["b"]);
+}

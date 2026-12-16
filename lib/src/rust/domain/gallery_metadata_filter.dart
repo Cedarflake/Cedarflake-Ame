@@ -5,6 +5,7 @@
 
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+import 'photo_quality.dart';
 
 enum GalleryDateField { capture, created, modified }
 
@@ -37,6 +38,7 @@ class GalleryMetadataFilter {
   final String cameraText;
   final String imageText;
   final BigInt? imageTextCursor;
+  final QualityFilter? quality;
 
   const GalleryMetadataFilter({
     required this.extensions,
@@ -47,6 +49,7 @@ class GalleryMetadataFilter {
     required this.cameraText,
     required this.imageText,
     this.imageTextCursor,
+    this.quality,
   });
 
   @override
@@ -58,7 +61,8 @@ class GalleryMetadataFilter {
       date.hashCode ^
       cameraText.hashCode ^
       imageText.hashCode ^
-      imageTextCursor.hashCode;
+      imageTextCursor.hashCode ^
+      quality.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -72,7 +76,8 @@ class GalleryMetadataFilter {
           date == other.date &&
           cameraText == other.cameraText &&
           imageText == other.imageText &&
-          imageTextCursor == other.imageTextCursor;
+          imageTextCursor == other.imageTextCursor &&
+          quality == other.quality;
 }
 
 class GalleryNumberRange {

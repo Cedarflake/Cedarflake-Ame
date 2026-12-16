@@ -1,4 +1,5 @@
 import "../../../../src/rust/domain/gallery_metadata_filter.dart" as rust;
+import "../../../../src/rust/domain/photo_quality.dart" as photo;
 import "../../domain/library_metadata_filter.dart";
 
 rust.GalleryMetadataFilter mapLibraryMetadataFilter(
@@ -19,6 +20,18 @@ rust.GalleryMetadataFilter mapLibraryMetadataFilter(
   ),
   cameraText: filter.cameraText,
   imageText: filter.imageText,
+  quality: switch (filter.quality) {
+    null => null,
+    final q => photo.QualityFilter(
+      issue: switch (q.issue) {
+        LibraryQualityIssue.softFocus => photo.QualityIssue.softFocus,
+        LibraryQualityIssue.underexposed => photo.QualityIssue.underexposed,
+        LibraryQualityIssue.overexposed => photo.QualityIssue.overexposed,
+        LibraryQualityIssue.small => photo.QualityIssue.small,
+      },
+      cursor: BigInt.from(q.cursor),
+    ),
+  },
   imageTextCursor: filter.imageTextCursor == null
       ? null
       : BigInt.from(filter.imageTextCursor!),
@@ -43,6 +56,18 @@ LibraryMetadataFilter mapRustMetadataFilter(
   cameraText: filter.cameraText,
   imageText: filter.imageText,
   imageTextCursor: filter.imageTextCursor?.toInt(),
+  quality: switch (filter.quality) {
+    null => null,
+    final q => (
+      issue: switch (q.issue) {
+        photo.QualityIssue.softFocus => LibraryQualityIssue.softFocus,
+        photo.QualityIssue.underexposed => LibraryQualityIssue.underexposed,
+        photo.QualityIssue.overexposed => LibraryQualityIssue.overexposed,
+        photo.QualityIssue.small => LibraryQualityIssue.small,
+      },
+      cursor: q.cursor.toInt(),
+    ),
+  },
 );
 
 rust.GalleryNumberRange _toRange(LibraryNumberRange range) =>

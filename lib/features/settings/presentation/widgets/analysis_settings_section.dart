@@ -14,9 +14,17 @@ import "settings_section.dart";
 
 typedef _DeviceChoice = ({bool gpuEnabled, String? preferredGpuId});
 
+typedef AnalysisSettingsTool = ({
+  Key key,
+  IconData icon,
+  String title,
+  String subtitle,
+  void Function(BuildContext) open,
+});
+
 class AnalysisSettingsSection extends ConsumerStatefulWidget {
-  const AnalysisSettingsSection({this.managePhotoText, super.key});
-  final void Function(BuildContext)? managePhotoText;
+  const AnalysisSettingsSection({this.tools = const [], super.key});
+  final List<AnalysisSettingsTool> tools;
 
   @override
   ConsumerState<AnalysisSettingsSection> createState() =>
@@ -121,7 +129,7 @@ class _AnalysisSettingsSectionState
       });
     }
     return SettingsSection(
-      title: widget.managePhotoText == null
+      title: widget.tools.isEmpty
           ? context.l10n.smartAlbums
           : context.l10n.analysisSettings,
       children: [
@@ -133,14 +141,14 @@ class _AnalysisSettingsSectionState
             trailing: _deviceMenu(settings, constraints.maxWidth / 2),
           ),
         ),
-        if (widget.managePhotoText case final manage?)
+        for (final tool in widget.tools)
           SettingsRow(
-            key: const Key("settings-photo-text"),
-            title: context.l10n.photoTextTitle,
-            icon: Symbols.text_snippet_rounded,
-            subtitle: Text(context.l10n.photoTextSettingsHelp),
+            key: tool.key,
+            title: tool.title,
+            icon: tool.icon,
+            subtitle: Text(tool.subtitle),
             trailing: const Icon(Symbols.chevron_right_rounded),
-            onTap: () => manage(context),
+            onTap: () => tool.open(context),
           ),
       ],
     );

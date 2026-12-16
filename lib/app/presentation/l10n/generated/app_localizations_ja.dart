@@ -11,6 +11,66 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get qualityTitle => '画質チェック';
+
+  @override
+  String get qualitySettings => '鮮明さ、露出、解像度を調べ、類似画像の選択をサポート';
+
+  @override
+  String get qualityIntro => 'この PC で画像を調べます。画質で絞り込んだり、類似画像のおすすめの理由を確認したりできます。';
+
+  @override
+  String get qualitySoft => 'ぼやけの可能性';
+
+  @override
+  String get qualityDark => '露出不足の可能性';
+
+  @override
+  String get qualityBright => '露出過多の可能性';
+
+  @override
+  String get qualitySmall => '低解像度';
+
+  @override
+  String get qualitySizeHint => '短辺が 480 ピクセル未満、または総画素数が 50 万未満です。';
+
+  @override
+  String get qualityStart => 'チェックを開始';
+
+  @override
+  String get qualityCheck => '画質チェックを準備しています';
+
+  @override
+  String get qualityPause => 'チェックを一時停止しています';
+
+  @override
+  String qualityProgress(int count, int total) {
+    return '$total 枚中 $count 枚をチェック済み';
+  }
+
+  @override
+  String get qualityFailure => '画質チェックが中断されました。もう一度お試しください。';
+
+  @override
+  String get qualityErase => '結果を消去';
+
+  @override
+  String get qualityRemoval => '画質チェックの結果を消去しますか？';
+
+  @override
+  String get qualityRemovalBody =>
+      'チェックを一時停止します。もう一度チェックするまで、画質での絞り込みとおすすめは利用できません。';
+
+  @override
+  String get qualityPickDetail => 'おすすめ · より鮮明';
+
+  @override
+  String get qualityPickExposure => 'おすすめ · 露出が良好';
+
+  @override
+  String get qualityPickResolution => 'おすすめ · より高解像度';
+
+  @override
   String get ruleAlbums => 'ルールアルバム';
 
   @override

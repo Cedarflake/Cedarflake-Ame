@@ -67,6 +67,7 @@ class _LibraryMetadataFilterSheetState
     if (result.filter case final filter?) {
       Navigator.of(context).pop(
         filter.copyWith(
+          quality: widget.filter.quality,
           imageText: widget.filter.imageText,
           imageTextCursor: widget.filter.imageTextCursor,
         ),

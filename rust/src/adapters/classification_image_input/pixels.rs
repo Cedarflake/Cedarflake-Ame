@@ -46,6 +46,30 @@ pub(super) fn prepare_reference(
     Ok(ReferenceImagePixels { whole, content })
 }
 
+pub(in crate::adapters) fn sample(
+    mut source: impl Read + Seek,
+    size: (u32, u32),
+    edge: u32,
+    cancelled: &AtomicBool,
+) -> Result<DynamicImage, ScanError> {
+    if u64::from(size.0) * u64::from(size.1) <= MAX_PIXELS {
+        return decode(source, cancelled);
+    }
+    check_cancelled(cancelled)?;
+    source.rewind().map_err(read_error)?;
+    let reader = CancellableReader { source, cancelled };
+    let decoded = crate::adapters::jpeg_preview::decode_large_photo_sample(reader, edge)
+        .map_err(|error| ScanError::new("photo_sample_unavailable", error.to_string()))?;
+    check_cancelled(cancelled)?;
+    if (decoded.source_width, decoded.source_height) != size {
+        return Err(ScanError::new(
+            "photo_dimensions_changed",
+            "Image dimensions changed",
+        ));
+    }
+    Ok(decoded.image)
+}
+
 pub(in crate::adapters) fn decode(
     mut source: impl Read + Seek,
     cancelled: &AtomicBool,

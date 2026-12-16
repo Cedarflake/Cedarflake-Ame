@@ -11,6 +11,69 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get qualityTitle => 'Photo quality';
+
+  @override
+  String get qualitySettings =>
+      'Check focus, exposure and resolution and suggest which similar photo to keep';
+
+  @override
+  String get qualityIntro =>
+      'Check photos on this PC. Filter by quality and see suggestions when comparing similar photos.';
+
+  @override
+  String get qualitySoft => 'Possibly blurry';
+
+  @override
+  String get qualityDark => 'Possibly underexposed';
+
+  @override
+  String get qualityBright => 'Possibly overexposed';
+
+  @override
+  String get qualitySmall => 'Low resolution';
+
+  @override
+  String get qualitySizeHint =>
+      'Shorter side below 480 pixels or fewer than 500,000 pixels in total.';
+
+  @override
+  String get qualityStart => 'Start checking';
+
+  @override
+  String get qualityCheck => 'Preparing to check photo quality';
+
+  @override
+  String get qualityPause => 'Pausing the check';
+
+  @override
+  String qualityProgress(int count, int total) {
+    return 'Checked $count of $total photos';
+  }
+
+  @override
+  String get qualityFailure => 'The quality check was interrupted. Try again.';
+
+  @override
+  String get qualityErase => 'Clear results';
+
+  @override
+  String get qualityRemoval => 'Clear photo quality results?';
+
+  @override
+  String get qualityRemovalBody =>
+      'This pauses the check. Quality filters and suggestions will be available after checking photos again.';
+
+  @override
+  String get qualityPickDetail => 'Suggested · Sharper detail';
+
+  @override
+  String get qualityPickExposure => 'Suggested · Better exposure';
+
+  @override
+  String get qualityPickResolution => 'Suggested · Higher resolution';
+
+  @override
   String get ruleAlbums => 'Rule albums';
 
   @override

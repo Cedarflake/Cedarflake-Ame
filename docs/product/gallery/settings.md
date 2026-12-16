@@ -153,6 +153,12 @@ The menu shows the saved choice and the description identifies the device select
 Switching retires the previous analysis process before starting its replacement. The row stays in
 place and the menu is disabled while saving. Category definitions and user decisions are preserved.
 
+Photo quality in Image analysis is optional and runs locally. Start, pause, resume or
+clear the check here or through Filter. The four issue categories are possible blur,
+underexposure, overexposure and low resolution. Results can be combined with existing
+filters. A similar group can display a suggestion and reason while leaving preference
+and cleanup actions under user control.
+
 Text recognition in Image analysis is off until the user chooses to download and enable it.
 Its dialog shows local progress and skipped files. Pausing keeps recognized results available.
 Clearing removes the local text index after confirmation. Source pictures and album membership

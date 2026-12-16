@@ -119,6 +119,14 @@ The displayed representative uses the lowest current representative location ID 
 preferred members, then the same ordering among all current members. It does not replace the
 comparison reference. Exact-group preferences retain their single-copy contract.
 
+When [quality measurements](0046-local-photo-observations.md#quality-observations) are
+available for every representative at the current degree, compare the full group within
+the membership read snapshot. Keep only the two leading scores in memory. A meaningful
+difference in clipping, detail or resolution can produce a reason on one locally available
+member. Unknown measurements, a missing member or a close tie can leave a group without
+a suggestion. The suggestion has no write authority and never changes the reference,
+the displayed representative, a preference or the set of files retained during cleanup.
+
 Ignore, preference and exclusion records are durable data independent of hashes and group
 projections. Bind them to the group key and, where applicable, the complete member content key.
 Retain an unavailable preference without applying it to replacement bytes. Exclusion applies to all

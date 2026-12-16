@@ -130,6 +130,11 @@ fn update_metadata_identity(
         update_query_identity(hasher, extension);
     }
     update_query_identity(hasher, &filter.camera_text);
+    if let Some(quality) = filter.quality {
+        hasher.update(b"quality-v1");
+        update_query_identity(hasher, quality.issue.key());
+        hasher.update(&quality.cursor.to_le_bytes());
+    }
     if !filter.image_text.is_empty() {
         hasher.update(b"image-text-v1");
         update_query_identity(hasher, &filter.image_text);

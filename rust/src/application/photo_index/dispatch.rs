@@ -52,6 +52,9 @@ pub(super) fn run(
         signals.update(|p| p.stage = PhotoIndexStage::Reading);
         let mut capacity_check = Instant::now();
         for priority in [true, false] {
+            if priority && kind != PhotoIndexKind::Text {
+                continue;
+            }
             let mut after = 0;
             loop {
                 check(signals)?;
@@ -116,7 +119,10 @@ fn process(
         return Ok(());
     };
     check(signals)?;
-    let result = engine.analyze(&candidate, &signals.cancel);
+    let result = {
+        let _turn = super::scheduling::ImageTurn::acquire(kind, &signals.cancel)?;
+        engine.analyze(&candidate, &signals.cancel)
+    };
     check(signals)?;
     if let Err(error) = &result
         && error.code == "photo_index_worker_failed"

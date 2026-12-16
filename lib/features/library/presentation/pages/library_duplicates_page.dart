@@ -12,10 +12,12 @@ import "../../application/library_duplicate_review.dart";
 import "../../application/library_duplicate_review_controller.dart";
 import "../../application/library_exact_analysis_controller.dart";
 import "../../application/library_gallery_duplicates.dart";
+import "../../application/library_photo_index_controller.dart";
 import "../../application/library_similar_analysis_controller.dart";
 import "../../application/library_similar_review_controller.dart";
 import "../../application/library_workbench_controller.dart";
 import "../../domain/library_models.dart";
+import "../../domain/library_photo_index.dart";
 import "../../domain/library_similar_review.dart";
 import "../coordination/library_duplicate_workspace.dart";
 import "../coordination/library_similar_results_refresh.dart";
@@ -45,6 +47,8 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
   late final LibraryExactAnalysisController _exactAnalysis;
   late final LibrarySimilarAnalysisController _similarAnalysis;
   late final LibraryDuplicateWorkspace _workspace;
+  late final LibraryPhotoIndexController? _quality;
+  int _qualityCursor = 0;
   late final LibrarySimilarResultsRefresh _similarResultsRefresh;
   bool _exactRunning = false;
   bool _similarRunning = false;
@@ -64,6 +68,9 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
         ref.read(librarySimilarReviewProvider),
       ),
     );
+    _quality = ref.read(libraryQualityIndexProvider);
+    _qualityCursor = _quality?.status.cursor ?? 0;
+    _quality?.addListener(_qualityChanged);
     _exactRunning = _exactAnalysis.isRunning;
     _similarRunning = _similarAnalysis.isRunning;
     _exactAnalysis.addListener(_analysisChanged);
@@ -95,6 +102,20 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
     _similarRunning = _similarAnalysis.isRunning;
   }
 
+  void _qualityChanged() {
+    final status = _quality!.status;
+    if (status.stage != LibraryIndexStage.finished &&
+        status.stage != LibraryIndexStage.off) {
+      return;
+    }
+    if (_qualityCursor == status.cursor) return;
+    _qualityCursor = status.cursor;
+    // The viewer revalidates on return. Don't disturb an open comparison.
+    if (_workspace.isSimilar && !_viewerOpen) {
+      unawaited(_workspace.similar.catalogChanged());
+    }
+  }
+
   void _catalogChanged() {
     if (_viewerOpen) {
       _catalogPending = true;
@@ -117,6 +138,7 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
 
   @override
   void dispose() {
+    _quality?.removeListener(_qualityChanged);
     _similarResultsRefresh.dispose();
     _exactAnalysis.removeListener(_analysisChanged);
     _similarAnalysis.removeListener(_analysisChanged);

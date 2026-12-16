@@ -8,6 +8,7 @@ class RustLibraryPhotoIndex implements LibraryPhotoIndexService {
 
   model.PhotoIndexKind _kind(LibraryPhotoIndex kind) => switch (kind) {
     LibraryPhotoIndex.text => model.PhotoIndexKind.text,
+    LibraryPhotoIndex.quality => model.PhotoIndexKind.quality,
   };
   @override
   Future<LibraryIndexProgress> counts(LibraryPhotoIndex kind) async =>

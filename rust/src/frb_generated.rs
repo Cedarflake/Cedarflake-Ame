@@ -9897,6 +9897,8 @@ impl SseDecode for crate::domain::gallery_metadata_filter::GalleryMetadataFilter
         let mut var_cameraText = <String>::sse_decode(deserializer);
         let mut var_imageText = <String>::sse_decode(deserializer);
         let mut var_imageTextCursor = <Option<u64>>::sse_decode(deserializer);
+        let mut var_quality =
+            <Option<crate::domain::photo_quality::QualityFilter>>::sse_decode(deserializer);
         return crate::domain::gallery_metadata_filter::GalleryMetadataFilter {
             extensions: var_extensions,
             bytes: var_bytes,
@@ -9906,6 +9908,7 @@ impl SseDecode for crate::domain::gallery_metadata_filter::GalleryMetadataFilter
             camera_text: var_cameraText,
             image_text: var_imageText,
             image_text_cursor: var_imageTextCursor,
+            quality: var_quality,
         };
     }
 }
@@ -11477,6 +11480,32 @@ impl SseDecode for Option<crate::domain::photo_index::PhotoText> {
     }
 }
 
+impl SseDecode for Option<crate::domain::photo_quality::QualityAdvantage> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(
+                <crate::domain::photo_quality::QualityAdvantage>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::domain::photo_quality::QualityFilter> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::domain::photo_quality::QualityFilter>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::domain::RecoverableScan> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -12469,6 +12498,7 @@ impl SseDecode for crate::domain::photo_index::PhotoIndexKind {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
             0 => crate::domain::photo_index::PhotoIndexKind::Text,
+            1 => crate::domain::photo_index::PhotoIndexKind::Quality,
             _ => unreachable!("Invalid variant for PhotoIndexKind: {}", inner),
         };
     }
@@ -12664,6 +12694,45 @@ impl SseDecode for crate::domain::PreviewStatus {
             1 => crate::domain::PreviewStatus::Ready,
             2 => crate::domain::PreviewStatus::Failed,
             _ => unreachable!("Invalid variant for PreviewStatus: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::domain::photo_quality::QualityAdvantage {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::domain::photo_quality::QualityAdvantage::Exposure,
+            1 => crate::domain::photo_quality::QualityAdvantage::Detail,
+            2 => crate::domain::photo_quality::QualityAdvantage::Resolution,
+            _ => unreachable!("Invalid variant for QualityAdvantage: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::domain::photo_quality::QualityFilter {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_issue = <crate::domain::photo_quality::QualityIssue>::sse_decode(deserializer);
+        let mut var_cursor = <u64>::sse_decode(deserializer);
+        return crate::domain::photo_quality::QualityFilter {
+            issue: var_issue,
+            cursor: var_cursor,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::photo_quality::QualityIssue {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::domain::photo_quality::QualityIssue::SoftFocus,
+            1 => crate::domain::photo_quality::QualityIssue::Underexposed,
+            2 => crate::domain::photo_quality::QualityIssue::Overexposed,
+            3 => crate::domain::photo_quality::QualityIssue::Small,
+            _ => unreachable!("Invalid variant for QualityIssue: {}", inner),
         };
     }
 }
@@ -13166,6 +13235,8 @@ impl SseDecode for crate::domain::similar_images::review::SimilarReviewGroup {
 impl SseDecode for crate::domain::similar_images::review::SimilarReviewMember {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_qualityAdvantage =
+            <Option<crate::domain::photo_quality::QualityAdvantage>>::sse_decode(deserializer);
         let mut var_preferred = <bool>::sse_decode(deserializer);
         let mut var_content =
             <crate::domain::similar_images::SimilarContentKey>::sse_decode(deserializer);
@@ -13177,6 +13248,7 @@ impl SseDecode for crate::domain::similar_images::review::SimilarReviewMember {
         let mut var_locationCount = <u64>::sse_decode(deserializer);
         let mut var_distance = <u8>::sse_decode(deserializer);
         return crate::domain::similar_images::review::SimilarReviewMember {
+            quality_advantage: var_qualityAdvantage,
             preferred: var_preferred,
             content: var_content,
             representative: var_representative,
@@ -16612,6 +16684,7 @@ impl flutter_rust_bridge::IntoDart
             self.camera_text.into_into_dart().into_dart(),
             self.image_text.into_into_dart().into_dart(),
             self.image_text_cursor.into_into_dart().into_dart(),
+            self.quality.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -18519,6 +18592,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::photo_index::PhotoIndexKin
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::Text => 0.into_dart(),
+            Self::Quality => 1.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -18770,6 +18844,72 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::PreviewStatus>
     for crate::domain::PreviewStatus
 {
     fn into_into_dart(self) -> crate::domain::PreviewStatus {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::photo_quality::QualityAdvantage {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Exposure => 0.into_dart(),
+            Self::Detail => 1.into_dart(),
+            Self::Resolution => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::photo_quality::QualityAdvantage
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_quality::QualityAdvantage>
+    for crate::domain::photo_quality::QualityAdvantage
+{
+    fn into_into_dart(self) -> crate::domain::photo_quality::QualityAdvantage {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::photo_quality::QualityFilter {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.issue.into_into_dart().into_dart(),
+            self.cursor.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::photo_quality::QualityFilter
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_quality::QualityFilter>
+    for crate::domain::photo_quality::QualityFilter
+{
+    fn into_into_dart(self) -> crate::domain::photo_quality::QualityFilter {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::photo_quality::QualityIssue {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::SoftFocus => 0.into_dart(),
+            Self::Underexposed => 1.into_dart(),
+            Self::Overexposed => 2.into_dart(),
+            Self::Small => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::photo_quality::QualityIssue
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_quality::QualityIssue>
+    for crate::domain::photo_quality::QualityIssue
+{
+    fn into_into_dart(self) -> crate::domain::photo_quality::QualityIssue {
         self
     }
 }
@@ -19426,6 +19566,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::similar_images::review::Si
 impl flutter_rust_bridge::IntoDart for crate::domain::similar_images::review::SimilarReviewMember {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
+            self.quality_advantage.into_into_dart().into_dart(),
             self.preferred.into_into_dart().into_dart(),
             self.content.into_into_dart().into_dart(),
             self.representative.into_into_dart().into_dart(),
@@ -21693,6 +21834,7 @@ impl SseEncode for crate::domain::gallery_metadata_filter::GalleryMetadataFilter
         <String>::sse_encode(self.camera_text, serializer);
         <String>::sse_encode(self.image_text, serializer);
         <Option<u64>>::sse_encode(self.image_text_cursor, serializer);
+        <Option<crate::domain::photo_quality::QualityFilter>>::sse_encode(self.quality, serializer);
     }
 }
 
@@ -22952,6 +23094,26 @@ impl SseEncode for Option<crate::domain::photo_index::PhotoText> {
     }
 }
 
+impl SseEncode for Option<crate::domain::photo_quality::QualityAdvantage> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::domain::photo_quality::QualityAdvantage>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::domain::photo_quality::QualityFilter> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::domain::photo_quality::QualityFilter>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::domain::RecoverableScan> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -23764,6 +23926,7 @@ impl SseEncode for crate::domain::photo_index::PhotoIndexKind {
         <i32>::sse_encode(
             match self {
                 crate::domain::photo_index::PhotoIndexKind::Text => 0,
+                crate::domain::photo_index::PhotoIndexKind::Quality => 1,
                 _ => {
                     unimplemented!("");
                 }
@@ -23934,6 +24097,49 @@ impl SseEncode for crate::domain::PreviewStatus {
                 crate::domain::PreviewStatus::Pending => 0,
                 crate::domain::PreviewStatus::Ready => 1,
                 crate::domain::PreviewStatus::Failed => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::domain::photo_quality::QualityAdvantage {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::domain::photo_quality::QualityAdvantage::Exposure => 0,
+                crate::domain::photo_quality::QualityAdvantage::Detail => 1,
+                crate::domain::photo_quality::QualityAdvantage::Resolution => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::domain::photo_quality::QualityFilter {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::domain::photo_quality::QualityIssue>::sse_encode(self.issue, serializer);
+        <u64>::sse_encode(self.cursor, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::photo_quality::QualityIssue {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::domain::photo_quality::QualityIssue::SoftFocus => 0,
+                crate::domain::photo_quality::QualityIssue::Underexposed => 1,
+                crate::domain::photo_quality::QualityIssue::Overexposed => 2,
+                crate::domain::photo_quality::QualityIssue::Small => 3,
                 _ => {
                     unimplemented!("");
                 }
@@ -24344,6 +24550,10 @@ impl SseEncode for crate::domain::similar_images::review::SimilarReviewGroup {
 impl SseEncode for crate::domain::similar_images::review::SimilarReviewMember {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<crate::domain::photo_quality::QualityAdvantage>>::sse_encode(
+            self.quality_advantage,
+            serializer,
+        );
         <bool>::sse_encode(self.preferred, serializer);
         <crate::domain::similar_images::SimilarContentKey>::sse_encode(self.content, serializer);
         <crate::domain::AssetLocationView>::sse_encode(self.representative, serializer);

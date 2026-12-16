@@ -76,8 +76,8 @@ impl PhotoIndexStore for SqliteCatalog {
         let mut query=self.connection.prepare_cached(&format!(
             "SELECT a.gallery_search_id,a.location_id {ACTIVE}
              WHERE a.gallery_search_id>?3 AND p.id IS NULL
-               AND (lower(a.relative_path) LIKE '%screenshot%' OR lower(a.relative_path) LIKE '%screen shot%'
-                    OR a.relative_path LIKE '%屏幕截图%' OR a.relative_path LIKE '%スクリーンショット%')=?4
+               AND (?1!='text' OR (lower(a.relative_path) LIKE '%screenshot%' OR lower(a.relative_path) LIKE '%screen shot%'
+                    OR a.relative_path LIKE '%屏幕截图%' OR a.relative_path LIKE '%スクリーンショット%')=?4)
              ORDER BY a.gallery_search_id LIMIT 32"
         )).map_err(database_error)?;
         query
@@ -174,6 +174,7 @@ impl PhotoIndexStore for SqliteCatalog {
                 match serde_json::from_str::<PhotoObservation>(&json).map_err(|_| invalid())? {
                     item @ PhotoObservation::Text(_) if !item.valid() => return Err(invalid()),
                     PhotoObservation::Text(lines) => lines,
+                    _ => return Err(invalid()),
                 }
             }
             None => vec![],

@@ -7,6 +7,8 @@ use std::thread::{self, JoinHandle};
 
 mod dispatch;
 mod production;
+mod scheduling;
+use scheduling::AnalysisLease;
 
 fn store() -> Result<impl PhotoIndexStore, ScanError> {
     let storage = super::storage_paths()?;
@@ -20,29 +22,13 @@ pub(crate) fn counts(kind: PhotoIndexKind) -> Result<PhotoIndexProgress, ScanErr
     store()?.index_counts(kind)
 }
 pub(crate) fn disable(kind: PhotoIndexKind, clear: bool) -> Result<(), ScanError> {
-    let _lease = AnalysisLease::acquire()?;
+    let _lease = AnalysisLease::acquire(kind)?;
     store()?.set_index_enabled(kind, false, clear)
 }
 
 pub(crate) fn photo_text(id: &str, generation: u64) -> Result<Option<PhotoText>, ScanError> {
     crate::domain::organization::validate_identifier(id)?;
     store()?.photo_text(id, generation)
-}
-
-static ACTIVE: AtomicBool = AtomicBool::new(false);
-struct AnalysisLease;
-impl AnalysisLease {
-    fn acquire() -> Result<Self, ScanError> {
-        ACTIVE
-            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
-            .map(|_| Self)
-            .map_err(|_| ScanError::new("photo_index_busy", "An image analysis is still running"))
-    }
-}
-impl Drop for AnalysisLease {
-    fn drop(&mut self) {
-        ACTIVE.store(false, Ordering::Release);
-    }
 }
 
 #[derive(Default)]
@@ -69,7 +55,7 @@ impl PhotoIndexTask {
         enable: bool,
         retry: bool,
     ) -> Result<Self, ScanError> {
-        let lease = AnalysisLease::acquire()?;
+        let lease = AnalysisLease::acquire(kind)?;
         let state = Arc::new(Signals::default());
         let signals = Arc::clone(&state);
         let worker = thread::Builder::new()

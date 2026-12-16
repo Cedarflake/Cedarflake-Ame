@@ -74,6 +74,7 @@ const generatedBridgeFiles = <String>{
   "lib/src/rust/domain/organization_review.dart",
   "lib/src/rust/domain/persistent_journal.dart",
   "lib/src/rust/domain/photo_index.dart",
+  "lib/src/rust/domain/photo_quality.dart",
   "lib/src/rust/domain/rule_album.dart",
   "lib/src/rust/domain/semantic_results.dart",
   "lib/src/rust/domain/semantic_results.freezed.dart",

@@ -49,6 +49,30 @@ highest visible observation ID at submission. New results cannot widen a reviewe
 Reapplying the search takes a new snapshot. Short strings use literal verification alone. Longer
 ones use trigram candidates and the same literal check, before representative selection.
 
+## Quality observations
+
+An optional CPU analysis uses the orientation-aware decoder and the existing image library.
+It requires no ONNX file or network access. Beyond the 16 Mi-pixel full-decode budget,
+admit sequential grayscale and RGB JPEGs up to 64 megapixels and 16,384 pixels per side.
+Use the existing scaled DCT decoder with at most 64 MiB of output, cross-check the original
+display dimensions and use those for resolution. Larger progressive JPEGs and other large
+containers remain skipped to bound memory. The detail estimate is based on the
+[re-blurring principle](https://doi.org/10.1117/12.702790). A box filter changes edges more
+on a sharp image than on a soft one. Compare horizontal and vertical intensity differences
+against their differences after a nine-sample filter on a raster bounded to 768 pixels per
+side. Low edge energy yields no focus judgment. A contrast loss below 36% suggests softness.
+Clipping requires at least half of the visible samples at or below 20 or at or above 235
+on an 8-bit luminance scale and a mean below 44 or above 211 respectively. The original
+short edge below 480 pixels or fewer than 500,000 original pixels marks a small image.
+Intentional high-key art, silhouettes and shallow focus can trigger these heuristics.
+
+Persist measurements and searchable issue tags under a separate versioned pipeline. The
+gallery binds a quality filter to a publication cursor, like an image text search. Reopening
+a rule refreshes that boundary. A job leases one kind and shares the decode slot with other
+jobs in arrival order, releasing it after each image. Clearing a kind cannot clear another.
+The adapter can be replaced independently by changing the pipeline identity and checking
+the fixtures for sharpness, exposure, scaling and transparent inputs.
+
 ## Validation and replacement
 
 Exercise migration rollback, multilingual substrings, source replacement, stale search results,

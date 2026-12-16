@@ -34,6 +34,9 @@ fn encode(criteria: &RuleAlbumCriteria) -> Result<String, ScanError> {
     gallery::validate_gallery_query(query)?;
     let mut metadata_filter = query.metadata_filter.clone();
     metadata_filter.image_text_cursor = None;
+    if let Some(quality) = &mut metadata_filter.quality {
+        quality.cursor = 0;
+    }
     let value = SavedCriteria {
         collection: query.collection.clone(),
         root_id: query.root_id.clone(),
@@ -61,6 +64,9 @@ fn decode(text: &str, cursor: u64) -> Result<RuleAlbumCriteria, ScanError> {
     let data: SavedCriteria = serde_json::from_str(text).map_err(|_| invalid())?;
     let mut filter = data.metadata_filter;
     filter.image_text_cursor = (!filter.image_text.is_empty()).then_some(cursor);
+    if let Some(quality) = &mut filter.quality {
+        quality.cursor = cursor;
+    }
     let query = GalleryQuery {
         collection: data.collection,
         root_id: data.root_id,
