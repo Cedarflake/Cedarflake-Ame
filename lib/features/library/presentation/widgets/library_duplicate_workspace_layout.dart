@@ -133,7 +133,7 @@ class LibraryOrganizeSidebar extends StatelessWidget {
                 "organize-${item.key}",
                 item.label,
                 item.icon,
-                view == null && item.key == "review",
+                view == null && item.selected,
                 item.run,
               ),
           ],

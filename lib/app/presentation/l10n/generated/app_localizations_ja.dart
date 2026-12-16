@@ -247,7 +247,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get qualitySettings => '鮮明さ、露出、解像度を調べ、似ている写真から残すものを選びやすくします。';
 
   @override
-  String get qualityIntro => 'この PC で画像を調べます。画質で絞り込んだり、類似画像のおすすめの理由を確認したりできます。';
+  String get qualityIntro => 'この PC で鮮明さ、露出、解像度をチェックし、項目ごとに写真を確認できます。';
 
   @override
   String get qualitySoft => 'ぼやけの可能性';
@@ -476,6 +476,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String analysisSimilarCount(int count) {
     return '解析結果 $count 件';
   }
+
+  @override
+  String get qualityNone => 'この条件に一致する写真はありません';
+
+  @override
+  String qualitySkipped(int count) {
+    return '$count 枚の写真をチェックできませんでした';
+  }
+
+  @override
+  String get qualityNotStarted => '画質チェックの結果はまだありません';
+
+  @override
+  String get qualityRunning => '画質をチェック中';
 
   @override
   String get analysisSettings => '機能';

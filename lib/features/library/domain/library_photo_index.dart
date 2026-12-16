@@ -1,3 +1,5 @@
+import "library_metadata_filter.dart";
+
 enum LibraryPhotoIndex { text, quality, places, people }
 
 typedef LibraryIndexConfiguration = ({bool enabled, bool bundled});
@@ -23,6 +25,7 @@ class LibraryIndexProgress {
     this.hasRecords = false,
     this.downloaded = 0,
     this.packageSize = 0,
+    this.qualityCounts = const {},
   });
 
   final LibraryIndexStage stage;
@@ -33,6 +36,7 @@ class LibraryIndexProgress {
   final bool hasRecords;
   final int downloaded;
   final int packageSize;
+  final Map<LibraryQualityIssue, int> qualityCounts;
 
   bool get active => switch (stage) {
     LibraryIndexStage.preparing ||
@@ -51,6 +55,7 @@ class LibraryIndexProgress {
     hasRecords: hasRecords,
     downloaded: downloaded,
     packageSize: packageSize,
+    qualityCounts: qualityCounts,
   );
 }
 

@@ -62,6 +62,40 @@ void main() {
     expect(find.byKey(const Key("library-selection-toolbar")), findsNothing);
   });
 
+  testWidgets(
+    "Escape leaves pointer selection after a dialog lost gallery focus",
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: applicationTestOverrides([
+            initialLibraryStateProvider.overrideWithValue(
+              populatedScreenState(totalItems: 1),
+            ),
+          ]),
+          child: const AmeApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      FocusManager.instance.rootScope.requestFocus();
+      await tester.pump();
+      const start = Key("library-select-button");
+      await tester.tap(find.byKey(start));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key("library-selection-toolbar")),
+        findsOneWidget,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byKey(start), findsOneWidget);
+      expect(find.byKey(const Key("library-selection-toolbar")), findsNothing);
+    },
+  );
+
   testWidgets("keyboard select all uses the complete query", (tester) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;

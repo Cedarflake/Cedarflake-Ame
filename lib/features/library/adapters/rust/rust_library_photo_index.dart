@@ -2,6 +2,7 @@ import "../../../../src/rust/api/photo_index.dart" as native;
 import "../../../../src/rust/domain/photo_index.dart" as model;
 import "../../application/ports/library_photo_index_service.dart";
 import "../../domain/library_photo_index.dart";
+import "../../domain/library_metadata_filter.dart";
 
 class RustLibraryPhotoIndex implements LibraryPhotoIndexService {
   const RustLibraryPhotoIndex();
@@ -106,6 +107,15 @@ LibraryIndexProgress _progress(model.PhotoIndexProgress data) {
     total: data.total.toInt(),
     skipped: data.skipped.toInt(),
     cursor: data.cursor.toInt(),
+    qualityCounts: switch (data.qualityCounts) {
+      final counts? => Map.unmodifiable({
+        LibraryQualityIssue.softFocus: counts.softFocus.toInt(),
+        LibraryQualityIssue.underexposed: counts.underexposed.toInt(),
+        LibraryQualityIssue.overexposed: counts.overexposed.toInt(),
+        LibraryQualityIssue.small: counts.small.toInt(),
+      }),
+      null => const {},
+    },
     hasRecords: data.hasRecords,
     downloaded: data.downloadedBytes.toInt(),
     packageSize: data.packageBytes.toInt(),

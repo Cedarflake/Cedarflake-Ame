@@ -58,16 +58,7 @@ class _QualityDialogState extends State<_QualityDialog> {
           index: index,
           ready: _ready,
 
-          labels: (
-            id: "quality",
-            intro: strings.qualityIntro,
-            prepare: strings.qualityCheck,
-            start: strings.qualityStart,
-
-            stopping: strings.qualityPause,
-
-            progress: strings.qualityProgress,
-          ),
+          labels: qualityLabels(strings),
           error: status.stage == LibraryIndexStage.failed
               ? strings.qualityFailure
               : null,

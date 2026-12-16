@@ -5,6 +5,7 @@
 
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+import 'photo_quality.dart';
 
 enum PhotoIndexActivation { resume, enable, downloadAndEnable }
 
@@ -35,6 +36,7 @@ class PhotoIndexProgress {
   final BigInt total;
   final BigInt cursor;
   final bool hasRecords;
+  final PhotoQualityCounts? qualityCounts;
   final BigInt downloadedBytes;
   final BigInt packageBytes;
   final String? issue;
@@ -46,6 +48,7 @@ class PhotoIndexProgress {
     required this.total,
     required this.cursor,
     required this.hasRecords,
+    this.qualityCounts,
     required this.downloadedBytes,
     required this.packageBytes,
     this.issue,
@@ -59,6 +62,7 @@ class PhotoIndexProgress {
       total.hashCode ^
       cursor.hashCode ^
       hasRecords.hashCode ^
+      qualityCounts.hashCode ^
       downloadedBytes.hashCode ^
       packageBytes.hashCode ^
       issue.hashCode;
@@ -74,6 +78,7 @@ class PhotoIndexProgress {
           total == other.total &&
           cursor == other.cursor &&
           hasRecords == other.hasRecords &&
+          qualityCounts == other.qualityCounts &&
           downloadedBytes == other.downloadedBytes &&
           packageBytes == other.packageBytes &&
           issue == other.issue;

@@ -108,7 +108,11 @@ authorizes source mutation.
 
 Group `重复图片`, `相似图片` and `已忽略` under `图片去重` in the contextual sidebar.
 Below them, `整理工具` offers quality checks, organization mode and file history. Quality checks
-apply to the active review scope during organization and to the Library scope otherwise.
+open a separate Organize destination. Keep the sidebar selected while reviewing files by
+possible blur, underexposure, overexposure or low resolution. Each count covers individual
+files across the library. An image can match several issues. Reuse the gallery wall, selection,
+file actions and preview. The gallery's own quality filter stays within its active scope.
+Visiting the quality page retains the gallery filters and the organization queue.
 Keep this sidebar while inspecting members or reviewing the queue. Use the shared hamburger
 and visibility preference at every width. Put the
 heading/count block on the left and group actions on the right. The sliders menu appears only in

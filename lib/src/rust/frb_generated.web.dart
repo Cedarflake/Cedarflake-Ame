@@ -717,6 +717,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PhotoMetadataEdit dco_decode_box_autoadd_photo_metadata_edit(dynamic raw);
 
   @protected
+  PhotoQualityCounts dco_decode_box_autoadd_photo_quality_counts(dynamic raw);
+
+  @protected
   PhotoText dco_decode_box_autoadd_photo_text(dynamic raw);
 
   @protected
@@ -1578,6 +1581,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PhotoQualityCounts? dco_decode_opt_box_autoadd_photo_quality_counts(
+    dynamic raw,
+  );
+
+  @protected
   PhotoText? dco_decode_opt_box_autoadd_photo_text(dynamic raw);
 
   @protected
@@ -1833,6 +1841,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PhotoPlacePage dco_decode_photo_place_page(dynamic raw);
+
+  @protected
+  PhotoQualityCounts dco_decode_photo_quality_counts(dynamic raw);
 
   @protected
   PhotoText dco_decode_photo_text(dynamic raw);
@@ -2646,6 +2657,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PhotoMetadataEdit sse_decode_box_autoadd_photo_metadata_edit(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoQualityCounts sse_decode_box_autoadd_photo_quality_counts(
     SseDeserializer deserializer,
   );
 
@@ -3739,6 +3755,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PhotoQualityCounts? sse_decode_opt_box_autoadd_photo_quality_counts(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PhotoText? sse_decode_opt_box_autoadd_photo_text(
     SseDeserializer deserializer,
   );
@@ -4066,6 +4087,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PhotoPlacePage sse_decode_photo_place_page(SseDeserializer deserializer);
+
+  @protected
+  PhotoQualityCounts sse_decode_photo_quality_counts(
+    SseDeserializer deserializer,
+  );
 
   @protected
   PhotoText sse_decode_photo_text(SseDeserializer deserializer);
@@ -5037,6 +5063,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_photo_metadata_edit(
     PhotoMetadataEdit self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_photo_quality_counts(
+    PhotoQualityCounts self,
     SseSerializer serializer,
   );
 
@@ -6395,6 +6427,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_photo_quality_counts(
+    PhotoQualityCounts? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_photo_text(
     PhotoText? self,
     SseSerializer serializer,
@@ -6805,6 +6843,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_photo_place_page(
     PhotoPlacePage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_quality_counts(
+    PhotoQualityCounts self,
     SseSerializer serializer,
   );
 

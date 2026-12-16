@@ -11893,6 +11893,19 @@ impl SseDecode for Option<crate::domain::media_metadata::PhotoMetadataEdit> {
     }
 }
 
+impl SseDecode for Option<crate::domain::photo_quality::PhotoQualityCounts> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(
+                <crate::domain::photo_quality::PhotoQualityCounts>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::domain::photo_index::PhotoText> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -12991,6 +13004,8 @@ impl SseDecode for crate::domain::photo_index::PhotoIndexProgress {
         let mut var_total = <u64>::sse_decode(deserializer);
         let mut var_cursor = <u64>::sse_decode(deserializer);
         let mut var_hasRecords = <bool>::sse_decode(deserializer);
+        let mut var_qualityCounts =
+            <Option<crate::domain::photo_quality::PhotoQualityCounts>>::sse_decode(deserializer);
         let mut var_downloadedBytes = <u64>::sse_decode(deserializer);
         let mut var_packageBytes = <u64>::sse_decode(deserializer);
         let mut var_issue = <Option<String>>::sse_decode(deserializer);
@@ -13001,6 +13016,7 @@ impl SseDecode for crate::domain::photo_index::PhotoIndexProgress {
             total: var_total,
             cursor: var_cursor,
             has_records: var_hasRecords,
+            quality_counts: var_qualityCounts,
             downloaded_bytes: var_downloadedBytes,
             package_bytes: var_packageBytes,
             issue: var_issue,
@@ -13126,6 +13142,22 @@ impl SseDecode for crate::domain::photo_place::PhotoPlacePage {
         return crate::domain::photo_place::PhotoPlacePage {
             groups: var_groups,
             next_offset: var_nextOffset,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::photo_quality::PhotoQualityCounts {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_softFocus = <u64>::sse_decode(deserializer);
+        let mut var_underexposed = <u64>::sse_decode(deserializer);
+        let mut var_overexposed = <u64>::sse_decode(deserializer);
+        let mut var_small = <u64>::sse_decode(deserializer);
+        return crate::domain::photo_quality::PhotoQualityCounts {
+            soft_focus: var_softFocus,
+            underexposed: var_underexposed,
+            overexposed: var_overexposed,
+            small: var_small,
         };
     }
 }
@@ -19390,6 +19422,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::photo_index::PhotoIndexPro
             self.total.into_into_dart().into_dart(),
             self.cursor.into_into_dart().into_dart(),
             self.has_records.into_into_dart().into_dart(),
+            self.quality_counts.into_into_dart().into_dart(),
             self.downloaded_bytes.into_into_dart().into_dart(),
             self.package_bytes.into_into_dart().into_dart(),
             self.issue.into_into_dart().into_dart(),
@@ -19572,6 +19605,29 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_place::PhotoPlacePag
     for crate::domain::photo_place::PhotoPlacePage
 {
     fn into_into_dart(self) -> crate::domain::photo_place::PhotoPlacePage {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::photo_quality::PhotoQualityCounts {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.soft_focus.into_into_dart().into_dart(),
+            self.underexposed.into_into_dart().into_dart(),
+            self.overexposed.into_into_dart().into_dart(),
+            self.small.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::photo_quality::PhotoQualityCounts
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_quality::PhotoQualityCounts>
+    for crate::domain::photo_quality::PhotoQualityCounts
+{
+    fn into_into_dart(self) -> crate::domain::photo_quality::PhotoQualityCounts {
         self
     }
 }
@@ -24139,6 +24195,16 @@ impl SseEncode for Option<crate::domain::media_metadata::PhotoMetadataEdit> {
     }
 }
 
+impl SseEncode for Option<crate::domain::photo_quality::PhotoQualityCounts> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::domain::photo_quality::PhotoQualityCounts>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::domain::photo_index::PhotoText> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -25045,6 +25111,10 @@ impl SseEncode for crate::domain::photo_index::PhotoIndexProgress {
         <u64>::sse_encode(self.total, serializer);
         <u64>::sse_encode(self.cursor, serializer);
         <bool>::sse_encode(self.has_records, serializer);
+        <Option<crate::domain::photo_quality::PhotoQualityCounts>>::sse_encode(
+            self.quality_counts,
+            serializer,
+        );
         <u64>::sse_encode(self.downloaded_bytes, serializer);
         <u64>::sse_encode(self.package_bytes, serializer);
         <Option<String>>::sse_encode(self.issue, serializer);
@@ -25132,6 +25202,16 @@ impl SseEncode for crate::domain::photo_place::PhotoPlacePage {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<crate::domain::photo_place::PhotoPlaceGroup>>::sse_encode(self.groups, serializer);
         <Option<u32>>::sse_encode(self.next_offset, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::photo_quality::PhotoQualityCounts {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u64>::sse_encode(self.soft_focus, serializer);
+        <u64>::sse_encode(self.underexposed, serializer);
+        <u64>::sse_encode(self.overexposed, serializer);
+        <u64>::sse_encode(self.small, serializer);
     }
 }
 

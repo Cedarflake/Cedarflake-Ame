@@ -4,12 +4,14 @@ enum LibraryWorkspace {
   gallery,
   albums,
   duplicates,
+  quality,
   review,
   settings;
 
-  bool get isBrowsing => this == gallery || this == albums || this == review;
+  bool get isBrowsing => this == gallery || this == albums || isOrganizeTool;
 
-  LibraryWorkspace get railDestination => this == review ? duplicates : this;
+  bool get isOrganizeTool => this == review || this == quality;
+  LibraryWorkspace get railDestination => isOrganizeTool ? duplicates : this;
 }
 
 final libraryWorkbenchControllerProvider =

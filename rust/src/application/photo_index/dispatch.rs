@@ -153,6 +153,9 @@ fn process(
             p.cursor = p.cursor.max(id);
             if observation.is_ok() {
                 p.completed += 1;
+                if let Ok(PhotoObservation::Quality(reading)) = observation {
+                    p.quality_counts.get_or_insert_default().include(reading);
+                }
             } else {
                 p.skipped += 1;
             }

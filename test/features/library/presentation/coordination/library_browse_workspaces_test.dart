@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:cedarflake_ame/features/library/application/library_browse_admission.dart";
+import "package:cedarflake_ame/features/library/application/library_quality_scope.dart";
 import "package:cedarflake_ame/features/library/application/library_workbench_controller.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_photo_index.dart";
@@ -89,6 +90,55 @@ void main() {
       await navigation.select(LibraryWorkspace.albums);
       expect(surface.library.query.collection, isA<LibraryAllCollection>());
       expect(surface.library.query.searchText, isEmpty);
+    },
+  );
+
+  test(
+    "checking quality never changes the gallery scope or carries issues into another workspace",
+    () async {
+      const ordinary = LibraryGalleryQuery(
+        rootId: "root",
+        folderRelativePath: "Trip",
+        duplicateMode: LibraryGalleryDuplicateMode.merged,
+        metadataFilter: LibraryMetadataFilter(cameraText: "lens"),
+      );
+      surface.library = surface.library.copyWith(query: ordinary);
+      await navigation.select(LibraryWorkspace.duplicates);
+      await navigation.select(LibraryWorkspace.quality);
+      expect(visible.railDestination, LibraryWorkspace.duplicates);
+      expect(surface.library.query.metadataFilter.quality?.cursor, 0);
+      expect(surface.library.query.metadataFilter.cameraText, isEmpty);
+      expect(surface.library.query.rootId, isNull);
+      expect(
+        surface.library.query.duplicateMode,
+        LibraryGalleryDuplicateMode.all,
+      );
+      final sample = LibraryQualityScope.choose(
+        surface.library.query,
+        LibraryQualityIssue.small,
+        91,
+      );
+      surface.library = surface.library.copyWith(query: sample);
+      await navigation.select(LibraryWorkspace.albums);
+      expect(surface.library.query.metadataFilter.quality, isNull);
+      await navigation.select(LibraryWorkspace.quality);
+      expect(
+        surface.library.query.metadataFilter.quality?.issue,
+        LibraryQualityIssue.small,
+      );
+      expect(navigation.galleryQuery, ordinary);
+      surface.library = surface.library.copyWith(query: sample);
+      expect(
+        navigation
+            .forgetIndex(LibraryPhotoIndex.quality)
+            .metadataFilter
+            .quality
+            ?.cursor,
+        0,
+      );
+      await navigation.select(LibraryWorkspace.gallery);
+      expect(surface.library.query, ordinary);
+      expect(surface.positions.last, isNotNull);
     },
   );
 

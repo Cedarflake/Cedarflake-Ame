@@ -148,11 +148,10 @@ class _LibraryWorkbenchState extends ConsumerState<LibraryWorkbench> {
                 workspace: LibraryWorkspace.gallery,
                 visible:
                     workspace != LibraryWorkspace.albums &&
-                    workspace != LibraryWorkspace.review,
+                    !workspace.isOrganizeTool,
                 child: widget.navigationBuilder(sidebarWidth),
               ),
-              if (workspace == LibraryWorkspace.review &&
-                  widget.reviewNavigation != null)
+              if (workspace.isOrganizeTool && widget.reviewNavigation != null)
                 widget.reviewNavigation!,
               if (_visited.contains(LibraryWorkspace.albums))
                 _retainedWorkspace(

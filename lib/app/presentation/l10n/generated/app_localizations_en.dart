@@ -264,7 +264,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qualityIntro =>
-      'Check photos on this PC. Filter by quality and see suggestions when comparing similar photos.';
+      'Check sharpness, exposure and resolution on this device, then review photos by issue.';
 
   @override
   String get qualitySoft => 'Possibly blurry';
@@ -499,6 +499,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String analysisSimilarCount(int count) {
     return 'Analysis results: $count';
   }
+
+  @override
+  String get qualityNone => 'No photos match this condition';
+
+  @override
+  String qualitySkipped(int count) {
+    return 'Couldn’t check $count photos';
+  }
+
+  @override
+  String get qualityNotStarted => 'No photo quality results yet';
+
+  @override
+  String get qualityRunning => 'Checking photo quality';
 
   @override
   String get analysisSettings => 'Features';

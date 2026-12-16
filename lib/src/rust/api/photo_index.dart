@@ -8,6 +8,7 @@ import '../domain/media_metadata.dart';
 import '../domain/photo_index.dart';
 import '../domain/photo_people.dart';
 import '../domain/photo_place.dart';
+import '../domain/photo_quality.dart';
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 

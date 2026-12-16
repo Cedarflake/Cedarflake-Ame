@@ -552,7 +552,7 @@ abstract class AppLocalizations {
   /// No description provided for @qualityIntro.
   ///
   /// In zh, this message translates to:
-  /// **'在本机检查图库中的图片。检查后可以按画质筛选，并在相似组里查看推荐理由。'**
+  /// **'在本机检查清晰度、曝光和分辨率，按问题查看照片。'**
   String get qualityIntro;
 
   /// No description provided for @qualitySoft.
@@ -968,6 +968,30 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已保存 {count} 条分析结果'**
   String analysisSimilarCount(int count);
+
+  /// No description provided for @qualityNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有符合此条件的图片'**
+  String get qualityNone;
+
+  /// No description provided for @qualitySkipped.
+  ///
+  /// In zh, this message translates to:
+  /// **'有 {count} 张图片未能检查'**
+  String qualitySkipped(int count);
+
+  /// No description provided for @qualityNotStarted.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有画质检查结果'**
+  String get qualityNotStarted;
+
+  /// No description provided for @qualityRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在检查画质'**
+  String get qualityRunning;
 
   /// No description provided for @analysisSettings.
   ///

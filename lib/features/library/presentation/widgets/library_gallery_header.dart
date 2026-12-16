@@ -73,9 +73,9 @@ class LibraryGalleryHeader extends StatelessWidget {
   final GalleryThumbnailSize thumbnailSize;
   final LibraryGallerySortKey sortKey;
   final LibraryGallerySortDirection sortDirection;
-  final VoidCallback onBeginSelection;
+  final VoidCallback? onBeginSelection;
   final VoidCallback onCancelSelection;
-  final VoidCallback onSelectAll;
+  final VoidCallback? onSelectAll;
   final ValueChanged<GalleryLayoutShape> onLayoutShapeChanged;
   final ValueChanged<GalleryThumbnailSize> onThumbnailSizeChanged;
   final ValueChanged<LibraryGallerySortKey> onSortKeyChanged;
@@ -239,8 +239,8 @@ class _BrowsingToolbar extends StatelessWidget {
   final GalleryThumbnailSize thumbnailSize;
   final LibraryGallerySortKey sortKey;
   final LibraryGallerySortDirection sortDirection;
-  final VoidCallback onBeginSelection;
-  final VoidCallback onSelectAll;
+  final VoidCallback? onBeginSelection;
+  final VoidCallback? onSelectAll;
   final ValueChanged<GalleryLayoutShape> onLayoutShapeChanged;
   final ValueChanged<GalleryThumbnailSize> onThumbnailSizeChanged;
   final ValueChanged<LibraryGallerySortKey> onSortKeyChanged;
@@ -507,7 +507,7 @@ class _LayoutMenu extends StatelessWidget {
 class _MoreMenu extends StatelessWidget {
   const _MoreMenu({required this.onSelectAll, this.onExitReview});
 
-  final VoidCallback onSelectAll;
+  final VoidCallback? onSelectAll;
   final VoidCallback? onExitReview;
 
   @override
@@ -524,6 +524,7 @@ class _MoreMenu extends StatelessWidget {
       items: [
         PopupMenuItem(
           value: _MoreMenuAction.selectAll,
+          enabled: onSelectAll != null,
           child: AmeMenuItemContent(
             icon: Symbols.select_all_rounded,
             label: context.l10n.selectAll,
@@ -549,7 +550,7 @@ class _MoreMenu extends StatelessWidget {
       onSelected: (action) {
         switch (action) {
           case _MoreMenuAction.selectAll:
-            onSelectAll();
+            onSelectAll?.call();
           case _MoreMenuAction.exitReview:
             onExitReview?.call();
           case _MoreMenuAction.fileHistory:

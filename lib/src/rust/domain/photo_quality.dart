@@ -6,6 +6,38 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+/// One photo can match more than one issue. Counts share the gallery publication cursor.
+class PhotoQualityCounts {
+  final BigInt softFocus;
+  final BigInt underexposed;
+  final BigInt overexposed;
+  final BigInt small;
+
+  const PhotoQualityCounts({
+    required this.softFocus,
+    required this.underexposed,
+    required this.overexposed,
+    required this.small,
+  });
+
+  @override
+  int get hashCode =>
+      softFocus.hashCode ^
+      underexposed.hashCode ^
+      overexposed.hashCode ^
+      small.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PhotoQualityCounts &&
+          runtimeType == other.runtimeType &&
+          softFocus == other.softFocus &&
+          underexposed == other.underexposed &&
+          overexposed == other.overexposed &&
+          small == other.small;
+}
+
 enum QualityAdvantage { exposure, detail, resolution }
 
 class QualityFilter {

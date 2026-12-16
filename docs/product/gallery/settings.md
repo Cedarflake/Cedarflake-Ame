@@ -193,5 +193,6 @@ request. Honor saved choices in all editions. Show download details only when ap
   closes any open person scope without changing source photos or other albums.
 - Location indexing starts off and reads embedded coordinates locally.
 - Photo quality checks start off. Possible blur, underexposure, overexposure and low resolution
-  can be combined with other filters. A similar group can display a suggestion with a reason.
+  can be reviewed in Organize or combined with other gallery filters. A similar group can display
+  a suggestion with a reason.
   The user chooses which photos to keep.

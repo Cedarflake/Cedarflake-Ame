@@ -19,6 +19,24 @@ impl QualityIssue {
     }
 }
 
+/// One photo can match more than one issue. Counts share the gallery publication cursor.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PhotoQualityCounts {
+    pub soft_focus: u64,
+    pub underexposed: u64,
+    pub overexposed: u64,
+    pub small: u64,
+}
+
+impl PhotoQualityCounts {
+    pub(crate) fn include(&mut self, reading: &PhotoQuality) {
+        self.soft_focus += u64::from(reading.has(QualityIssue::SoftFocus));
+        self.underexposed += u64::from(reading.has(QualityIssue::Underexposed));
+        self.overexposed += u64::from(reading.has(QualityIssue::Overexposed));
+        self.small += u64::from(reading.has(QualityIssue::Small));
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct QualityFilter {

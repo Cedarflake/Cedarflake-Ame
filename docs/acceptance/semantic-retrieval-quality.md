@@ -106,6 +106,12 @@ result set and superseded a delayed rule read. It did not evaluate model accurac
 
 ## Photo quality
 
+The x64 Windows Sandbox checked the four issue counters against each category’s photo wall
+across six files. Each exposure issue and low resolution had one match. Blur had none.
+Opening a result and returning kept the chosen category. The gallery's independent exposure
+filter survived a round trip through Organize. The same sidebar and photo wall remained usable
+at 1100 × 700 and with the sidebar collapsed.
+
 A Windows desktop session in Sandbox checked low resolution and both exposure filters.
 Each selected the intended image among five fixtures. Clearing filters restored the complete
 selection. The same composition at 768 and 1,536 pixels formed one similar group and showed

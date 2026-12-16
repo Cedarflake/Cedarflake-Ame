@@ -75,7 +75,9 @@ short edge below 480 pixels or fewer than 500,000 original pixels marks a small 
 Intentional high-key art, silhouettes and shallow focus can trigger these heuristics.
 
 Persist measurements and searchable issue tags under a separate versioned pipeline. The
-gallery binds a quality filter to a publication cursor, like an image text search. Reopening
+gallery binds a quality filter to a publication cursor, like an image text search. The
+quality workspace uses the same cursor for its four overlapping counts. Collect their totals
+during the existing progress scan, then count newly published observations incrementally. Reopening
 a rule refreshes that boundary. A job leases one kind and shares the decode slot with other
 jobs in arrival order, releasing it after each image. Clearing a kind cannot clear another.
 The adapter can be replaced independently by changing the pipeline identity and checking

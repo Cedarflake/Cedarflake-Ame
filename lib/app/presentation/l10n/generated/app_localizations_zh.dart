@@ -241,7 +241,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get qualitySettings => '检查清晰度、曝光和分辨率，帮助挑选相似图片';
 
   @override
-  String get qualityIntro => '在本机检查图库中的图片。检查后可以按画质筛选，并在相似组里查看推荐理由。';
+  String get qualityIntro => '在本机检查清晰度、曝光和分辨率，按问题查看照片。';
 
   @override
   String get qualitySoft => '可能模糊';
@@ -465,6 +465,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String analysisSimilarCount(int count) {
     return '已保存 $count 条分析结果';
   }
+
+  @override
+  String get qualityNone => '没有符合此条件的图片';
+
+  @override
+  String qualitySkipped(int count) {
+    return '有 $count 张图片未能检查';
+  }
+
+  @override
+  String get qualityNotStarted => '还没有画质检查结果';
+
+  @override
+  String get qualityRunning => '正在检查画质';
 
   @override
   String get analysisSettings => '功能';

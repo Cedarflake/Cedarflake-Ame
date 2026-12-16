@@ -9508,6 +9508,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PhotoQualityCounts dco_decode_box_autoadd_photo_quality_counts(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_photo_quality_counts(raw);
+  }
+
+  @protected
   PhotoText dco_decode_box_autoadd_photo_text(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_photo_text(raw);
@@ -11980,6 +11986,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PhotoQualityCounts? dco_decode_opt_box_autoadd_photo_quality_counts(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_photo_quality_counts(raw);
+  }
+
+  @protected
   PhotoText? dco_decode_opt_box_autoadd_photo_text(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_photo_text(raw);
@@ -12773,8 +12789,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PhotoIndexProgress dco_decode_photo_index_progress(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return PhotoIndexProgress(
       stage: dco_decode_photo_index_stage(arr[0]),
       completed: dco_decode_u_64(arr[1]),
@@ -12782,9 +12798,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       total: dco_decode_u_64(arr[3]),
       cursor: dco_decode_u_64(arr[4]),
       hasRecords: dco_decode_bool(arr[5]),
-      downloadedBytes: dco_decode_u_64(arr[6]),
-      packageBytes: dco_decode_u_64(arr[7]),
-      issue: dco_decode_opt_String(arr[8]),
+      qualityCounts: dco_decode_opt_box_autoadd_photo_quality_counts(arr[6]),
+      downloadedBytes: dco_decode_u_64(arr[7]),
+      packageBytes: dco_decode_u_64(arr[8]),
+      issue: dco_decode_opt_String(arr[9]),
     );
   }
 
@@ -12878,6 +12895,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return PhotoPlacePage(
       groups: dco_decode_list_photo_place_group(arr[0]),
       nextOffset: dco_decode_opt_box_autoadd_u_32(arr[1]),
+    );
+  }
+
+  @protected
+  PhotoQualityCounts dco_decode_photo_quality_counts(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return PhotoQualityCounts(
+      softFocus: dco_decode_u_64(arr[0]),
+      underexposed: dco_decode_u_64(arr[1]),
+      overexposed: dco_decode_u_64(arr[2]),
+      small: dco_decode_u_64(arr[3]),
     );
   }
 
@@ -14853,6 +14884,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_photo_metadata_edit(deserializer));
+  }
+
+  @protected
+  PhotoQualityCounts sse_decode_box_autoadd_photo_quality_counts(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_photo_quality_counts(deserializer));
   }
 
   @protected
@@ -18121,6 +18160,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PhotoQualityCounts? sse_decode_opt_box_autoadd_photo_quality_counts(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_photo_quality_counts(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   PhotoText? sse_decode_opt_box_autoadd_photo_text(
     SseDeserializer deserializer,
   ) {
@@ -19114,6 +19166,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_total = sse_decode_u_64(deserializer);
     var var_cursor = sse_decode_u_64(deserializer);
     var var_hasRecords = sse_decode_bool(deserializer);
+    var var_qualityCounts = sse_decode_opt_box_autoadd_photo_quality_counts(
+      deserializer,
+    );
     var var_downloadedBytes = sse_decode_u_64(deserializer);
     var var_packageBytes = sse_decode_u_64(deserializer);
     var var_issue = sse_decode_opt_String(deserializer);
@@ -19124,6 +19179,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       total: var_total,
       cursor: var_cursor,
       hasRecords: var_hasRecords,
+      qualityCounts: var_qualityCounts,
       downloadedBytes: var_downloadedBytes,
       packageBytes: var_packageBytes,
       issue: var_issue,
@@ -19227,6 +19283,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_groups = sse_decode_list_photo_place_group(deserializer);
     var var_nextOffset = sse_decode_opt_box_autoadd_u_32(deserializer);
     return PhotoPlacePage(groups: var_groups, nextOffset: var_nextOffset);
+  }
+
+  @protected
+  PhotoQualityCounts sse_decode_photo_quality_counts(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_softFocus = sse_decode_u_64(deserializer);
+    var var_underexposed = sse_decode_u_64(deserializer);
+    var var_overexposed = sse_decode_u_64(deserializer);
+    var var_small = sse_decode_u_64(deserializer);
+    return PhotoQualityCounts(
+      softFocus: var_softFocus,
+      underexposed: var_underexposed,
+      overexposed: var_overexposed,
+      small: var_small,
+    );
   }
 
   @protected
@@ -21435,6 +21508,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_photo_metadata_edit(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_photo_quality_counts(
+    PhotoQualityCounts self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_photo_quality_counts(self, serializer);
   }
 
   @protected
@@ -24233,6 +24315,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_photo_quality_counts(
+    PhotoQualityCounts? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_photo_quality_counts(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_photo_text(
     PhotoText? self,
     SseSerializer serializer,
@@ -25047,6 +25142,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_64(self.total, serializer);
     sse_encode_u_64(self.cursor, serializer);
     sse_encode_bool(self.hasRecords, serializer);
+    sse_encode_opt_box_autoadd_photo_quality_counts(
+      self.qualityCounts,
+      serializer,
+    );
     sse_encode_u_64(self.downloadedBytes, serializer);
     sse_encode_u_64(self.packageBytes, serializer);
     sse_encode_opt_String(self.issue, serializer);
@@ -25128,6 +25227,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_photo_place_group(self.groups, serializer);
     sse_encode_opt_box_autoadd_u_32(self.nextOffset, serializer);
+  }
+
+  @protected
+  void sse_encode_photo_quality_counts(
+    PhotoQualityCounts self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_64(self.softFocus, serializer);
+    sse_encode_u_64(self.underexposed, serializer);
+    sse_encode_u_64(self.overexposed, serializer);
+    sse_encode_u_64(self.small, serializer);
   }
 
   @protected

@@ -88,6 +88,7 @@ import "../widgets/library_gallery_activity.dart";
 import "../widgets/library_gallery_filter.dart";
 import "../widgets/library_duplicate_workspace_layout.dart";
 import "../widgets/library_organize_tools.dart";
+import "../widgets/library_quality_page.dart";
 import "../widgets/library_review_scope.dart";
 import "../widgets/library_gallery_header.dart";
 import "../widgets/library_gallery_layout.dart";
@@ -157,6 +158,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   late final LibraryOrganizationProjectionRegistration _organizationProjection;
   late final LibraryConflictNotifications _conflictNotifications;
   int _timelineSemanticsGeneration = 0;
+  final _galleryFocus = FocusNode(debugLabel: "Gallery shortcuts");
   bool _isSelecting = false;
   LibraryGalleryPrependCompensation? _previousWindowCompensation;
   bool get _isRestoringPreviousWindow =>
@@ -200,6 +202,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     _browseWorkspaces = LibraryBrowseWorkspaces(
       surface: this,
       review: _review,
+      quality: ref.read(libraryQualityIndexProvider),
       readLocaleName: () => context.l10n.localeName,
       prepareNavigation: _prepareWorkspaceNavigation,
       publish: (destination) {
@@ -330,6 +333,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     _resultHandoff.dispose();
     _viewer.removeListener(_handleViewerChanged);
     _review.removeListener(_handleViewerChanged);
+    _galleryFocus.dispose();
     _browseWorkspaces.dispose();
     _review.dispose();
     _viewer.dispose();
@@ -631,6 +635,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                   _cancelCurrentMode,
             },
       child: Focus(
+        focusNode: _galleryFocus,
         autofocus: true,
         child: Scaffold(
           backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
@@ -649,6 +654,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                       sidebarWidth: sidebarWidth,
                       isSearchEnabled:
                           workspace.isBrowsing &&
+                          workspace != LibraryWorkspace.quality &&
                           (workspace != LibraryWorkspace.albums ||
                               _hasAlbumPhotos(
                                 _browseWorkspaces.pendingQuery ?? state.query,
@@ -872,18 +878,22 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
             ),
           )
         : null;
-    final galleryTitle = libraryGalleryTitle(
-      context.l10n,
-      state,
-      albumName: albumName,
-      personName: personName,
-      categoryName: categoryName,
-    );
+    final checkingQuality =
+        workspace == LibraryWorkspace.quality && quality != null;
+    final emptyQuality = checkingQuality && _totalItems(state) == 0;
+    final galleryTitle = checkingQuality
+        ? context.l10n.qualityTitle
+        : libraryGalleryTitle(
+            context.l10n,
+            state,
+            albumName: albumName,
+            personName: personName,
+            categoryName: categoryName,
+          );
     final tools = LibraryOrganizeTools(
       navigation: _browseWorkspaces,
       canBrowse: LibraryBrowseAdmission(state).canBrowse && !_review.busy,
       quality: quality,
-      onFilter: _changeGalleryFilter,
     );
     return LibraryWorkbench(
       reviewNavigation: LibraryOrganizeSidebar(
@@ -1089,7 +1099,8 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                 child: IgnorePointer(
                   ignoring: awaitingWorkspace,
                   child: LibraryGalleryHeader(
-                    hasPublishedResults: state.catalogRevision != null,
+                    hasPublishedResults:
+                        state.catalogRevision != null && !emptyQuality,
                     resultOpacity: resultOpacity,
                     groupFilter: state.query.groupFilter,
                     isReviewing: _review.isActive && !awaitingWorkspace,
@@ -1138,21 +1149,23 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                               }
                             },
                           ),
-                    filter: LibraryGalleryFilter(
-                      canMergeDuplicates: _allowMerge,
-                      qualityIndex: quality,
-                      places: collection is LibraryPlacesCollection
-                          ? null
-                          : places,
-                      search:
-                          _review.isActive ||
-                              ref.watch(libraryRuleStoreProvider) == null
-                          ? null
-                          : _search,
-                      scopeLabel: galleryTitle,
-                      query: state.query,
-                      onChanged: _changeGalleryFilter,
-                    ),
+                    filter: checkingQuality
+                        ? null
+                        : LibraryGalleryFilter(
+                            canMergeDuplicates: _allowMerge,
+                            qualityIndex: quality,
+                            places: collection is LibraryPlacesCollection
+                                ? null
+                                : places,
+                            search:
+                                _review.isActive ||
+                                    ref.watch(libraryRuleStoreProvider) == null
+                                ? null
+                                : _search,
+                            scopeLabel: galleryTitle,
+                            query: state.query,
+                            onChanged: _changeGalleryFilter,
+                          ),
                     galleryTitle: galleryTitle,
                     semanticSummary: state.query.semanticResults == null
                         ? null
@@ -1183,9 +1196,9 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                     thumbnailSize: _thumbnailSize,
                     sortKey: state.query.sortKey,
                     sortDirection: state.query.sortDirection,
-                    onBeginSelection: () => setState(() => _isSelecting = true),
+                    onBeginSelection: emptyQuality ? null : _beginSelection,
                     onCancelSelection: _clearSelection,
-                    onSelectAll: () => _selectAll(state),
+                    onSelectAll: emptyQuality ? null : () => _selectAll(state),
                     onLayoutShapeChanged: _changeLayoutShape,
                     onThumbnailSizeChanged: _changeThumbnailSize,
                     onSortKeyChanged: (value) => _changeSortKey(state, value),
@@ -1232,6 +1245,31 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                 ),
               ),
             );
+            if (checkingQuality) {
+              return LibraryQualityPage(
+                index: quality,
+                gallery: gallery,
+                query: state.query,
+                revision: state.catalogRevision,
+                locked:
+                    awaitingWorkspace ||
+                    _isSelecting ||
+                    _viewer.assetId != null ||
+                    !tools.canBrowse,
+                onChanged: (query) {
+                  if (!mounted ||
+                      _destination != LibraryWorkspace.quality ||
+                      _browseWorkspaces.pendingQuery != null ||
+                      library.query != state.query) {
+                    return;
+                  }
+                  final same =
+                      state.query.metadataFilter.quality?.issue ==
+                      query.metadataFilter.quality?.issue;
+                  unawaited(_applyQuery(query, preserveGalleryPosition: same));
+                },
+              );
+            }
             if (collection is! LibraryPlacesCollection ||
                 places == null ||
                 workspace != LibraryWorkspace.albums ||
@@ -1307,7 +1345,10 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
         onViewInformation: _showAssetInformation,
         onCopyPath: _copyAssetPath,
         onRevealFile: _revealAsset,
-        onFindRelated: _search.available ? _search.findRelated : null,
+        onFindRelated:
+            _destination != LibraryWorkspace.quality && _search.available
+            ? _search.findRelated
+            : null,
         onVisiblePositionChanged: (position) {
           if (_galleryLayoutTransition == null &&
               _queryTransition.pendingPosition == null) {
@@ -1444,6 +1485,12 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
       return;
     }
     await controller.loadPreviousPage();
+  }
+
+  void _beginSelection() {
+    // The button disappears when the selection toolbar takes its place.
+    _galleryFocus.requestFocus();
+    setState(() => _isSelecting = true);
   }
 
   void _toggleSelection(LibraryAsset asset) {
@@ -1851,10 +1898,11 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   }
 
   Future<void> _persistViewPreferences({LibraryGalleryQuery? query}) async {
-    final currentQuery =
-        _review.ordinaryQuery ??
-        query ??
-        ref.read(libraryControllerProvider).query;
+    final currentQuery = _destination == LibraryWorkspace.quality
+        ? _browseWorkspaces.galleryQuery
+        : _review.ordinaryQuery ??
+              query ??
+              ref.read(libraryControllerProvider).query;
     try {
       await ref
           .read(libraryViewPreferenceStoreProvider)

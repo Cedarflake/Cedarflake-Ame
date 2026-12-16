@@ -5,6 +5,7 @@ use crate::domain::exact_duplicates::FingerprintCandidate;
 use crate::domain::photo_index::{
     IndexKey, IndexPolicy, PhotoIndexKind, PhotoIndexProgress, PhotoObservation, PhotoText,
 };
+use crate::domain::photo_quality::{PhotoQualityCounts, QualityIssue};
 use crate::domain::{AssetLocationView, ScanError};
 use crate::ports::photo_index::PhotoIndexStore;
 use crate::ports::{CatalogRepository, IncrementalCatalogRepository};
@@ -66,6 +67,25 @@ impl PhotoIndexStore for SqliteCatalog {
     }
 
     fn index_counts(&self, kind: PhotoIndexKind) -> Result<PhotoIndexProgress, ScanError> {
+        // Count all four issues during the existing scan, without opening four separate galleries.
+        let extra = if kind == PhotoIndexKind::Quality {
+            [
+                QualityIssue::SoftFocus,
+                QualityIssue::Underexposed,
+                QualityIssue::Overexposed,
+                QualityIssue::Small,
+            ]
+            .into_iter()
+            .map(|issue| {
+                format!(
+                    ", COUNT(*) FILTER (WHERE instr(' '||p.search_text||' ', ' {} ')>0)",
+                    issue.key()
+                )
+            })
+            .collect::<String>()
+        } else {
+            String::new()
+        };
         // Names can outlive all currently visible locations. Keep erasure available for them.
         self.connection
             .query_row(
@@ -73,7 +93,7 @@ impl PhotoIndexStore for SqliteCatalog {
                     "SELECT COUNT(*), COUNT(p.id)-COUNT(p.issue), COUNT(p.issue),
                             COALESCE(MAX(p.id),0),
                             EXISTS(SELECT 1 FROM photo_observations WHERE kind=?1)
-                            OR (?1='people' AND EXISTS(SELECT 1 FROM people_groups))
+                            OR (?1='people' AND EXISTS(SELECT 1 FROM people_groups)) {extra}
                      {ACTIVE}"
                 ),
                 params![kind.key(), kind.pipeline()],
@@ -84,6 +104,16 @@ impl PhotoIndexStore for SqliteCatalog {
                         skipped: row.get::<_, i64>(2)? as u64,
                         cursor: row.get::<_, i64>(3)? as u64,
                         has_records: row.get(4)?,
+                        quality_counts: if kind == PhotoIndexKind::Quality {
+                            Some(PhotoQualityCounts {
+                                soft_focus: row.get::<_, i64>(5)? as u64,
+                                underexposed: row.get::<_, i64>(6)? as u64,
+                                overexposed: row.get::<_, i64>(7)? as u64,
+                                small: row.get::<_, i64>(8)? as u64,
+                            })
+                        } else {
+                            None
+                        },
                         ..Default::default()
                     })
                 },

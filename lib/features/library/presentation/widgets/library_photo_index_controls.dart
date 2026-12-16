@@ -16,6 +16,15 @@ typedef LibraryIndexLabels = ({
   String Function(int, int) progress,
 });
 
+LibraryIndexLabels qualityLabels(AppLocalizations strings) => (
+  id: "quality",
+  intro: strings.qualityIntro,
+  prepare: strings.qualityCheck,
+  start: strings.qualityStart,
+  stopping: strings.qualityPause,
+  progress: strings.qualityProgress,
+);
+
 class LibraryPhotoIndexControls extends StatelessWidget {
   const LibraryPhotoIndexControls({
     required this.title,

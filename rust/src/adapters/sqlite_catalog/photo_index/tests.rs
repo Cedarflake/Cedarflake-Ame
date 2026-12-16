@@ -137,6 +137,24 @@ fn quality_filter_freezes_publication_and_keeps_recognized_text_when_cleared() {
         .record_observation(kind.policy(false), "analysis", &b, Ok(&value))
         .unwrap()
         .unwrap();
+    let summary = db.index_counts(kind).unwrap();
+    assert_eq!(summary.cursor, current);
+    let counts = summary.quality_counts.unwrap();
+    assert_eq!(
+        (
+            counts.small,
+            counts.soft_focus,
+            counts.underexposed,
+            counts.overexposed
+        ),
+        (2, 2, 0, 0)
+    );
+    let mut live = crate::domain::photo_quality::PhotoQualityCounts::default();
+    if let PhotoObservation::Quality(reading) = &value {
+        live.include(reading);
+        live.include(reading);
+    }
+    assert_eq!(counts, live);
     let mut query = GalleryQuery::default();
     query.metadata_filter.quality = Some(QualityFilter {
         issue: QualityIssue::Small,
@@ -155,6 +173,11 @@ fn quality_filter_freezes_publication_and_keeps_recognized_text_when_cleared() {
     assert_eq!(ids(&mut db, &query), ["b"]);
     db.set_index_enabled(kind, false, true).unwrap();
     assert!(ids(&mut db, &query).is_empty());
+    assert_eq!(
+        db.index_counts(kind).unwrap().quality_counts,
+        Some(Default::default())
+    );
+    assert_eq!(db.index_counts(TEXT).unwrap().quality_counts, None);
     query.metadata_filter.quality = None;
     assert_eq!(ids(&mut db, &query), ["b"]);
 }
