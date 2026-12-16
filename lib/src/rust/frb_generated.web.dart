@@ -27,6 +27,7 @@ import 'api/organization_conflicts.dart';
 import 'api/organization_review.dart';
 import 'api/photo_index.dart';
 import 'api/preview.dart';
+import 'api/rule_album.dart';
 import 'api/semantic_search.dart';
 import 'api/sidebar_order.dart';
 import 'api/similar_image_review.dart';
@@ -71,6 +72,7 @@ import 'domain/organization_queue.dart';
 import 'domain/organization_review.dart';
 import 'domain/persistent_journal.dart';
 import 'domain/photo_index.dart';
+import 'domain/rule_album.dart';
 import 'domain/semantic_results.dart';
 import 'domain/sidebar_order.dart';
 import 'domain/similar_images.dart';
@@ -699,6 +701,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RecoverableScan dco_decode_box_autoadd_recoverable_scan(dynamic raw);
+
+  @protected
+  RuleAlbumCriteria dco_decode_box_autoadd_rule_album_criteria(dynamic raw);
+
+  @protected
+  RuleAlbumKey dco_decode_box_autoadd_rule_album_key(dynamic raw);
 
   @protected
   ScanError dco_decode_box_autoadd_scan_error(dynamic raw);
@@ -1339,6 +1347,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<RuleAlbum> dco_decode_list_rule_album(dynamic raw);
+
+  @protected
   List<SimilarReviewGroup> dco_decode_list_similar_review_group(dynamic raw);
 
   @protected
@@ -1519,6 +1530,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RecoverableScan? dco_decode_opt_box_autoadd_recoverable_scan(dynamic raw);
+
+  @protected
+  RuleAlbumKey? dco_decode_opt_box_autoadd_rule_album_key(dynamic raw);
 
   @protected
   ScanError? dco_decode_opt_box_autoadd_scan_error(dynamic raw);
@@ -1752,6 +1766,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RetiredPreviewRootView dco_decode_retired_preview_root_view(dynamic raw);
+
+  @protected
+  RuleAlbum dco_decode_rule_album(dynamic raw);
+
+  @protected
+  RuleAlbumCriteria dco_decode_rule_album_criteria(dynamic raw);
+
+  @protected
+  RuleAlbumKey dco_decode_rule_album_key(dynamic raw);
 
   @protected
   ScanError dco_decode_scan_error(dynamic raw);
@@ -2512,6 +2535,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RecoverableScan sse_decode_box_autoadd_recoverable_scan(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RuleAlbumCriteria sse_decode_box_autoadd_rule_album_criteria(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RuleAlbumKey sse_decode_box_autoadd_rule_album_key(
     SseDeserializer deserializer,
   );
 
@@ -3324,6 +3357,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<RuleAlbum> sse_decode_list_rule_album(SseDeserializer deserializer);
+
+  @protected
   List<SimilarReviewGroup> sse_decode_list_similar_review_group(
     SseDeserializer deserializer,
   );
@@ -3548,6 +3584,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RecoverableScan? sse_decode_opt_box_autoadd_recoverable_scan(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RuleAlbumKey? sse_decode_opt_box_autoadd_rule_album_key(
     SseDeserializer deserializer,
   );
 
@@ -3841,6 +3882,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RetiredPreviewRootView sse_decode_retired_preview_root_view(
     SseDeserializer deserializer,
   );
+
+  @protected
+  RuleAlbum sse_decode_rule_album(SseDeserializer deserializer);
+
+  @protected
+  RuleAlbumCriteria sse_decode_rule_album_criteria(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RuleAlbumKey sse_decode_rule_album_key(SseDeserializer deserializer);
 
   @protected
   ScanError sse_decode_scan_error(SseDeserializer deserializer);
@@ -4749,6 +4801,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_recoverable_scan(
     RecoverableScan self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_rule_album_criteria(
+    RuleAlbumCriteria self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_rule_album_key(
+    RuleAlbumKey self,
     SseSerializer serializer,
   );
 
@@ -5770,6 +5834,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_rule_album(
+    List<RuleAlbum> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_similar_review_group(
     List<SimilarReviewGroup> self,
     SseSerializer serializer,
@@ -6028,6 +6098,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_recoverable_scan(
     RecoverableScan? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_rule_album_key(
+    RuleAlbumKey? self,
     SseSerializer serializer,
   );
 
@@ -6393,6 +6469,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     RetiredPreviewRootView self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_rule_album(RuleAlbum self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rule_album_criteria(
+    RuleAlbumCriteria self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_rule_album_key(RuleAlbumKey self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_error(ScanError self, SseSerializer serializer);

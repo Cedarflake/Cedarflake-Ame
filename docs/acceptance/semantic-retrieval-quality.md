@@ -68,3 +68,17 @@ Native checks cover CTC repeats, disconnected noise, source replacement, screens
 literal multilingual search, the selection boundary during indexing, retry and migration rollback.
 The desktop lifecycle checks cover pause and removal, coalesced background reads, no unattended
 downloads and rejection of late results for a different source generation.
+
+## Rule albums
+
+On Windows x64, the desktop client in an isolated Sandbox scanned three images. Saving a
+filename search, clearing the search and opening the rule from Albums restored one matching
+photo. Editing the search and updating the rule advanced its revision. Switching to the
+gallery and back retained the new result. Renaming changed the heading. After removal all
+three images remained, and navigation back to Albums did not restore the deleted rule.
+
+The SQLite check replaced the contents of one source while a second source was present.
+Reopening used the new members of the original root. Conflicting names, stale revisions and
+mixed literal/description inputs were rejected. A failed schema 89 upgrade rolled back.
+The search-session fixture reran a saved description with an extension filter against a new
+result set and superseded a delayed rule read. It did not evaluate model accuracy.

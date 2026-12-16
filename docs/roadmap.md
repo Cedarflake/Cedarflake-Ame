@@ -59,7 +59,7 @@ source safety and applicable package checks pass. Retain the R10 large-library b
 | 2 | On this day, with exclusions and slideshow playback | [Desktop verified](acceptance/gallery-foundation.md#on-this-day) |
 | 3 · R11 | Directory templates, date filing and batch rename previews | [Desktop and Sandbox verified](acceptance/r8-file-operations.md#r11---templates) |
 | 4 | Local text recognition, search, highlighting and copying | [Desktop verified](acceptance/semantic-retrieval-quality.md#image-text-search) |
-| 5 | Rule-based albums and saved searches | Planned |
+| 5 | Rule-based albums and saved searches | [Desktop verified](acceptance/semantic-retrieval-quality.md#rule-albums) |
 | 6 · R12 | Sharpness, exposure, resolution and explainable similar-image recommendations | Planned |
 | 7 · R13 | Capture-time correction, EXIF editing and privacy cleanup | Planned |
 | 8 · R14 | Location metadata, local map browsing and place-based organization | Planned |

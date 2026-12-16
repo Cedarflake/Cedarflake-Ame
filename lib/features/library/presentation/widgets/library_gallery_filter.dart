@@ -10,6 +10,8 @@ import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../domain/library_gallery_group.dart";
 import "../../domain/library_models.dart";
 import "../coordination/library_metadata_filter_summary.dart";
+import "../coordination/library_search.dart";
+import "library_rule_editor.dart";
 import "library_metadata_filter_sheet.dart";
 
 sealed class _FilterAction {
@@ -24,6 +26,8 @@ enum _FilterChoice implements _FilterAction {
   exactGroups,
   similarGroups,
   metadata,
+  saveRule,
+  updateRule,
 }
 
 class _UpdateMetadata extends _FilterAction {
@@ -37,10 +41,14 @@ class LibraryGalleryFilter extends StatefulWidget {
   const LibraryGalleryFilter({
     required this.query,
     required this.onChanged,
+    this.search,
+    this.scopeLabel,
     super.key,
   });
 
   final LibraryGalleryQuery query;
+  final LibrarySearch? search;
+  final String? scopeLabel;
   final ValueChanged<LibraryGalleryQuery> onChanged;
 
   @override
@@ -62,11 +70,37 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
     }
   }
 
+  Future<void> _saveRule({required bool update}) async {
+    final search = widget.search;
+    final criteria = search?.storable;
+    if (search == null || criteria == null || search.readQuery() != query) {
+      return;
+    }
+    final previous = switch (query.collection) {
+      LibraryRuleCollection(:final album) when update => album,
+      _ => null,
+    };
+    if (update && previous == null) return;
+    final opening = query;
+    final saved = await showLibraryRuleEditor(
+      context,
+      action: update ? LibraryRuleEdit.update : LibraryRuleEdit.create,
+      criteria: criteria,
+      previous: previous,
+      scopeLabel: widget.scopeLabel,
+    );
+    if (!mounted || saved == null || !update || query != opening) return;
+    await search.openRule(() async => criteria.open(saved));
+  }
+
   @override
   Widget build(BuildContext context) {
     final summary = LibraryMetadataFilterSummary(query.metadataFilter);
     final conditions = summary.conditions(context.l10n);
     final active = query.metadataFilter.isActive;
+    final canSave =
+        widget.search?.storable != null && widget.search?.readQuery() == query;
+    final canUpdate = canSave && query.collection is LibraryRuleCollection;
     return AmePopupMenuButton<_FilterAction>(
       labels: [
         context.l10n.showSubfolders,
@@ -76,6 +110,8 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
         context.l10n.similarOnly,
         context.l10n.mergeDuplicates,
         context.l10n.moreFilters,
+        if (canUpdate) context.l10n.ruleUpdate,
+        if (canSave) context.l10n.ruleSave,
         if (active) context.l10n.clearFilters,
         for (final condition in conditions) condition.label,
       ],
@@ -165,6 +201,25 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
               ),
             ),
         ],
+        if (canSave) ...[
+          const PopupMenuDivider(height: AmeMenuMetrics.dividerHeight),
+          if (canUpdate)
+            PopupMenuItem(
+              value: _FilterChoice.updateRule,
+              child: AmeMenuItemContent(
+                icon: Symbols.edit_rounded,
+                label: context.l10n.ruleUpdate,
+              ),
+            ),
+          PopupMenuItem(
+            key: const Key("library-rule-save"),
+            value: _FilterChoice.saveRule,
+            child: AmeMenuItemContent(
+              icon: Symbols.bookmark_add_rounded,
+              label: context.l10n.ruleSave,
+            ),
+          ),
+        ],
       ],
       onSelected: (action) => _select(context, action),
       builder: (context, openMenu) => AmeTooltip(
@@ -189,6 +244,10 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
   void _select(BuildContext context, _FilterAction action) {
     if (!context.mounted) return;
     switch (action) {
+      case _FilterChoice.saveRule:
+        unawaited(_saveRule(update: false));
+      case _FilterChoice.updateRule:
+        unawaited(_saveRule(update: true));
       case _FilterChoice.metadata:
         unawaited(_editMetadata());
       case _UpdateMetadata(:final openingQuery, :final filter):
@@ -213,7 +272,9 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
           _FilterChoice.similarGroups => query.copyWith(
             groupFilter: LibraryGalleryGroupFilter.similar,
           ),
-          _FilterChoice.metadata => query,
+          _FilterChoice.metadata ||
+          _FilterChoice.saveRule ||
+          _FilterChoice.updateRule => query,
         });
     }
   }

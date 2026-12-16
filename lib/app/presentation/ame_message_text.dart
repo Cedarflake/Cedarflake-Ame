@@ -17,6 +17,10 @@ extension AmeMessageText on AmeMessage {
       status.resolve(strings),
     ),
     final AmeLabel label => switch (label) {
+      AmeLabel.ruleSaved => strings.ruleSaved,
+      AmeLabel.ruleReadFailed => strings.ruleReadFailed,
+      AmeLabel.ruleChanged => strings.ruleChanged,
+      AmeLabel.ruleNoSearch => strings.ruleNoSearch,
       AmeLabel.updateTitle => strings.updateTitle,
       AmeLabel.updateAvailable => strings.updateAvailable,
       AmeLabel.updateDownloading => strings.updateDownloading,

@@ -19,6 +19,7 @@ import "package:cedarflake_ame/features/library/application/library_gallery_dupl
 import "package:cedarflake_ame/features/library/application/library_model_installation.dart";
 import "package:cedarflake_ame/features/library/application/library_organization_conflicts.dart";
 import "package:cedarflake_ame/features/library/application/library_semantic_search.dart";
+import "package:cedarflake_ame/features/library/application/library_rule_albums.dart";
 import "package:cedarflake_ame/features/library/application/library_similar_analysis_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_similar_analysis_scheduler.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_view_preference_store.dart";
@@ -79,6 +80,7 @@ List<Override> applicationTestOverrides([List<Override> overrides = const []]) {
     libraryClassificationLifecycleProvider.overrideWith((ref) => null),
     libraryModelInstallationProvider.overrideWith((ref) => null),
     ...libraryOrganizationBindings(),
+    libraryRuleStoreProvider.overrideWithValue(null),
     libraryOrganizationConflictsProvider.overrideWithValue(null),
   ];
   return {

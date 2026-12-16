@@ -5,6 +5,7 @@ import "../../domain/library_gallery_collection.dart";
 
 rust.GalleryCollection mapLibraryCollection(LibraryGalleryCollection value) =>
     switch (value) {
+      LibraryRuleCollection(:final source) => mapLibraryCollection(source),
       LibraryAllCollection() => const rust.GalleryCollection.library_(),
       LibraryFavoritesCollection() => const rust.GalleryCollection.favorites(),
       LibraryOnThisDayCollection(

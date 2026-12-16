@@ -41,6 +41,9 @@ pub(super) fn from_supported(connection: &mut Connection, version: i64) -> Resul
     if current < 88 {
         super::photo_index::install(&tx)?;
     }
+    if current < 89 {
+        super::rule_albums::install(&tx)?;
+    }
     if current != SCHEMA_VERSION {
         tx.execute("UPDATE schema_info SET version=?1", [SCHEMA_VERSION])
             .map_err(database_error)?;

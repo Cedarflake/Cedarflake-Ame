@@ -34,6 +34,7 @@ pub mod organization_conflicts;
 pub mod organization_queue;
 pub mod organization_review;
 pub mod photo_index;
+pub mod rule_album;
 pub mod sidebar_order;
 pub(crate) mod similar_images;
 pub use exact_duplicates::{
@@ -471,7 +472,7 @@ pub struct CatalogCursor {
     pub group_key: Option<gallery_groups::GalleryGroupKey>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum GallerySortKey {
     CaptureTime,
     CreatedTime,
@@ -480,19 +481,19 @@ pub enum GallerySortKey {
     LibraryAdmission,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum GallerySortDirection {
     Ascending,
     Descending,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum GalleryDuplicateMode {
     All,
     Merged,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum GalleryCollection {
     Library,
     Favorites,

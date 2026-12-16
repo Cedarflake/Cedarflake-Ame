@@ -23,6 +23,7 @@ import "../../application/on_this_day.dart";
 import "../../application/library_folder_controller.dart";
 import "../../application/library_layout_manifest_catalog.dart";
 import "../../application/library_organization_actions.dart";
+import "../../application/library_rule_albums.dart";
 import "../../application/library_organization_conflicts.dart";
 import "../../application/library_organization_publication.dart";
 import "../../application/library_platform_actions.dart";
@@ -37,6 +38,7 @@ import "../../application/library_workbench_controller.dart";
 import "../../domain/gallery_layout_manifest.dart";
 import "../../domain/library_folder_models.dart";
 import "../../domain/library_models.dart";
+import "../../domain/library_rule_albums.dart";
 import "../../domain/library_organization.dart";
 import "../../domain/library_query_snapshot.dart";
 import "../../domain/library_sidebar_order.dart";
@@ -67,6 +69,7 @@ import "../coordination/library_workspace_result_handoff.dart";
 import "../library_workbench_destinations.dart";
 import "../widgets/library_album_navigation.dart";
 import "../widgets/library_memory_navigation.dart";
+import "../widgets/library_rule_navigation.dart";
 import "../widgets/library_memory_controls.dart";
 import "../widgets/library_albums_sidebar.dart";
 import "../widgets/library_asset_information_sheet.dart";
@@ -791,6 +794,12 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
             ref.watch(libraryClassificationCategoriesProvider),
           )
         : null;
+    final galleryTitle = libraryGalleryTitle(
+      context.l10n,
+      state,
+      albumName: albumName,
+      categoryName: categoryName,
+    );
     return LibraryWorkbench(
       globalBarBuilder: globalBarBuilder,
       onWorkspaceSelected: (workspace) {
@@ -814,6 +823,14 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                       !awaitingWorkspace &&
                       LibraryBrowseAdmission(state).canBrowse,
                   onSelect: _showMemories,
+                ),
+              if (workspace == LibraryWorkspace.albums)
+                LibraryRuleNavigation(
+                  search: _search,
+                  collection: collection,
+                  enabled:
+                      !awaitingWorkspace &&
+                      LibraryBrowseAdmission(state).canBrowse,
                 ),
             ],
           ),
@@ -984,15 +1001,16 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                           },
                         ),
                   filter: LibraryGalleryFilter(
+                    search:
+                        _review.isActive ||
+                            ref.watch(libraryRuleStoreProvider) == null
+                        ? null
+                        : _search,
+                    scopeLabel: galleryTitle,
                     query: state.query,
                     onChanged: _changeGalleryFilter,
                   ),
-                  galleryTitle: libraryGalleryTitle(
-                    context.l10n,
-                    state,
-                    albumName: albumName,
-                    categoryName: categoryName,
-                  ),
+                  galleryTitle: galleryTitle,
                   semanticSummary: state.query.semanticResults == null
                       ? null
                       : LibrarySearchStrings.coverage(
@@ -1291,7 +1309,9 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
       return;
     }
     if (_search.related ||
-        (_search.active && _search.mode == LibrarySearchMode.content)) {
+        (library.query.collection is! LibraryRuleCollection &&
+            _search.active &&
+            _search.mode == LibrarySearchMode.content)) {
       await _search.clear();
       if (!mounted) return;
     }
@@ -1323,8 +1343,10 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
           ? LibraryQueryUpdateOutcome.applied
           : LibraryQueryUpdateOutcome.failed;
     }
-    if (_search.active) return _search.changeScope(query);
     final current = ref.read(libraryControllerProvider).query;
+    final leaving = LibraryRuleCriteria.scopeAfterLeaving(current, query);
+    if (_search.active && leaving == null) return _search.changeScope(query);
+    query = leaving ?? query;
     if (current.collection != query.collection ||
         current.rootId != query.rootId ||
         current.folderRelativePath != query.folderRelativePath) {

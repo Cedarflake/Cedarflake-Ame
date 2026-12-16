@@ -1,6 +1,8 @@
 sealed class LibraryGalleryCollection {
   const LibraryGalleryCollection();
 
+  LibraryGalleryCollection get source => this;
+
   const factory LibraryGalleryCollection.library() = LibraryAllCollection;
   const factory LibraryGalleryCollection.favorites() =
       LibraryFavoritesCollection;
@@ -19,6 +21,10 @@ sealed class LibraryGalleryCollection {
 
   @override
   bool operator ==(Object other) => switch ((this, other)) {
+    (LibraryRuleCollection a, LibraryRuleCollection b) =>
+      a.album == b.album &&
+          a.source == b.source &&
+          a.description == b.description,
     (LibraryAllCollection(), LibraryAllCollection()) => true,
     (LibraryFavoritesCollection(), LibraryFavoritesCollection()) => true,
     (LibraryOnThisDayCollection a, LibraryOnThisDayCollection b) =>
@@ -59,6 +65,8 @@ sealed class LibraryGalleryCollection {
         Object.hashAll(excludedRoots),
         Object.hashAll(hiddenAssets),
       ),
+    LibraryRuleCollection(:final album, :final source, :final description) =>
+      Object.hash(runtimeType, album, source, description),
     LibraryAlbumCollection(:final albumId) => Object.hash(runtimeType, albumId),
     LibrarySmartAlbumCollection(:final categoryId, :final review) =>
       Object.hash(runtimeType, categoryId, review),
@@ -112,4 +120,14 @@ final class LibrarySmartAlbumCollection extends LibraryGalleryCollection {
 
   final String? categoryId;
   final LibraryClassificationReviewFilter review;
+}
+
+typedef LibraryRuleAlbum = ({BigInt id, BigInt revision, String name});
+
+final class LibraryRuleCollection extends LibraryGalleryCollection {
+  const LibraryRuleCollection(this.album, this.source, this.description);
+  final LibraryRuleAlbum album;
+  @override
+  final LibraryGalleryCollection source;
+  final String? description;
 }

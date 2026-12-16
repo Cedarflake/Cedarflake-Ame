@@ -99,6 +99,78 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @ruleAlbums.
+  ///
+  /// In zh, this message translates to:
+  /// **'规则相册'**
+  String get ruleAlbums;
+
+  /// No description provided for @ruleSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存为规则相册'**
+  String get ruleSave;
+
+  /// No description provided for @ruleUpdate.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新相册规则'**
+  String get ruleUpdate;
+
+  /// No description provided for @ruleHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'新加入图库的图片符合这些条件时，会自动显示在相册里。'**
+  String get ruleHint;
+
+  /// No description provided for @ruleSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'规则已保存，可在「相册」中查看。'**
+  String get ruleSaved;
+
+  /// No description provided for @ruleReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取规则相册。'**
+  String get ruleReadFailed;
+
+  /// No description provided for @ruleSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法保存这条规则，请重试。'**
+  String get ruleSaveFailed;
+
+  /// No description provided for @ruleDeleteFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法删除这条规则，请重试。'**
+  String get ruleDeleteFailed;
+
+  /// No description provided for @ruleDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除规则相册？'**
+  String get ruleDelete;
+
+  /// No description provided for @ruleDeleteDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'只删除「{name}」的规则，图片会保留。'**
+  String ruleDeleteDetails(String name);
+
+  /// No description provided for @ruleChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'相册规则已更改，请重新打开相册。'**
+  String get ruleChanged;
+
+  /// No description provided for @ruleNoSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'此相册需要先启用画面内容搜索。'**
+  String get ruleNoSearch;
+
   /// No description provided for @analysisSettings.
   ///
   /// In zh, this message translates to:

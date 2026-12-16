@@ -253,6 +253,18 @@ Source/folder/date/search scope still limits gallery membership. A group spannin
 silently widen that scope. Pending and unreadable files remain visible. Review can retain preferred
 copies and ignored groups without changing source files. Perceptual similarity remains distinct.
 
+### Rule albums
+
+A folder, collection, applied filter, or completed text search can be saved from Filter.
+Show the scope and conditions before saving. A saved entry appears in Albums under Rule albums.
+Open it to evaluate the conditions against the current library. Changing the view leaves
+the saved rule intact until Update rule or Save as rule album is chosen. A separate copy
+gets its own name and identity. Rename and delete are available in the sidebar menu.
+
+A rule cannot move files or change manual album membership. Exclude review queues,
+On this day, reference-image searches and unfinished searches from saving. Reopening
+a description search requires content search. Never substitute a filename search.
+
 ## Layout behavior
 
 The compact layout action follows the Microsoft Photos two-group menu:

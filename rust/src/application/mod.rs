@@ -58,6 +58,7 @@ mod preview_health;
 mod preview_performance_acceptance;
 mod preview_reclamation;
 mod preview_recovery;
+pub(crate) mod rule_album;
 mod scan_library;
 #[cfg(all(windows, feature = "classification-worker"))]
 mod semantic_image;

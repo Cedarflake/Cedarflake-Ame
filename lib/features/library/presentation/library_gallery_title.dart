@@ -45,6 +45,7 @@ String libraryGalleryTitle(
   String? categoryName,
 }) {
   final collectionName = switch (state.query.collection) {
+    LibraryRuleCollection(:final album) => album.name,
     LibraryFavoritesCollection() => strings.favorites,
     LibraryOnThisDayCollection() => strings.onThisDay,
     LibraryAlbumCollection() => albumName ?? strings.albums,
@@ -64,5 +65,5 @@ String libraryGalleryTitle(
       return collectionName == null ? name : "$collectionName · $name";
     }
   }
-  return strings.allImages;
+  return collectionName ?? strings.allImages;
 }

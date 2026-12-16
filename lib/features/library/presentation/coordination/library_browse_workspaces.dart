@@ -152,6 +152,8 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     if (_browsing == LibraryWorkspace.gallery ||
         surface.library.query.collection is! LibraryAllCollection) {
       _saved[_browsing] = leaving;
+    } else {
+      _saved.remove(_browsing);
     }
     final saved = _saved[destination];
     if (saved != null) {

@@ -20,6 +20,7 @@ pub mod organization_conflicts;
 pub mod organization_review;
 pub mod photo_index;
 pub mod preview;
+pub mod rule_album;
 pub mod semantic_search;
 pub mod sidebar_order;
 pub mod similar_image_review;

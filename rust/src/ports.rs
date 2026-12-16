@@ -57,6 +57,7 @@ pub(crate) mod preview_cache_storage;
 pub(crate) mod preview_source;
 #[cfg(windows)]
 pub(crate) mod root_location;
+pub(crate) mod rule_album;
 pub(crate) mod scan_admission;
 pub(crate) mod scan_discovery;
 pub(crate) mod scan_publication;

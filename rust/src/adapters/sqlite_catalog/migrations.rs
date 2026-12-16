@@ -78,6 +78,7 @@ mod retained_source_state;
 mod retired_live_gap_repair;
 mod retired_root_authority;
 mod root_namespace_contract;
+mod rule_albums;
 mod scan_handoff_contract;
 mod scan_owner_contract;
 mod scan_resume_inventory;

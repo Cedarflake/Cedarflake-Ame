@@ -11,6 +11,44 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get ruleAlbums => 'ルールアルバム';
+
+  @override
+  String get ruleSave => 'ルールアルバムとして保存';
+
+  @override
+  String get ruleUpdate => 'アルバムのルールを更新';
+
+  @override
+  String get ruleHint => '条件に合う画像はライブラリへの追加時に自動で表示されます。';
+
+  @override
+  String get ruleSaved => '「アルバム」の「ルールアルバム」に保存しました。';
+
+  @override
+  String get ruleReadFailed => 'ルールアルバムを読み込めません。';
+
+  @override
+  String get ruleSaveFailed => 'ルールを保存できません。もう一度お試しください。';
+
+  @override
+  String get ruleDeleteFailed => 'ルールを削除できません。もう一度お試しください。';
+
+  @override
+  String get ruleDelete => 'ルールアルバムを削除しますか？';
+
+  @override
+  String ruleDeleteDetails(String name) {
+    return '「$name」のルールだけを削除します。画像は残ります。';
+  }
+
+  @override
+  String get ruleChanged => 'ルールが変更されました。アルバムを開き直してください。';
+
+  @override
+  String get ruleNoSearch => 'このアルバムを開くには画像の内容での検索を有効にしてください。';
+
+  @override
   String get analysisSettings => '画像の解析';
 
   @override

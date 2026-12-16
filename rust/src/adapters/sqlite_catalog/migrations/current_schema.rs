@@ -174,6 +174,9 @@ pub(super) fn validate_schema_structure(
     if schema_version >= 88 {
         super::photo_index::validate(connection)?;
     }
+    if schema_version >= 89 {
+        super::rule_albums::validate(connection)?;
+    }
     super::file_operations::validate(connection)?;
     super::file_operation_notifications::validate(connection)?;
     super::file_operation_exports::validate(connection, schema_version)?;

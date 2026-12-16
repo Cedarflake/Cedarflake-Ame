@@ -11,6 +11,45 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get ruleAlbums => 'Rule albums';
+
+  @override
+  String get ruleSave => 'Save as rule album';
+
+  @override
+  String get ruleUpdate => 'Update album rules';
+
+  @override
+  String get ruleHint =>
+      'New photos that match these conditions appear in the album automatically.';
+
+  @override
+  String get ruleSaved => 'Saved to Rule albums in Albums.';
+
+  @override
+  String get ruleReadFailed => 'Couldn’t load the rule album.';
+
+  @override
+  String get ruleSaveFailed => 'Couldn’t save the rule. Try again.';
+
+  @override
+  String get ruleDeleteFailed => 'Couldn’t delete the rule. Try again.';
+
+  @override
+  String get ruleDelete => 'Delete rule album?';
+
+  @override
+  String ruleDeleteDetails(String name) {
+    return 'This removes the rule for “$name” and keeps the photos.';
+  }
+
+  @override
+  String get ruleChanged => 'The rules changed. Reopen the album.';
+
+  @override
+  String get ruleNoSearch => 'Enable content search to open this album.';
+
+  @override
   String get analysisSettings => 'Image analysis';
 
   @override

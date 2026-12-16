@@ -36,6 +36,7 @@ pub(super) fn initialize(connection: &mut Connection) -> Result<(), ScanError> {
             super::classification_icons::install(&transaction)?;
             super::template_exports::install(&transaction)?;
             super::photo_index::install(&transaction)?;
+            super::rule_albums::install(&transaction)?;
             transaction
                 .execute("UPDATE schema_info SET version = ?1", [SCHEMA_VERSION])
                 .map_err(database_error)?;

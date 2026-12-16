@@ -17,6 +17,8 @@ Ame stores its catalog, thumbnails and previews, image fingerprints and analysis
 classification results, favorites, albums, organization decisions, file-operation history,
 preferences and task records on your device. Search input is processed locally; search features
 and search/filter state used to resume organization sessions may also be saved locally.
+Saving a rule album stores its name, search terms, scope and filters in the local catalog.
+Removing the rule album removes the saved query.
 
 If you enable text recognition, Ame stores recognized words and their positions in the local
 catalog for search and copying. You can pause recognition or clear its results in Settings.

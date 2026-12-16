@@ -73,6 +73,7 @@ pub(super) fn validate(db: &Connection) -> Result<(), ScanError> {
 
 #[cfg(test)]
 pub(super) fn legacy(db: &Connection) {
+    super::rule_albums::legacy(db);
     db.execute_batch(
         "DROP TABLE IF EXISTS photo_observations;
         DROP TABLE IF EXISTS photo_text_terms; DROP TABLE IF EXISTS photo_index_settings;",

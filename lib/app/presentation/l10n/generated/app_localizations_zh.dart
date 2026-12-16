@@ -11,6 +11,44 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get ruleAlbums => '规则相册';
+
+  @override
+  String get ruleSave => '保存为规则相册';
+
+  @override
+  String get ruleUpdate => '更新相册规则';
+
+  @override
+  String get ruleHint => '新加入图库的图片符合这些条件时，会自动显示在相册里。';
+
+  @override
+  String get ruleSaved => '规则已保存，可在「相册」中查看。';
+
+  @override
+  String get ruleReadFailed => '无法读取规则相册。';
+
+  @override
+  String get ruleSaveFailed => '无法保存这条规则，请重试。';
+
+  @override
+  String get ruleDeleteFailed => '无法删除这条规则，请重试。';
+
+  @override
+  String get ruleDelete => '删除规则相册？';
+
+  @override
+  String ruleDeleteDetails(String name) {
+    return '只删除「$name」的规则，图片会保留。';
+  }
+
+  @override
+  String get ruleChanged => '相册规则已更改，请重新打开相册。';
+
+  @override
+  String get ruleNoSearch => '此相册需要先启用画面内容搜索。';
+
+  @override
   String get analysisSettings => '图片分析';
 
   @override

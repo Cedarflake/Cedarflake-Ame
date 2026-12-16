@@ -36,6 +36,31 @@ void main() {
     review.dispose();
   });
 
+  test(
+    "returning to Albums after removing a rule cannot restore the retired entry",
+    () async {
+      await navigation.select(LibraryWorkspace.albums);
+      final rule = LibraryRuleCollection(
+        (id: BigInt.one, revision: BigInt.one, name: "Spring"),
+        const LibraryAllCollection(),
+        null,
+      );
+      surface.library = surface.library.copyWith(
+        query: LibraryGalleryQuery(collection: rule, searchText: "blossom"),
+      );
+      await navigation.select(LibraryWorkspace.gallery);
+      await navigation.select(LibraryWorkspace.albums);
+      expect(surface.library.query.collection, rule);
+      surface.library = surface.library.copyWith(
+        query: const LibraryGalleryQuery(),
+      );
+      await navigation.select(LibraryWorkspace.gallery);
+      await navigation.select(LibraryWorkspace.albums);
+      expect(surface.library.query.collection, isA<LibraryAllCollection>());
+      expect(surface.library.query.searchText, isEmpty);
+    },
+  );
+
   Future<void> visitAlbum() async {
     await navigation.select(LibraryWorkspace.albums);
     surface.library = surface.library.copyWith(

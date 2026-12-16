@@ -4,6 +4,10 @@ sealed class AmeMessage {
 }
 
 enum AmeLabel implements AmeMessage {
+  ruleSaved,
+  ruleReadFailed,
+  ruleChanged,
+  ruleNoSearch,
   updateTitle,
   updateAvailable,
   updateDownloading,
