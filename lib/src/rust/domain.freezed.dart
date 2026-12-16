@@ -56,14 +56,15 @@ extension GalleryCollectionPatterns on GalleryCollection {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( GalleryCollection_Library value)?  library_,TResult Function( GalleryCollection_Favorites value)?  favorites,TResult Function( GalleryCollection_Album value)?  album,TResult Function( GalleryCollection_SmartAlbum value)?  smartAlbum,TResult Function( GalleryCollection_OnThisDay value)?  onThisDay,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( GalleryCollection_Library value)?  library_,TResult Function( GalleryCollection_Favorites value)?  favorites,TResult Function( GalleryCollection_Album value)?  album,TResult Function( GalleryCollection_SmartAlbum value)?  smartAlbum,TResult Function( GalleryCollection_Person value)?  person,TResult Function( GalleryCollection_OnThisDay value)?  onThisDay,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case GalleryCollection_Library() when library_ != null:
 return library_(_that);case GalleryCollection_Favorites() when favorites != null:
 return favorites(_that);case GalleryCollection_Album() when album != null:
 return album(_that);case GalleryCollection_SmartAlbum() when smartAlbum != null:
-return smartAlbum(_that);case GalleryCollection_OnThisDay() when onThisDay != null:
+return smartAlbum(_that);case GalleryCollection_Person() when person != null:
+return person(_that);case GalleryCollection_OnThisDay() when onThisDay != null:
 return onThisDay(_that);case _:
   return orElse();
 
@@ -82,14 +83,15 @@ return onThisDay(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( GalleryCollection_Library value)  library_,required TResult Function( GalleryCollection_Favorites value)  favorites,required TResult Function( GalleryCollection_Album value)  album,required TResult Function( GalleryCollection_SmartAlbum value)  smartAlbum,required TResult Function( GalleryCollection_OnThisDay value)  onThisDay,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( GalleryCollection_Library value)  library_,required TResult Function( GalleryCollection_Favorites value)  favorites,required TResult Function( GalleryCollection_Album value)  album,required TResult Function( GalleryCollection_SmartAlbum value)  smartAlbum,required TResult Function( GalleryCollection_Person value)  person,required TResult Function( GalleryCollection_OnThisDay value)  onThisDay,}){
 final _that = this;
 switch (_that) {
 case GalleryCollection_Library():
 return library_(_that);case GalleryCollection_Favorites():
 return favorites(_that);case GalleryCollection_Album():
 return album(_that);case GalleryCollection_SmartAlbum():
-return smartAlbum(_that);case GalleryCollection_OnThisDay():
+return smartAlbum(_that);case GalleryCollection_Person():
+return person(_that);case GalleryCollection_OnThisDay():
 return onThisDay(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -104,14 +106,15 @@ return onThisDay(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( GalleryCollection_Library value)?  library_,TResult? Function( GalleryCollection_Favorites value)?  favorites,TResult? Function( GalleryCollection_Album value)?  album,TResult? Function( GalleryCollection_SmartAlbum value)?  smartAlbum,TResult? Function( GalleryCollection_OnThisDay value)?  onThisDay,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( GalleryCollection_Library value)?  library_,TResult? Function( GalleryCollection_Favorites value)?  favorites,TResult? Function( GalleryCollection_Album value)?  album,TResult? Function( GalleryCollection_SmartAlbum value)?  smartAlbum,TResult? Function( GalleryCollection_Person value)?  person,TResult? Function( GalleryCollection_OnThisDay value)?  onThisDay,}){
 final _that = this;
 switch (_that) {
 case GalleryCollection_Library() when library_ != null:
 return library_(_that);case GalleryCollection_Favorites() when favorites != null:
 return favorites(_that);case GalleryCollection_Album() when album != null:
 return album(_that);case GalleryCollection_SmartAlbum() when smartAlbum != null:
-return smartAlbum(_that);case GalleryCollection_OnThisDay() when onThisDay != null:
+return smartAlbum(_that);case GalleryCollection_Person() when person != null:
+return person(_that);case GalleryCollection_OnThisDay() when onThisDay != null:
 return onThisDay(_that);case _:
   return null;
 
@@ -129,13 +132,14 @@ return onThisDay(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  library_,TResult Function()?  favorites,TResult Function( String albumId)?  album,TResult Function( String? categoryId,  ClassificationReviewFilter review)?  smartAlbum,TResult Function( String today,  bool skipScreenshots,  List<String> excludedRoots,  List<String> hiddenAssets)?  onThisDay,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  library_,TResult Function()?  favorites,TResult Function( String albumId)?  album,TResult Function( String? categoryId,  ClassificationReviewFilter review)?  smartAlbum,TResult Function( BigInt personId,  BigInt cursor)?  person,TResult Function( String today,  bool skipScreenshots,  List<String> excludedRoots,  List<String> hiddenAssets)?  onThisDay,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case GalleryCollection_Library() when library_ != null:
 return library_();case GalleryCollection_Favorites() when favorites != null:
 return favorites();case GalleryCollection_Album() when album != null:
 return album(_that.albumId);case GalleryCollection_SmartAlbum() when smartAlbum != null:
-return smartAlbum(_that.categoryId,_that.review);case GalleryCollection_OnThisDay() when onThisDay != null:
+return smartAlbum(_that.categoryId,_that.review);case GalleryCollection_Person() when person != null:
+return person(_that.personId,_that.cursor);case GalleryCollection_OnThisDay() when onThisDay != null:
 return onThisDay(_that.today,_that.skipScreenshots,_that.excludedRoots,_that.hiddenAssets);case _:
   return orElse();
 
@@ -154,13 +158,14 @@ return onThisDay(_that.today,_that.skipScreenshots,_that.excludedRoots,_that.hid
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  library_,required TResult Function()  favorites,required TResult Function( String albumId)  album,required TResult Function( String? categoryId,  ClassificationReviewFilter review)  smartAlbum,required TResult Function( String today,  bool skipScreenshots,  List<String> excludedRoots,  List<String> hiddenAssets)  onThisDay,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  library_,required TResult Function()  favorites,required TResult Function( String albumId)  album,required TResult Function( String? categoryId,  ClassificationReviewFilter review)  smartAlbum,required TResult Function( BigInt personId,  BigInt cursor)  person,required TResult Function( String today,  bool skipScreenshots,  List<String> excludedRoots,  List<String> hiddenAssets)  onThisDay,}) {final _that = this;
 switch (_that) {
 case GalleryCollection_Library():
 return library_();case GalleryCollection_Favorites():
 return favorites();case GalleryCollection_Album():
 return album(_that.albumId);case GalleryCollection_SmartAlbum():
-return smartAlbum(_that.categoryId,_that.review);case GalleryCollection_OnThisDay():
+return smartAlbum(_that.categoryId,_that.review);case GalleryCollection_Person():
+return person(_that.personId,_that.cursor);case GalleryCollection_OnThisDay():
 return onThisDay(_that.today,_that.skipScreenshots,_that.excludedRoots,_that.hiddenAssets);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -175,13 +180,14 @@ return onThisDay(_that.today,_that.skipScreenshots,_that.excludedRoots,_that.hid
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  library_,TResult? Function()?  favorites,TResult? Function( String albumId)?  album,TResult? Function( String? categoryId,  ClassificationReviewFilter review)?  smartAlbum,TResult? Function( String today,  bool skipScreenshots,  List<String> excludedRoots,  List<String> hiddenAssets)?  onThisDay,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  library_,TResult? Function()?  favorites,TResult? Function( String albumId)?  album,TResult? Function( String? categoryId,  ClassificationReviewFilter review)?  smartAlbum,TResult? Function( BigInt personId,  BigInt cursor)?  person,TResult? Function( String today,  bool skipScreenshots,  List<String> excludedRoots,  List<String> hiddenAssets)?  onThisDay,}) {final _that = this;
 switch (_that) {
 case GalleryCollection_Library() when library_ != null:
 return library_();case GalleryCollection_Favorites() when favorites != null:
 return favorites();case GalleryCollection_Album() when album != null:
 return album(_that.albumId);case GalleryCollection_SmartAlbum() when smartAlbum != null:
-return smartAlbum(_that.categoryId,_that.review);case GalleryCollection_OnThisDay() when onThisDay != null:
+return smartAlbum(_that.categoryId,_that.review);case GalleryCollection_Person() when person != null:
+return person(_that.personId,_that.cursor);case GalleryCollection_OnThisDay() when onThisDay != null:
 return onThisDay(_that.today,_that.skipScreenshots,_that.excludedRoots,_that.hiddenAssets);case _:
   return null;
 
@@ -386,6 +392,76 @@ class _$GalleryCollection_SmartAlbumCopyWithImpl<$Res>
 categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
 as String?,review: null == review ? _self.review : review // ignore: cast_nullable_to_non_nullable
 as ClassificationReviewFilter,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class GalleryCollection_Person extends GalleryCollection {
+  const GalleryCollection_Person({required this.personId, required this.cursor}): super._();
+
+
+ final  BigInt personId;
+ final  BigInt cursor;
+
+/// Create a copy of GalleryCollection
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GalleryCollection_PersonCopyWith<GalleryCollection_Person> get copyWith => _$GalleryCollection_PersonCopyWithImpl<GalleryCollection_Person>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GalleryCollection_Person&&(identical(other.personId, personId) || other.personId == personId)&&(identical(other.cursor, cursor) || other.cursor == cursor));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,personId,cursor);
+}
+
+@override
+String toString() {
+    return 'GalleryCollection.person(personId: $personId, cursor: $cursor)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $GalleryCollection_PersonCopyWith<$Res> implements $GalleryCollectionCopyWith<$Res> {
+  factory $GalleryCollection_PersonCopyWith(GalleryCollection_Person value, $Res Function(GalleryCollection_Person) _then) = _$GalleryCollection_PersonCopyWithImpl;
+@useResult
+$Res call({
+ BigInt personId, BigInt cursor
+});
+
+
+
+
+}
+/// @nodoc
+class _$GalleryCollection_PersonCopyWithImpl<$Res>
+    implements $GalleryCollection_PersonCopyWith<$Res> {
+  _$GalleryCollection_PersonCopyWithImpl(this._self, this._then);
+
+  final GalleryCollection_Person _self;
+  final $Res Function(GalleryCollection_Person) _then;
+
+/// Create a copy of GalleryCollection
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? personId = null,Object? cursor = null,}) {
+  return _then(GalleryCollection_Person(
+personId: null == personId ? _self.personId : personId // ignore: cast_nullable_to_non_nullable
+as BigInt,cursor: null == cursor ? _self.cursor : cursor // ignore: cast_nullable_to_non_nullable
+as BigInt,
   ));
 }
 

@@ -112,3 +112,24 @@ were exercised. Confirming erasure restored all twelve images, removed the fixes
 text recognition and quality checks off. Fixtures cover invalid coordinates, stale generations
 and observations added after a filter was applied. City labels are approximate under
 [ADR 0048](../architecture/0048-offline-photo-locations.md).
+
+## People
+
+A Windows x64 Debug client ran offline in a fresh Sandbox with CPU inference and the
+[verified models](../architecture/0049-local-people-albums.md) already present. The inputs
+were five [NASA photographs](https://www.nasa.gov/gallery/former-astronaut-eileen-collins/)
+(S99-00858, KSC-04pd0520, s114e6751, sts093-322-017 and KSC-04pd1239),
+[astronaut and camera](https://scikit-image.org/docs/stable/api/skimage.data.html) from
+scikit-image and one Met Open Access landscape. Two files are versions of the same portrait.
+
+Opening People left grouping off. Enabling it checked all eight files with no skips. The first
+group opened six files in the gallery, including portraits and group photographs. Editing and
+removing a name, pausing, resuming and cancelling erasure retained the expected collection.
+Clearing from Settings removed names and results, closed the active person scope, kept the
+eight library files available and left People off when reopened. These fixtures check the
+workflow, not general recognition accuracy.
+
+Native checks cover the pinned download boundary, landmark alignment, ambiguous matches,
+two faces in one image, more than 256 references, frozen membership, restart, name conflicts,
+stale sources, independent erasure and rollback when migrating from schema 89. No real library was
+enrolled. The offline run did not exercise first-time download or ARM64 inference.

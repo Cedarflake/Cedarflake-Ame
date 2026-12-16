@@ -63,7 +63,7 @@ source safety and applicable package checks pass. Retain the R10 large-library b
 | 6 · R12 | Sharpness, exposure, resolution and explainable similar-image recommendations | [Desktop verified](acceptance/semantic-retrieval-quality.md#photo-quality) |
 | 7 · R13 | Capture-time correction, EXIF editing and privacy cleanup | [Desktop and Sandbox verified](acceptance/r8-file-operations.md#r13---metadata-copies) |
 | 8 · R14 | Location metadata, local map browsing and place-based organization | [Offline desktop verified](acceptance/semantic-retrieval-quality.md#photo-locations) |
-| 9 · R15 | Optional, on-device people albums with user-assigned names | Planned |
+| 9 · R15 | Optional, on-device people albums with user-assigned names | [Offline desktop verified](acceptance/semantic-retrieval-quality.md#people) |
 
 ### Microsoft Store distribution
 

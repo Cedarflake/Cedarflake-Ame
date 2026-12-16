@@ -5,7 +5,15 @@ use crate::domain::photo_index::{
 use crate::domain::{AssetLocationView, ScanError};
 use std::sync::atomic::AtomicBool;
 
-pub(crate) trait PhotoIndexStore {
+use crate::domain::photo_people::{PhotoPeoplePage, Reference};
+
+pub(crate) trait PeopleStore {
+    fn references(&self, features: &[f32]) -> Result<Vec<Reference>, ScanError>;
+    fn people(&self, cursor: u64, offset: u32) -> Result<PhotoPeoplePage, ScanError>;
+    fn rename_person(&mut self, id: u64, revision: u64, name: &str) -> Result<u64, ScanError>;
+}
+
+pub(crate) trait PhotoIndexStore: PeopleStore {
     fn index_enabled(&self, kind: PhotoIndexKind) -> Result<bool, ScanError>;
     fn set_index_enabled(
         &mut self,

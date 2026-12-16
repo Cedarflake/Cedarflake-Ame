@@ -173,7 +173,9 @@ impl RetainedProjections {
 
 pub(super) fn query_bytes(query: &GalleryQuery) -> usize {
     let collection = match &query.collection {
-        GalleryCollection::Library | GalleryCollection::Favorites => 0,
+        GalleryCollection::Library
+        | GalleryCollection::Favorites
+        | GalleryCollection::Person { .. } => 0,
         GalleryCollection::Album { album_id } => album_id.capacity(),
         GalleryCollection::OnThisDay {
             today,

@@ -43,6 +43,11 @@ pub(crate) fn gallery_query_identity(query: &GalleryQuery) -> String {
         GalleryCollection::Favorites => {
             hasher.update(&[1]);
         }
+        GalleryCollection::Person { person_id, cursor } => {
+            hasher.update(&[5]);
+            hasher.update(&person_id.to_le_bytes());
+            hasher.update(&cursor.to_le_bytes());
+        }
         GalleryCollection::OnThisDay {
             today,
             skip_screenshots,

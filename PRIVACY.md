@@ -1,6 +1,6 @@
 # Cedarflake Ame Privacy Statement
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 This statement describes how Cedarflake Ame ("Ame"), published by Cedarflake and maintained by
 the Cedarflake Ame contributors, handles information. It covers the Microsoft Store, MSI and
@@ -22,6 +22,12 @@ records the requested fields, file paths and outcome in local operation history.
 private metadata from a copy leaves its visual contents, filename and color profile intact.
 Saving a rule album stores its name, search terms, scope and filters in the local catalog.
 Removing the rule album removes the saved query.
+
+People is off by default. When you enable it, Ame detects faces and groups similar ones on
+your device. The local catalog stores face positions, a numerical reference for each group,
+group membership and any names you enter. Ame does not look up identities or send photos,
+face data or names to a server. Pausing keeps these records. In Settings, **Clear face data**
+turns off grouping and removes the records, including names. Photos and downloaded models remain.
 
 If you enable Places, Ame reads GPS coordinates embedded in photos and stores them in the
 local catalog. The map and place names work offline. You can pause indexing or clear the
@@ -49,6 +55,8 @@ Ame uses HTTPS for its own update and model downloads:
   downloading.
 - When model installation or recovery requires a download, Ame retrieves model files from
   Hugging Face and its download infrastructure. Image analysis then runs locally.
+- When you enable People, Ame downloads any missing face models from
+  [OpenCV Zoo on GitHub](https://github.com/opencv/opencv_zoo).
 - When you request text recognition models, Ame downloads them from
   [ModelScope](https://www.modelscope.cn/models/RapidAI/RapidOCR) and its download servers.
 

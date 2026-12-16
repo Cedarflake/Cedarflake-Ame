@@ -131,6 +131,67 @@ class AppLocalizationsEn extends AppLocalizations {
       'No more templates can be added. Delete or replace a saved template.';
 
   @override
+  String get peopleTitle => 'People';
+
+  @override
+  String get peopleIntro =>
+      'Ame downloads about 10 MB of models to group photos by face on this device. Photos and face data stay on your device. Only you add names.';
+
+  @override
+  String get peopleSettings =>
+      'Group faces on this device and manage names and face data';
+
+  @override
+  String get peoplePreparing => 'Preparing people albums';
+
+  @override
+  String get peopleStopping => 'Stopping face grouping';
+
+  @override
+  String get peopleStart => 'Enable face grouping';
+
+  @override
+  String get peopleClear => 'Clear face data';
+
+  @override
+  String get peopleConfirm => 'Clear face data?';
+
+  @override
+  String get peopleClearBody =>
+      'This turns off face grouping and removes face data, groups and names from this device. Your photos and other albums are kept.';
+
+  @override
+  String get peopleFailure => 'Face grouping stopped. Try again.';
+
+  @override
+  String get peopleListFailure => 'Couldn’t load people.';
+
+  @override
+  String get peopleMissing => 'No faces found yet.';
+
+  @override
+  String get personUnnamed => 'Unnamed';
+
+  @override
+  String get personName => 'Name';
+
+  @override
+  String get personEdit => 'Edit name';
+
+  @override
+  String get personNameHelp => 'Leave blank to remove the name';
+
+  @override
+  String get personNameFailure =>
+      'Couldn’t save the name. Reopen People and try again.';
+
+  @override
+  String get personNoPhotos => 'No photos left in this album';
+
+  @override
+  String get personNoPhotosHint => 'Open People to see the other groups.';
+
+  @override
   String get placeTitle => 'Places';
 
   @override
@@ -248,6 +309,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qualityPickResolution => 'Suggested · Higher resolution';
+
+  @override
+  String get ruleAlbumsEmpty => 'No rule albums yet';
 
   @override
   String get ruleAlbums => 'Rule albums';

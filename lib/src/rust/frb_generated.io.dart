@@ -70,6 +70,7 @@ import 'domain/organization_queue.dart';
 import 'domain/organization_review.dart';
 import 'domain/persistent_journal.dart';
 import 'domain/photo_index.dart';
+import 'domain/photo_people.dart';
 import 'domain/photo_place.dart';
 import 'domain/photo_quality.dart';
 import 'domain/rule_album.dart';
@@ -1348,6 +1349,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<PhotoPerson> dco_decode_list_photo_person(dynamic raw);
+
+  @protected
   List<PhotoPlaceGroup> dco_decode_list_photo_place_group(dynamic raw);
 
   @protected
@@ -1792,6 +1796,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PhotoMetadataEdit dco_decode_photo_metadata_edit(dynamic raw);
+
+  @protected
+  PhotoPeoplePage dco_decode_photo_people_page(dynamic raw);
+
+  @protected
+  PhotoPerson dco_decode_photo_person(dynamic raw);
 
   @protected
   PhotoPlace dco_decode_photo_place(dynamic raw);
@@ -3432,6 +3442,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<PhotoPerson> sse_decode_list_photo_person(SseDeserializer deserializer);
+
+  @protected
   List<PhotoPlaceGroup> sse_decode_list_photo_place_group(
     SseDeserializer deserializer,
   );
@@ -3992,6 +4005,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PhotoMetadataEdit sse_decode_photo_metadata_edit(
     SseDeserializer deserializer,
   );
+
+  @protected
+  PhotoPeoplePage sse_decode_photo_people_page(SseDeserializer deserializer);
+
+  @protected
+  PhotoPerson sse_decode_photo_person(SseDeserializer deserializer);
 
   @protected
   PhotoPlace sse_decode_photo_place(SseDeserializer deserializer);
@@ -5993,6 +6012,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_photo_person(
+    List<PhotoPerson> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_photo_place_group(
     List<PhotoPlaceGroup> self,
     SseSerializer serializer,
@@ -6676,6 +6701,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     PhotoMetadataEdit self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_photo_people_page(
+    PhotoPeoplePage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_person(PhotoPerson self, SseSerializer serializer);
 
   @protected
   void sse_encode_photo_place(PhotoPlace self, SseSerializer serializer);

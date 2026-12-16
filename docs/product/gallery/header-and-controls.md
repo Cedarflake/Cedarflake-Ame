@@ -269,7 +269,7 @@ the saved rule intact until Update rule or Save as rule album is chosen. A separ
 gets its own name and identity. Rename and delete are available in the sidebar menu.
 
 A rule cannot move files or change manual album membership. Exclude review queues,
-On this day, reference-image searches and unfinished searches from saving. Reopening
+On this day, People, reference-image searches and unfinished searches from saving. Reopening
 a description search requires content search. Never substitute a filename search.
 
 ## Layout behavior

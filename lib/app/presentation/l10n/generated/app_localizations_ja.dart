@@ -120,6 +120,65 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filePatternLimit => '保存数が上限に達しました。既存のテンプレートを削除するか置き換えてください。';
 
   @override
+  String get peopleTitle => '人物アルバム';
+
+  @override
+  String get peopleIntro =>
+      '約 10 MB のモデルをダウンロードし、このデバイス上で顔の特徴をもとに写真をまとめます。写真や顔のデータは送信されません。名前は自分で付けられます。';
+
+  @override
+  String get peopleSettings => '人物ごとに写真を表示し、顔のデータを管理します';
+
+  @override
+  String get peoplePreparing => '人物アルバムを準備しています';
+
+  @override
+  String get peopleStopping => '人物のグループ分けを停止しています';
+
+  @override
+  String get peopleStart => '人物アルバムを有効にする';
+
+  @override
+  String get peopleClear => '人物データを消去';
+
+  @override
+  String get peopleConfirm => '人物データを消去しますか？';
+
+  @override
+  String get peopleClearBody =>
+      '人物アルバムを無効にし、このデバイスに保存した顔の特徴、グループ、名前を削除します。写真や他のアルバムは残ります。';
+
+  @override
+  String get peopleFailure => '人物のグループ分けが停止しました。もう一度お試しください。';
+
+  @override
+  String get peopleListFailure => '人物アルバムを読み込めませんでした。';
+
+  @override
+  String get peopleMissing => 'まだ顔が見つかっていません。';
+
+  @override
+  String get personUnnamed => '名前なし';
+
+  @override
+  String get personName => '名前';
+
+  @override
+  String get personEdit => '名前を編集';
+
+  @override
+  String get personNameHelp => '空欄にすると名前が削除されます';
+
+  @override
+  String get personNameFailure => '名前を保存できませんでした。人物アルバムを開き直して、もう一度お試しください。';
+
+  @override
+  String get personNoPhotos => 'この人物の写真はありません';
+
+  @override
+  String get personNoPhotosHint => '人物アルバムを開くと、他のグループを確認できます。';
+
+  @override
   String get placeTitle => '撮影場所';
 
   @override
@@ -233,6 +292,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get qualityPickResolution => 'おすすめ · より高解像度';
+
+  @override
+  String get ruleAlbumsEmpty => 'ルールアルバムはまだありません';
 
   @override
   String get ruleAlbums => 'ルールアルバム';

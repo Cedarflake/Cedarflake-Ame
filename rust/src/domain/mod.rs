@@ -34,6 +34,7 @@ pub mod organization_conflicts;
 pub mod organization_queue;
 pub mod organization_review;
 pub mod photo_index;
+pub mod photo_people;
 pub mod photo_place;
 pub mod photo_quality;
 pub mod rule_album;
@@ -505,6 +506,10 @@ pub enum GalleryCollection {
     SmartAlbum {
         category_id: Option<String>,
         review: classification_review::ClassificationReviewFilter,
+    },
+    Person {
+        person_id: u64,
+        cursor: u64,
     },
     OnThisDay {
         today: String,

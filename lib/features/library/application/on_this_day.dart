@@ -4,7 +4,6 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../settings/application/ame_preferences.dart";
 import "../domain/library_models.dart";
-import "library_catalog.dart";
 import "library_controller.dart";
 import "library_platform_actions.dart";
 
@@ -28,44 +27,6 @@ final memoryCollectionProvider =
         hiddenAssets: preferences.hiddenAssets,
       );
     });
-
-final memoryAvailabilityProvider = FutureProvider.autoDispose<bool>((
-  ref,
-) async {
-  final collection = ref.watch(memoryCollectionProvider);
-  final configured = ref.watch(
-    libraryControllerProvider.select((state) => state.roots.isNotEmpty),
-  );
-  if (!configured) return false;
-  final catalog = ref.watch(libraryCatalogProvider);
-  // Publish a completed probe even while background imports are making progress.
-  var loading = true;
-  var changed = false;
-  Timer? timer;
-  void refresh() {
-    if (!ref.mounted || loading || !changed) return;
-    timer ??= Timer(const Duration(seconds: 2), ref.invalidateSelf);
-  }
-
-  ref.onDispose(() => timer?.cancel());
-  ref.listen(
-    libraryControllerProvider.select((state) => state.catalogRevision),
-    (previous, next) {
-      changed = true;
-      refresh();
-    },
-  );
-  try {
-    final page = await catalog.load(
-      maxItems: 1,
-      query: LibraryGalleryQuery(collection: collection),
-    );
-    return page.assets.isNotEmpty;
-  } finally {
-    loading = false;
-    refresh();
-  }
-});
 
 typedef MemoryFolderChoice = ({
   String id,

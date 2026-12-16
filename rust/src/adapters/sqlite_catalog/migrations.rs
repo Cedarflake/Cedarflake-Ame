@@ -61,6 +61,7 @@ mod organization_review;
 mod organization_review_filters;
 mod organization_review_order;
 mod organization_transitions;
+mod people;
 mod persistent_journal_baseline;
 mod persistent_journal_range_history;
 mod photo_index;

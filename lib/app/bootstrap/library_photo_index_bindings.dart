@@ -2,9 +2,11 @@ import "dart:async";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_riverpod/misc.dart";
 import "../../features/library/adapters/rust/rust_library_photo_index.dart";
+import "../../features/library/adapters/rust/rust_library_people.dart";
 import "../../features/library/adapters/rust/rust_library_places.dart";
 import "../../features/library/application/library_controller.dart";
 import "../../features/library/application/library_foreground_reads.dart";
+import "../../features/library/application/library_people.dart";
 import "../../features/library/application/library_photo_index_controller.dart";
 import "../../features/library/application/library_places.dart";
 import "../../features/library/domain/library_photo_index.dart";
@@ -23,6 +25,12 @@ class LibraryPhotoIndexBindings {
     libraryTextIndexProvider.overrideWithValue(
       _indexes[LibraryPhotoIndex.text],
     ),
+    libraryPeopleProvider.overrideWithValue(
+      LibraryPeople(
+        _indexes[LibraryPhotoIndex.people]!,
+        const RustLibraryPeople(),
+      ),
+    ),
     libraryPlacesProvider.overrideWithValue(
       LibraryPlaces(
         _indexes[LibraryPhotoIndex.places]!,
@@ -36,6 +44,7 @@ class LibraryPhotoIndexBindings {
   List<ProviderListenable<Object?>> get requirements => [
     libraryTextIndexProvider,
     libraryQualityIndexProvider,
+    libraryPeopleProvider,
     libraryPlacesProvider,
   ];
   void attach(ProviderContainer container) {

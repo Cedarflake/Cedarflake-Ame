@@ -455,6 +455,10 @@ sealed class GalleryCollection with _$GalleryCollection {
     String? categoryId,
     required ClassificationReviewFilter review,
   }) = GalleryCollection_SmartAlbum;
+  const factory GalleryCollection.person({
+    required BigInt personId,
+    required BigInt cursor,
+  }) = GalleryCollection_Person;
   const factory GalleryCollection.onThisDay({
     required String today,
     required bool skipScreenshots,

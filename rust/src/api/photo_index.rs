@@ -87,6 +87,29 @@ pub fn load_photo_coordinates(
     }
 }
 
+pub fn load_photo_people(
+    cursor: u64,
+    offset: u32,
+) -> Result<crate::domain::photo_people::PhotoPeoplePage, ScanError> {
+    #[cfg(all(windows, feature = "classification-worker"))]
+    return crate::application::photo_index::people::page(cursor, offset);
+    #[cfg(not(all(windows, feature = "classification-worker")))]
+    {
+        let _ = (cursor, offset);
+        Err(super::classification::unsupported())
+    }
+}
+
+pub fn rename_photo_person(id: u64, revision: u64, name: String) -> Result<u64, ScanError> {
+    #[cfg(all(windows, feature = "classification-worker"))]
+    return crate::application::photo_index::people::rename(id, revision, &name);
+    #[cfg(not(all(windows, feature = "classification-worker")))]
+    {
+        let _ = (id, revision, name);
+        Err(super::classification::unsupported())
+    }
+}
+
 impl DesktopPhotoIndex {
     pub fn progress(&self, foreground_busy: bool) -> Result<PhotoIndexProgress, ScanError> {
         #[cfg(all(windows, feature = "classification-worker"))]

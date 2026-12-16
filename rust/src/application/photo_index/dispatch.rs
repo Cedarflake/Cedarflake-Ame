@@ -1,6 +1,6 @@
 use super::{Signals, production};
 use crate::domain::ScanError;
-use crate::domain::photo_index::{PhotoIndexKind, PhotoIndexStage};
+use crate::domain::photo_index::{PhotoIndexKind, PhotoIndexStage, PhotoObservation};
 use crate::ports::photo_index::{PhotoAnalyzer, PhotoIndexStore};
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -119,7 +119,7 @@ fn process(
         return Ok(());
     };
     check(signals)?;
-    let result = {
+    let mut result = {
         let _turn = super::scheduling::ImageTurn::acquire(kind, &signals.cancel)?;
         engine.analyze(&candidate, &signals.cancel)
     };
@@ -128,6 +128,10 @@ fn process(
         && error.code == "photo_index_worker_failed"
     {
         return Err(error.clone());
+    }
+    if let Ok(PhotoObservation::People(faces)) = &mut result {
+        super::people::assign(db, faces, &signals.cancel)?;
+        check(signals)?;
     }
     // Reopen only for publication. A large inference never holds a source writer out.
     let proof = result

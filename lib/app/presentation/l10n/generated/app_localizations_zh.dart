@@ -118,6 +118,64 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filePatternLimit => '模板数量已达上限，请先删除一个模板或替换已有模板。';
 
   @override
+  String get peopleTitle => '人物相册';
+
+  @override
+  String get peopleIntro =>
+      '首次启用需下载约 10 MB 的模型。Ame 会在本机按人脸为照片分组，不会上传照片和人脸特征。你可以为人物添加名字。';
+
+  @override
+  String get peopleSettings => '在本机按人脸分组，管理名字和人脸数据';
+
+  @override
+  String get peoplePreparing => '正在准备人物相册';
+
+  @override
+  String get peopleStopping => '正在停止人物分组';
+
+  @override
+  String get peopleStart => '启用人物相册';
+
+  @override
+  String get peopleClear => '清除人物数据';
+
+  @override
+  String get peopleConfirm => '清除人物数据？';
+
+  @override
+  String get peopleClearBody => '将关闭人物相册，移除本机保存的人脸特征、分组和名字。照片和其他相册会保留。';
+
+  @override
+  String get peopleFailure => '无法继续人物分组，请重试。';
+
+  @override
+  String get peopleListFailure => '无法读取人物相册。';
+
+  @override
+  String get peopleMissing => '还没有找到可以分组的人脸。';
+
+  @override
+  String get personUnnamed => '未命名';
+
+  @override
+  String get personName => '名字';
+
+  @override
+  String get personEdit => '编辑名字';
+
+  @override
+  String get personNameHelp => '留空可移除名字';
+
+  @override
+  String get personNameFailure => '未能保存名字，请重新打开人物相册后再试。';
+
+  @override
+  String get personNoPhotos => '这个人物相册里已没有照片';
+
+  @override
+  String get personNoPhotosHint => '打开人物相册，查看其他分组。';
+
+  @override
   String get placeTitle => '拍摄地点';
 
   @override
@@ -228,6 +286,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get qualityPickResolution => '推荐 · 分辨率更高';
+
+  @override
+  String get ruleAlbumsEmpty => '还没有规则相册';
 
   @override
   String get ruleAlbums => '规则相册';
@@ -538,7 +599,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryUnhide => '恢复显示隐藏的图片';
 
   @override
-  String get memoryEmpty => '往年今天没有可回顾的图片';
+  String get memoryEmpty => '今天没有可回顾的图片';
 
   @override
   String get slideshow => '幻灯片播放';

@@ -43,6 +43,33 @@ class LibraryCollectionNavigation extends StatelessWidget {
   }
 }
 
+class LibraryCollectionPlaceholder extends StatelessWidget {
+  const LibraryCollectionPlaceholder({
+    required this.tileKey,
+    required this.label,
+    required this.icon,
+    this.trailing,
+    super.key,
+  });
+
+  final Key tileKey;
+  final String label;
+  final IconData icon;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    key: tileKey,
+    minTileHeight: LibraryWorkbenchMetrics.sidebarRowHeight,
+    contentPadding: const EdgeInsets.only(left: 16, right: 4),
+    minLeadingWidth: 24,
+    horizontalTitleGap: 12,
+    leading: Icon(icon, size: 24),
+    title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+    trailing: trailing,
+  );
+}
+
 class LibraryCollectionTile extends StatelessWidget {
   const LibraryCollectionTile({
     required this.selected,

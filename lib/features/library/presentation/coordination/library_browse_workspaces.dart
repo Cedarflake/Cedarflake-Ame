@@ -279,6 +279,13 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     return true;
   }
 
+  void forgetPeople() {
+    _saved.removeWhere(
+      (_, saved) => saved.browse.query.collection is LibraryPersonCollection,
+    );
+    if (_failed?.query.collection is LibraryPersonCollection) _failed = null;
+  }
+
   @override
   Future<bool> retireAlbum(String albumId) async {
     _saved.removeWhere(

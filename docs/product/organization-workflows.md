@@ -313,8 +313,9 @@ The [metadata decision](../architecture/0047-metadata-copies.md) defines the for
 
 ## On this day
 
-Albums offers On this day when the library has photos from the same local month and day in past
-years. Use capture time when available, then the gallery file date. February 29 matches leap days
+Albums always offers On this day. Opening it shows photos from the same local month and day in
+past years, or the empty collection when none match. Use capture time when available, then the
+gallery file date. February 29 matches leap days
 only. Apply display exclusions before grouping, search and counts. Skip known screenshots by
 default. Settings can include screenshots, exclude folders and show all hidden memories again.
 Select the folder icon or name to toggle exclusion. The separate Explorer button reveals that

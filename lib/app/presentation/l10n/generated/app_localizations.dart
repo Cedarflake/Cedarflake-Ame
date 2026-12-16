@@ -309,6 +309,120 @@ abstract class AppLocalizations {
   /// **'模板数量已达上限，请先删除一个模板或替换已有模板。'**
   String get filePatternLimit;
 
+  /// No description provided for @peopleTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'人物相册'**
+  String get peopleTitle;
+
+  /// No description provided for @peopleIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'首次启用需下载约 10 MB 的模型。Ame 会在本机按人脸为照片分组，不会上传照片和人脸特征。你可以为人物添加名字。'**
+  String get peopleIntro;
+
+  /// No description provided for @peopleSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'在本机按人脸分组，管理名字和人脸数据'**
+  String get peopleSettings;
+
+  /// No description provided for @peoplePreparing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备人物相册'**
+  String get peoplePreparing;
+
+  /// No description provided for @peopleStopping.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在停止人物分组'**
+  String get peopleStopping;
+
+  /// No description provided for @peopleStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'启用人物相册'**
+  String get peopleStart;
+
+  /// No description provided for @peopleClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除人物数据'**
+  String get peopleClear;
+
+  /// No description provided for @peopleConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除人物数据？'**
+  String get peopleConfirm;
+
+  /// No description provided for @peopleClearBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'将关闭人物相册，移除本机保存的人脸特征、分组和名字。照片和其他相册会保留。'**
+  String get peopleClearBody;
+
+  /// No description provided for @peopleFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法继续人物分组，请重试。'**
+  String get peopleFailure;
+
+  /// No description provided for @peopleListFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取人物相册。'**
+  String get peopleListFailure;
+
+  /// No description provided for @peopleMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有找到可以分组的人脸。'**
+  String get peopleMissing;
+
+  /// No description provided for @personUnnamed.
+  ///
+  /// In zh, this message translates to:
+  /// **'未命名'**
+  String get personUnnamed;
+
+  /// No description provided for @personName.
+  ///
+  /// In zh, this message translates to:
+  /// **'名字'**
+  String get personName;
+
+  /// No description provided for @personEdit.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑名字'**
+  String get personEdit;
+
+  /// No description provided for @personNameHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'留空可移除名字'**
+  String get personNameHelp;
+
+  /// No description provided for @personNameFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能保存名字，请重新打开人物相册后再试。'**
+  String get personNameFailure;
+
+  /// No description provided for @personNoPhotos.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个人物相册里已没有照片'**
+  String get personNoPhotos;
+
+  /// No description provided for @personNoPhotosHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开人物相册，查看其他分组。'**
+  String get personNoPhotosHint;
+
   /// No description provided for @placeTitle.
   ///
   /// In zh, this message translates to:
@@ -524,6 +638,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'推荐 · 分辨率更高'**
   String get qualityPickResolution;
+
+  /// No description provided for @ruleAlbumsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有规则相册'**
+  String get ruleAlbumsEmpty;
 
   /// No description provided for @ruleAlbums.
   ///
@@ -1122,7 +1242,7 @@ abstract class AppLocalizations {
   /// No description provided for @memoryEmpty.
   ///
   /// In zh, this message translates to:
-  /// **'往年今天没有可回顾的图片'**
+  /// **'今天没有可回顾的图片'**
   String get memoryEmpty;
 
   /// No description provided for @slideshow.

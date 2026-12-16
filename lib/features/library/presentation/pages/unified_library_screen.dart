@@ -24,6 +24,7 @@ import "../../application/library_folder_controller.dart";
 import "../../application/library_layout_manifest_catalog.dart";
 import "../../application/library_organization_actions.dart";
 import "../../application/library_rule_albums.dart";
+import "../../application/library_people.dart";
 import "../../application/library_photo_index_controller.dart";
 import "../../application/library_places.dart";
 import "../../application/library_organization_conflicts.dart";
@@ -71,6 +72,7 @@ import "../coordination/library_workspace_result_handoff.dart";
 import "../library_workbench_destinations.dart";
 import "../widgets/library_album_navigation.dart";
 import "../widgets/library_memory_navigation.dart";
+import "../widgets/library_people_navigation.dart";
 import "../widgets/library_rule_navigation.dart";
 import "../widgets/library_memory_controls.dart";
 import "../widgets/library_albums_sidebar.dart";
@@ -473,6 +475,19 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(libraryPersonHeadingProvider, (previous, next) {
+      if (previous != null && next == null) {
+        _browseWorkspaces.forgetPeople();
+        if (library.query.collection is LibraryPersonCollection) {
+          unawaited(
+            _applyQuery(
+              LibraryGalleryQuery(duplicateMode: library.query.duplicateMode),
+              preserveGalleryPosition: false,
+            ),
+          );
+        }
+      }
+    });
     ref.listen(libraryConflictStatusProvider, (_, next) {
       final status = next.asData?.value;
       if (status != null) _conflictNotifications.accept(status);
@@ -800,10 +815,23 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
             ref.watch(libraryClassificationCategoriesProvider),
           )
         : null;
+    final personName = collection is LibraryPersonCollection
+        ? ref.watch(
+            libraryPersonHeadingProvider.select(
+              (person) =>
+                  person != null &&
+                      person.id == collection.personId &&
+                      person.name.isNotEmpty
+                  ? person.name
+                  : null,
+            ),
+          )
+        : null;
     final galleryTitle = libraryGalleryTitle(
       context.l10n,
       state,
       albumName: albumName,
+      personName: personName,
       categoryName: categoryName,
     );
     final tools = LibraryOrganizeTools(
@@ -842,6 +870,27 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                   onSelect: _showMemories,
                 ),
               if (workspace == LibraryWorkspace.albums)
+                LibraryPeopleNavigation(
+                  collection: collection,
+                  enabled:
+                      !awaitingWorkspace &&
+                      LibraryBrowseAdmission(state).canBrowse,
+                  onSelect: (person) => unawaited(
+                    _applyQuery(
+                      LibraryGalleryQuery(
+                        collection: person,
+                        duplicateMode: state.query.duplicateMode,
+                      ),
+                      preserveGalleryPosition: false,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          footer: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (workspace == LibraryWorkspace.albums)
                 LibraryRuleNavigation(
                   search: _search,
                   collection: collection,
@@ -849,27 +898,28 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                       !awaitingWorkspace &&
                       LibraryBrowseAdmission(state).canBrowse,
                 ),
-            ],
-          ),
-          footer: LibrarySmartAlbumNavigation(
-            collection: collection,
-            enabled:
-                !awaitingWorkspace && LibraryBrowseAdmission(state).canBrowse,
-            onSelect: (category) {
-              _smartAlbumHeading.select(category);
-              unawaited(
-                _applyQuery(
-                  state.query.copyWith(
-                    collection: LibraryGalleryCollection.smartAlbum(
-                      categoryId: category.id,
+              LibrarySmartAlbumNavigation(
+                collection: collection,
+                enabled:
+                    !awaitingWorkspace &&
+                    LibraryBrowseAdmission(state).canBrowse,
+                onSelect: (category) {
+                  _smartAlbumHeading.select(category);
+                  unawaited(
+                    _applyQuery(
+                      state.query.copyWith(
+                        collection: LibraryGalleryCollection.smartAlbum(
+                          categoryId: category.id,
+                        ),
+                        rootId: null,
+                        folderRelativePath: null,
+                      ),
+                      preserveGalleryPosition: false,
                     ),
-                    rootId: null,
-                    folderRelativePath: null,
-                  ),
-                  preserveGalleryPosition: false,
-                ),
-              );
-            },
+                  );
+                },
+              ),
+            ],
           ),
           collection: collection,
           enabled:

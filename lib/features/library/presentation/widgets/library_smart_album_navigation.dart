@@ -17,6 +17,7 @@ import "library_model_setup.dart";
 import "library_album_icon.dart";
 import "library_classification_icon.dart";
 import "library_classification_terms_sheet.dart";
+import "library_collection_navigation.dart";
 import "library_sidebar_section_header.dart";
 import "library_sidebar_section_toggle.dart";
 import "library_workbench_metrics.dart";
@@ -89,25 +90,10 @@ class _LibrarySmartAlbumNavigationState
                     skipLoadingOnReload: true,
                     data: (value) => [
                       if (value == null || value.visibleCategories.isEmpty)
-                        ListTile(
-                          key: const Key("library-sidebar-smart-empty"),
-                          minTileHeight:
-                              LibraryWorkbenchMetrics.sidebarRowHeight,
-                          contentPadding: const EdgeInsets.only(
-                            left: 16,
-                            right: 4,
-                          ),
-                          leading: const Icon(
-                            Symbols.photo_album_rounded,
-                            size: 24,
-                          ),
-                          minLeadingWidth: 24,
-                          horizontalTitleGap: 12,
-                          title: Text(
-                            context.l10n.noClassificationResults,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                        LibraryCollectionPlaceholder(
+                          tileKey: const Key("library-sidebar-smart-empty"),
+                          label: context.l10n.noClassificationResults,
+                          icon: Symbols.photo_album_rounded,
                           trailing: value?.installationSelected == false
                               ? IconButton(
                                   tooltip: context.l10n.downloadModel,

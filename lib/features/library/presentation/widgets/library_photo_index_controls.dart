@@ -28,20 +28,22 @@ class LibraryPhotoIndexControls extends StatelessWidget {
     required this.children,
     required this.actions,
     required this.labels,
-    required this.onCleared,
+    this.onCleared,
     this.contentWidth = 440,
+    this.hasRetainedData = false,
     super.key,
   });
 
   final String title;
   final double contentWidth;
+  final bool hasRetainedData;
   final bool ready;
   final String? error;
   final List<Widget> children;
   final List<Widget> actions;
   final LibraryPhotoIndexController index;
   final LibraryIndexLabels labels;
-  final VoidCallback onCleared;
+  final VoidCallback? onCleared;
 
   Future<void> _clear(BuildContext context) async {
     final accepted = await showDialog<bool>(
@@ -64,14 +66,13 @@ class LibraryPhotoIndexControls extends StatelessWidget {
     if (accepted != true || !context.mounted) return;
     final previous = index.erased;
     await index.disable(clear: true);
-    if (context.mounted && index.erased != previous) onCleared();
+    if (context.mounted && index.erased != previous) onCleared?.call();
   }
 
   Widget _progress(BuildContext context) {
     final strings = context.l10n;
     final p = index.status;
-    final idle = p.stage == LibraryIndexStage.off;
-    final missing = idle && p.cursor == 0;
+    final missing = !index.enabled && p.cursor == 0;
     final percent = p.packageSize == 0
         ? 0
         : (p.downloaded * 100 ~/ p.packageSize).clamp(0, 100);
@@ -80,7 +81,8 @@ class LibraryPhotoIndexControls extends StatelessWidget {
       LibraryIndexStage.downloading => strings.photoTextDownloading(percent),
       LibraryIndexStage.waiting => strings.photoTextWaiting,
       LibraryIndexStage.stopping => labels.stopping,
-      LibraryIndexStage.off when missing => labels.intro,
+      LibraryIndexStage.off ||
+      LibraryIndexStage.failed when missing => labels.intro,
       _ => labels.progress(p.completed, p.total),
     };
     return Column(
@@ -114,7 +116,7 @@ class LibraryPhotoIndexControls extends StatelessWidget {
     if (!ready || p.stage == LibraryIndexStage.stopping) return const [];
     final idle = p.stage == LibraryIndexStage.off;
     final failed = p.stage == LibraryIndexStage.failed;
-    final missing = idle && p.cursor == 0;
+    final missing = !index.enabled && p.cursor == 0;
     return [
       if (p.active || (p.stage == LibraryIndexStage.finished && index.enabled))
         TextButton(
@@ -127,14 +129,14 @@ class LibraryPhotoIndexControls extends StatelessWidget {
           key: Key("enable-${labels.id}"),
           onPressed: () => index.enable(retry: failed || p.skipped > 0),
           child: Text(
-            failed || p.skipped > 0
-                ? strings.retry
-                : missing
+            missing
                 ? labels.start
+                : failed || p.skipped > 0
+                ? strings.retry
                 : labels.resume,
           ),
         ),
-      if (p.cursor > 0)
+      if (p.cursor > 0 || hasRetainedData)
         TextButton(
           key: Key("erase-${labels.id}"),
           onPressed: () => _clear(context),

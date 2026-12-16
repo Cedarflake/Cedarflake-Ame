@@ -51,7 +51,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1842572781;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 618195557;
 
 // Section: executor
 
@@ -5451,6 +5451,41 @@ fn wire__crate__api__photo_index__load_photo_coordinates_impl(
         },
     )
 }
+fn wire__crate__api__photo_index__load_photo_people_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "load_photo_people",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_cursor = <u64>::sse_decode(&mut deserializer);
+            let api_offset = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::domain::ScanError>((move || {
+                    let output_ok =
+                        crate::api::photo_index::load_photo_people(api_cursor, api_offset)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__photo_index__load_photo_places_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -6368,6 +6403,45 @@ fn wire__crate__api__organization__rename_organization_album_impl(
                         api_operation_id,
                         api_expected_revision,
                         api_album_id,
+                        api_name,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__photo_index__rename_photo_person_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "rename_photo_person",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_id = <u64>::sse_decode(&mut deserializer);
+            let api_revision = <u64>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::domain::ScanError>((move || {
+                    let output_ok = crate::api::photo_index::rename_photo_person(
+                        api_id,
+                        api_revision,
                         api_name,
                     )?;
                     std::result::Result::Ok(output_ok)
@@ -9676,6 +9750,14 @@ impl SseDecode for crate::domain::GalleryCollection {
                 };
             }
             4 => {
+                let mut var_personId = <u64>::sse_decode(deserializer);
+                let mut var_cursor = <u64>::sse_decode(deserializer);
+                return crate::domain::GalleryCollection::Person {
+                    person_id: var_personId,
+                    cursor: var_cursor,
+                };
+            }
+            5 => {
                 let mut var_today = <String>::sse_decode(deserializer);
                 let mut var_skipScreenshots = <bool>::sse_decode(deserializer);
                 let mut var_excludedRoots = <Vec<String>>::sse_decode(deserializer);
@@ -10922,6 +11004,20 @@ impl SseDecode for Vec<crate::domain::organization::OrganizationSelection> {
             ans_.push(
                 <crate::domain::organization::OrganizationSelection>::sse_decode(deserializer),
             );
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::domain::photo_people::PhotoPerson> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::domain::photo_people::PhotoPerson>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -12660,6 +12756,7 @@ impl SseDecode for crate::domain::photo_index::PhotoIndexKind {
             0 => crate::domain::photo_index::PhotoIndexKind::Text,
             1 => crate::domain::photo_index::PhotoIndexKind::Quality,
             2 => crate::domain::photo_index::PhotoIndexKind::Places,
+            3 => crate::domain::photo_index::PhotoIndexKind::People,
             _ => unreachable!("Invalid variant for PhotoIndexKind: {}", inner),
         };
     }
@@ -12722,6 +12819,47 @@ impl SseDecode for crate::domain::media_metadata::PhotoMetadataEdit {
             camera_make: var_cameraMake,
             camera_model: var_cameraModel,
             artist: var_artist,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::photo_people::PhotoPeoplePage {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_people =
+            <Vec<crate::domain::photo_people::PhotoPerson>>::sse_decode(deserializer);
+        let mut var_nextOffset = <Option<u32>>::sse_decode(deserializer);
+        let mut var_hasRecords = <bool>::sse_decode(deserializer);
+        return crate::domain::photo_people::PhotoPeoplePage {
+            people: var_people,
+            next_offset: var_nextOffset,
+            has_records: var_hasRecords,
+        };
+    }
+}
+
+impl SseDecode for crate::domain::photo_people::PhotoPerson {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <u64>::sse_decode(deserializer);
+        let mut var_revision = <u64>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_files = <u64>::sse_decode(deserializer);
+        let mut var_cover = <crate::domain::AssetLocationView>::sse_decode(deserializer);
+        let mut var_left = <f32>::sse_decode(deserializer);
+        let mut var_top = <f32>::sse_decode(deserializer);
+        let mut var_right = <f32>::sse_decode(deserializer);
+        let mut var_bottom = <f32>::sse_decode(deserializer);
+        return crate::domain::photo_people::PhotoPerson {
+            id: var_id,
+            revision: var_revision,
+            name: var_name,
+            files: var_files,
+            cover: var_cover,
+            left: var_left,
+            top: var_top,
+            right: var_right,
+            bottom: var_bottom,
         };
     }
 }
@@ -13828,63 +13966,65 @@ fn pde_ffi_dispatcher_primary_impl(
 127 => wire__crate__api__organization__load_organization_history_impl(port, ptr, rust_vec_len, data_len),
 128 => wire__crate__api__catalog__load_paused_library_scan_impl(port, ptr, rust_vec_len, data_len),
 129 => wire__crate__api__photo_index__load_photo_coordinates_impl(port, ptr, rust_vec_len, data_len),
-130 => wire__crate__api__photo_index__load_photo_places_impl(port, ptr, rust_vec_len, data_len),
-131 => wire__crate__api__photo_index__load_photo_text_impl(port, ptr, rust_vec_len, data_len),
-132 => wire__crate__api__catalog__load_recoverable_library_scan_impl(port, ptr, rust_vec_len, data_len),
-133 => wire__crate__api__similar_image_review__load_similar_groups_impl(port, ptr, rust_vec_len, data_len),
-134 => wire__crate__api__similar_image_review__load_similar_members_impl(port, ptr, rust_vec_len, data_len),
-135 => wire__crate__api__storage__load_storage_status_impl(port, ptr, rust_vec_len, data_len),
-136 => wire__crate__api__file_operations__load_unfinished_file_operations_impl(port, ptr, rust_vec_len, data_len),
-137 => wire__crate__api__viewer_source__load_viewer_neighbors_impl(port, ptr, rust_vec_len, data_len),
-138 => wire__crate__api__preview__materialize_library_preview_impl(port, ptr, rust_vec_len, data_len),
-139 => wire__crate__api__application_updates__open_application_updates_impl(port, ptr, rust_vec_len, data_len),
-140 => wire__crate__api__classification__open_classification_session_impl(port, ptr, rust_vec_len, data_len),
-141 => wire__crate__api__file_operations__open_file_selection_impl(port, ptr, rust_vec_len, data_len),
-142 => wire__crate__api__organization_batch__open_gallery_organization_selection_impl(port, ptr, rust_vec_len, data_len),
-143 => wire__crate__api__similar_images__open_similar_image_analysis_impl(port, ptr, rust_vec_len, data_len),
-145 => wire__crate__api__photo_index__photo_index_counts_impl(port, ptr, rust_vec_len, data_len),
-146 => wire__crate__api__photo_index__photo_index_enabled_impl(port, ptr, rust_vec_len, data_len),
-147 => wire__crate__api__synchronization__poll_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
-148 => wire__crate__api__organization__prepare_organization_selection_impl(port, ptr, rust_vec_len, data_len),
-149 => wire__crate__api__semantic_search__prepare_semantic_search_impl(port, ptr, rust_vec_len, data_len),
-150 => wire__crate__api__file_operations__recover_file_operations_impl(port, ptr, rust_vec_len, data_len),
-151 => wire__crate__api__classification_installation__recover_model_installation_impl(port, ptr, rust_vec_len, data_len),
-152 => wire__crate__api__catalog__relocate_library_root_impl(port, ptr, rust_vec_len, data_len),
-153 => wire__crate__api__classification_terms__remove_classification_term_impl(port, ptr, rust_vec_len, data_len),
-154 => wire__crate__api__catalog__remove_library_root_impl(port, ptr, rust_vec_len, data_len),
-155 => wire__crate__api__rule_album__remove_rule_album_impl(port, ptr, rust_vec_len, data_len),
-156 => wire__crate__api__organization__rename_organization_album_impl(port, ptr, rust_vec_len, data_len),
-157 => wire__crate__api__sidebar_order__reorder_sidebar_entry_impl(port, ptr, rust_vec_len, data_len),
-160 => wire__crate__api__classification_terms__reset_all_classification_terms_impl(port, ptr, rust_vec_len, data_len),
-161 => wire__crate__api__classification_terms__reset_classification_term_impl(port, ptr, rust_vec_len, data_len),
-162 => wire__crate__api__rule_album__resolve_rule_album_impl(port, ptr, rust_vec_len, data_len),
-163 => wire__crate__api__organization_archive__restore_organization_archive_impl(port, ptr, rust_vec_len, data_len),
-164 => wire__crate__api__catalog__resume_library_scan_impl(port, ptr, rust_vec_len, data_len),
-165 => wire__crate__api__classification_retry__retry_failed_classification_impl(port, ptr, rust_vec_len, data_len),
-166 => wire__crate__api__semantic_search__retry_semantic_index_impl(port, ptr, rust_vec_len, data_len),
-167 => wire__crate__api__classification_settings__save_classification_acceleration_impl(port, ptr, rust_vec_len, data_len),
-168 => wire__crate__api__classification_settings__save_classification_settings_impl(port, ptr, rust_vec_len, data_len),
-169 => wire__crate__api__classification_terms__save_classification_term_impl(port, ptr, rust_vec_len, data_len),
-170 => wire__crate__api__rule_album__save_rule_album_impl(port, ptr, rust_vec_len, data_len),
-171 => wire__crate__api__catalog__scan_library_impl(port, ptr, rust_vec_len, data_len),
-172 => wire__crate__api__exact_duplicate_review__seek_exact_duplicate_review_groups_impl(port, ptr, rust_vec_len, data_len),
-173 => wire__crate__api__similar_image_review__seek_similar_groups_impl(port, ptr, rust_vec_len, data_len),
-174 => wire__crate__api__classification__select_classification_installation_impl(port, ptr, rust_vec_len, data_len),
-175 => wire__crate__api__semantic_search__semantic_index_status_impl(port, ptr, rust_vec_len, data_len),
-176 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_ignored_impl(port, ptr, rust_vec_len, data_len),
-177 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_preference_impl(port, ptr, rust_vec_len, data_len),
-178 => wire__crate__api__organization__set_organization_favorite_impl(port, ptr, rust_vec_len, data_len),
-179 => wire__crate__api__similar_image_review__set_similar_ignored_impl(port, ptr, rust_vec_len, data_len),
-180 => wire__crate__api__similar_image_review__set_similar_preference_impl(port, ptr, rust_vec_len, data_len),
-181 => wire__crate__api__storage__start_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
-182 => wire__crate__api__synchronization__start_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
-183 => wire__crate__api__photo_index__start_photo_index_impl(port, ptr, rust_vec_len, data_len),
-184 => wire__crate__api__organization__step_organization_history_impl(port, ptr, rust_vec_len, data_len),
-185 => wire__crate__api__synchronization__stop_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
-187 => wire__crate__api__organization__undo_organization_operation_impl(port, ptr, rust_vec_len, data_len),
-188 => wire__crate__api__similar_image_review__undo_similar_exclusion_impl(port, ptr, rust_vec_len, data_len),
-189 => wire__crate__api__storage__update_storage_settings_impl(port, ptr, rust_vec_len, data_len),
-190 => wire__crate__api__file_operations__write_file_export_report_impl(port, ptr, rust_vec_len, data_len),
+130 => wire__crate__api__photo_index__load_photo_people_impl(port, ptr, rust_vec_len, data_len),
+131 => wire__crate__api__photo_index__load_photo_places_impl(port, ptr, rust_vec_len, data_len),
+132 => wire__crate__api__photo_index__load_photo_text_impl(port, ptr, rust_vec_len, data_len),
+133 => wire__crate__api__catalog__load_recoverable_library_scan_impl(port, ptr, rust_vec_len, data_len),
+134 => wire__crate__api__similar_image_review__load_similar_groups_impl(port, ptr, rust_vec_len, data_len),
+135 => wire__crate__api__similar_image_review__load_similar_members_impl(port, ptr, rust_vec_len, data_len),
+136 => wire__crate__api__storage__load_storage_status_impl(port, ptr, rust_vec_len, data_len),
+137 => wire__crate__api__file_operations__load_unfinished_file_operations_impl(port, ptr, rust_vec_len, data_len),
+138 => wire__crate__api__viewer_source__load_viewer_neighbors_impl(port, ptr, rust_vec_len, data_len),
+139 => wire__crate__api__preview__materialize_library_preview_impl(port, ptr, rust_vec_len, data_len),
+140 => wire__crate__api__application_updates__open_application_updates_impl(port, ptr, rust_vec_len, data_len),
+141 => wire__crate__api__classification__open_classification_session_impl(port, ptr, rust_vec_len, data_len),
+142 => wire__crate__api__file_operations__open_file_selection_impl(port, ptr, rust_vec_len, data_len),
+143 => wire__crate__api__organization_batch__open_gallery_organization_selection_impl(port, ptr, rust_vec_len, data_len),
+144 => wire__crate__api__similar_images__open_similar_image_analysis_impl(port, ptr, rust_vec_len, data_len),
+146 => wire__crate__api__photo_index__photo_index_counts_impl(port, ptr, rust_vec_len, data_len),
+147 => wire__crate__api__photo_index__photo_index_enabled_impl(port, ptr, rust_vec_len, data_len),
+148 => wire__crate__api__synchronization__poll_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
+149 => wire__crate__api__organization__prepare_organization_selection_impl(port, ptr, rust_vec_len, data_len),
+150 => wire__crate__api__semantic_search__prepare_semantic_search_impl(port, ptr, rust_vec_len, data_len),
+151 => wire__crate__api__file_operations__recover_file_operations_impl(port, ptr, rust_vec_len, data_len),
+152 => wire__crate__api__classification_installation__recover_model_installation_impl(port, ptr, rust_vec_len, data_len),
+153 => wire__crate__api__catalog__relocate_library_root_impl(port, ptr, rust_vec_len, data_len),
+154 => wire__crate__api__classification_terms__remove_classification_term_impl(port, ptr, rust_vec_len, data_len),
+155 => wire__crate__api__catalog__remove_library_root_impl(port, ptr, rust_vec_len, data_len),
+156 => wire__crate__api__rule_album__remove_rule_album_impl(port, ptr, rust_vec_len, data_len),
+157 => wire__crate__api__organization__rename_organization_album_impl(port, ptr, rust_vec_len, data_len),
+158 => wire__crate__api__photo_index__rename_photo_person_impl(port, ptr, rust_vec_len, data_len),
+159 => wire__crate__api__sidebar_order__reorder_sidebar_entry_impl(port, ptr, rust_vec_len, data_len),
+162 => wire__crate__api__classification_terms__reset_all_classification_terms_impl(port, ptr, rust_vec_len, data_len),
+163 => wire__crate__api__classification_terms__reset_classification_term_impl(port, ptr, rust_vec_len, data_len),
+164 => wire__crate__api__rule_album__resolve_rule_album_impl(port, ptr, rust_vec_len, data_len),
+165 => wire__crate__api__organization_archive__restore_organization_archive_impl(port, ptr, rust_vec_len, data_len),
+166 => wire__crate__api__catalog__resume_library_scan_impl(port, ptr, rust_vec_len, data_len),
+167 => wire__crate__api__classification_retry__retry_failed_classification_impl(port, ptr, rust_vec_len, data_len),
+168 => wire__crate__api__semantic_search__retry_semantic_index_impl(port, ptr, rust_vec_len, data_len),
+169 => wire__crate__api__classification_settings__save_classification_acceleration_impl(port, ptr, rust_vec_len, data_len),
+170 => wire__crate__api__classification_settings__save_classification_settings_impl(port, ptr, rust_vec_len, data_len),
+171 => wire__crate__api__classification_terms__save_classification_term_impl(port, ptr, rust_vec_len, data_len),
+172 => wire__crate__api__rule_album__save_rule_album_impl(port, ptr, rust_vec_len, data_len),
+173 => wire__crate__api__catalog__scan_library_impl(port, ptr, rust_vec_len, data_len),
+174 => wire__crate__api__exact_duplicate_review__seek_exact_duplicate_review_groups_impl(port, ptr, rust_vec_len, data_len),
+175 => wire__crate__api__similar_image_review__seek_similar_groups_impl(port, ptr, rust_vec_len, data_len),
+176 => wire__crate__api__classification__select_classification_installation_impl(port, ptr, rust_vec_len, data_len),
+177 => wire__crate__api__semantic_search__semantic_index_status_impl(port, ptr, rust_vec_len, data_len),
+178 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_ignored_impl(port, ptr, rust_vec_len, data_len),
+179 => wire__crate__api__exact_duplicate_review__set_exact_duplicate_preference_impl(port, ptr, rust_vec_len, data_len),
+180 => wire__crate__api__organization__set_organization_favorite_impl(port, ptr, rust_vec_len, data_len),
+181 => wire__crate__api__similar_image_review__set_similar_ignored_impl(port, ptr, rust_vec_len, data_len),
+182 => wire__crate__api__similar_image_review__set_similar_preference_impl(port, ptr, rust_vec_len, data_len),
+183 => wire__crate__api__storage__start_catalog_database_reclamation_impl(port, ptr, rust_vec_len, data_len),
+184 => wire__crate__api__synchronization__start_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
+185 => wire__crate__api__photo_index__start_photo_index_impl(port, ptr, rust_vec_len, data_len),
+186 => wire__crate__api__organization__step_organization_history_impl(port, ptr, rust_vec_len, data_len),
+187 => wire__crate__api__synchronization__stop_library_synchronization_impl(port, ptr, rust_vec_len, data_len),
+189 => wire__crate__api__organization__undo_organization_operation_impl(port, ptr, rust_vec_len, data_len),
+190 => wire__crate__api__similar_image_review__undo_similar_exclusion_impl(port, ptr, rust_vec_len, data_len),
+191 => wire__crate__api__storage__update_storage_settings_impl(port, ptr, rust_vec_len, data_len),
+192 => wire__crate__api__file_operations__write_file_export_report_impl(port, ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -13921,10 +14061,10 @@ fn pde_ffi_dispatcher_sync_impl(
 78 => wire__crate__api__organization_archive__create_organization_archive_task_impl(ptr, rust_vec_len, data_len),
 79 => wire__crate__api__organization_cleanup__create_organization_cleanup_task_impl(ptr, rust_vec_len, data_len),
 82 => wire__crate__api__diagnostics__diagnostic_storage_versions_impl(ptr, rust_vec_len, data_len),
-144 => wire__crate__api__catalog__pause_library_scan_impl(ptr, rust_vec_len, data_len),
-158 => wire__crate__api__synchronization__reserve_library_synchronization_start_ticket_impl(ptr, rust_vec_len, data_len),
-159 => wire__crate__api__synchronization__reserve_library_synchronization_stop_fence_impl(ptr, rust_vec_len, data_len),
-186 => wire__crate__api__catalog__suspend_library_scan_impl(ptr, rust_vec_len, data_len),
+145 => wire__crate__api__catalog__pause_library_scan_impl(ptr, rust_vec_len, data_len),
+160 => wire__crate__api__synchronization__reserve_library_synchronization_start_ticket_impl(ptr, rust_vec_len, data_len),
+161 => wire__crate__api__synchronization__reserve_library_synchronization_stop_fence_impl(ptr, rust_vec_len, data_len),
+188 => wire__crate__api__catalog__suspend_library_scan_impl(ptr, rust_vec_len, data_len),
                         _ => unreachable!(),
                     }
 }
@@ -16512,13 +16652,19 @@ impl flutter_rust_bridge::IntoDart for crate::domain::GalleryCollection {
                 review.into_into_dart().into_dart(),
             ]
             .into_dart(),
+            crate::domain::GalleryCollection::Person { person_id, cursor } => [
+                4.into_dart(),
+                person_id.into_into_dart().into_dart(),
+                cursor.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             crate::domain::GalleryCollection::OnThisDay {
                 today,
                 skip_screenshots,
                 excluded_roots,
                 hidden_assets,
             } => [
-                4.into_dart(),
+                5.into_dart(),
                 today.into_into_dart().into_dart(),
                 skip_screenshots.into_into_dart().into_dart(),
                 excluded_roots.into_into_dart().into_dart(),
@@ -18860,6 +19006,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::photo_index::PhotoIndexKin
             Self::Text => 0.into_dart(),
             Self::Quality => 1.into_dart(),
             Self::Places => 2.into_dart(),
+            Self::People => 3.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -18950,6 +19097,56 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::media_metadata::PhotoMetad
     for crate::domain::media_metadata::PhotoMetadataEdit
 {
     fn into_into_dart(self) -> crate::domain::media_metadata::PhotoMetadataEdit {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::photo_people::PhotoPeoplePage {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.people.into_into_dart().into_dart(),
+            self.next_offset.into_into_dart().into_dart(),
+            self.has_records.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::photo_people::PhotoPeoplePage
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_people::PhotoPeoplePage>
+    for crate::domain::photo_people::PhotoPeoplePage
+{
+    fn into_into_dart(self) -> crate::domain::photo_people::PhotoPeoplePage {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::photo_people::PhotoPerson {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.revision.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.files.into_into_dart().into_dart(),
+            self.cover.into_into_dart().into_dart(),
+            self.left.into_into_dart().into_dart(),
+            self.top.into_into_dart().into_dart(),
+            self.right.into_into_dart().into_dart(),
+            self.bottom.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::photo_people::PhotoPerson
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::photo_people::PhotoPerson>
+    for crate::domain::photo_people::PhotoPerson
+{
+    fn into_into_dart(self) -> crate::domain::photo_people::PhotoPerson {
         self
     }
 }
@@ -21977,13 +22174,18 @@ impl SseEncode for crate::domain::GalleryCollection {
                     review, serializer,
                 );
             }
+            crate::domain::GalleryCollection::Person { person_id, cursor } => {
+                <i32>::sse_encode(4, serializer);
+                <u64>::sse_encode(person_id, serializer);
+                <u64>::sse_encode(cursor, serializer);
+            }
             crate::domain::GalleryCollection::OnThisDay {
                 today,
                 skip_screenshots,
                 excluded_roots,
                 hidden_assets,
             } => {
-                <i32>::sse_encode(4, serializer);
+                <i32>::sse_encode(5, serializer);
                 <String>::sse_encode(today, serializer);
                 <bool>::sse_encode(skip_screenshots, serializer);
                 <Vec<String>>::sse_encode(excluded_roots, serializer);
@@ -22962,6 +23164,16 @@ impl SseEncode for Vec<crate::domain::organization::OrganizationSelection> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::domain::organization::OrganizationSelection>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::domain::photo_people::PhotoPerson> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::domain::photo_people::PhotoPerson>::sse_encode(item, serializer);
         }
     }
 }
@@ -24377,6 +24589,7 @@ impl SseEncode for crate::domain::photo_index::PhotoIndexKind {
                 crate::domain::photo_index::PhotoIndexKind::Text => 0,
                 crate::domain::photo_index::PhotoIndexKind::Quality => 1,
                 crate::domain::photo_index::PhotoIndexKind::Places => 2,
+                crate::domain::photo_index::PhotoIndexKind::People => 3,
                 _ => {
                     unimplemented!("");
                 }
@@ -24430,6 +24643,30 @@ impl SseEncode for crate::domain::media_metadata::PhotoMetadataEdit {
         <Option<String>>::sse_encode(self.camera_make, serializer);
         <Option<String>>::sse_encode(self.camera_model, serializer);
         <Option<String>>::sse_encode(self.artist, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::photo_people::PhotoPeoplePage {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::domain::photo_people::PhotoPerson>>::sse_encode(self.people, serializer);
+        <Option<u32>>::sse_encode(self.next_offset, serializer);
+        <bool>::sse_encode(self.has_records, serializer);
+    }
+}
+
+impl SseEncode for crate::domain::photo_people::PhotoPerson {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u64>::sse_encode(self.id, serializer);
+        <u64>::sse_encode(self.revision, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <u64>::sse_encode(self.files, serializer);
+        <crate::domain::AssetLocationView>::sse_encode(self.cover, serializer);
+        <f32>::sse_encode(self.left, serializer);
+        <f32>::sse_encode(self.top, serializer);
+        <f32>::sse_encode(self.right, serializer);
+        <f32>::sse_encode(self.bottom, serializer);
     }
 }
 

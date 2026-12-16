@@ -43,11 +43,13 @@ String libraryGalleryTitle(
   LibraryState state, {
   String? albumName,
   String? categoryName,
+  String? personName,
 }) {
   final collectionName = switch (state.query.collection) {
     LibraryRuleCollection(:final album) => album.name,
     LibraryFavoritesCollection() => strings.favorites,
     LibraryOnThisDayCollection() => strings.onThisDay,
+    LibraryPersonCollection() => personName ?? strings.peopleTitle,
     LibraryAlbumCollection() => albumName ?? strings.albums,
     LibrarySmartAlbumCollection() => categoryName ?? strings.smartAlbums,
     LibraryAllCollection() => null,

@@ -24,6 +24,7 @@ pub(super) fn validate(db: &Connection) -> Result<(), ScanError> {
 
 #[cfg(test)]
 pub(super) fn legacy(db: &Connection) {
+    super::people::legacy(db);
     db.execute_batch("DROP TABLE IF EXISTS rule_albums")
         .unwrap();
 }

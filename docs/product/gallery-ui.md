@@ -180,7 +180,7 @@ states without becoming production data paths:
 The production UI does not show:
 
 - manual classification confirmation, correction, or review controls;
-- people, faces, or identity features;
+- automatic naming, external identity lookup or face grouping without explicit opt-in;
 - editing tools;
 - quarantine controls;
 - a permanent task center, read-only-validation entry, cache diagnostics, or engineering limits.

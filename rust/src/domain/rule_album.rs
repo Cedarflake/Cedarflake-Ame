@@ -25,7 +25,10 @@ impl RuleAlbumCriteria {
         if query.organization_queue.is_some()
             || query.new_since_admission.is_some()
             || query.semantic_results.is_some()
-            || matches!(query.collection, GalleryCollection::OnThisDay { .. })
+            || matches!(
+                query.collection,
+                GalleryCollection::OnThisDay { .. } | GalleryCollection::Person { .. }
+            )
         {
             return Err(invalid());
         }

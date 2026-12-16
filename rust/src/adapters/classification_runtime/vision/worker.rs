@@ -8,11 +8,16 @@ use ort::session::{Session, builder::GraphOptimizationLevel};
 use super::super::dll_search::RuntimeDllDirectory;
 use super::super::protocol::{self, Request, Response};
 use super::super::{RuntimeError, artifacts, binaries, worker::fail};
-use super::{ModelSource, ocr::TextReader};
+use super::{ModelSource, faces::FaceReader, ocr::TextReader};
 use crate::domain::photo_index::{PhotoIndexKind, PhotoObservation};
 
+enum Reader {
+    Text(TextReader),
+    People(FaceReader),
+}
+
 struct Model {
-    reader: TextReader,
+    reader: Reader,
     _artifacts: Vec<File>,
     _dll_directory: RuntimeDllDirectory,
 }
@@ -55,13 +60,16 @@ impl Model {
                 .with_optimization_level(GraphOptimizationLevel::Level1)?
                 .commit_from_file(models.join(name))
         };
+        let open = |name| session(name).map_err(|_| RuntimeError::RuntimeUnavailable);
         let reader = match source.kind {
-            super::source::Family::Text => TextReader::new(
-                session(super::source::DETECTOR.name)
-                    .map_err(|_| RuntimeError::RuntimeUnavailable)?,
-                session(super::source::READER.name)
-                    .map_err(|_| RuntimeError::RuntimeUnavailable)?,
-            )?,
+            super::source::Family::Text => Reader::Text(TextReader::new(
+                open(super::source::DETECTOR.name)?,
+                open(super::source::READER.name)?,
+            )?),
+            super::source::Family::People => Reader::People(FaceReader::new(
+                open(super::source::YUNET.name)?,
+                open(super::source::SFACE.name)?,
+            )),
         };
         Ok(Self {
             reader,
@@ -71,7 +79,10 @@ impl Model {
     }
 
     fn infer(&mut self, image: &image::RgbImage) -> Result<Vec<u8>, RuntimeError> {
-        let observation = PhotoObservation::Text(self.reader.read(image)?);
+        let observation = match &mut self.reader {
+            Reader::Text(reader) => PhotoObservation::Text(reader.read(image)?),
+            Reader::People(reader) => PhotoObservation::People(reader.read(image)?),
+        };
         if !observation.valid() {
             return Err(RuntimeError::Inference);
         }

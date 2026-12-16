@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 
 mod dispatch;
+pub(crate) mod people;
 mod production;
 mod scheduling;
 use scheduling::AnalysisLease;

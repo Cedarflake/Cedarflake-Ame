@@ -4,7 +4,9 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../domain.dart';
+import '../domain/media_metadata.dart';
 import '../domain/photo_index.dart';
+import '../domain/photo_people.dart';
 import '../domain/photo_place.dart';
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
@@ -55,6 +57,24 @@ Future<PhotoCoordinates?> loadPhotoCoordinates({
 }) => RustLib.instance.api.crateApiPhotoIndexLoadPhotoCoordinates(
   location: location,
   generation: generation,
+);
+
+Future<PhotoPeoplePage> loadPhotoPeople({
+  required BigInt cursor,
+  required int offset,
+}) => RustLib.instance.api.crateApiPhotoIndexLoadPhotoPeople(
+  cursor: cursor,
+  offset: offset,
+);
+
+Future<BigInt> renamePhotoPerson({
+  required BigInt id,
+  required BigInt revision,
+  required String name,
+}) => RustLib.instance.api.crateApiPhotoIndexRenamePhotoPerson(
+  id: id,
+  revision: revision,
+  name: name,
 );
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DesktopPhotoIndex>>

@@ -1,3 +1,5 @@
+mod people;
+
 use super::{SqliteCatalog, database_error, sqlite_integer};
 use crate::domain::exact_duplicates::FingerprintCandidate;
 use crate::domain::photo_index::{
@@ -51,6 +53,10 @@ impl PhotoIndexStore for SqliteCatalog {
             let removed = tx
                 .execute("DELETE FROM photo_observations WHERE kind=?1", [kind.key()])
                 .map_err(database_error)?;
+            if kind == PhotoIndexKind::People {
+                tx.execute("DELETE FROM people_groups", [])
+                    .map_err(database_error)?;
+            }
             if removed > 0 {
                 tx.execute("UPDATE catalog_state SET revision = revision + 1", [])
                     .map_err(database_error)?;
@@ -134,11 +140,14 @@ impl PhotoIndexStore for SqliteCatalog {
         observation: Result<&PhotoObservation, &str>,
     ) -> Result<Option<u64>, ScanError> {
         let (payload, text, issue) = match observation {
-            Ok(value) if value.kind() == kind && value.valid() => (
-                Some(serde_json::to_string(value).map_err(|_| invalid())?),
-                value.search_text(),
-                None,
-            ),
+            Ok(value) if value.kind() == kind && value.valid() => {
+                let payload = match value {
+                    // Membership owns the geometry. Keep only one embedding per group.
+                    PhotoObservation::People(faces) => format!("{{\"faces\":{}}}", faces.len()),
+                    _ => serde_json::to_string(value).map_err(|_| invalid())?,
+                };
+                (Some(payload), value.search_text(), None)
+            }
             Ok(_) => return Err(invalid()),
             Err(code) => (None, String::new(), Some(code)),
         };
@@ -154,6 +163,9 @@ impl PhotoIndexStore for SqliteCatalog {
             params![kind.key(),kind.pipeline(),run,location.asset_id,location.location_id,generation,payload,text,issue,location.scan_id],
         ).map_err(database_error)?;
         let cursor = (inserted == 1).then(|| tx.last_insert_rowid() as u64);
+        if let (Some(id), Ok(PhotoObservation::People(faces))) = (cursor, observation) {
+            people::record(&tx, id, faces)?;
+        }
         tx.commit().map_err(database_error)?;
         Ok(cursor)
     }

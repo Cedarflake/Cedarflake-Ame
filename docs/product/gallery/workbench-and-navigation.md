@@ -240,31 +240,37 @@ The Library sidebar contains only navigation and source scope:
 - expandable folder trees when functional.
 
 Albums is a separate primary destination between Library and Organize. Its secondary sidebar
-contains an independent Favorites entry followed by the flat album list, creation and management
-actions; it contains no source folders. Favorites navigation belongs only to Albums and does not
+contains Favorites, the available collections and the flat album list with creation and
+management actions. It contains no source folders. Favorites navigation belongs only to Albums and does not
 change album membership. Until a collection is selected, the content area invites selection or creation from
 the sidebar. Each browsing destination retains its own query. Primary-sidebar switches reset ordinary
 position and selection. Organization mode has its own return context under Organize.
 The accepted narrow-window sidebar rule, tonal surfaces,
 resizing and transition remain shared.
-The Albums sidebar starts with Favorites, followed by the `相册` heading and its `新建相册` plus
-action. Creation controls retain their existing disabled-state rules and descriptive tooltips.
+The Albums sidebar always starts with Favorites, On this day and People. The sections below
+them are manual albums, rule albums and smart albums, in that order. Keep empty sections visible.
+Show a zero count and an empty row only when the first page confirms there are no entries.
+The manual `相册` heading keeps its `新建相册` action and the existing creation rules.
+
+Opening People shows a local opt-in or the available groups with photo counts. Selecting one opens
+the group in the shared gallery. The pencil edits a name and leaving the name blank removes it.
+Person groups cannot be saved as rule albums.
 The brand mark is larger than its wordmark and its visible left edge aligns with the navigation
 background. Account for the artwork's transparent padding when sizing the mark: its visible
 silhouette is approximately 32 pixels beside the 22-pixel wordmark. Navigation icons and section
-headings share an inset column. Keep 24 pixels above each folder, manual-album or smart-album
-section; rows within each section retain their compact spacing. The first primary-navigation icon
+headings share an inset column. Keep 24 pixels above each folder or album section.
+Rows within each section retain their compact spacing. The first primary-navigation icon
 aligns vertically with the Library/Favorites row; the hamburger stays in the brand row. Organize uses
 the same section heading and inset for `图片去重` and `整理工具`. The three
 primary destinations have 12 additional pixels between adjacent entries; Settings remains anchored
 at the bottom.
 Section headings use medium weight. Album names match Favorites and folder navigation: regular
 by default and semibold when selected, using the same body-large size across navigation types.
-Manual and smart albums have independent section disclosure controls, with counts beside the labels.
+Manual, rule and smart albums have independent disclosure controls, with counts beside the labels.
 The folder heading shows the imported-root count. Section disclosure and row menus share the same
 trailing column; a source name and its status form one vertically centered text block.
 Collapsing a section retains its active collection and selection; it does not change the gallery query.
-Manual and smart sections share the same size/fade timing, including empty and loading states.
+The three album sections share the same size/fade timing, including empty and loading states.
 Library and Albums share the same sidebar structure: the Library/Favorites destination comes first,
 then a `文件夹`/`相册` section heading with one creation action. There is no separate large top
 button. Folder import opens the existing system picker; album creation opens

@@ -8,6 +8,11 @@ rust.GalleryCollection mapLibraryCollection(LibraryGalleryCollection value) =>
       LibraryRuleCollection(:final source) => mapLibraryCollection(source),
       LibraryAllCollection() => const rust.GalleryCollection.library_(),
       LibraryFavoritesCollection() => const rust.GalleryCollection.favorites(),
+      LibraryPersonCollection(:final personId, :final cursor) =>
+        rust.GalleryCollection.person(
+          personId: BigInt.from(personId),
+          cursor: BigInt.from(cursor),
+        ),
       LibraryOnThisDayCollection(
         :final today,
         :final skipScreenshots,
@@ -41,6 +46,11 @@ LibraryGalleryCollection mapRustCollection(rust.GalleryCollection value) =>
     switch (value) {
       rust.GalleryCollection_Library() => const LibraryAllCollection(),
       rust.GalleryCollection_Favorites() => const LibraryFavoritesCollection(),
+      rust.GalleryCollection_Person(:final personId, :final cursor) =>
+        LibraryPersonCollection(
+          personId: personId.toInt(),
+          cursor: cursor.toInt(),
+        ),
       rust.GalleryCollection_OnThisDay(
         :final today,
         :final skipScreenshots,

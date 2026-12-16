@@ -17,13 +17,13 @@ import "../coordination/library_sidebar_selection.dart";
 import "library_album_editor.dart";
 import "library_album_icon.dart";
 import "library_album_navigation_tile.dart";
+import "library_collection_navigation.dart";
 import "library_sidebar_reorder_list.dart";
 import "library_sidebar_section_header.dart";
 import "library_sidebar_section_toggle.dart";
 import "library_sidebar_rows_disclosure.dart";
 import "library_sidebar_removal_dialog.dart";
 import "library_sidebar_selection_region.dart";
-import "library_workbench_metrics.dart";
 
 class LibraryAlbumNavigation extends ConsumerStatefulWidget {
   const LibraryAlbumNavigation({
@@ -135,14 +135,10 @@ class _LibraryAlbumNavigationState
       ),
       AmeDisclosure(
         child: _expanded && page?.total == 0
-            ? ListTile(
-                key: Key("library-sidebar-album-empty"),
-                minTileHeight: LibraryWorkbenchMetrics.sidebarRowHeight,
-                contentPadding: EdgeInsets.only(left: 16, right: 6),
-                minLeadingWidth: 24,
-                horizontalTitleGap: 12,
-                leading: Icon(Symbols.photo_album_rounded, size: 24),
-                title: Text(context.l10n.albumsEmpty),
+            ? LibraryCollectionPlaceholder(
+                tileKey: const Key("library-sidebar-album-empty"),
+                label: context.l10n.albumsEmpty,
+                icon: Symbols.photo_album_rounded,
               )
             : null,
       ),

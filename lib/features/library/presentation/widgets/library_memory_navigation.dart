@@ -45,8 +45,6 @@ class _LibraryMemoryNavigationState
         }
       });
     }
-    final available = ref.watch(memoryAvailabilityProvider);
-    if (!(available.value ?? false)) return const SizedBox.shrink();
     return LibraryCollectionTile(
       key: const Key("library-sidebar-memories"),
       selected: active,

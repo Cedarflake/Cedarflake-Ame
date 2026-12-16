@@ -4,12 +4,14 @@ import "package:flutter_riverpod/misc.dart";
 import "package:material_symbols_icons/symbols.dart";
 
 import "../../features/library/application/library_album_pages.dart";
+import "../../features/library/application/library_people.dart";
 import "../../features/library/application/library_photo_index_controller.dart";
 import "../../features/library/application/library_places.dart";
 import "../../features/diagnostics/presentation/diagnostic_feedback.dart";
 import "../../features/library/presentation/library_workbench_destinations.dart";
 import "../../features/library/presentation/widgets/library_album_picker.dart";
 import "../../features/library/presentation/widgets/library_photo_text_dialog.dart";
+import "../../features/library/presentation/widgets/library_people_dialog.dart";
 import "../../features/library/presentation/widgets/library_places_dialog.dart";
 import "../../features/library/presentation/widgets/library_quality_dialog.dart";
 import "../../features/settings/presentation/default_album_picker.dart";
@@ -54,6 +56,19 @@ List<Override> workbenchPresentationBindings() => [
                 title: context.l10n.placeTitle,
                 subtitle: context.l10n.placeSettings,
                 open: (context) => showLibraryPlaces(context, places),
+              ),
+            if (ProviderScope.containerOf(
+                  context,
+                  listen: false,
+                ).read(libraryPeopleProvider)
+                case final people?)
+              (
+                key: const Key("settings-people"),
+                icon: Symbols.people_rounded,
+                title: context.l10n.peopleTitle,
+                subtitle: context.l10n.peopleSettings,
+                open: (context) =>
+                    showLibraryPeople(context, people, browse: false),
               ),
           ],
         ),

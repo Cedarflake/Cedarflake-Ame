@@ -167,3 +167,8 @@ stay independent of this setting.
 Place indexing is off by default in Image analysis. Enabling it reads embedded coordinates locally.
 Pause keeps existing results available. Clear removes the location results after confirmation.
 Saved location conditions retain the selected area.
+
+People is off by default. Albums and Settings share the local grouping controls. Explain the
+model download and local use of face data before enabling it. Pausing retains groups and names.
+Confirm before clearing face data. Clearing disables grouping, removes face features, groups and
+names, and retires any open person scope without changing source photos or other albums.

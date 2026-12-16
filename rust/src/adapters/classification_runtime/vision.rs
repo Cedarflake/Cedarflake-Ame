@@ -1,3 +1,4 @@
+mod faces;
 mod ocr;
 mod source;
 mod worker;

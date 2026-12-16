@@ -93,15 +93,13 @@ class _Navigation extends ConsumerState<LibraryRuleNavigation> {
     final provider = libraryRulePageProvider(_pages.lastOrNull);
     final page = ref.watch(provider);
     final entries = page.value ?? const <LibraryRuleAlbum>[];
-    if (entries.isEmpty && _pages.isEmpty && !page.hasError) {
-      return const SizedBox.shrink();
-    }
+    final firstPageReady = _pages.isEmpty && page.hasValue && !page.hasError;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         LibrarySidebarSectionHeader(
           title: strings.ruleAlbums,
-          count: _pages.isEmpty && entries.length <= _size && !page.hasError
+          count: firstPageReady && entries.length <= _size
               ? entries.length
               : null,
           trailing: LibrarySidebarSectionToggle(
@@ -123,6 +121,12 @@ class _Navigation extends ConsumerState<LibraryRuleNavigation> {
                           onPressed: () => ref.invalidate(provider),
                           child: Text(strings.retry),
                         ),
+                      ),
+                    if (firstPageReady && entries.isEmpty)
+                      LibraryCollectionPlaceholder(
+                        tileKey: const Key("library-sidebar-rule-empty"),
+                        label: strings.ruleAlbumsEmpty,
+                        icon: Symbols.bookmark_rounded,
                       ),
                     for (final item in entries.take(_size))
                       LibraryCollectionTile(

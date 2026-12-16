@@ -137,6 +137,7 @@ pub(super) fn collection_condition(
     match collection {
         GalleryCollection::Library
         | GalleryCollection::SmartAlbum { .. }
+        | GalleryCollection::Person { .. }
         | GalleryCollection::OnThisDay { .. } => None,
         GalleryCollection::Favorites => Some("record.favorite = 1"),
         GalleryCollection::Album { album_id } => {
