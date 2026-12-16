@@ -183,7 +183,6 @@ class _LibraryFileTemplateFieldState
         ),
         if (_manual) ...[
           Wrap(
-            alignment: WrapAlignment.end,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               FilePatternMenu(
