@@ -71,8 +71,10 @@ file count or gallery feature breadth. Each applicable stage records:
   Album actions apply to the whole group across folders. Favorites are an independent preference
   and can coexist with an album assignment; neither changes source files. The
   [R4 requirements](r4-organization.md) own conflicts, progress, regrouping, and recovery.
-- Person recognition, face clustering, identity naming, pixel editing, RAW development, cloud sync,
-  and a Lightroom-style editor are outside the product scope.
+- People albums are optional and off by default. Only explicit opt-in permits local face grouping.
+  Names come from the user. No identity lookup, remote matching or automatic naming is allowed.
+  This feature is separate from R5 classification and must support removing its local data.
+- Pixel editing, RAW development, cloud sync and a Lightroom-style editor are outside the product scope.
 - File-changing controls use the R8 workflow for action authorization, current-state revalidation,
   operation history, partial-failure reporting, and recovery. Its
   [scope](organization-workflows.md#r8---file-organization-and-recovery) covers copying, moving,

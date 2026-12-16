@@ -48,6 +48,23 @@ candidate gates and downloaded packages passed their owning checks. The
 <a id="nightly-maintenance"></a>
 Ongoing stability and performance work follows the [nightly maintenance plan](plans/nightly-maintenance.md).
 
+### Library tools
+
+Deliver these slices in order. Each can ship independently after its desktop workflow, recovery,
+source safety and applicable package checks pass. Retain the R10 large-library budgets throughout.
+
+| Order | Scope | Status |
+| --- | --- | --- |
+| 1 | Open individual images from Windows and browse adjacent files without importing a folder | In progress |
+| 2 | On this day, with exclusions and slideshow playback | Planned |
+| 3 · R11 | Directory templates, date filing and batch rename previews | Planned |
+| 4 | Local text recognition, search, highlighting and copying | Planned |
+| 5 | Rule-based albums and saved searches | Planned |
+| 6 · R12 | Sharpness, exposure, resolution and explainable similar-image recommendations | Planned |
+| 7 · R13 | Capture-time correction, EXIF editing and privacy cleanup | Planned |
+| 8 · R14 | Location metadata, local map browsing and place-based organization | Planned |
+| 9 · R15 | Optional, on-device people albums with user-assigned names | Planned |
+
 ### Microsoft Store distribution
 
 MSIX packaging and Store-managed updates are implemented; see the
