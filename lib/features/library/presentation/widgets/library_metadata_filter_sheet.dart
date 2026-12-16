@@ -5,6 +5,7 @@ import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_choice.dart";
 import "../../../../app/presentation/ame_date_picker_calendar.dart";
+import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../../../app/presentation/ame_tray.dart";
@@ -103,185 +104,170 @@ class _LibraryMetadataFilterSheetState
   }
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * .8,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => AmeTray(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    context.l10n.filterPhotos,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                IconButton(
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Symbols.close_rounded),
-                ),
-              ],
+            Expanded(
+              child: Text(
+                context.l10n.filterPhotos,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
             ),
-            const SizedBox(height: 16),
-            Flexible(
-              child: AmeScrollMotion(
-                child: ScrollbarTheme(
-                  data: ScrollbarTheme.of(context).copyWith(
-                    thumbVisibility: const WidgetStatePropertyAll(true),
-                  ),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsetsDirectional.only(end: 24),
-                    child: Form(
-                      key: _form,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _section(
-                            context.l10n.fileFormat,
-                            LibraryFilterFormatChoices(
-                              selected: _formats,
-                              onToggled: (value) => setState(() {
-                                if (!_formats.remove(value)) {
-                                  _formats.add(value);
-                                }
-                                _errors = {};
-                              }),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          _section(context.l10n.date, _dates()),
-                          const SizedBox(height: 20),
-                          _section(
-                            context.l10n.dimensions,
-                            Column(
-                              children: [
-                                _range(
-                                  LibraryFilterField.minimumWidth,
-                                  LibraryFilterField.maximumWidth,
-                                  context.l10n.minimumWidth,
-                                  context.l10n.maximumWidth,
-                                ),
-                                const SizedBox(height: 16),
-                                _range(
-                                  LibraryFilterField.minimumHeight,
-                                  LibraryFilterField.maximumHeight,
-                                  context.l10n.minimumHeight,
-                                  context.l10n.maximumHeight,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          _section(
-                            context.l10n.fileSize,
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: _range(
-                                    LibraryFilterField.minimumBytes,
-                                    LibraryFilterField.maximumBytes,
-                                    context.l10n.minimum,
-                                    context.l10n.maximum,
-                                    unit: _sizeUnit.label,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                AmeChoice<LibraryFilterSizeUnit>(
-                                  width: 112,
-                                  label: context.l10n.unit,
-                                  value: _sizeUnit,
-                                  entries: [
-                                    for (final unit
-                                        in LibraryFilterSizeUnit.values)
-                                      AmeChoiceEntry(
-                                        value: unit,
-                                        label: unit.label,
-                                      ),
-                                  ],
-                                  onSelected: (value) {
-                                    if (value != null) {
-                                      setState(() {
-                                        _sizeUnit = value;
-                                        _errors = {};
-                                      });
-                                    }
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          _section(
-                            context.l10n.cameraInformation,
-                            TextFormField(
-                              key: const ValueKey("library-filter-camera"),
-                              controller: _fields[LibraryFilterField.camera],
-                              textInputAction: TextInputAction.done,
-                              decoration: InputDecoration(
-                                hintText: context.l10n.cameraHint,
-                                border: OutlineInputBorder(),
-                              ),
-                              validator: (_) =>
-                                  _errors[LibraryFilterField.camera],
-                              errorBuilder: (context, error) => Text(error),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                        ],
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Symbols.close_rounded),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Flexible(
+          child: AmeScrollMotion(
+            child: ScrollbarTheme(
+              data: ScrollbarTheme.of(
+                context,
+              ).copyWith(thumbVisibility: const WidgetStatePropertyAll(true)),
+              child: SingleChildScrollView(
+                padding: const EdgeInsetsDirectional.only(end: 24),
+                child: Form(
+                  key: _form,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _section(
+                        context.l10n.fileFormat,
+                        LibraryFilterFormatChoices(
+                          selected: _formats,
+                          onToggled: (value) => setState(() {
+                            if (!_formats.remove(value)) {
+                              _formats.add(value);
+                            }
+                            _errors = {};
+                          }),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 16),
+                      _section(context.l10n.date, _dates()),
+                      const SizedBox(height: 16),
+                      _section(
+                        context.l10n.dimensions,
+                        Column(
+                          children: [
+                            _range(
+                              LibraryFilterField.minimumWidth,
+                              LibraryFilterField.maximumWidth,
+                              context.l10n.minimumWidth,
+                              context.l10n.maximumWidth,
+                            ),
+                            const SizedBox(height: 16),
+                            _range(
+                              LibraryFilterField.minimumHeight,
+                              LibraryFilterField.maximumHeight,
+                              context.l10n.minimumHeight,
+                              context.l10n.maximumHeight,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _section(
+                        context.l10n.fileSize,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: _range(
+                                LibraryFilterField.minimumBytes,
+                                LibraryFilterField.maximumBytes,
+                                context.l10n.minimum,
+                                context.l10n.maximum,
+                                unit: _sizeUnit.label,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            AmeChoice<LibraryFilterSizeUnit>(
+                              width: 112,
+                              label: context.l10n.unit,
+                              value: _sizeUnit,
+                              entries: [
+                                for (final unit in LibraryFilterSizeUnit.values)
+                                  AmeChoiceEntry(
+                                    value: unit,
+                                    label: unit.label,
+                                  ),
+                              ],
+                              onSelected: (value) {
+                                if (value != null) {
+                                  setState(() {
+                                    _sizeUnit = value;
+                                    _errors = {};
+                                  });
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _section(
+                        context.l10n.cameraInformation,
+                        TextFormField(
+                          key: const ValueKey("library-filter-camera"),
+                          controller: _fields[LibraryFilterField.camera],
+                          textInputAction: TextInputAction.done,
+                          decoration: InputDecoration(
+                            labelText: context.l10n.cameraHint,
+                            border: const OutlineInputBorder(),
+                          ),
+                          validator: (_) => _errors[LibraryFilterField.camera],
+                          errorBuilder: (context, error) => Text(error),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                    ],
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+          ),
+        ),
+        const SizedBox(height: 16),
+        OverflowBar(
+          alignment: MainAxisAlignment.spaceBetween,
+          overflowAlignment: OverflowBarAlignment.end,
+          spacing: 8,
+          children: [
+            TextButton(
+              onPressed: () =>
+                  Navigator.of(context).pop(const LibraryMetadataFilter()),
+              child: Text(context.l10n.clearFilters),
+            ),
             OverflowBar(
-              alignment: MainAxisAlignment.spaceBetween,
-              overflowAlignment: OverflowBarAlignment.end,
               spacing: 8,
+              overflowAlignment: OverflowBarAlignment.end,
               children: [
                 TextButton(
-                  onPressed: () =>
-                      Navigator.of(context).pop(const LibraryMetadataFilter()),
-                  child: Text(context.l10n.clearFilters),
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(context.l10n.cancel),
                 ),
-                OverflowBar(
-                  spacing: 8,
-                  overflowAlignment: OverflowBarAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(context.l10n.cancel),
-                    ),
-                    FilledButton(
-                      onPressed: _apply,
-                      child: Text(context.l10n.apply),
-                    ),
-                  ],
+                FilledButton(
+                  onPressed: _apply,
+                  child: Text(context.l10n.apply),
                 ),
               ],
             ),
           ],
         ),
-      ),
+      ],
     ),
   );
-  Widget _section(String label, Widget child) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(label, style: Theme.of(context).textTheme.titleSmall),
-      const SizedBox(height: 12),
-      child,
-    ],
-  );
+
+  Widget _section(String label, Widget child) =>
+      AmeDialogField(label: label, child: child);
 
   Widget _range(
     LibraryFilterField minimum,
@@ -306,6 +292,7 @@ class _LibraryMetadataFilterSheetState
       children: [
         AmeChoice<LibraryDateField>(
           width: constraints.maxWidth,
+          label: context.l10n.dateField,
           value: _dateField,
           entries: [
             for (final field in LibraryDateField.values)
@@ -318,13 +305,27 @@ class _LibraryMetadataFilterSheetState
             if (value != null) setState(() => _dateField = value);
           },
         ),
-        const SizedBox(height: 12),
-        _date(LibraryFilterField.dateStart, context.l10n.startDate),
-        const SizedBox(height: 12),
-        _date(LibraryFilterField.dateEnd, context.l10n.endDate),
+        const SizedBox(height: 16),
+        _dateRange(constraints.maxWidth),
       ],
     ),
   );
+  Widget _dateRange(double width) {
+    final fields = [
+      _date(LibraryFilterField.dateStart, context.l10n.startDate),
+      _date(LibraryFilterField.dateEnd, context.l10n.endDate),
+    ];
+    final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    if (width < 2 * (96 + 112 * scale) + 12 || scale > 1.3) {
+      return Column(spacing: 16, children: fields);
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [for (final field in fields) Expanded(child: field)],
+    );
+  }
+
   Widget _date(LibraryFilterField field, String label) {
     final controller = _fields[field]!;
     return TextFormField(
@@ -335,17 +336,17 @@ class _LibraryMetadataFilterSheetState
       validator: (_) => _errors[field],
       errorBuilder: (context, error) => Text(error),
       decoration: InputDecoration(
-        hintText: label,
+        labelText: label,
         border: const OutlineInputBorder(),
         suffixIcon: controller.text.isEmpty
             ? IconButton(
                 tooltip: label,
-                icon: const Icon(Symbols.calendar_month_rounded),
+                icon: const Icon(Symbols.calendar_today_rounded, size: 20),
                 onPressed: () => _pickDate(field, label),
               )
             : IconButton(
                 tooltip: context.l10n.clearFilter(label),
-                icon: const Icon(Symbols.close_rounded),
+                icon: const Icon(Symbols.close_rounded, size: 20),
                 onPressed: () => setState(() {
                   controller.clear();
                   _errors = {};
