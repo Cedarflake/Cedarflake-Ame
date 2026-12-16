@@ -7,6 +7,8 @@ use crate::adapters::open_viewer_source_guard;
 use crate::domain::{AssetLocationView, IncrementalCatalogRoot, ScanError, SourceRevisionEvidence};
 use crate::ports::catalog_reader::CatalogReader;
 
+pub(crate) mod external;
+
 const MAX_ENCODED_SOURCE_BYTES: u64 = 256 * 1024 * 1024;
 const MAX_SOURCE_PATH_UNITS: usize = 32_767;
 const MAX_SOURCE_PATH_COMPONENTS: usize = 256;
@@ -51,7 +53,11 @@ fn acquire_with_catalog(
     let reader = super::catalog_session::open_catalog_reader(catalog_path)?;
     let (location, root) = reader.load_preview_context(&request.location_id)?;
     let (location, root) = validate_context(request, location, root)?;
-    let (path, guard) = acquire_guard(&location, &root)?;
+    let (path, guard) = acquire_guard(
+        &location,
+        &root.root_path,
+        root.publication_root_identity.as_ref(),
+    )?;
     #[cfg(test)]
     tests::after_source_guard();
     let (current_location, current_root) = reader.load_preview_context(&request.location_id)?;
@@ -112,11 +118,12 @@ fn validate_context(
 
 fn acquire_guard(
     location: &AssetLocationView,
-    root: &IncrementalCatalogRoot,
+    root_path: &str,
+    root_identity: Option<&crate::domain::FileIdentityEvidence>,
 ) -> Result<(String, PreviewPublicationGuard), ScanError> {
     #[cfg(not(windows))]
     {
-        let _ = (location, root);
+        let _ = (location, root_path, root_identity);
         Err(ScanError::new(
             "viewer_source_platform_unsupported",
             "Guarded original-image viewing requires Windows 11 x64",
@@ -124,7 +131,7 @@ fn acquire_guard(
     }
     #[cfg(windows)]
     {
-        let identity = root.publication_root_identity.as_ref().ok_or_else(|| {
+        let identity = root_identity.ok_or_else(|| {
             ScanError::new(
                 "viewer_source_identity_unproven",
                 "The source root has no durable publication identity",
@@ -139,7 +146,7 @@ fn acquire_guard(
         };
         open_viewer_source_guard(
             &expected,
-            Path::new(&root.root_path),
+            Path::new(root_path),
             Path::new(&location.relative_path),
             identity,
         )

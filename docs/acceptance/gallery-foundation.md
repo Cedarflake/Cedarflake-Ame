@@ -8,6 +8,18 @@ This contract owns preview/geometry checks and the retained interaction comparis
 [ADR 0014](../architecture/0014-query-wide-gallery-layout-manifest.md) own storage and layout decisions.
 No new retained-library run is authorized by these historical results.
 
+## Open a local image from Windows
+
+In the x64 Debug runner on 2026-12-16, a second execution with a PNG path opened the production
+viewer over an isolated host. Right Arrow decoded the adjacent JPEG with a space and Japanese
+characters in its name. Another execution selected the third image. The check required rendered
+pixels, the expected filename and position for each image, and return to the host on Escape.
+The Rust fixtures cover the bounded 65-entry directory window, replacement and lease release.
+
+The Windows SDK accepted a fixture package with the single-file MSIX association. Manifest tests
+cover both architectures. MSI registry source and the quoted command were inspected. Package
+installation, default app selection and removal still require the installed-client check.
+
 ## Viewer menu component admission
 
 The viewer uses the existing `AmePopupMenuButton` with `AmePopupSubmenuItem` entries.

@@ -65,6 +65,8 @@ bool FlutterWindow::OnCreate() {
                  static_cast<int>(priority_result.status), priority_result.error);
   }
   RegisterPlugins(flutter_controller_->engine());
+  file_activation_ = std::make_unique<FileActivation>(
+      GetHandle(), flutter_controller_->engine()->messenger());
   power_channel_ = std::make_unique<FlutterPowerChannel>(
       GetHandle(), flutter_controller_->engine()->messenger());
   image_clipboard_ = std::make_unique<FlutterImageClipboard>(
@@ -87,6 +89,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  file_activation_.reset();
   diagnostic_environment_.reset();
   image_clipboard_.reset();
   power_channel_.reset();
@@ -105,6 +108,10 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  if (message == WM_COPYDATA && file_activation_ &&
+      file_activation_->Receive(reinterpret_cast<const COPYDATASTRUCT*>(lparam))) {
+    return TRUE;
+  }
   if (message == WM_DWMCOLORIZATIONCOLORCHANGED) {
     NotifySystemAccentColor();
   }

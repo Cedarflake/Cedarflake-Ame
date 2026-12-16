@@ -97,6 +97,10 @@ only when independent consumers need the same stable behavior; shared visual pri
 depend on feature modules. A common directory must not become a second implementation of feature
 policy. Page count alone does not justify splitting a feature into packages or Rust crates.
 
+The external viewer reads the existing Settings preference controller for the initial zoom
+and mouse wheel behavior used in the gallery viewer. Bootstrap binds its file reader with
+the other foreground readers. The external viewer never requests catalog mutation authority.
+
 The duplicate-workspace layout consumes the Settings preference controller and sidebar-width limits
 already used by the workbench. Settings retains persistence; the layout only renders sidebar width
 and visibility. Exact consumer-to-contract registrations remain in the boundary policy.

@@ -331,6 +331,12 @@ the locator preserves those checks and cannot authorize media mutation or placeh
 
 ## Viewer source resources
 
+`external::local::open_directory` binds the same guarded namespace to the parent of a file
+opened from Windows. The `ViewerDirectory` port exposes one inspected file and a streaming visit
+over locally available neighbor names. Only the selected file receives a content read. The
+application retains at most 32 names on either side and keeps directory identity separate from
+the physical file revision. External selections have no catalog generation or mutation authority.
+
 `viewer_source::acquire_guard` constructs the native source/ancestor guard for a current catalog
 selection. `ViewerSourceLease` retains that guard before its process-capacity reservation, so drop
 retires native access before admitting a replacement lease. The exact factory result, acquisition

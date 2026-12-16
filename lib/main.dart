@@ -27,6 +27,7 @@ import "app/bootstrap/settings_bindings.dart";
 import "app/bootstrap/storage_bindings.dart";
 import "app/bootstrap/workbench_presentation_bindings.dart";
 import "app/window/ame_analysis_environment.dart";
+import "app/window/ame_file_activation.dart";
 import "app/window/ame_shutdown_coordinator.dart";
 import "app/window/ame_window_actions.dart";
 import "app/window/window_manager_bootstrap.dart";
@@ -205,9 +206,11 @@ Future<void> main() async {
         );
         updateBindings.attachNotifications(container);
         diagnostics.attach(container);
+        final activation = AmeFileActivation();
+        shutdownCoordinator.register(activation.dispose);
         return UncontrolledProviderScope(
           container: container,
-          child: const AmeApp(),
+          child: AmeApp(photoActivations: activation.paths),
         );
       },
     );

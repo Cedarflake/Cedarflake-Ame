@@ -3,6 +3,7 @@
 #include <windows.h>
 
 #include "flutter_window.h"
+#include "file_activation.h"
 #include "application_update_startup.h"
 #include "single_instance_lock.h"
 #include "utils.h"
@@ -33,6 +34,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   SingleInstanceLock single_instance_lock;
   const auto single_instance_result = single_instance_lock.Acquire();
   if (single_instance_result == SingleInstanceLockResult::kAlreadyRunning) {
+    ForwardPhotoActivation();
     return EXIT_SUCCESS;
   }
   if (single_instance_result == SingleInstanceLockResult::kFailed) {

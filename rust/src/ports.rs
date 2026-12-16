@@ -68,6 +68,8 @@ pub(crate) mod similar_images;
 pub(crate) mod source_identity;
 pub(crate) mod source_publication;
 pub(crate) mod source_state;
+#[cfg(windows)]
+pub(crate) mod viewer_directory;
 pub use gallery_query::GalleryQueryRepository;
 mod source_reconciliation;
 pub(crate) use source_reconciliation::{

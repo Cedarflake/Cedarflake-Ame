@@ -25,6 +25,11 @@ The application retains ordinary user file permissions and existing source autho
 Use the ordinary-token journal adapter and verify it under package identity. MSI service delivery
 remains unchanged.
 
+Declare one [file association](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/desktop-to-uwp-extensions)
+with single-file activation for the same formats as the
+[installer](0027-windows-installer-lifecycle.md#decision). Windows manages registration and
+the user's default handler. This requires no additional Store capability.
+
 ### Update ownership
 
 Query the current process package family through a narrow Windows adapter before selecting an

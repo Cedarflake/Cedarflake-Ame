@@ -58,6 +58,13 @@ Invoke-AmeAcceptanceScratch -Name 'msix-payload-contract' -Action {
             $manifest.Package.Capabilities.Capability.Name -cne 'runFullTrust') {
             throw 'MSIX declared capabilities outside its deployment contract'
         }
+        $extension = $manifest.Package.Applications.Application.Extensions.Extension
+        $association = $extension.FileTypeAssociation
+        if ($extension.Category -cne 'windows.fileTypeAssociation' -or
+            $association.MultiSelectModel -cne 'Single' -or
+            ($association.SupportedFileTypes.FileType -join ',') -cne '.bmp,.gif,.jpeg,.jpg,.png,.webp') {
+            throw 'The Store package must forward a single supported local image'
+        }
     }
     foreach ($version in @('0.1.4.0', '1.1.4.1', '1.1.65536.0')) {
         Assert-MsixRejected { New-AmeMsixManifest -Path $manifestPath -Version $version }

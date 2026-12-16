@@ -9,6 +9,7 @@
 #include <memory>
 
 #include "flutter_power_channel.h"
+#include "file_activation.h"
 #include "flutter_image_clipboard.h"
 #include "flutter_diagnostic_environment.h"
 #include "win32_window.h"
@@ -40,6 +41,7 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       system_theme_channel_;
   std::unique_ptr<FlutterPowerChannel> power_channel_;
+  std::unique_ptr<FileActivation> file_activation_;
   std::unique_ptr<FlutterImageClipboard> image_clipboard_;
   std::unique_ptr<FlutterDiagnosticEnvironment> diagnostic_environment_;
 };

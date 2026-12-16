@@ -202,10 +202,14 @@ mod windows {
             .expect("root");
         root.publication_root_identity = None;
         assert_eq!(
-            acquire_guard(&location, &root)
-                .err()
-                .expect("missing root identity")
-                .code,
+            acquire_guard(
+                &location,
+                &root.root_path,
+                root.publication_root_identity.as_ref()
+            )
+            .err()
+            .expect("missing root identity")
+            .code,
             "viewer_source_identity_unproven"
         );
         location.file_size = MAX_ENCODED_SOURCE_BYTES;

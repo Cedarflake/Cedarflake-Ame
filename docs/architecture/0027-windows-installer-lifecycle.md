@@ -13,6 +13,12 @@ local builds, retain user data and restore the preceding installation if an upgr
 
 ## Decision
 
+The MSI owns a single image ProgID, its quoted command, Open With entries and
+[registered application capabilities](https://learn.microsoft.com/en-us/windows/win32/shell/default-programs)
+for BMP, GIF, JPEG, PNG and WebP. Uninstall removes only those named values. The portable
+executable accepts a local file argument without registering itself. Windows owns the default
+handler choice. Selecting a different application must survive an Ame upgrade.
+
 Build one language-neutral, per-machine MSI per supported architecture using WiX Toolset 7.0.0.
 Windows Installer owns file components, product registration, service installation/configuration/control
 and transactional rollback.

@@ -5,6 +5,7 @@ import "../../features/library/adapters/rust/rust_library_catalog.dart";
 import "../../features/library/adapters/rust/rust_library_layout_manifest_catalog.dart";
 import "../../features/library/adapters/rust/rust_library_previewer.dart";
 import "../../features/library/adapters/rust/rust_library_source_reader.dart";
+import "../../features/library/application/external_viewer.dart";
 import "../../features/library/application/library_catalog.dart";
 import "../../features/library/application/library_foreground_reads.dart";
 import "../../features/library/application/library_layout_manifest_catalog.dart";
@@ -23,6 +24,9 @@ class LibraryReadBindings {
        _previewer = RustLibraryPreviewer(
          foregroundReads: foregroundReads ?? libraryForegroundReads,
        ),
+       _externalPhotos = RustExternalPhotos(
+         foregroundReads ?? libraryForegroundReads,
+       ),
        _sourceReader = RustLibrarySourceReader(
          foregroundReads: foregroundReads ?? libraryForegroundReads,
        );
@@ -30,10 +34,12 @@ class LibraryReadBindings {
   final RustLibraryCatalog _catalog;
   final LibraryPreviewer _previewer;
   final LibrarySourceReader _sourceReader;
+  final RustExternalPhotos _externalPhotos;
 
   LibraryCatalog get catalog => _catalog;
 
   List<Override> get overrides => [
+    externalPhotosProvider.overrideWithValue(_externalPhotos),
     libraryCatalogProvider.overrideWithValue(_catalog),
     libraryGroupMemberCatalogProvider.overrideWithValue(_catalog),
     libraryFolderCatalogProvider.overrideWithValue(_catalog),
@@ -47,6 +53,7 @@ class LibraryReadBindings {
 }
 
 final libraryReadRequirements = <ProviderListenable<Object?>>[
+  externalPhotosProvider,
   libraryCatalogProvider,
   libraryGroupMemberCatalogProvider,
   libraryFolderCatalogProvider,

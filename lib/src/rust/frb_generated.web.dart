@@ -34,6 +34,7 @@ import 'api/storage.dart';
 import 'api/synchronization.dart';
 import 'api/viewer_source.dart';
 import 'application/viewer_source.dart';
+import 'application/viewer_source/external.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'domain.dart';
@@ -519,6 +520,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ExternalPhoto dco_decode_box_autoadd_external_photo(dynamic raw);
+
+  @protected
   FileExportRecord dco_decode_box_autoadd_file_export_record(dynamic raw);
 
   @protected
@@ -917,6 +921,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ExpectedFileState dco_decode_expected_file_state(dynamic raw);
+
+  @protected
+  ExternalPhoto dco_decode_external_photo(dynamic raw);
 
   @protected
   FileAction dco_decode_file_action(dynamic raw);
@@ -1789,6 +1796,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt dco_decode_usize(dynamic raw);
 
   @protected
+  ViewerNeighbors dco_decode_viewer_neighbors(dynamic raw);
+
+  @protected
   ViewerSourceRequest dco_decode_viewer_source_request(dynamic raw);
 
   @protected
@@ -2210,6 +2220,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ExactDuplicateReviewKey sse_decode_box_autoadd_exact_duplicate_review_key(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ExternalPhoto sse_decode_box_autoadd_external_photo(
     SseDeserializer deserializer,
   );
 
@@ -2734,6 +2749,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ExpectedFileState sse_decode_expected_file_state(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ExternalPhoto sse_decode_external_photo(SseDeserializer deserializer);
 
   @protected
   FileAction sse_decode_file_action(SseDeserializer deserializer);
@@ -3846,6 +3864,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt sse_decode_usize(SseDeserializer deserializer);
 
   @protected
+  ViewerNeighbors sse_decode_viewer_neighbors(SseDeserializer deserializer);
+
+  @protected
   ViewerSourceRequest sse_decode_viewer_source_request(
     SseDeserializer deserializer,
   );
@@ -4340,6 +4361,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_exact_duplicate_review_key(
     ExactDuplicateReviewKey self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_external_photo(
+    ExternalPhoto self,
     SseSerializer serializer,
   );
 
@@ -4972,6 +4999,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     ExpectedFileState self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_external_photo(ExternalPhoto self, SseSerializer serializer);
 
   @protected
   void sse_encode_file_action(FileAction self, SseSerializer serializer);
@@ -6332,6 +6362,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_viewer_neighbors(
+    ViewerNeighbors self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_viewer_source_request(

@@ -28,6 +28,7 @@ const generatedBridgeFiles = <String>{
   "lib/src/rust/api/synchronization.dart",
   "lib/src/rust/api/viewer_source.dart",
   "lib/src/rust/application/viewer_source.dart",
+  "lib/src/rust/application/viewer_source/external.dart",
   "lib/src/rust/domain.dart",
   "lib/src/rust/domain.freezed.dart",
   "lib/src/rust/domain/application_update.dart",

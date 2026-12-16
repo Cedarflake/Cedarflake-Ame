@@ -97,6 +97,8 @@ mod relocated_file;
 #[cfg(windows)]
 mod root_location;
 mod scan_discovery;
+#[cfg(windows)]
+mod viewer_directory;
 pub(crate) use publication_namespace::LocalPublicationNamespaces;
 mod scan_enumeration;
 #[cfg(all(windows, test))]

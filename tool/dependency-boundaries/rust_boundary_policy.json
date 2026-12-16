@@ -191,13 +191,14 @@
       ]
     },
     "viewer-source-composition": {
-      "responsibility": "Acquire and retain the native source and namespace guard for one bounded viewer lease",
+      "responsibility": "Acquire the external viewer directory capability and retain the source and namespace guard for one bounded viewer lease",
       "reason": "The exact guard factory and private lease field are a resource boundary; request, catalog and capacity policy remain outside the admitted edges.",
       "lifetime": "Catalog authority is checked before and after native acquisition; the lease releases its file/ancestor guard before returning process source capacity.",
       "replacement": "Replace guarded native acquisition while preserving no-follow/no-recall behavior, complete namespace retention, stale-catalog rejection and the opaque bridge close contract.",
       "decision": "docs/architecture/workflow-ownership/native-composition.md#viewer-source-resources",
       "coverage": [
         "rust/src/application/viewer_source/tests.rs",
+        "rust/src/application/viewer_source/external/tests.rs",
         "rust/src/adapters/local_files/viewer_source_guard/tests.rs"
       ]
     },
@@ -1054,6 +1055,16 @@
         "source": "rust/src/application/viewer_source.rs",
         "symbol": "crate::application::viewer_source::acquire_guard",
         "target": "crate::adapters::local_files::PreviewPublicationGuard",
+        "rule": "concrete-adapter"
+      }
+    },
+    {
+      "id": "external-viewer-directory",
+      "owner": "viewer-source-composition",
+      "dependency": {
+        "source": "rust/src/application/viewer_source/external.rs",
+        "symbol": "crate::application::viewer_source::external::local::open_directory",
+        "target": "crate::adapters::local_files::PublicationGuardedFileDiscovery",
         "rule": "concrete-adapter"
       }
     },

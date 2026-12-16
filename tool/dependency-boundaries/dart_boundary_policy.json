@@ -47,6 +47,11 @@
       "contract": "amePreferencesControllerProvider and declared preference state"
     },
     {
+      "source": "lib/features/library/presentation/widgets/external_photo_host.dart",
+      "target": "lib/features/settings/application/ame_preferences.dart",
+      "contract": "amePreferencesControllerProvider viewer zoom and mouse-wheel preferences"
+    },
+    {
       "source": "lib/features/library/presentation/widgets/library_album_viewer_action.dart",
       "target": "lib/features/settings/application/ame_preferences.dart",
       "contract": "amePreferencesControllerProvider and declared preference state"

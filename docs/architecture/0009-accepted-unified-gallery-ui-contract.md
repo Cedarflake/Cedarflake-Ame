@@ -144,6 +144,15 @@ Use one unified gallery with these presentation rules.
 
 ### Image viewer
 
+- Opening a local file from Windows presents the same viewer above the current workspace. A second
+  launch forwards one path to the running executable with a bounded
+  [window message](https://learn.microsoft.com/en-us/windows/win32/dataxchg/wm-copydata). The
+  existing instance mutex continues to exclude simultaneous catalog clients and update handoffs.
+  Paths are untrusted. The [directory reader](workflow-ownership/native-composition.md#viewer-source-resources)
+  inspects the selected file without importing its parent and revalidates its identity before decode.
+  Back returns to the existing workspace. Folder navigation needs no catalog rows or thumbnail cache.
+  The viewer uses the same zoom, wheel, information, copy and fullscreen controls. File mutations
+  remain available through the catalog only.
 - The viewer remains a state of the unified gallery rather than a separate library destination.
   While active it replaces browsing chrome with one image-focused toolbar. That toolbar also remains
   the visible application window chrome: its path region owns native window dragging and its trailing
