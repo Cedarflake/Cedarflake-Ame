@@ -4,6 +4,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../../app/presentation/ame_choice.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../../../app/presentation/ame_transient_feedback.dart";
@@ -250,7 +251,9 @@ class _PlaybackOptionsState extends State<_PlaybackOptions> {
           ),
           const SizedBox(height: 8),
           SwitchListTile(
-            contentPadding: EdgeInsets.zero,
+            shape: AmeChoiceTileStyle.shape,
+            overlayColor: AmeChoiceTileStyle.controlOverlay,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
             title: Text(strings.slideshowShuffle),
             value: _shuffle,
             onChanged: (value) => setState(() => _shuffle = value),

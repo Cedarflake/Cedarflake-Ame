@@ -6,6 +6,7 @@ import "../../settings/application/ame_preferences.dart";
 import "../domain/library_models.dart";
 import "library_catalog.dart";
 import "library_controller.dart";
+import "library_platform_actions.dart";
 
 final localGalleryDateProvider = Provider.autoDispose<String>((ref) {
   final now = DateTime.now();
@@ -66,9 +67,30 @@ final memoryAvailabilityProvider = FutureProvider.autoDispose<bool>((
   }
 });
 
-final memoryFolderChoicesProvider = Provider.autoDispose((ref) {
-  final roots = ref.watch(
-    libraryControllerProvider.select((state) => state.roots),
-  );
-  return [for (final root in roots) (id: root.id, path: root.displayPath)];
+typedef MemoryFolderChoice = ({
+  String id,
+  String path,
+  Future<void> Function()? reveal,
 });
+
+final memoryFolderChoicesProvider =
+    Provider.autoDispose<List<MemoryFolderChoice>>((ref) {
+      final roots = ref.watch(
+        libraryControllerProvider.select((state) => state.roots),
+      );
+      return [
+        for (final root in roots)
+          (
+            id: root.id,
+            path: root.displayPath,
+            reveal: switch (root.availability) {
+              LibraryRootAvailability.available ||
+              LibraryRootAvailability.unknown =>
+                () => ref
+                    .read(libraryPlatformActionsProvider)
+                    .revealDirectory(root.path),
+              _ => null,
+            },
+          ),
+      ];
+    });

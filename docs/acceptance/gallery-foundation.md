@@ -14,6 +14,14 @@ A Windows x64 Debug run with production sync and an isolated catalog imported th
 different prior years on the same calendar day. Albums showed all three. Playback advanced to a
 different image and stopped on request. Hiding one photo left two memories and all three images
 in the library. Settings offered both the reset control and the registered folder.
+In Windows Sandbox, clicking the folder icon toggled exclusion. The separate Explorer action
+resolved the intended folder with a non-ASCII name. The draft survived both a simulated Shell
+failure and a successful retry. Cancel discarded the selection. Saving, reopening and clearing
+it worked across two registered folders. The [Material list](https://m3.material.io/components/lists/overview)
+uses the installed ListTile shape with Ame's shared selection flip. A separate IconButton keeps
+Explorer out of CheckboxListTile's merged selection semantics. Pointer checks showed a rounded
+row highlight and a separate state layer for the Explorer button.
+
 The catalog fixture covers February 29, screenshot exclusion, hidden assets, excluded roots and
 duplicate projection. The playback check covers non-repeating cycles including composite counts.
 

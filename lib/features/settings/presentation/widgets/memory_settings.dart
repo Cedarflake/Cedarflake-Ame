@@ -2,7 +2,12 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../../app/presentation/ame_choice.dart";
+import "../../../../app/presentation/ame_dialog.dart";
+import "../../../../app/presentation/ame_dialog_location.dart";
 import "../../../../app/presentation/ame_localizations.dart";
+import "../../../../app/presentation/ame_overlay_semantics.dart";
+import "../../../../app/presentation/ame_transition_icon.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../../../app/presentation/ame_tray.dart";
 import "../../../library/application/on_this_day.dart";
@@ -100,6 +105,11 @@ class _MemorySettingsState extends ConsumerState<_MemorySettings> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SwitchListTile(
+                          shape: AmeChoiceTileStyle.shape,
+                          overlayColor: AmeChoiceTileStyle.controlOverlay,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                          ),
                           title: Text(strings.memorySkipScreenshots),
                           value: _skipScreenshots,
                           onChanged: _saving
@@ -109,6 +119,12 @@ class _MemorySettingsState extends ConsumerState<_MemorySettings> {
                         ),
                         if (widget.initial.hiddenAssets.isNotEmpty)
                           CheckboxListTile(
+                            shape: AmeChoiceTileStyle.shape,
+                            overlayColor: AmeChoiceTileStyle.controlOverlay,
+                            contentPadding: const EdgeInsets.only(
+                              left: 12,
+                              right: 22,
+                            ),
                             title: Text(strings.memoryUnhide),
                             value: _unhide,
                             onChanged: _saving
@@ -118,7 +134,7 @@ class _MemorySettingsState extends ConsumerState<_MemorySettings> {
                           ),
                         if (folders.isNotEmpty)
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                            padding: const EdgeInsets.fromLTRB(12, 20, 12, 8),
                             child: Text(
                               strings.memorySkipFolders,
                               style: Theme.of(context).textTheme.titleSmall,
@@ -128,20 +144,15 @@ class _MemorySettingsState extends ConsumerState<_MemorySettings> {
                     );
                   }
                   final folder = folders[index - 1];
-                  return CheckboxListTile(
-                    title: Text(
-                      folder.path,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    value: _excluded.contains(folder.id),
-                    onChanged: _saving
+                  return _FolderChoice(
+                    key: ValueKey(folder.id),
+                    folder: folder,
+                    selected: _excluded.contains(folder.id),
+                    onToggle: _saving
                         ? null
-                        : (value) => setState(() {
-                            if (value == true) {
+                        : () => setState(() {
+                            if (!_excluded.remove(folder.id)) {
                               _excluded.add(folder.id);
-                            } else {
-                              _excluded.remove(folder.id);
                             }
                           }),
                   );
@@ -171,6 +182,112 @@ class _MemorySettingsState extends ConsumerState<_MemorySettings> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _FolderChoice extends StatefulWidget {
+  const _FolderChoice({
+    required this.folder,
+    required this.selected,
+    required this.onToggle,
+    required super.key,
+  });
+
+  final MemoryFolderChoice folder;
+  final bool selected;
+  final VoidCallback? onToggle;
+
+  @override
+  State<_FolderChoice> createState() => _FolderChoiceState();
+}
+
+class _FolderChoiceState extends State<_FolderChoice> {
+  bool _opening = false;
+  String? _failedPath;
+
+  Future<void> _reveal() async {
+    final folder = widget.folder;
+    final reveal = folder.reveal;
+    if (_opening || reveal == null) return;
+    setState(() {
+      _opening = true;
+      _failedPath = null;
+    });
+    try {
+      await reveal();
+    } on Object {
+      if (mounted) setState(() => _failedPath = folder.path);
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final folder = widget.folder;
+    final name = ameFolderName(folder.path);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                checked: widget.selected,
+                child: ListTile(
+                  key: ValueKey("memory-folder-${folder.id}"),
+                  shape: AmeChoiceTileStyle.shape,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  horizontalTitleGap: 12,
+                  minLeadingWidth: 24,
+                  leading: AmeSelectionFlip(
+                    selected: widget.selected,
+                    icon: const Icon(Symbols.folder_rounded),
+                  ),
+                  title: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: name == folder.path
+                      ? null
+                      : AmeTooltip(
+                          message: folder.path,
+                          child: Text(
+                            folder.path,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                  onTap: widget.onToggle,
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 6, right: 22),
+              child: IconButton(
+                key: ValueKey("memory-reveal-${folder.id}"),
+                tooltip: context.l10n.openInExplorer,
+                onPressed:
+                    widget.onToggle == null || _opening || folder.reveal == null
+                    ? null
+                    : _reveal,
+                icon: const Icon(Symbols.folder_open_rounded, size: 20),
+              ),
+            ),
+          ],
+        ),
+        if (_failedPath == folder.path)
+          Padding(
+            padding: const EdgeInsets.only(left: 12, bottom: 8),
+            child: AmeDialogError(context.l10n.openInExplorerFailed),
+          ),
+      ],
     );
   }
 }

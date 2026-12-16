@@ -5,6 +5,22 @@ import "ame_menu_choice.dart";
 import "ame_transition_icon.dart";
 import "ame_typography.dart";
 
+abstract final class AmeChoiceTileStyle {
+  static const shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(12)),
+  );
+
+  // The tile already shows hover for its single action. Keep press and focus feedback.
+  static final controlOverlay = WidgetStateProperty.resolveWith<Color?>(
+    (states) =>
+        states.contains(WidgetState.hovered) &&
+            !states.contains(WidgetState.focused) &&
+            !states.contains(WidgetState.pressed)
+        ? Colors.transparent
+        : null,
+  );
+}
+
 @immutable
 class AmeChoiceEntry<T> {
   const AmeChoiceEntry({

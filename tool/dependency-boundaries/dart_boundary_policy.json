@@ -54,7 +54,7 @@
     {
       "source": "lib/features/settings/presentation/widgets/memory_settings.dart",
       "target": "lib/features/library/application/on_this_day.dart",
-      "contract": "memoryFolderChoicesProvider returns root identifiers and display paths"
+      "contract": "memoryFolderChoicesProvider returns root identifiers, display paths and optional Explorer actions"
     },
     {
       "source": "lib/features/library/presentation/widgets/external_photo_host.dart",

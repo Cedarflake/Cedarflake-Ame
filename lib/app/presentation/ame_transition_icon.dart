@@ -1,6 +1,7 @@
 import "package:material_ui/material_ui.dart";
 import "package:material_symbols_icons/symbols.dart";
 
+import "ame_flip_transition.dart";
 import "ame_motion.dart";
 
 class AmeExpansionIcon extends StatelessWidget {
@@ -125,4 +126,38 @@ class AmeCrossFadeIcon extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// A passive folder or album icon. The enclosing control owns focus and selection.
+class AmeSelectionFlip extends StatelessWidget {
+  const AmeSelectionFlip({
+    required this.icon,
+    required this.selected,
+    super.key,
+  });
+
+  final Widget icon;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return SizedBox.square(
+      dimension: 24,
+      child: AmeFlipTransition(
+        showBack: selected,
+        front: IconTheme.merge(
+          data: const IconThemeData(size: 24),
+          child: icon,
+        ),
+        back: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.primary,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(Symbols.check_rounded, size: 18, color: colors.onPrimary),
+        ),
+      ),
+    );
+  }
 }

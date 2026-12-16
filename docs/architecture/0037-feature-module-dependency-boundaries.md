@@ -93,8 +93,9 @@ retains path validation and configuration updates. The exact consumer-to-contrac
 in the boundary policy alongside the existing storage settings entrypoints.
 
 The On this day application reads album display filters through `amePreferencesControllerProvider`.
-Settings consumes only `memoryFolderChoicesProvider` (root IDs and display paths). The library
-owns the local calendar date, inclusion query and sidebar availability.
+Settings consumes only `memoryFolderChoicesProvider` for root IDs, display paths and an
+optional reveal action. The library owns the local calendar date, inclusion query, sidebar
+availability and dispatch to the native folder action.
 
 The Settings analysis row consumes `libraryClassificationConfigurationProvider` and
 `LibraryClassificationAcceleration`. The library application owns retirement, preference saving and

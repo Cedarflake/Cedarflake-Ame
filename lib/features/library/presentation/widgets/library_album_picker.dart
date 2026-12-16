@@ -3,6 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/messages/ame_message.dart";
+import "../../../../app/presentation/ame_choice.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_message_text.dart";
 import "../../../../app/presentation/ame_progress.dart";
@@ -284,12 +285,11 @@ class _LibraryAlbumPickerState extends ConsumerState<LibraryAlbumPicker> {
                                         children: [
                                           for (final album in value.albums)
                                             CheckboxListTile(
+                                              shape: AmeChoiceTileStyle.shape,
+                                              overlayColor: AmeChoiceTileStyle
+                                                  .controlOverlay,
                                               key: ValueKey(
                                                 "album-choice-${album.id}",
-                                              ),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
                                               ),
                                               value: _selected?.id == album.id,
                                               controlAffinity:

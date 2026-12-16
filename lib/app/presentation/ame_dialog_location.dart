@@ -68,6 +68,14 @@ class _AmeDialogLocationState extends State<AmeDialogLocation> {
   }
 }
 
+String ameFolderName(String path) {
+  final name = path
+      .replaceFirst(RegExp(r"[\\/]+$"), "")
+      .split(RegExp(r"[\\/]"))
+      .last;
+  return name.isEmpty || name.endsWith(":") ? path : name;
+}
+
 class AmeDialogPath extends StatelessWidget {
   const AmeDialogPath({required this.path, required this.trailing, super.key});
 
@@ -76,10 +84,6 @@ class AmeDialogPath extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = path
-        .replaceFirst(RegExp(r"[\\/]+$"), "")
-        .split(RegExp(r"[\\/]"))
-        .last;
     return Row(
       children: [
         const Icon(Symbols.folder_open_rounded),
@@ -88,7 +92,7 @@ class AmeDialogPath extends StatelessWidget {
           child: AmeTooltip(
             message: path,
             child: Text(
-              name.isEmpty ? path : name,
+              ameFolderName(path),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
