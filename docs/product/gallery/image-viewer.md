@@ -7,6 +7,10 @@ shared principles; the roadmap owns current delivery order and acceptance status
 
 ## Single-image loading and zoom
 
+Opening another file from Windows replaces the current standalone preview in the same
+window. Close the previous photo's information sheet or download prompt as part of the
+replacement. Returning from the viewer goes back to the original library view.
+
 The More menu offers Extract text in both library and standalone previews. Copy offers the
 decoded image and its path. Open offers File Explorer, the default application and the Windows
 application picker. Selecting another application opens the original file without changing its

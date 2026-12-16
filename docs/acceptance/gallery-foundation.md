@@ -44,6 +44,10 @@ characters in its name. Another execution selected the third image. The check re
 pixels, the expected filename and position for each image, and return to the host on Escape.
 The Rust fixtures cover the bounded 65-entry directory window, replacement and lease release.
 
+In the offline Windows client, a new activation while the information sheet or model prompt
+was visible dismissed the overlay and replaced the file in the original viewer. One Escape
+returned to the library. Dismissing the model prompt did not enable background recognition.
+
 On 2026-12-17, separate offline x64 Windows Sandbox sessions installed an MSI fixture using
 the production image-association component and a guest-signed MSIX fixture built with the
 production manifest. Both used the Debug runner. Windows listed Ame for BMP, GIF, JPEG, JPG,

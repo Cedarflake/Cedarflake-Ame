@@ -69,9 +69,16 @@ class _ExternalPhotoHostState extends ConsumerState<ExternalPhotoHost> {
 
   void _open(String path) {
     if (!mounted) return;
-    if (_route?.isCurrent ?? false) {
-      _viewer!.open(path);
-      return;
+    final existing = _route;
+    if (existing != null && existing.isActive) {
+      // A dialog or sheet belongs to the previous file. Retire it before replacing that file.
+      if (!existing.isCurrent) {
+        existing.navigator?.popUntil((top) => top is! PopupRoute);
+      }
+      if (existing.isCurrent) {
+        _viewer!.open(path);
+        return;
+      }
     }
     final viewer = ExternalViewer(ref.read(externalPhotosProvider))..open(path);
     final route = MaterialPageRoute<void>(
