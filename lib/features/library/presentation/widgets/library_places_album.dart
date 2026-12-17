@@ -128,7 +128,7 @@ class LibraryPlacesAlbum extends StatelessWidget {
         LibrarySidebarLeading(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              LibraryWorkbenchMetrics.galleryHeadingInset,
+              LibraryWorkbenchMetrics.photoWallInset,
               12,
               18,
               8,
@@ -151,7 +151,7 @@ class LibraryPlacesAlbum extends StatelessWidget {
         if (overview.error case final error?)
           Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: LibraryWorkbenchMetrics.galleryHeadingInset,
+              horizontal: LibraryWorkbenchMetrics.photoWallInset,
             ),
             child: Text(
               error,
@@ -162,7 +162,12 @@ class LibraryPlacesAlbum extends StatelessWidget {
         Expanded(
           key: const Key("places-overview"),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+            padding: const EdgeInsets.fromLTRB(
+              LibraryWorkbenchMetrics.photoWallInset,
+              0,
+              24,
+              20,
+            ),
             child: LayoutBuilder(
               builder: (context, space) => overview.panel(
                 wide: space.maxWidth >= 560,

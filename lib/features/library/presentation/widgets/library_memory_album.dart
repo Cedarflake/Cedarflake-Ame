@@ -53,7 +53,7 @@ class LibraryMemoryAlbum extends StatelessWidget {
         LibrarySidebarLeading(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              LibraryWorkbenchMetrics.galleryHeadingInset,
+              LibraryWorkbenchMetrics.photoWallInset,
               16,
               24,
               20,
@@ -83,9 +83,9 @@ class LibraryMemoryAlbum extends StatelessWidget {
                       key: PageStorageKey("memories-${collection.today}"),
                       primary: true,
                       padding: const EdgeInsets.fromLTRB(
-                        LibraryWorkbenchMetrics.galleryHeadingInset,
+                        LibraryWorkbenchMetrics.photoWallInset,
                         4,
-                        28,
+                        24,
                         16,
                       ),
                       itemCount: years.length,

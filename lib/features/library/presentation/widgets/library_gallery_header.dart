@@ -20,7 +20,7 @@ import "library_file_history.dart";
 class LibraryGalleryHeader extends StatelessWidget {
   const LibraryGalleryHeader({
     required this.galleryTitle,
-    this.leading,
+    this.onBack,
     this.filter,
     this.selectionToolbar,
     this.reviewScope,
@@ -52,7 +52,7 @@ class LibraryGalleryHeader extends StatelessWidget {
   });
 
   final String galleryTitle;
-  final Widget? leading;
+  final VoidCallback? onBack;
   final Widget? filter;
   final Widget? selectionToolbar;
   final Widget? reviewScope;
@@ -119,8 +119,10 @@ class LibraryGalleryHeader extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 104),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            LibraryWorkbenchMetrics.galleryHeadingInset,
+          padding: EdgeInsets.fromLTRB(
+            onBack == null
+                ? LibraryWorkbenchMetrics.galleryHeadingInset
+                : LibraryWorkbenchMetrics.photoWallInset,
             18,
             20,
             16,
@@ -159,22 +161,12 @@ class LibraryGalleryHeader extends StatelessWidget {
                   ),
                 ),
               );
-              final titleBlock = LibrarySidebarLeading(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (leading != null) ...[
-                      leading!,
-                      const SizedBox(width: 8),
-                    ],
-                    Flexible(child: titleText),
-                  ],
-                ),
-              );
+              final titleBlock = LibrarySidebarLeading(child: titleText);
               final toolbar = isSelecting
                   ? selectionToolbar ??
                         _SelectionToolbar(onCancel: onCancelSelection)
                   : _BrowsingToolbar(
+                      onBack: onBack,
                       filter: filter,
                       relevanceOrder: semanticSummary != null,
                       isReviewing: isReviewing,
@@ -215,6 +207,7 @@ class LibraryGalleryHeader extends StatelessWidget {
 
 class _BrowsingToolbar extends StatelessWidget {
   const _BrowsingToolbar({
+    required this.onBack,
     this.filter,
     required this.relevanceOrder,
     required this.isReviewing,
@@ -232,6 +225,7 @@ class _BrowsingToolbar extends StatelessWidget {
   });
 
   final Widget? filter;
+  final VoidCallback? onBack;
   final bool relevanceOrder;
   final bool isReviewing;
   final VoidCallback? onExitReview;
@@ -252,6 +246,13 @@ class _BrowsingToolbar extends StatelessWidget {
       key: const Key("library-browsing-toolbar"),
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (onBack != null)
+          TextButton.icon(
+            key: const Key("library-album-back"),
+            onPressed: onBack,
+            icon: const Icon(Symbols.arrow_back_rounded),
+            label: Text(context.l10n.back),
+          ),
         TextButton.icon(
           key: const Key("library-select-button"),
           onPressed: onBeginSelection,

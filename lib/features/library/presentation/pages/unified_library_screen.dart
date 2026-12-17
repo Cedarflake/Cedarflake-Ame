@@ -1092,9 +1092,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                 child: IgnorePointer(
                   ignoring: awaitingWorkspace,
                   child: LibraryGalleryHeader(
-                    leading: !_isSelecting
-                        ? _albumBackButton(state.query)
-                        : null,
+                    onBack: _albumBackAction(state.query),
                     hasPublishedResults:
                         state.catalogRevision != null && !emptyQuality,
                     resultOpacity: resultOpacity,
@@ -1654,11 +1652,6 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     );
     _search.adopt(next);
     unawaited(_applyQuery(next, preserveGalleryPosition: false));
-  }
-
-  Widget? _albumBackButton(LibraryGalleryQuery query) {
-    final back = _albumBackAction(query);
-    return back == null ? null : BackButton(onPressed: back);
   }
 
   VoidCallback? _albumBackAction(LibraryGalleryQuery query) =>
