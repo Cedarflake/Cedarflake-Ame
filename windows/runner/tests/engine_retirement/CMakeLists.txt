@@ -30,6 +30,7 @@ add_executable(ame_window_engine_lifecycle_test
   "../../flutter_image_clipboard.cpp"
   "../../flutter_diagnostic_environment.cpp"
   "../../flutter_window.cpp"
+  "../../single_instance_lock.cpp"
   "../../utils.cpp"
   "../../win32_window.cpp"
   "${WRAPPER_ROOT}/core_implementations.cc"
