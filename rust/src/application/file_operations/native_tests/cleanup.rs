@@ -136,6 +136,7 @@ fn file_operation_sandbox_cleanup_preserves_keeps_and_revalidates_before_deletio
             .execute(
                 "selected-cleanup".into(),
                 command(FileAction::DeletePermanently),
+                Default::default(),
                 None,
             )
             .unwrap(),
@@ -158,8 +159,13 @@ fn file_operation_sandbox_cleanup_preserves_keeps_and_revalidates_before_deletio
     assert_eq!(summary.file_count, 2);
     assert_eq!(summary.cleanup.unwrap().skipped_groups, 0);
     let progress = super::exports::finish(
-        all.execute("all-cleanup".into(), command(FileAction::Recycle), None)
-            .unwrap(),
+        all.execute(
+            "all-cleanup".into(),
+            command(FileAction::Recycle),
+            Default::default(),
+            None,
+        )
+        .unwrap(),
     );
     all.close().unwrap();
     assert_eq!(progress.phase, FileOperationTaskPhase::Finished);
@@ -199,6 +205,7 @@ fn file_operation_sandbox_cleanup_preserves_keeps_and_revalidates_before_deletio
     let error = match changed.execute(
         "missing-keep".into(),
         command(FileAction::DeletePermanently),
+        Default::default(),
         None,
     ) {
         Err(error) => error,

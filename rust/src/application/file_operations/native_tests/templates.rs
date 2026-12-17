@@ -89,12 +89,17 @@ fn file_operation_sandbox_template_examples_bound_the_copy_and_rename() {
         new_name: None,
     };
     assert!(matches!(
-        copy.execute("unreviewed".into(), command("wrong"), None),
+        copy.execute("unreviewed".into(), command("wrong"), Default::default(), None),
         Err(error) if error.code == "file_template_changed"
     ));
     let completed = exports::finish(
-        copy.execute("template-copy".into(), command(pattern), None)
-            .unwrap(),
+        copy.execute(
+            "template-copy".into(),
+            command(pattern),
+            Default::default(),
+            None,
+        )
+        .unwrap(),
     );
     assert_eq!(completed.published_items, 4, "{:?}", completed.failure);
     copy.close().unwrap();
@@ -130,7 +135,7 @@ fn file_operation_sandbox_template_examples_bound_the_copy_and_rename() {
     };
     let completed = exports::finish(
         rename
-            .execute("template-rename".into(), command, None)
+            .execute("template-rename".into(), command, Default::default(), None)
             .unwrap(),
     );
     assert_eq!(completed.published_items, 4, "{:?}", completed.failure);

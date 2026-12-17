@@ -44,10 +44,13 @@ Future<List<FileExportRecord>> loadFileExportHistory({
   limit: limit,
 );
 
-Future<FileActionTask> writeFileExportReport({required String batchId}) =>
-    RustLib.instance.api.crateApiFileOperationsWriteFileExportReport(
-      batchId: batchId,
-    );
+Future<FileActionTask> writeFileExportReport({
+  required String batchId,
+  required FileReportLabels labels,
+}) => RustLib.instance.api.crateApiFileOperationsWriteFileExportReport(
+  batchId: batchId,
+  labels: labels,
+);
 
 Future<List<FileOperationRecord>> loadUnfinishedFileOperations({
   required BigInt afterId,
@@ -93,6 +96,7 @@ abstract class FileSelectionDraft implements RustOpaqueInterface {
   Future<FileActionTask> execute({
     required String batchId,
     required FileOperationCommand command,
+    required FileReportLabels labels,
     BigInt? ownerWindow,
   });
 

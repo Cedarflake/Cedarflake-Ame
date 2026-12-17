@@ -616,6 +616,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FileOperationSource dco_decode_box_autoadd_file_operation_source(dynamic raw);
 
   @protected
+  FileReportLabels dco_decode_box_autoadd_file_report_labels(dynamic raw);
+
+  @protected
   GalleryGroup dco_decode_box_autoadd_gallery_group(dynamic raw);
 
   @protected
@@ -1107,6 +1110,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   FileOrganizationRule dco_decode_file_organization_rule(dynamic raw);
+
+  @protected
+  FileReportLabels dco_decode_file_report_labels(dynamic raw);
 
   @protected
   GalleryCollection dco_decode_gallery_collection(dynamic raw);
@@ -2537,6 +2543,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  FileReportLabels sse_decode_box_autoadd_file_report_labels(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   GalleryGroup sse_decode_box_autoadd_gallery_group(
     SseDeserializer deserializer,
   );
@@ -3190,6 +3201,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FileOrganizationRule sse_decode_file_organization_rule(
     SseDeserializer deserializer,
   );
+
+  @protected
+  FileReportLabels sse_decode_file_report_labels(SseDeserializer deserializer);
 
   @protected
   GalleryCollection sse_decode_gallery_collection(SseDeserializer deserializer);
@@ -4954,6 +4968,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_file_report_labels(
+    FileReportLabels self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_gallery_group(
     GalleryGroup self,
     SseSerializer serializer,
@@ -5751,6 +5771,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_file_organization_rule(
     FileOrganizationRule self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_file_report_labels(
+    FileReportLabels self,
     SseSerializer serializer,
   );
 

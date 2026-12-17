@@ -3345,6 +3345,186 @@ abstract class AppLocalizations {
   /// **'这次操作已取消。'**
   String get fileOperationCancelled;
 
+  /// No description provided for @fileReportTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Ame 文件整理结果'**
+  String get fileReportTitle;
+
+  /// No description provided for @fileReportTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作时间：'**
+  String get fileReportTime;
+
+  /// No description provided for @fileReportFolder.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标文件夹：'**
+  String get fileReportFolder;
+
+  /// No description provided for @fileReportSelected.
+  ///
+  /// In zh, this message translates to:
+  /// **'所选文件数：'**
+  String get fileReportSelected;
+
+  /// No description provided for @fileReportIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅列出重命名、跳过、失败或未完成的项目。'**
+  String get fileReportIntro;
+
+  /// No description provided for @fileReportSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源：'**
+  String get fileReportSource;
+
+  /// No description provided for @fileReportResult.
+  ///
+  /// In zh, this message translates to:
+  /// **'结果：'**
+  String get fileReportResult;
+
+  /// No description provided for @fileReportSkipped.
+  ///
+  /// In zh, this message translates to:
+  /// **'已跳过'**
+  String get fileReportSkipped;
+
+  /// No description provided for @fileReportReason.
+  ///
+  /// In zh, this message translates to:
+  /// **'原因：'**
+  String get fileReportReason;
+
+  /// No description provided for @fileReportNotStarted.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未开始操作的文件数：'**
+  String get fileReportNotStarted;
+
+  /// No description provided for @fileReportRenamed.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标已有同名文件，已按编号保存'**
+  String get fileReportRenamed;
+
+  /// No description provided for @fileReportFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件操作未完成'**
+  String get fileReportFailed;
+
+  /// No description provided for @fileReportCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作已停止'**
+  String get fileReportCancelled;
+
+  /// No description provided for @fileReportPending.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件操作已完成，图库记录尚待更新'**
+  String get fileReportPending;
+
+  /// No description provided for @fileReportCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制，移动尚未完成'**
+  String get fileReportCopied;
+
+  /// No description provided for @fileReportUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'结果尚未确认，请查看操作记录'**
+  String get fileReportUnknown;
+
+  /// No description provided for @fileReportActual.
+  ///
+  /// In zh, this message translates to:
+  /// **'实际目标：'**
+  String get fileReportActual;
+
+  /// No description provided for @fileReportPlanned.
+  ///
+  /// In zh, this message translates to:
+  /// **'计划目标：'**
+  String get fileReportPlanned;
+
+  /// No description provided for @fileReportDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'详情：'**
+  String get fileReportDetails;
+
+  /// No description provided for @fileReportMissingDate.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可用的图库日期'**
+  String get fileReportMissingDate;
+
+  /// No description provided for @fileReportAlbumPending.
+  ///
+  /// In zh, this message translates to:
+  /// **'相册归属正在更新，尚不能确定目标'**
+  String get fileReportAlbumPending;
+
+  /// No description provided for @fileReportMissingAlbum.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可用的相册归属'**
+  String get fileReportMissingAlbum;
+
+  /// No description provided for @fileReportMultipleAlbums.
+  ///
+  /// In zh, this message translates to:
+  /// **'存在多个相册目标，未选择其中任何一个'**
+  String get fileReportMultipleAlbums;
+
+  /// No description provided for @fileReportMissingCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可用的图片分类'**
+  String get fileReportMissingCategory;
+
+  /// No description provided for @fileReportMissingFolder.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源文件夹没有可用的名称'**
+  String get fileReportMissingFolder;
+
+  /// No description provided for @fileReportUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'源文件不可用，可能已移除、被占用或尚未下载'**
+  String get fileReportUnavailable;
+
+  /// No description provided for @fileReportChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'源文件已发生变化，需要重新选择'**
+  String get fileReportChanged;
+
+  /// No description provided for @fileReportSameTarget.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件已在目标位置'**
+  String get fileReportSameTarget;
+
+  /// No description provided for @fileReportInvalidName.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标名称不符合 Windows 文件命名规则'**
+  String get fileReportInvalidName;
+
+  /// No description provided for @fileReportInvalidFolder.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标文件夹不可用或无法写入'**
+  String get fileReportInvalidFolder;
+
   /// No description provided for @reportWriteFailed.
   ///
   /// In zh, this message translates to:

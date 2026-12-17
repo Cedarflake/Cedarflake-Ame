@@ -88,6 +88,10 @@ fn file_operation_report_failure_and_retry_preserve_recorded_file_outcomes() {
             )
             .is_err()
     );
+    let labels = crate::domain::file_operation_exports::FileReportLabels {
+        cancelled: "cancelled-status".into(),
+        ..Default::default()
+    };
     let written = Arc::new(Mutex::new(String::new()));
     let failed = crate::application::file_operations::exports::generate(
         &mut journal,
@@ -96,6 +100,7 @@ fn file_operation_report_failure_and_retry_preserve_recorded_file_outcomes() {
             written: Arc::clone(&written),
         },
         &batch.batch_id,
+        Some(&labels),
     )
     .unwrap()
     .unwrap();
@@ -110,6 +115,7 @@ fn file_operation_report_failure_and_retry_preserve_recorded_file_outcomes() {
             written: Arc::clone(&written),
         },
         &batch.batch_id,
+        Some(&labels),
     )
     .unwrap()
     .unwrap();
@@ -121,7 +127,7 @@ fn file_operation_report_failure_and_retry_preserve_recorded_file_outcomes() {
     );
     let text = written.lock().unwrap();
     assert!(text.contains("2023-11-14 22:13:20 UTC"));
-    assert!(text.contains("操作已停止"));
+    assert!(text.contains("cancelled-status"));
     assert!(text.contains("C:\\Fixture\\other.jpg"));
     assert!(text.contains("存在多个相册目标"));
     assert_eq!(journal.batch_count(&batch.batch_id).unwrap(), 1);

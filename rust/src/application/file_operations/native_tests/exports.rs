@@ -99,7 +99,7 @@ fn file_operation_sandbox_organizes_files_and_retries_only_the_result_report() {
     let text = fs::read_to_string(&report).unwrap();
     assert!(text.contains("图片(1).png"));
     assert!(text.contains("无相册.png"));
-    assert!(text.contains("已跳过"));
+    assert!(text.contains("skipped-status"));
     assert_eq!(
         fs::read(exports.join("旅行/图片(1).png")).unwrap(),
         original
@@ -187,7 +187,7 @@ fn file_operation_sandbox_organizes_files_and_retries_only_the_result_report() {
     assert!(
         fs::read_to_string(report_path(same_folder))
             .unwrap()
-            .contains("文件已在目标位置")
+            .contains("same-target")
     );
     assert_eq!(fs::read(source.join("图片.png")).unwrap(), original);
     assert!(!source.join("图片(1).png").exists());
@@ -230,6 +230,7 @@ fn file_operation_sandbox_organizes_files_and_retries_only_the_result_report() {
                     template: None,
                     organization_rule: FileOrganizationRule::Direct,
                 },
+                Default::default(),
                 None,
             )
             .unwrap(),
@@ -272,6 +273,7 @@ pub(super) fn transfer(
                 template: None,
                 organization_rule: rule,
             },
+            report_labels(),
             None,
         )
         .unwrap();
@@ -280,12 +282,21 @@ pub(super) fn transfer(
     result
 }
 
+fn report_labels() -> crate::domain::file_operation_exports::FileReportLabels {
+    crate::domain::file_operation_exports::FileReportLabels {
+        skipped: "skipped-status".into(),
+        same_target: "same-target".into(),
+        ..Default::default()
+    }
+}
+
 fn write_report(storage: &StoragePaths, batch: &str) -> FileOperationTaskProgress {
     finish(
         start_file_operation_task(
             storage.catalog_path.clone(),
             FileOperationTaskRequest {
                 kind: FileOperationTaskKind::WriteReport,
+                report_labels: Some(Box::new(report_labels())),
                 target: FileOperationTaskTarget::Export(batch.into()),
             },
             None,

@@ -2005,6 +2005,107 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fileOperationCancelled => 'This operation was canceled.';
 
   @override
+  String get fileReportTitle => 'Ame file organization report';
+
+  @override
+  String get fileReportTime => 'Operation time: ';
+
+  @override
+  String get fileReportFolder => 'Destination folder: ';
+
+  @override
+  String get fileReportSelected => 'Files selected: ';
+
+  @override
+  String get fileReportIntro =>
+      'Only renamed, skipped, failed or unfinished items are listed.';
+
+  @override
+  String get fileReportSource => 'Source: ';
+
+  @override
+  String get fileReportResult => 'Result: ';
+
+  @override
+  String get fileReportSkipped => 'Skipped';
+
+  @override
+  String get fileReportReason => 'Reason: ';
+
+  @override
+  String get fileReportNotStarted =>
+      'Files not processed because preparation was incomplete: ';
+
+  @override
+  String get fileReportRenamed =>
+      'Saved with a number because the name was already in use';
+
+  @override
+  String get fileReportFailed => 'The file operation failed';
+
+  @override
+  String get fileReportCancelled => 'The operation was stopped';
+
+  @override
+  String get fileReportPending =>
+      'File operation complete. Library update pending.';
+
+  @override
+  String get fileReportCopied => 'Copied, but the move is incomplete';
+
+  @override
+  String get fileReportUnknown =>
+      'Check the operation history to confirm the result';
+
+  @override
+  String get fileReportActual => 'Saved to: ';
+
+  @override
+  String get fileReportPlanned => 'Planned destination: ';
+
+  @override
+  String get fileReportDetails => 'Details: ';
+
+  @override
+  String get fileReportMissingDate => 'No library date is available';
+
+  @override
+  String get fileReportAlbumPending =>
+      'Album membership is still being updated';
+
+  @override
+  String get fileReportMissingAlbum => 'No album is available';
+
+  @override
+  String get fileReportMultipleAlbums =>
+      'Multiple albums match. No destination was chosen.';
+
+  @override
+  String get fileReportMissingCategory => 'No image category is available';
+
+  @override
+  String get fileReportMissingFolder => 'No source folder name is available';
+
+  @override
+  String get fileReportUnavailable =>
+      'The source file is unavailable. It may have been removed, be in use or need downloading.';
+
+  @override
+  String get fileReportChanged =>
+      'The source file has changed. Select it again.';
+
+  @override
+  String get fileReportSameTarget => 'The file is already at the destination';
+
+  @override
+  String get fileReportInvalidName =>
+      'The destination name is not valid on Windows';
+
+  @override
+  String get fileReportInvalidFolder =>
+      'The destination folder is unavailable or cannot be written to';
+
+  @override
   String get reportWriteFailed =>
       'The operation result was kept. You can create the report again from history.';
 

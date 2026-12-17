@@ -105,3 +105,139 @@ enum FileOrganizationRule {
   albumYear,
   template,
 }
+
+/// Plain text only. Report labels never contribute to a filesystem path.
+class FileReportLabels {
+  final String title;
+  final String time;
+  final String folder;
+  final String selected;
+  final String intro;
+  final String source;
+  final String result;
+  final String skipped;
+  final String reason;
+  final String notStarted;
+  final String renamed;
+  final String failed;
+  final String cancelled;
+  final String pending;
+  final String copied;
+  final String unknown;
+  final String actual;
+  final String planned;
+  final String details;
+  final String missingDate;
+  final String albumPending;
+  final String missingAlbum;
+  final String multipleAlbums;
+  final String missingCategory;
+  final String missingFolder;
+  final String unavailable;
+  final String changed;
+  final String sameTarget;
+  final String invalidName;
+  final String invalidFolder;
+
+  const FileReportLabels({
+    required this.title,
+    required this.time,
+    required this.folder,
+    required this.selected,
+    required this.intro,
+    required this.source,
+    required this.result,
+    required this.skipped,
+    required this.reason,
+    required this.notStarted,
+    required this.renamed,
+    required this.failed,
+    required this.cancelled,
+    required this.pending,
+    required this.copied,
+    required this.unknown,
+    required this.actual,
+    required this.planned,
+    required this.details,
+    required this.missingDate,
+    required this.albumPending,
+    required this.missingAlbum,
+    required this.multipleAlbums,
+    required this.missingCategory,
+    required this.missingFolder,
+    required this.unavailable,
+    required this.changed,
+    required this.sameTarget,
+    required this.invalidName,
+    required this.invalidFolder,
+  });
+
+  @override
+  int get hashCode =>
+      title.hashCode ^
+      time.hashCode ^
+      folder.hashCode ^
+      selected.hashCode ^
+      intro.hashCode ^
+      source.hashCode ^
+      result.hashCode ^
+      skipped.hashCode ^
+      reason.hashCode ^
+      notStarted.hashCode ^
+      renamed.hashCode ^
+      failed.hashCode ^
+      cancelled.hashCode ^
+      pending.hashCode ^
+      copied.hashCode ^
+      unknown.hashCode ^
+      actual.hashCode ^
+      planned.hashCode ^
+      details.hashCode ^
+      missingDate.hashCode ^
+      albumPending.hashCode ^
+      missingAlbum.hashCode ^
+      multipleAlbums.hashCode ^
+      missingCategory.hashCode ^
+      missingFolder.hashCode ^
+      unavailable.hashCode ^
+      changed.hashCode ^
+      sameTarget.hashCode ^
+      invalidName.hashCode ^
+      invalidFolder.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FileReportLabels &&
+          runtimeType == other.runtimeType &&
+          title == other.title &&
+          time == other.time &&
+          folder == other.folder &&
+          selected == other.selected &&
+          intro == other.intro &&
+          source == other.source &&
+          result == other.result &&
+          skipped == other.skipped &&
+          reason == other.reason &&
+          notStarted == other.notStarted &&
+          renamed == other.renamed &&
+          failed == other.failed &&
+          cancelled == other.cancelled &&
+          pending == other.pending &&
+          copied == other.copied &&
+          unknown == other.unknown &&
+          actual == other.actual &&
+          planned == other.planned &&
+          details == other.details &&
+          missingDate == other.missingDate &&
+          albumPending == other.albumPending &&
+          missingAlbum == other.missingAlbum &&
+          multipleAlbums == other.multipleAlbums &&
+          missingCategory == other.missingCategory &&
+          missingFolder == other.missingFolder &&
+          unavailable == other.unavailable &&
+          changed == other.changed &&
+          sameTarget == other.sameTarget &&
+          invalidName == other.invalidName &&
+          invalidFolder == other.invalidFolder;
+}

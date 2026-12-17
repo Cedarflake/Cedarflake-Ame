@@ -33,7 +33,7 @@ impl NativeFileExports for WindowsFileOperations {
             writer: BufWriter::with_capacity(16 * 1024, output),
             guard,
             root: root.path.clone(),
-            name: format!("Ame-整理结果-{}.txt", unique_suffix()),
+            name: format!("Ame-Report-{}.txt", unique_suffix()),
             _lane: lane,
         }))
     }

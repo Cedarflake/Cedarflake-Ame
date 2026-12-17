@@ -66,6 +66,7 @@ fn file_operation_sandbox_metadata_exports_keep_originals_and_publish_new_eviden
                         template: None,
                         metadata_edit: Some(edit.clone()),
                     },
+                    Default::default(),
                     None,
                 )
                 .unwrap(),

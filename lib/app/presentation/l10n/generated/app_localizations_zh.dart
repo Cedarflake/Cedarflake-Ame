@@ -1807,6 +1807,96 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileOperationCancelled => '这次操作已取消。';
 
   @override
+  String get fileReportTitle => 'Ame 文件整理结果';
+
+  @override
+  String get fileReportTime => '操作时间：';
+
+  @override
+  String get fileReportFolder => '目标文件夹：';
+
+  @override
+  String get fileReportSelected => '所选文件数：';
+
+  @override
+  String get fileReportIntro => '仅列出重命名、跳过、失败或未完成的项目。';
+
+  @override
+  String get fileReportSource => '来源：';
+
+  @override
+  String get fileReportResult => '结果：';
+
+  @override
+  String get fileReportSkipped => '已跳过';
+
+  @override
+  String get fileReportReason => '原因：';
+
+  @override
+  String get fileReportNotStarted => '尚未开始操作的文件数：';
+
+  @override
+  String get fileReportRenamed => '目标已有同名文件，已按编号保存';
+
+  @override
+  String get fileReportFailed => '文件操作未完成';
+
+  @override
+  String get fileReportCancelled => '操作已停止';
+
+  @override
+  String get fileReportPending => '文件操作已完成，图库记录尚待更新';
+
+  @override
+  String get fileReportCopied => '已复制，移动尚未完成';
+
+  @override
+  String get fileReportUnknown => '结果尚未确认，请查看操作记录';
+
+  @override
+  String get fileReportActual => '实际目标：';
+
+  @override
+  String get fileReportPlanned => '计划目标：';
+
+  @override
+  String get fileReportDetails => '详情：';
+
+  @override
+  String get fileReportMissingDate => '没有可用的图库日期';
+
+  @override
+  String get fileReportAlbumPending => '相册归属正在更新，尚不能确定目标';
+
+  @override
+  String get fileReportMissingAlbum => '没有可用的相册归属';
+
+  @override
+  String get fileReportMultipleAlbums => '存在多个相册目标，未选择其中任何一个';
+
+  @override
+  String get fileReportMissingCategory => '没有可用的图片分类';
+
+  @override
+  String get fileReportMissingFolder => '来源文件夹没有可用的名称';
+
+  @override
+  String get fileReportUnavailable => '源文件不可用，可能已移除、被占用或尚未下载';
+
+  @override
+  String get fileReportChanged => '源文件已发生变化，需要重新选择';
+
+  @override
+  String get fileReportSameTarget => '文件已在目标位置';
+
+  @override
+  String get fileReportInvalidName => '目标名称不符合 Windows 文件命名规则';
+
+  @override
+  String get fileReportInvalidFolder => '目标文件夹不可用或无法写入';
+
+  @override
   String get reportWriteFailed => '文件操作结果已保留，但结果清单未能写入。可在记录中重新生成清单。';
 
   @override

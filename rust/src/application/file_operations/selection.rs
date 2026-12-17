@@ -147,6 +147,7 @@ impl FileOperationSelectionSession {
         &self,
         batch_id: String,
         command: FileOperationCommand,
+        labels: crate::domain::file_operation_exports::FileReportLabels,
         owner_window: Option<u64>,
     ) -> Result<FileOperationTask, ScanError> {
         self.with_selection(|selected| {
@@ -170,6 +171,7 @@ impl FileOperationSelectionSession {
                     self.catalog_path.clone(),
                     FileOperationTaskRequest {
                         kind: FileOperationTaskKind::Execute,
+                        report_labels: Some(Box::new(labels)),
                         target: FileOperationTaskTarget::Batch {
                             batch_id: batch_id.clone(),
                             expected_items: executable,

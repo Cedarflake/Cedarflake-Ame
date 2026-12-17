@@ -1,5 +1,6 @@
 use crate::application::file_operations::{FileOperationSelectionSession, FileOperationTask};
 use crate::domain::ScanError;
+use crate::domain::file_operation_exports::FileReportLabels;
 use crate::domain::file_operation_journal::FileOperationRecord;
 use crate::domain::file_operation_selection::{
     DuplicateCleanupGroup, FileNamingExample, FileOperationCommand,
@@ -38,8 +39,11 @@ pub fn load_file_export_history(
     crate::application::file_operations::history::exports(before_id, limit)
 }
 
-pub fn write_file_export_report(batch_id: String) -> Result<FileActionTask, ScanError> {
-    crate::application::file_operations::history::write_report(batch_id)
+pub fn write_file_export_report(
+    batch_id: String,
+    labels: FileReportLabels,
+) -> Result<FileActionTask, ScanError> {
+    crate::application::file_operations::history::write_report(batch_id, labels)
         .map(|inner| FileActionTask { inner })
 }
 
@@ -85,10 +89,11 @@ impl FileSelectionDraft {
         &self,
         batch_id: String,
         command: FileOperationCommand,
+        labels: FileReportLabels,
         owner_window: Option<u64>,
     ) -> Result<FileActionTask, ScanError> {
         self.inner
-            .execute(batch_id, command, owner_window)
+            .execute(batch_id, command, labels, owner_window)
             .map(|inner| FileActionTask { inner })
     }
     pub fn progress(&self) -> FileOperationPreparationProgress {

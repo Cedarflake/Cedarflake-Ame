@@ -319,6 +319,7 @@ abstract class RustLibApi extends BaseApi {
     required FileSelectionDraft that,
     required String batchId,
     required FileOperationCommand command,
+    required FileReportLabels labels,
     BigInt? ownerWindow,
   });
 
@@ -1099,6 +1100,7 @@ abstract class RustLibApi extends BaseApi {
 
   Future<FileActionTask> crateApiFileOperationsWriteFileExportReport({
     required String batchId,
+    required FileReportLabels labels,
   });
 
   RustArcIncrementStrongCountFnType
@@ -2553,6 +2555,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required FileSelectionDraft that,
     required String batchId,
     required FileOperationCommand command,
+    required FileReportLabels labels,
     BigInt? ownerWindow,
   }) {
     return handler.executeNormal(
@@ -2565,6 +2568,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
           sse_encode_String(batchId, serializer);
           sse_encode_box_autoadd_file_operation_command(command, serializer);
+          sse_encode_box_autoadd_file_report_labels(labels, serializer);
           sse_encode_opt_box_autoadd_u_64(ownerWindow, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -2579,7 +2583,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_scan_error,
         ),
         constMeta: kCrateApiFileOperationsFileSelectionDraftExecuteConstMeta,
-        argValues: [that, batchId, command, ownerWindow],
+        argValues: [that, batchId, command, labels, ownerWindow],
         apiImpl: this,
       ),
     );
@@ -2588,7 +2592,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiFileOperationsFileSelectionDraftExecuteConstMeta =>
       const TaskConstMeta(
         debugName: "FileSelectionDraft_execute",
-        argNames: ["that", "batchId", "command", "ownerWindow"],
+        argNames: ["that", "batchId", "command", "labels", "ownerWindow"],
       );
 
   @override
@@ -8507,12 +8511,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @override
   Future<FileActionTask> crateApiFileOperationsWriteFileExportReport({
     required String batchId,
+    required FileReportLabels labels,
   }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(batchId, serializer);
+          sse_encode_box_autoadd_file_report_labels(labels, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -8526,7 +8532,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_scan_error,
         ),
         constMeta: kCrateApiFileOperationsWriteFileExportReportConstMeta,
-        argValues: [batchId],
+        argValues: [batchId, labels],
         apiImpl: this,
       ),
     );
@@ -8535,7 +8541,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiFileOperationsWriteFileExportReportConstMeta =>
       const TaskConstMeta(
         debugName: "write_file_export_report",
-        argNames: ["batchId"],
+        argNames: ["batchId", "labels"],
       );
 
   RustArcIncrementStrongCountFnType
@@ -9542,6 +9548,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_file_operation_source(raw);
+  }
+
+  @protected
+  FileReportLabels dco_decode_box_autoadd_file_report_labels(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_file_report_labels(raw);
   }
 
   @protected
@@ -10947,6 +10959,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   FileOrganizationRule dco_decode_file_organization_rule(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return FileOrganizationRule.values[raw as int];
+  }
+
+  @protected
+  FileReportLabels dco_decode_file_report_labels(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 30)
+      throw Exception('unexpected arr length: expect 30 but see ${arr.length}');
+    return FileReportLabels(
+      title: dco_decode_String(arr[0]),
+      time: dco_decode_String(arr[1]),
+      folder: dco_decode_String(arr[2]),
+      selected: dco_decode_String(arr[3]),
+      intro: dco_decode_String(arr[4]),
+      source: dco_decode_String(arr[5]),
+      result: dco_decode_String(arr[6]),
+      skipped: dco_decode_String(arr[7]),
+      reason: dco_decode_String(arr[8]),
+      notStarted: dco_decode_String(arr[9]),
+      renamed: dco_decode_String(arr[10]),
+      failed: dco_decode_String(arr[11]),
+      cancelled: dco_decode_String(arr[12]),
+      pending: dco_decode_String(arr[13]),
+      copied: dco_decode_String(arr[14]),
+      unknown: dco_decode_String(arr[15]),
+      actual: dco_decode_String(arr[16]),
+      planned: dco_decode_String(arr[17]),
+      details: dco_decode_String(arr[18]),
+      missingDate: dco_decode_String(arr[19]),
+      albumPending: dco_decode_String(arr[20]),
+      missingAlbum: dco_decode_String(arr[21]),
+      multipleAlbums: dco_decode_String(arr[22]),
+      missingCategory: dco_decode_String(arr[23]),
+      missingFolder: dco_decode_String(arr[24]),
+      unavailable: dco_decode_String(arr[25]),
+      changed: dco_decode_String(arr[26]),
+      sameTarget: dco_decode_String(arr[27]),
+      invalidName: dco_decode_String(arr[28]),
+      invalidFolder: dco_decode_String(arr[29]),
+    );
   }
 
   @protected
@@ -14942,6 +14994,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  FileReportLabels sse_decode_box_autoadd_file_report_labels(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_file_report_labels(deserializer));
+  }
+
+  @protected
   GalleryGroup sse_decode_box_autoadd_gallery_group(
     SseDeserializer deserializer,
   ) {
@@ -16617,6 +16677,73 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return FileOrganizationRule.values[inner];
+  }
+
+  @protected
+  FileReportLabels sse_decode_file_report_labels(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_title = sse_decode_String(deserializer);
+    var var_time = sse_decode_String(deserializer);
+    var var_folder = sse_decode_String(deserializer);
+    var var_selected = sse_decode_String(deserializer);
+    var var_intro = sse_decode_String(deserializer);
+    var var_source = sse_decode_String(deserializer);
+    var var_result = sse_decode_String(deserializer);
+    var var_skipped = sse_decode_String(deserializer);
+    var var_reason = sse_decode_String(deserializer);
+    var var_notStarted = sse_decode_String(deserializer);
+    var var_renamed = sse_decode_String(deserializer);
+    var var_failed = sse_decode_String(deserializer);
+    var var_cancelled = sse_decode_String(deserializer);
+    var var_pending = sse_decode_String(deserializer);
+    var var_copied = sse_decode_String(deserializer);
+    var var_unknown = sse_decode_String(deserializer);
+    var var_actual = sse_decode_String(deserializer);
+    var var_planned = sse_decode_String(deserializer);
+    var var_details = sse_decode_String(deserializer);
+    var var_missingDate = sse_decode_String(deserializer);
+    var var_albumPending = sse_decode_String(deserializer);
+    var var_missingAlbum = sse_decode_String(deserializer);
+    var var_multipleAlbums = sse_decode_String(deserializer);
+    var var_missingCategory = sse_decode_String(deserializer);
+    var var_missingFolder = sse_decode_String(deserializer);
+    var var_unavailable = sse_decode_String(deserializer);
+    var var_changed = sse_decode_String(deserializer);
+    var var_sameTarget = sse_decode_String(deserializer);
+    var var_invalidName = sse_decode_String(deserializer);
+    var var_invalidFolder = sse_decode_String(deserializer);
+    return FileReportLabels(
+      title: var_title,
+      time: var_time,
+      folder: var_folder,
+      selected: var_selected,
+      intro: var_intro,
+      source: var_source,
+      result: var_result,
+      skipped: var_skipped,
+      reason: var_reason,
+      notStarted: var_notStarted,
+      renamed: var_renamed,
+      failed: var_failed,
+      cancelled: var_cancelled,
+      pending: var_pending,
+      copied: var_copied,
+      unknown: var_unknown,
+      actual: var_actual,
+      planned: var_planned,
+      details: var_details,
+      missingDate: var_missingDate,
+      albumPending: var_albumPending,
+      missingAlbum: var_missingAlbum,
+      multipleAlbums: var_multipleAlbums,
+      missingCategory: var_missingCategory,
+      missingFolder: var_missingFolder,
+      unavailable: var_unavailable,
+      changed: var_changed,
+      sameTarget: var_sameTarget,
+      invalidName: var_invalidName,
+      invalidFolder: var_invalidFolder,
+    );
   }
 
   @protected
@@ -21619,6 +21746,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_file_report_labels(
+    FileReportLabels self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_file_report_labels(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_gallery_group(
     GalleryGroup self,
     SseSerializer serializer,
@@ -23094,6 +23230,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_file_report_labels(
+    FileReportLabels self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.title, serializer);
+    sse_encode_String(self.time, serializer);
+    sse_encode_String(self.folder, serializer);
+    sse_encode_String(self.selected, serializer);
+    sse_encode_String(self.intro, serializer);
+    sse_encode_String(self.source, serializer);
+    sse_encode_String(self.result, serializer);
+    sse_encode_String(self.skipped, serializer);
+    sse_encode_String(self.reason, serializer);
+    sse_encode_String(self.notStarted, serializer);
+    sse_encode_String(self.renamed, serializer);
+    sse_encode_String(self.failed, serializer);
+    sse_encode_String(self.cancelled, serializer);
+    sse_encode_String(self.pending, serializer);
+    sse_encode_String(self.copied, serializer);
+    sse_encode_String(self.unknown, serializer);
+    sse_encode_String(self.actual, serializer);
+    sse_encode_String(self.planned, serializer);
+    sse_encode_String(self.details, serializer);
+    sse_encode_String(self.missingDate, serializer);
+    sse_encode_String(self.albumPending, serializer);
+    sse_encode_String(self.missingAlbum, serializer);
+    sse_encode_String(self.multipleAlbums, serializer);
+    sse_encode_String(self.missingCategory, serializer);
+    sse_encode_String(self.missingFolder, serializer);
+    sse_encode_String(self.unavailable, serializer);
+    sse_encode_String(self.changed, serializer);
+    sse_encode_String(self.sameTarget, serializer);
+    sse_encode_String(self.invalidName, serializer);
+    sse_encode_String(self.invalidFolder, serializer);
   }
 
   @protected
@@ -26718,11 +26892,13 @@ class FileSelectionDraftImpl extends RustOpaque implements FileSelectionDraft {
   Future<FileActionTask> execute({
     required String batchId,
     required FileOperationCommand command,
+    required FileReportLabels labels,
     BigInt? ownerWindow,
   }) => RustLib.instance.api.crateApiFileOperationsFileSelectionDraftExecute(
     that: this,
     batchId: batchId,
     command: command,
+    labels: labels,
     ownerWindow: ownerWindow,
   );
 

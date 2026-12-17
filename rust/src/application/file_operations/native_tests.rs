@@ -201,6 +201,7 @@ fn file_operation_sandbox_recovers_native_move_and_publishes_copy_without_replay
                 new_name: None,
                 template: None,
             },
+            Default::default(),
             None,
         )
         .unwrap();

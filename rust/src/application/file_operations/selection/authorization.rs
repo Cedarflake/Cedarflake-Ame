@@ -245,18 +245,16 @@ pub(super) fn retire(
 }
 
 fn skip_reason(error: &ScanError) -> String {
-    let message = match error.code.as_str() {
-        "file_operation_source_unavailable" => "源文件不可用，可能已移除、被占用或尚未下载",
-        "file_operation_source_changed" => "源文件已发生变化，需要重新选择",
-        "file_operation_same_destination" => "文件已在目标位置",
-        "file_organization_name_invalid" | "file_operation_name_invalid" => {
-            "目标名称不符合 Windows 文件命名规则"
-        }
-        _ => "目标文件夹不可用或无法写入",
+    use crate::domain::file_operation_exports::skip_reason as reason;
+    let code = match error.code.as_str() {
+        "file_operation_source_unavailable" => reason::UNAVAILABLE,
+        "file_operation_source_changed" => reason::CHANGED,
+        "file_operation_same_destination" => reason::SAME_TARGET,
+        "file_organization_name_invalid" | "file_operation_name_invalid" => reason::INVALID_NAME,
+        _ => reason::INVALID_FOLDER,
     };
-    // Native details remain in the durable explanation without allowing an unbounded item record.
     format!(
-        "{message}：{}",
+        "{code}:{}",
         error.message.chars().take(1000).collect::<String>()
     )
 }

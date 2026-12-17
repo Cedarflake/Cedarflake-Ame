@@ -229,11 +229,11 @@ fn file_operation_rules_freeze_effective_classification_and_skip_ambiguous_album
         .unwrap();
     selection.freeze_rule(Rule::Album).unwrap();
     assert!(
-        matches!(&selection.page(None).unwrap()[0].organization_destination, Destination::Skip(reason) if reason.contains("多个相册"))
+        matches!(&selection.page(None).unwrap()[0].organization_destination, Destination::Skip(reason) if reason == crate::domain::file_operation_exports::skip_reason::MULTIPLE_ALBUMS)
     );
     selection.freeze_rule(Rule::AlbumYear).unwrap();
     assert!(
-        matches!(&selection.page(None).unwrap()[0].organization_destination, Destination::Skip(reason) if reason.contains("多个相册"))
+        matches!(&selection.page(None).unwrap()[0].organization_destination, Destination::Skip(reason) if reason == crate::domain::file_operation_exports::skip_reason::MULTIPLE_ALBUMS)
     );
     assert!(
         catalog

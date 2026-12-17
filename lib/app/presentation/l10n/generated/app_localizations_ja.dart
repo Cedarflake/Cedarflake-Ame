@@ -1841,6 +1841,97 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileOperationCancelled => '操作をキャンセルしました。';
 
   @override
+  String get fileReportTitle => 'Ame ファイル整理結果';
+
+  @override
+  String get fileReportTime => '操作日時：';
+
+  @override
+  String get fileReportFolder => '保存先フォルダー：';
+
+  @override
+  String get fileReportSelected => '選択したファイル数：';
+
+  @override
+  String get fileReportIntro => '名前を変更した項目、スキップした項目、失敗した項目、未完了の項目のみ表示します。';
+
+  @override
+  String get fileReportSource => '元のファイル：';
+
+  @override
+  String get fileReportResult => '結果：';
+
+  @override
+  String get fileReportSkipped => 'スキップしました';
+
+  @override
+  String get fileReportReason => '理由：';
+
+  @override
+  String get fileReportNotStarted => '準備が完了せず処理を開始できなかったファイル数：';
+
+  @override
+  String get fileReportRenamed => '同名のファイルがあるため、番号を付けて保存しました';
+
+  @override
+  String get fileReportFailed => 'ファイルの操作に失敗しました';
+
+  @override
+  String get fileReportCancelled => '操作を停止しました';
+
+  @override
+  String get fileReportPending => 'ファイルの操作が完了しました。ライブラリの更新を待っています';
+
+  @override
+  String get fileReportCopied => 'コピーは完了しましたが、移動は未完了です';
+
+  @override
+  String get fileReportUnknown => '操作履歴で結果を確認してください';
+
+  @override
+  String get fileReportActual => '実際の保存先：';
+
+  @override
+  String get fileReportPlanned => '予定していた保存先：';
+
+  @override
+  String get fileReportDetails => '詳細：';
+
+  @override
+  String get fileReportMissingDate => 'ライブラリの日付がありません';
+
+  @override
+  String get fileReportAlbumPending => 'アルバムの所属情報を更新しています';
+
+  @override
+  String get fileReportMissingAlbum => '利用できるアルバムがありません';
+
+  @override
+  String get fileReportMultipleAlbums => '複数のアルバムに該当するため、保存先を特定できません';
+
+  @override
+  String get fileReportMissingCategory => '画像の分類がありません';
+
+  @override
+  String get fileReportMissingFolder => '元のフォルダーの名前がありません';
+
+  @override
+  String get fileReportUnavailable =>
+      '元のファイルを利用できません。削除済み、使用中、または未ダウンロードの可能性があります';
+
+  @override
+  String get fileReportChanged => '元のファイルが変更されました。もう一度選択してください';
+
+  @override
+  String get fileReportSameTarget => 'ファイルはすでに移動先にあります';
+
+  @override
+  String get fileReportInvalidName => 'Windows で使用できない名前です';
+
+  @override
+  String get fileReportInvalidFolder => '保存先のフォルダーを利用できないか、書き込めません';
+
+  @override
   String get reportWriteFailed => '操作結果は保存されています。履歴からレポートを作成し直せます。';
 
   @override

@@ -1694,6 +1694,9 @@ fn wire__crate__api__file_operations__FileSelectionDraft_execute_impl(
                 <crate::domain::file_operation_selection::FileOperationCommand>::sse_decode(
                     &mut deserializer,
                 );
+            let api_labels = <crate::domain::file_operation_exports::FileReportLabels>::sse_decode(
+                &mut deserializer,
+            );
             let api_owner_window = <Option<u64>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
@@ -1716,6 +1719,7 @@ fn wire__crate__api__file_operations__FileSelectionDraft_execute_impl(
                         &*api_that_guard,
                         api_batch_id,
                         api_command,
+                        api_labels,
                         api_owner_window,
                     )?;
                     std::result::Result::Ok(output_ok)
@@ -8032,11 +8036,16 @@ fn wire__crate__api__file_operations__write_file_export_report_impl(
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_batch_id = <String>::sse_decode(&mut deserializer);
+            let api_labels = <crate::domain::file_operation_exports::FileReportLabels>::sse_decode(
+                &mut deserializer,
+            );
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::domain::ScanError>((move || {
-                    let output_ok =
-                        crate::api::file_operations::write_file_export_report(api_batch_id)?;
+                    let output_ok = crate::api::file_operations::write_file_export_report(
+                        api_batch_id,
+                        api_labels,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -10177,6 +10186,74 @@ impl SseDecode for crate::domain::file_operation_exports::FileOrganizationRule {
             5 => crate::domain::file_operation_exports::FileOrganizationRule::AlbumYear,
             6 => crate::domain::file_operation_exports::FileOrganizationRule::Template,
             _ => unreachable!("Invalid variant for FileOrganizationRule: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::domain::file_operation_exports::FileReportLabels {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_time = <String>::sse_decode(deserializer);
+        let mut var_folder = <String>::sse_decode(deserializer);
+        let mut var_selected = <String>::sse_decode(deserializer);
+        let mut var_intro = <String>::sse_decode(deserializer);
+        let mut var_source = <String>::sse_decode(deserializer);
+        let mut var_result = <String>::sse_decode(deserializer);
+        let mut var_skipped = <String>::sse_decode(deserializer);
+        let mut var_reason = <String>::sse_decode(deserializer);
+        let mut var_notStarted = <String>::sse_decode(deserializer);
+        let mut var_renamed = <String>::sse_decode(deserializer);
+        let mut var_failed = <String>::sse_decode(deserializer);
+        let mut var_cancelled = <String>::sse_decode(deserializer);
+        let mut var_pending = <String>::sse_decode(deserializer);
+        let mut var_copied = <String>::sse_decode(deserializer);
+        let mut var_unknown = <String>::sse_decode(deserializer);
+        let mut var_actual = <String>::sse_decode(deserializer);
+        let mut var_planned = <String>::sse_decode(deserializer);
+        let mut var_details = <String>::sse_decode(deserializer);
+        let mut var_missingDate = <String>::sse_decode(deserializer);
+        let mut var_albumPending = <String>::sse_decode(deserializer);
+        let mut var_missingAlbum = <String>::sse_decode(deserializer);
+        let mut var_multipleAlbums = <String>::sse_decode(deserializer);
+        let mut var_missingCategory = <String>::sse_decode(deserializer);
+        let mut var_missingFolder = <String>::sse_decode(deserializer);
+        let mut var_unavailable = <String>::sse_decode(deserializer);
+        let mut var_changed = <String>::sse_decode(deserializer);
+        let mut var_sameTarget = <String>::sse_decode(deserializer);
+        let mut var_invalidName = <String>::sse_decode(deserializer);
+        let mut var_invalidFolder = <String>::sse_decode(deserializer);
+        return crate::domain::file_operation_exports::FileReportLabels {
+            title: var_title,
+            time: var_time,
+            folder: var_folder,
+            selected: var_selected,
+            intro: var_intro,
+            source: var_source,
+            result: var_result,
+            skipped: var_skipped,
+            reason: var_reason,
+            not_started: var_notStarted,
+            renamed: var_renamed,
+            failed: var_failed,
+            cancelled: var_cancelled,
+            pending: var_pending,
+            copied: var_copied,
+            unknown: var_unknown,
+            actual: var_actual,
+            planned: var_planned,
+            details: var_details,
+            missing_date: var_missingDate,
+            album_pending: var_albumPending,
+            missing_album: var_missingAlbum,
+            multiple_albums: var_multipleAlbums,
+            missing_category: var_missingCategory,
+            missing_folder: var_missingFolder,
+            unavailable: var_unavailable,
+            changed: var_changed,
+            same_target: var_sameTarget,
+            invalid_name: var_invalidName,
+            invalid_folder: var_invalidFolder,
         };
     }
 }
@@ -17292,6 +17369,55 @@ impl flutter_rust_bridge::IntoIntoDart<crate::domain::file_operation_exports::Fi
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::domain::file_operation_exports::FileReportLabels {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.title.into_into_dart().into_dart(),
+            self.time.into_into_dart().into_dart(),
+            self.folder.into_into_dart().into_dart(),
+            self.selected.into_into_dart().into_dart(),
+            self.intro.into_into_dart().into_dart(),
+            self.source.into_into_dart().into_dart(),
+            self.result.into_into_dart().into_dart(),
+            self.skipped.into_into_dart().into_dart(),
+            self.reason.into_into_dart().into_dart(),
+            self.not_started.into_into_dart().into_dart(),
+            self.renamed.into_into_dart().into_dart(),
+            self.failed.into_into_dart().into_dart(),
+            self.cancelled.into_into_dart().into_dart(),
+            self.pending.into_into_dart().into_dart(),
+            self.copied.into_into_dart().into_dart(),
+            self.unknown.into_into_dart().into_dart(),
+            self.actual.into_into_dart().into_dart(),
+            self.planned.into_into_dart().into_dart(),
+            self.details.into_into_dart().into_dart(),
+            self.missing_date.into_into_dart().into_dart(),
+            self.album_pending.into_into_dart().into_dart(),
+            self.missing_album.into_into_dart().into_dart(),
+            self.multiple_albums.into_into_dart().into_dart(),
+            self.missing_category.into_into_dart().into_dart(),
+            self.missing_folder.into_into_dart().into_dart(),
+            self.unavailable.into_into_dart().into_dart(),
+            self.changed.into_into_dart().into_dart(),
+            self.same_target.into_into_dart().into_dart(),
+            self.invalid_name.into_into_dart().into_dart(),
+            self.invalid_folder.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::domain::file_operation_exports::FileReportLabels
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::domain::file_operation_exports::FileReportLabels>
+    for crate::domain::file_operation_exports::FileReportLabels
+{
+    fn into_into_dart(self) -> crate::domain::file_operation_exports::FileReportLabels {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::domain::GalleryCollection {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -22960,6 +23086,42 @@ impl SseEncode for crate::domain::file_operation_exports::FileOrganizationRule {
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::domain::file_operation_exports::FileReportLabels {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.title, serializer);
+        <String>::sse_encode(self.time, serializer);
+        <String>::sse_encode(self.folder, serializer);
+        <String>::sse_encode(self.selected, serializer);
+        <String>::sse_encode(self.intro, serializer);
+        <String>::sse_encode(self.source, serializer);
+        <String>::sse_encode(self.result, serializer);
+        <String>::sse_encode(self.skipped, serializer);
+        <String>::sse_encode(self.reason, serializer);
+        <String>::sse_encode(self.not_started, serializer);
+        <String>::sse_encode(self.renamed, serializer);
+        <String>::sse_encode(self.failed, serializer);
+        <String>::sse_encode(self.cancelled, serializer);
+        <String>::sse_encode(self.pending, serializer);
+        <String>::sse_encode(self.copied, serializer);
+        <String>::sse_encode(self.unknown, serializer);
+        <String>::sse_encode(self.actual, serializer);
+        <String>::sse_encode(self.planned, serializer);
+        <String>::sse_encode(self.details, serializer);
+        <String>::sse_encode(self.missing_date, serializer);
+        <String>::sse_encode(self.album_pending, serializer);
+        <String>::sse_encode(self.missing_album, serializer);
+        <String>::sse_encode(self.multiple_albums, serializer);
+        <String>::sse_encode(self.missing_category, serializer);
+        <String>::sse_encode(self.missing_folder, serializer);
+        <String>::sse_encode(self.unavailable, serializer);
+        <String>::sse_encode(self.changed, serializer);
+        <String>::sse_encode(self.same_target, serializer);
+        <String>::sse_encode(self.invalid_name, serializer);
+        <String>::sse_encode(self.invalid_folder, serializer);
     }
 }
 
