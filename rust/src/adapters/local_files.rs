@@ -4790,6 +4790,12 @@ pub fn inspect_root_availability(root_path: &str) -> RootAvailabilityEvidence {
             is_inline: true,
         },
         AvailabilityModuleContract {
+            name: "viewer_directory",
+            visibility: "",
+            attributes: &["cfg(windows)"],
+            is_inline: false,
+        },
+        AvailabilityModuleContract {
             name: "viewer_source_guard",
             visibility: "",
             attributes: &["cfg(windows)"],
@@ -5637,6 +5643,9 @@ pub fn inspect_root_availability(root_path: &str) -> RootAvailabilityEvidence {
             if attribute.path().is_ident("derive") {
                 let parse_result = attribute.parse_nested_meta(|meta| {
                     let Some(name) = meta.path.get_ident().map(ToString::to_string) else {
+                        if availability_module_topology::is_gallery_rule_derive(source_key, item, &meta.path) {
+                            return Ok(());
+                        }
                         errors.push(format!(
                             "availability module topology source {source_key} has a qualified derive attribute {}",
                             normalized_tokens(&meta.path)

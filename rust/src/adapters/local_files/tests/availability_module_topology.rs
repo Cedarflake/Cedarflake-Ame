@@ -9,6 +9,24 @@ const METADATA_SOURCE: &str = include_str!("../../../domain/library_metadata_inv
 const ADAPTERS_SOURCE: &str = include_str!("../../mod.rs");
 const CRATE_SOURCE: &str = include_str!("../../../lib.rs");
 
+pub(super) fn is_gallery_rule_derive(source: &str, item: &syn::Item, path: &syn::Path) -> bool {
+    let syn::Item::Enum(definition) = item else {
+        return false;
+    };
+    source == "domain"
+        && matches!(
+            definition.ident.to_string().as_str(),
+            "GallerySortKey"
+                | "GallerySortDirection"
+                | "GalleryDuplicateMode"
+                | "GalleryCollection"
+        )
+        && matches!(
+            super::normalized_tokens(path).as_str(),
+            "serde :: Serialize" | "serde :: Deserialize"
+        )
+}
+
 #[test]
 fn root_availability_allows_unrelated_sibling_modules_without_alternate_loaders() {
     for parent in ["domain", "adapters-parent"] {
@@ -27,6 +45,8 @@ fn root_availability_allows_unrelated_sibling_modules_without_alternate_loaders(
             "#[cfg_attr(test, path = \"alternate.rs\")] pub mod future_feature;",
             "#[adversarial_loader] pub mod future_feature;",
             "pub mod future_feature { include!(\"alternate.rs\"); }",
+            "#[derive(serde::Serialize)] enum Other { Item }",
+            "#[derive(custom::Serialize)] enum GalleryCollection { Item }",
         ] {
             let source = syn::parse_file(source).unwrap();
             let mut errors = Vec::new();
@@ -67,7 +87,12 @@ fn root_availability_admitted_modules_preserve_exact_source_loading_contracts() 
     assert_eq!(observation[0].visibility, "");
     assert_eq!(observation[0].attributes, ["cfg(all(windows,test))"]);
     assert!(!observation[0].is_inline);
-    for module_name in ["root_location", "identity_lookup", "relocated_file"] {
+    for module_name in [
+        "root_location",
+        "identity_lookup",
+        "relocated_file",
+        "viewer_directory",
+    ] {
         let contracts = LOCAL_MODULE_CONTRACTS
             .iter()
             .filter(|contract| contract.name == module_name)
@@ -330,7 +355,12 @@ fn root_availability_admitted_modules_reject_alternate_generated_or_broader_load
 #[test]
 fn root_availability_windows_modules_reject_alternate_generated_or_broader_loading() {
     let source = LOCAL_SOURCE.replace("\r\n", "\n");
-    for module_name in ["root_location", "identity_lookup", "relocated_file"] {
+    for module_name in [
+        "root_location",
+        "identity_lookup",
+        "relocated_file",
+        "viewer_directory",
+    ] {
         let declaration = format!("#[cfg(windows)]\nmod {module_name};");
         assert!(source.contains(&declaration), "{module_name}");
         for replacement in [
