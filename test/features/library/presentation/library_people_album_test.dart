@@ -58,6 +58,14 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(opened, [const LibraryPersonCollection(personId: 1, cursor: 8)]);
+        await tester.tap(find.byKey(const ValueKey("person-edit-2")));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key("person-name")), "Sam");
+        await tester.tap(find.byKey(const Key("person-save")));
+        await tester.pumpAndSettle();
+        expect(store.names, {2: "Sam"});
+        expect(find.text("Sam"), findsOneWidget);
+        expect(opened, hasLength(1));
         store.cursor = 9;
         await index.inspect();
         await tester.pumpAndSettle();
@@ -82,6 +90,17 @@ void main() {
 class _Store extends Fake
     implements LibraryPhotoIndexService, LibraryPeopleStore {
   int cursor = 8;
+  final names = <int, String>{};
+  @override
+  Future<int> rename({
+    required int id,
+    required int revision,
+    required String name,
+  }) async {
+    names[id] = name;
+    return revision + 1;
+  }
+
   @override
   Future<LibraryIndexConfiguration> configuration(
     LibraryPhotoIndex kind,
@@ -104,7 +123,7 @@ class _Store extends Fake
         LibraryPerson(
           id: id,
           revision: 1,
-          name: "",
+          name: names[id] ?? "",
           files: id,
           cover: reviewAsset("$id"),
           bounds: (left: 0, top: 0, right: 1, bottom: 1),

@@ -256,7 +256,6 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
     final next = page.nextOffset;
     final scale = MediaQuery.textScalerOf(context);
     final height = 76 + scale.scale(40);
-    final selected = page.people.where((p) => p.id == _selected).firstOrNull;
     return SizedBox(
       height: height,
       child: Row(
@@ -289,6 +288,9 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
                     onTap: widget.selecting || _reading
                         ? null
                         : () => _open(person),
+                    onEdit: widget.selecting || _reading
+                        ? null
+                        : () => _edit(person),
                   );
                 },
               ),
@@ -302,17 +304,6 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
                   : () => _read(_cursor, next),
               icon: const Icon(Symbols.chevron_right_rounded),
             ),
-          if (selected != null)
-            AmeTooltip(
-              message: strings.personEdit,
-              child: IconButton(
-                key: ValueKey("person-edit-${selected.id}"),
-                onPressed: widget.selecting || _reading
-                    ? null
-                    : () => _edit(selected),
-                icon: const Icon(Symbols.edit_rounded),
-              ),
-            ),
         ],
       ),
     );
@@ -324,11 +315,13 @@ class _PersonAvatar extends StatelessWidget {
     required this.person,
     required this.selected,
     required this.onTap,
+    required this.onEdit,
     super.key,
   });
   final LibraryPerson person;
   final bool selected;
   final VoidCallback? onTap;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -350,20 +343,56 @@ class _PersonAvatar extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: selected ? colors.primary : Colors.transparent,
-                        width: 2,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: SizedBox.square(
-                        dimension: 48,
-                        child: LibraryAlbumCover.person(person),
-                      ),
+                  SizedBox(
+                    width: 80,
+                    height: 60,
+                    child: Stack(
+                      alignment: Alignment.topCenter,
+                      children: [
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: selected
+                                  ? colors.primary
+                                  : Colors.transparent,
+                              width: 2,
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: SizedBox.square(
+                              dimension: 48,
+                              child: LibraryAlbumCover.person(person),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: AmeTooltip(
+                            message: context.l10n.personEdit,
+                            child: IconButton(
+                              key: ValueKey("person-edit-${person.id}"),
+                              onPressed: onEdit,
+                              style: IconButton.styleFrom(
+                                shape: const CircleBorder(),
+                                padding: EdgeInsets.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                minimumSize: const Size.square(28),
+                                fixedSize: const Size.square(28),
+                                backgroundColor: colors.surfaceContainerHigh,
+                                foregroundColor: colors.onSurfaceVariant,
+                                side: BorderSide(
+                                  color: colors.surface,
+                                  width: 2,
+                                ),
+                              ),
+                              icon: const Icon(Symbols.edit_rounded, size: 15),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 2),

@@ -258,7 +258,8 @@ The manual `相册` heading keeps its `新建相册` action and the existing cre
 
 People keeps a horizontally scrollable row of face crops, names and photo counts above the
 shared gallery. Open the first available person on first entry. Selecting an avatar changes
-the photos below it. The pencil edits the selected name and leaving the name blank removes it.
+the photos below it. Each avatar has a pencil in its lower right corner. Editing a name keeps
+the current photos in view. Leaving the name blank removes it.
 Person groups cannot be saved as rule albums.
 
 Places opens on an offline map beside a paged list of locations, cover photos and counts.
