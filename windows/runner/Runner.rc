@@ -105,7 +105,24 @@ BEGIN
     END
 END
 
+STRINGTABLE
+BEGIN
+    IDS_OPEN_PHOTO_FAILED "Ame could not open the photo in the running window. Try again when Ame is ready."
+END
+
 #endif    // English (United States) resources
+
+LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
+STRINGTABLE
+BEGIN
+    IDS_OPEN_PHOTO_FAILED "无法在已打开的 Ame 窗口中查看这张图片。请等待 Ame 就绪后重试。"
+END
+
+LANGUAGE LANG_JAPANESE, SUBLANG_DEFAULT
+STRINGTABLE
+BEGIN
+    IDS_OPEN_PHOTO_FAILED "起動中の Ame で画像を開けませんでした。Ame の準備ができてからもう一度お試しください。"
+END
 /////////////////////////////////////////////////////////////////////////////
 
 

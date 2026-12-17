@@ -145,7 +145,8 @@ Use one unified gallery with these presentation rules.
 ### Image viewer
 
 - Opening a local file from Windows presents the same viewer above the current workspace. A second
-  launch forwards one path to the running executable with a bounded
+  launch locates the active catalog process in the current Windows session by its per-user
+  owner registration, verifies the window process and user, then forwards one path with a bounded
   [window message](https://learn.microsoft.com/en-us/windows/win32/dataxchg/wm-copydata). The
   existing instance mutex continues to exclude simultaneous catalog clients and update handoffs.
   Paths are untrusted. The [directory reader](workflow-ownership/native-composition.md#viewer-source-resources)

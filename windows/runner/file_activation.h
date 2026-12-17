@@ -8,7 +8,7 @@
 
 #include <string>
 
-void ForwardPhotoActivation();
+bool ForwardPhotoActivation();
 
 class FileActivation {
  public:

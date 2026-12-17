@@ -5,6 +5,7 @@
 #include "flutter_window.h"
 #include "file_activation.h"
 #include "application_update_startup.h"
+#include "resource.h"
 #include "single_instance_lock.h"
 #include "utils.h"
 
@@ -34,8 +35,12 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   SingleInstanceLock single_instance_lock;
   const auto single_instance_result = single_instance_lock.Acquire();
   if (single_instance_result == SingleInstanceLockResult::kAlreadyRunning) {
-    ForwardPhotoActivation();
-    return EXIT_SUCCESS;
+    if (ForwardPhotoActivation()) return EXIT_SUCCESS;
+    wchar_t message[256] = {};
+    if (::LoadStringW(instance, IDS_OPEN_PHOTO_FAILED, message, 256)) {
+      ::MessageBoxW(nullptr, message, L"Cedarflake Ame", MB_OK | MB_ICONWARNING);
+    }
+    return EXIT_FAILURE;
   }
   if (single_instance_result == SingleInstanceLockResult::kFailed) {
     return EXIT_FAILURE;

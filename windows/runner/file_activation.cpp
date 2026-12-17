@@ -5,6 +5,7 @@
 #include <memory>
 #include <string_view>
 
+#include "single_instance_lock.h"
 #include "utils.h"
 
 namespace {
@@ -35,23 +36,10 @@ std::string RequestedPhoto() {
 }
 
 bool IsSameApplication(HWND window) {
-  if (!::GetPropW(window, kPhotoReceiver)) return false;
+  if (::GetPropW(window, kPhotoReceiver) != window) return false;
   DWORD pid = 0;
   ::GetWindowThreadProcessId(window, &pid);
-  HANDLE process = ::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
-  if (!process) return false;
-  std::wstring path(32768, L'\0');
-  DWORD length = static_cast<DWORD>(path.size());
-  const bool found = ::QueryFullProcessImageNameW(process, 0, path.data(), &length);
-  ::CloseHandle(process);
-  if (!found) return false;
-  std::wstring own(32768, L'\0');
-  const DWORD own_length =
-      ::GetModuleFileNameW(nullptr, own.data(), static_cast<DWORD>(own.size()));
-  return own_length != 0 && own_length == length &&
-         ::CompareStringOrdinal(path.data(), static_cast<int>(length),
-                                own.data(), static_cast<int>(length),
-                                TRUE) == CSTR_EQUAL;
+  return SingleInstanceLock::IsActivationOwner(pid);
 }
 
 BOOL CALLBACK FindReceiver(HWND window, LPARAM result) {
@@ -62,9 +50,9 @@ BOOL CALLBACK FindReceiver(HWND window, LPARAM result) {
 
 }  // namespace
 
-void ForwardPhotoActivation() {
+bool ForwardPhotoActivation() {
   std::string path = RequestedPhoto();
-  if (path.empty()) return;
+  if (path.empty()) return true;
   HWND window = nullptr;
   // The first activation may still be constructing the Flutter controller.
   for (int attempt = 0; attempt < 40; ++attempt) {
@@ -72,7 +60,7 @@ void ForwardPhotoActivation() {
     if (window) break;
     ::Sleep(50);
   }
-  if (!window) return;
+  if (!window || !IsSameApplication(window)) return false;
   COPYDATASTRUCT data{kPhotoMessage, static_cast<DWORD>(path.size()), path.data()};
   DWORD_PTR accepted = 0;
   if (::SendMessageTimeoutW(window, WM_COPYDATA, 0,
@@ -81,7 +69,9 @@ void ForwardPhotoActivation() {
       accepted) {
     if (::IsIconic(window)) ::ShowWindowAsync(window, SW_RESTORE);
     ::SetForegroundWindow(window);
+    return true;
   }
+  return false;
 }
 
 FileActivation::FileActivation(HWND window, flutter::BinaryMessenger* messenger)
