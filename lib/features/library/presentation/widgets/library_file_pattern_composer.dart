@@ -64,7 +64,7 @@ class LibraryFilePatternComposer extends StatelessWidget {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (var i = 1; i <= 8; i++)
+          for (var i = 1; i <= LibraryFilePattern.maxDigits; i++)
             ChoiceChip(
               label: Text("1".padLeft(i, "0")),
               selected: digits == i,
@@ -191,7 +191,8 @@ class LibraryFilePatternComposer extends StatelessWidget {
                     FilePatternJoin(
                       key: ValueKey("file-join-$i"),
                       current: draft.separators[i - 1],
-                      allowLevel: !rename && draft.depth < 8,
+                      allowLevel:
+                          !rename && draft.depth < LibraryFilePattern.maxLevels,
                       onChange: (value) =>
                           onChange(draft.connect(i - 1, value)),
                     ),

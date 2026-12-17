@@ -140,8 +140,7 @@ class _LibraryFileTemplateFieldState
     final entries = patternFields(strings)..remove(filePatternLiteral);
     final failure = _preview.failure;
     final missingName =
-        widget.rename &&
-        !_controller.text.contains(RegExp(r"\[(name|abc|ABC|N{1,8})\]"));
+        widget.rename && !LibraryFilePattern.hasNameField(_controller.text);
     final error = switch (failure?.code) {
       null => null,
       "file_template_invalid" when missingName =>
@@ -253,7 +252,8 @@ class _LibraryFileTemplateFieldState
               children: [
                 Text(switch (widget.rename) {
                   _ when _draft.fields.isEmpty => strings.filePartsEmpty,
-                  false when _draft.depth >= 8 => strings.filePartsDepth,
+                  false when _draft.depth >= LibraryFilePattern.maxLevels =>
+                    strings.filePartsDepth,
                   true => strings.filePartsHint,
                   false => strings.filePartsLevelHint,
                 }),

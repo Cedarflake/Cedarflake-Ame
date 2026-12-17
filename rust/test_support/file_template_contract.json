@@ -1,0 +1,7 @@
+{
+  "folderFields": ["[YYYY]", "[MM]", "[DD]", "[album]", "[category]", "[source]"],
+  "nameFields": ["[name]", "[abc]", "[ABC]", "[N]", "[NNNNNNNN]"],
+  "maxLevels": 8,
+  "maxDigits": 8,
+  "maxBytes": 2048
+}

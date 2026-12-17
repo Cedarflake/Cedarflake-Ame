@@ -11,10 +11,16 @@ class LibraryFilePattern {
   static const original = "[name]";
   static const numberedDate = "${date}_$sequence";
   static const yearMonth = "[YYYY]/[MM]";
+  static const maxLevels = 8;
+  static const maxDigits = 8;
+  static const _digits = "N{1,$maxDigits}";
+  static const _naming = "name|abc|ABC|$_digits";
   static final _symbols = RegExp(
-    r"\[YYYY\]-\[MM\]-\[DD\]|\[(?:YYYY|MM|DD|name|source|album|category|abc|ABC|N{1,8})\]",
+    "${RegExp.escape(date)}|\\[(?:YYYY|MM|DD|source|album|category|$_naming)\\]",
   );
-  static final number = RegExp(r"^\[N{1,8}\]$");
+  static final number = RegExp("^\\[$_digits\\]\$");
+  static final _nameField = RegExp("\\[(?:$_naming)\\]");
+  static bool hasNameField(String pattern) => _nameField.hasMatch(pattern);
   static final _invalid = RegExp(r'[\x00-\x1f<>:"/\\|?*\[\]]');
   static bool validLiteral(String text) =>
       text.isNotEmpty && !_invalid.hasMatch(text);
@@ -86,7 +92,7 @@ class LibraryFilePattern {
         [...fields, value],
         [
           ...separators,
-          if (fields.isNotEmpty) rename || depth >= 8 ? "_" : "/",
+          if (fields.isNotEmpty) rename || depth >= maxLevels ? "_" : "/",
         ],
       );
 

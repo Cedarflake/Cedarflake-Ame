@@ -15,6 +15,7 @@ class LibraryFileTemplates {
 
   static const maxNameLength = 48;
   static const limit = 128;
+  static const maxPatternBytes = 2048;
   final LibraryFileTemplateStore _store;
   final bool rename;
   Map<String, String> _entries = const {};
@@ -30,7 +31,7 @@ class LibraryFileTemplates {
   static bool _bounded(String value) =>
       value.isNotEmpty &&
       !value.contains("\x00") &&
-      utf8.encode(value).length <= 2048;
+      utf8.encode(value).length <= maxPatternBytes;
 
   Future<void> load() async {
     final values = await _store.loadFileTemplates(rename: rename);

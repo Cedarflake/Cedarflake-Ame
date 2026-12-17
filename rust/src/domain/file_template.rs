@@ -4,6 +4,8 @@ use super::gallery_metadata_filter::valid_date;
 use std::path::Path;
 
 pub(crate) const MAX_DEPTH: usize = 8;
+const MAX_DIGITS: usize = 8;
+const MAX_PATTERN_BYTES: usize = 2048;
 
 pub(crate) fn supported_name(name: &str) -> bool {
     let stem = name
@@ -66,7 +68,7 @@ pub(crate) fn unavailable() -> ScanError {
 
 impl FileTemplate {
     pub(crate) fn parse(text: &str, rename: bool) -> Result<Self, ScanError> {
-        if text.is_empty() || text.len() > 2048 {
+        if text.is_empty() || text.len() > MAX_PATTERN_BYTES {
             return Err(invalid());
         }
         let parts = text
@@ -186,7 +188,7 @@ fn parse_component(mut text: &str) -> Result<Vec<Part>, ScanError> {
             "source" => Part::Folder(Rule::Source),
             "album" => Part::Folder(Rule::Album),
             "category" => Part::Folder(Rule::Category),
-            s if (1..=8).contains(&s.len()) && s.bytes().all(|b| b == b'N') => {
+            s if (1..=MAX_DIGITS).contains(&s.len()) && s.bytes().all(|b| b == b'N') => {
                 Part::Number(s.len())
             }
             _ => return Err(invalid()),
@@ -202,6 +204,32 @@ fn parse_component(mut text: &str) -> Result<Vec<Part>, ScanError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn editor_contract_accepts_the_same_fields_and_boundaries() {
+        let contract: serde_json::Value = serde_json::from_str(include_str!(
+            "../../test_support/file_template_contract.json"
+        ))
+        .unwrap();
+        for (key, renames) in [("folderFields", false), ("nameFields", true)] {
+            for field in contract[key].as_array().unwrap() {
+                let token = field.as_str().unwrap();
+                assert!(FileTemplate::parse(token, false).is_ok(), "{token}");
+                assert_eq!(FileTemplate::parse(token, true).is_ok(), renames, "{token}");
+            }
+        }
+        let levels = contract["maxLevels"].as_u64().unwrap() as usize;
+        let digits = contract["maxDigits"].as_u64().unwrap() as usize;
+        let bytes = contract["maxBytes"].as_u64().unwrap() as usize;
+        let deepest = vec!["[YYYY]"; levels].join("/");
+        assert!(FileTemplate::parse(&deepest, false).is_ok());
+        assert!(FileTemplate::parse(&format!("{deepest}/x"), false).is_err());
+        assert!(FileTemplate::parse(&format!("[{}]", "N".repeat(digits)), true).is_ok());
+        assert!(FileTemplate::parse(&format!("[{}]", "N".repeat(digits + 1)), true).is_err());
+        let full = "é".repeat(bytes / 2);
+        assert!(FileTemplate::parse(&full, false).is_ok());
+        assert!(FileTemplate::parse(&format!("{full}x"), false).is_err());
+    }
 
     #[test]
     fn resolves_components_without_interpreting_inserted_text_as_paths_or_tokens() {
