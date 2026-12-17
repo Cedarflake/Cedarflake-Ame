@@ -1,4 +1,3 @@
-import "dart:async";
 import "dart:math" as math;
 
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -9,6 +8,7 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../../../app/presentation/ame_progress.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
+import "../../application/library_index_pages.dart";
 import "../../application/library_people.dart";
 import "../../domain/library_gallery_collection.dart";
 import "../../domain/library_people.dart";
@@ -48,131 +48,83 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
     _ => null,
   };
 
-  late final _index = widget.people.index;
-  late int _erased;
-  int _cursor = 0;
-  int _inspected = 0;
-  int _offset = 0;
-  final _previous = <int>[];
-  int _epoch = 0;
-  bool _ready = false;
-  bool _reading = false;
-  bool _failed = false;
-  LibraryPeoplePage? _page;
+  late LibraryIndexPages<LibraryPeoplePage> _pages;
+  LibraryIndexPages<LibraryPeoplePage> _connect() => LibraryIndexPages(
+    index: widget.people.index,
+    load: widget.people.page,
+    waitForCursor: false,
+    isEmpty: (page) => page.people.isEmpty,
+    onPage: (previous, page, _) {
+      if (previous?.people.isNotEmpty != true &&
+          _selected == null &&
+          page.people.isNotEmpty) {
+        _open(page.people.first);
+      }
+    },
+  )..addListener(_refresh);
+
+  void _refresh() => setState(() {});
 
   @override
   void initState() {
     super.initState();
-    _erased = _index.erased;
-    _index.addListener(_changed);
-    unawaited(_inspect());
+    _pages = _connect();
   }
 
-  Future<void> _inspect() async {
-    await _index.inspect();
-    if (!mounted) return;
-    _ready = true;
-    await _read(_index.status.cursor, 0);
+  @override
+  void didUpdateWidget(LibraryPeopleAlbum oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.people != oldWidget.people) {
+      _pages.dispose();
+      _pages = _connect();
+    }
   }
 
   @override
   void dispose() {
-    _index.removeListener(_changed);
+    _pages.dispose();
     super.dispose();
   }
 
-  void _changed() {
-    if (!_ready) return;
-    final p = _index.status;
-    if (_erased != _index.erased) {
-      _epoch++;
-      _erased = _index.erased;
-      _cursor = 0;
-      _inspected = 0;
-      _offset = 0;
-      _previous.clear();
-      _reading = false;
-      _failed = false;
-      _page = null;
-    }
-    // Page against one cutoff while the user browses. Keep the first
-    // usable results visible until the current pass reaches a boundary.
-    if (!_reading &&
-        !_failed &&
-        _offset == 0 &&
-        p.cursor != _cursor &&
-        (!p.active ||
-            p.cursor > 0 && _cursor == 0 ||
-            _page?.people.isEmpty == true && p.completed - _inspected >= 24)) {
-      unawaited(_read(p.cursor, 0));
-    } else {
-      setState(() {});
-    }
-  }
-
-  Future<void> _read(int cursor, int offset) async {
-    final request = ++_epoch;
-    _inspected = _index.status.completed;
-    setState(() {
-      _reading = true;
-      _failed = false;
-    });
-    try {
-      final page = await widget.people.page(cursor: cursor, offset: offset);
-      if (!mounted || request != _epoch) return;
-      if (offset == 0) {
-        _previous.clear();
-      } else if (offset > _offset) {
-        _previous.add(_offset);
-      } else if (offset < _offset) {
-        _previous.removeLast();
-      }
-      final first = _page?.people.isNotEmpty != true;
-      _cursor = cursor;
-      _offset = offset;
-      _page = page;
-      if (first && _selected == null && page.people.isNotEmpty) {
-        _open(page.people.first);
-      }
-    } on Object {
-      if (!mounted || request != _epoch) return;
-      _failed = true;
-    }
-    _reading = false;
-    _changed();
-  }
-
   Future<void> _edit(LibraryPerson person) async {
-    final erased = _erased;
+    final pages = _pages;
+    final erased = pages.index.erased;
     final updated = await showDialog<LibraryPerson>(
       context: context,
       builder: (_) => LibraryPersonEditor(widget.people, person),
     );
-    if (!mounted || erased != _erased || updated == null) return;
+    if (!mounted ||
+        pages != _pages ||
+        erased != pages.index.erased ||
+        updated == null) {
+      return;
+    }
     ref.read(libraryPersonHeadingProvider.notifier).renamed(updated);
-    await _read(_cursor, _offset);
+    await _pages.reload();
   }
 
   void _open(LibraryPerson person) {
     if (widget.selecting) return;
     ref.read(libraryPersonHeadingProvider.notifier).show(person);
     widget.onSelect(
-      LibraryPersonCollection(personId: person.id, cursor: _cursor),
+      LibraryPersonCollection(personId: person.id, cursor: _pages.cursor),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = context.l10n;
-    final status = _index.status;
-    final page = _page;
+    final status = _pages.index.status;
+    final page = _pages.page;
     final presentation = LibraryIndexPresentation(
-      index: _index,
-      ready: _ready,
+      index: _pages.index,
+      ready: _pages.ready,
       hasRetainedData: page?.hasRecords == true,
       labels: (
         id: "people",
-        intro: _index.bundled ? strings.peopleLocalIntro : strings.peopleIntro,
+        intro: _pages.index.bundled
+            ? strings.peopleLocalIntro
+            : strings.peopleIntro,
         prepare: strings.peoplePreparing,
         start: strings.peopleStart,
         stopping: strings.peopleStopping,
@@ -181,20 +133,20 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
     );
     final error = status.stage == LibraryIndexStage.failed
         ? strings.peopleFailure
-        : _failed
+        : _pages.failed
         ? strings.peopleListFailure
         : null;
     final actions = [
       ...presentation.actions(context),
-      if (_failed)
+      if (_pages.failed)
         TextButton.icon(
-          onPressed: () =>
-              _read(_cursor == 0 ? status.cursor : _cursor, _offset),
+          onPressed: () => _pages.reload(),
           icon: const Icon(Symbols.refresh_rounded),
           label: Text(strings.retry),
         ),
     ];
-    final hasRows = page != null && (page.people.isNotEmpty || _offset > 0);
+    final hasRows =
+        page != null && (page.people.isNotEmpty || _pages.offset > 0);
     if (!hasRows && _selected == null) {
       return LibrarySidebarContent(
         alignment: Alignment.topCenter,
@@ -202,17 +154,17 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
           icon: Symbols.people_rounded,
           title:
               error ??
-              (_ready &&
-                      !_reading &&
+              (_pages.ready &&
+                      !_pages.reading &&
                       !status.active &&
-                      (_index.enabled || page?.hasRecords == true)
+                      (_pages.index.enabled || page?.hasRecords == true)
                   ? strings.peopleMissing
                   : strings.peopleTitle),
           action: Column(
             mainAxisSize: MainAxisSize.min,
             spacing: 12,
             children: [
-              if (!_ready || _reading)
+              if (!_pages.ready || _pages.reading)
                 const AmeCircularProgress()
               else if (error == null && presentation.showProgress)
                 DefaultTextStyle.merge(
@@ -269,17 +221,17 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
       height: height,
       child: Row(
         children: [
-          if (_previous.isNotEmpty)
+          if (_pages.hasPrevious)
             IconButton(
               tooltip: strings.previousPage,
-              onPressed: _reading || widget.selecting
+              onPressed: _pages.reading || widget.selecting
                   ? null
-                  : () => _read(_cursor, _previous.last),
+                  : () => _pages.previous(),
               icon: const Icon(Symbols.chevron_left_rounded),
             ),
           Expanded(
             child: AmeScrollMotion(
-              key: ValueKey(_offset),
+              key: ValueKey(_pages.offset),
               scrollDirection: Axis.horizontal,
               child: ListView.builder(
                 key: const Key("person-list"),
@@ -294,10 +246,10 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
                     key: ValueKey("person-${person.id}"),
                     person: person,
                     selected: person.id == _selected,
-                    onTap: widget.selecting || _reading
+                    onTap: widget.selecting || _pages.reading
                         ? null
                         : () => _open(person),
-                    onEdit: widget.selecting || _reading
+                    onEdit: widget.selecting || _pages.reading
                         ? null
                         : () => _edit(person),
                   );
@@ -308,9 +260,9 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
           if (next != null)
             IconButton(
               tooltip: strings.nextPage,
-              onPressed: _reading || widget.selecting
+              onPressed: _pages.reading || widget.selecting
                   ? null
-                  : () => _read(_cursor, next),
+                  : () => _pages.next(next),
               icon: const Icon(Symbols.chevron_right_rounded),
             ),
         ],

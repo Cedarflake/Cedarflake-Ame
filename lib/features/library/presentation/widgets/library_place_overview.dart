@@ -1,5 +1,3 @@
-import "dart:async";
-
 import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -7,6 +5,7 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../../../app/presentation/ame_workbench_surfaces.dart";
+import "../../application/library_index_pages.dart";
 import "../../application/library_places.dart";
 import "../../domain/library_photo_index.dart";
 import "../../domain/library_place.dart";
@@ -35,115 +34,59 @@ class LibraryPlaceOverview extends StatefulWidget {
 }
 
 class LibraryPlaceOverviewState extends State<LibraryPlaceOverview> {
-  late final _index = widget.places.index;
+  late LibraryIndexPages<LibraryPlacePage> _pages;
   late LibraryPlace? _selected = widget.selection;
-  late int _erased;
-  bool _ready = false;
-  bool _reading = false;
-  bool _failed = false;
-  int _cursor = 0;
-  final _previousOffsets = <int>[];
-  int _offset = 0;
-  int _epoch = 0;
-  LibraryPlacePage? _page;
+
+  LibraryIndexPages<LibraryPlacePage> _connect() => LibraryIndexPages(
+    index: widget.places.index,
+    load: widget.places.page,
+    onPage: (_, _, moved) {
+      if (moved) _selected = null;
+    },
+    onClear: () => _selected = null,
+  )..addListener(_refresh);
+
+  void _refresh() => setState(() {});
 
   @override
   void initState() {
     super.initState();
-    _erased = _index.erased;
-    _index.addListener(_changed);
-    unawaited(
-      _index.inspect().then((_) {
-        if (!mounted) return;
-        _ready = true;
-        _changed();
-      }),
-    );
+    _pages = _connect();
   }
 
   @override
   void dispose() {
-    _index.removeListener(_changed);
+    _pages.dispose();
     super.dispose();
-  }
-
-  void _changed() {
-    if (!_ready) return;
-    final status = _index.status;
-    if (_erased != _index.erased) {
-      _epoch++;
-      _erased = _index.erased;
-      _cursor = 0;
-      _previousOffsets.clear();
-      _offset = 0;
-      _reading = false;
-      _failed = false;
-      _selected = null;
-      _page = null;
-    }
-    // Keep a stable page as the index advances. Publish fresh counts on completion.
-    if (status.cursor > 0 &&
-        !_failed &&
-        !_reading &&
-        (_cursor == 0 ||
-            (!status.active && _offset == 0 && status.cursor != _cursor))) {
-      unawaited(_read(status.cursor, 0));
-    } else {
-      setState(() {});
-    }
-  }
-
-  Future<void> _read(int cursor, int offset) async {
-    final request = ++_epoch;
-    setState(() {
-      _reading = true;
-      _failed = false;
-    });
-    try {
-      final page = await widget.places.page(cursor: cursor, offset: offset);
-      if (!mounted || request != _epoch) return;
-      final changingPage = offset != _offset;
-      _cursor = cursor;
-      if (offset == 0) {
-        _previousOffsets.clear();
-      } else if (offset > _offset) {
-        _previousOffsets.add(_offset);
-      } else if (offset < _offset) {
-        _previousOffsets.removeLast();
-      }
-      _offset = offset;
-      _page = page;
-      if (changingPage) _selected = null;
-    } on Object {
-      if (!mounted || request != _epoch) return;
-      _failed = true;
-    }
-    _reading = false;
-    _changed();
   }
 
   @override
   void didUpdateWidget(LibraryPlaceOverview oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.places != oldWidget.places) {
+      _pages.dispose();
+      _pages = _connect();
+      _selected = widget.selection;
+    }
     if (oldWidget.selection != widget.selection) _selected = widget.selection;
   }
 
   int? get selectedId => _selected?.id;
-  bool get ready => _ready;
-  bool get reading => _reading;
-  bool get hasGroups => _page?.groups.isNotEmpty ?? false;
+  bool get ready => _pages.ready;
+  bool get reading => _pages.reading;
+  bool get hasGroups => _pages.page?.groups.isNotEmpty ?? false;
   bool get missing =>
-      _ready &&
-      !_index.status.active &&
-      !_reading &&
-      !_failed &&
-      (_page?.groups.isEmpty == true ||
-          _index.status.total == 0 &&
-              _index.status.stage == LibraryIndexStage.finished);
+      _pages.ready &&
+      !_pages.index.status.active &&
+      !_pages.reading &&
+      !_pages.failed &&
+      (_pages.page?.groups.isEmpty == true ||
+          _pages.index.status.total == 0 &&
+              _pages.index.status.stage == LibraryIndexStage.finished);
   LibraryPlaceFilter? get selection {
     final area = _selected;
-    if (area == null || _reading || _failed) return null;
-    return (area: area, cursor: _cursor);
+    if (area == null || _pages.reading || _pages.failed) return null;
+    return (area: area, cursor: _pages.cursor);
   }
 
   LibraryIndexLabels get labels {
@@ -161,41 +104,40 @@ class LibraryPlaceOverviewState extends State<LibraryPlaceOverview> {
   }
 
   String? get error {
-    if (_index.status.stage == LibraryIndexStage.failed) {
+    if (_pages.index.status.stage == LibraryIndexStage.failed) {
       return context.l10n.placeFailure;
     }
-    return _failed ? context.l10n.placeListFailure : null;
+    return _pages.failed ? context.l10n.placeListFailure : null;
   }
 
-  Widget? get retry => _failed
+  Widget? get retry => _pages.failed
       ? TextButton.icon(
-          onPressed: () =>
-              _read(_cursor == 0 ? _index.status.cursor : _cursor, _offset),
+          onPressed: () => _pages.reload(),
           icon: const Icon(Symbols.refresh_rounded),
           label: Text(context.l10n.retry),
         )
       : null;
 
   void _select(LibraryPlace place) {
-    if (_reading || _failed) return;
+    if (_pages.reading || _pages.failed) return;
     setState(() => _selected = place);
-    widget.onSelected?.call((area: place, cursor: _cursor));
+    widget.onSelected?.call((area: place, cursor: _pages.cursor));
   }
 
   Widget panel({required bool wide, double? height}) => _PlacesPanel(
-    page: _page!,
+    page: _pages.page!,
     wide: wide,
     height: height,
     selection: _selected,
     onSelect: _select,
-    previous: _previousOffsets.isEmpty || _reading
+    previous: !_pages.hasPrevious || _pages.reading
         ? null
-        : () => _read(_cursor, _previousOffsets.last),
-    next: switch (_page?.nextOffset) {
-      final n? when !_reading => () => _read(_cursor, n),
+        : () => _pages.previous(),
+    next: switch (_pages.page?.nextOffset) {
+      final n? when !_pages.reading => () => _pages.next(n),
       _ => null,
     },
-    hasPrevious: _offset > 0,
+    hasPrevious: _pages.offset > 0,
   );
 
   @override

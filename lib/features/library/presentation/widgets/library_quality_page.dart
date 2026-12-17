@@ -64,6 +64,7 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
       oldWidget.index.removeListener(_observe);
       widget.index.addListener(_observe);
       _ready = false;
+      _publish?.cancel();
       _recount?.cancel();
       _read();
     } else if (widget.revision != null &&
@@ -101,10 +102,14 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
           ? const Duration(seconds: 2)
           : Duration.zero,
       () {
-        if (!mounted || widget.locked) return;
+        if (!mounted || widget.locked || !_ready) return;
         final selected = widget.query.metadataFilter.quality;
         final latest = widget.index.status;
-        if (selected == null || selected.cursor == latest.cursor) return;
+        if (latest.stage == LibraryIndexStage.failed ||
+            selected == null ||
+            selected.cursor == latest.cursor) {
+          return;
+        }
         _choose(
           selected.cursor == 0
               ? LibraryQualityScope.firstIssue(latest)

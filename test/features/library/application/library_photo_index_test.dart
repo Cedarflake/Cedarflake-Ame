@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:cedarflake_ame/features/library/application/library_foreground_reads.dart";
+import "package:cedarflake_ame/features/library/application/library_index_pages.dart";
 import "package:cedarflake_ame/features/library/application/library_photo_index_controller.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_photo_index_service.dart";
 import "package:cedarflake_ame/features/library/domain/library_photo_index.dart";
@@ -14,6 +15,41 @@ import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 
 void main() {
+  test(
+    "erasing an index discards an outstanding page and its navigation",
+    () async {
+      final activity = LibraryForegroundReads();
+      final service = _Service();
+      final index = LibraryPhotoIndexController(
+        service,
+        LibraryPhotoIndex.people,
+        activity,
+      );
+      final first = Completer<void>();
+      final delayed = Completer<int>();
+      final pages = LibraryIndexPages<int>(
+        index: index,
+        waitForCursor: false,
+        load: ({required cursor, required offset}) async =>
+            offset == 0 ? 1 : delayed.future,
+        onPage: (_, _, _) => first.complete(),
+      );
+      addTearDown(() async {
+        pages.dispose();
+        await index.close();
+        index.dispose();
+        activity.dispose();
+      });
+      await first.future;
+      final pending = pages.next(32);
+      await index.disable(clear: true);
+      delayed.complete(2);
+      await pending;
+      expect(pages.page, isNull);
+      expect(pages.reading, isFalse);
+      expect(pages.hasPrevious, isFalse);
+    },
+  );
   for (final kind in [LibraryPhotoIndex.people, LibraryPhotoIndex.text]) {
     test("clearing $kind supersedes a pending package check", () async {
       final foreground = LibraryForegroundReads();

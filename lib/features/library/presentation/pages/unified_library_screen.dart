@@ -26,8 +26,6 @@ import "../../application/library_organization_actions.dart";
 import "../../application/library_rule_albums.dart";
 import "../../application/library_people.dart";
 import "../../application/library_photo_index_controller.dart";
-import "../../application/library_index_filters.dart";
-import "../../application/library_analysis_refresh.dart";
 import "../../application/library_analysis_settings.dart";
 import "../../domain/library_analysis_settings.dart";
 import "../../application/library_places.dart";
@@ -53,6 +51,8 @@ import "../../domain/library_state.dart";
 import "../../domain/library_synchronization_models.dart";
 import "../../domain/library_view_preferences.dart";
 import "../coordination/gallery_selection.dart";
+import "../coordination/library_album_destinations.dart";
+import "../library_analysis_projection.dart";
 import "../library_album_heading.dart";
 import "../coordination/library_browse_workspaces.dart";
 import "../library_conflict_notifications.dart";
@@ -139,6 +139,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   late final LibrarySynchronizationNotifications _synchronizationNotifications;
   late final TextEditingController _searchController;
   late final LibrarySearch _search;
+  late final LibraryAlbumDestinations _albums;
   late final LibrarySearchNotifications _searchNotifications;
   late GallerySelection _selection;
   late String _selectionStableQueryId;
@@ -309,6 +310,14 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
       onModeChanged: (_) => unawaited(_persistViewPreferences()),
       service: ref.read(librarySemanticSearchProvider),
     )..addListener(_handleViewerChanged);
+    _albums = LibraryAlbumDestinations(
+      workspaces: _browseWorkspaces,
+      canNavigate: () => mounted && _viewer.assetId == null,
+      readMemories: () => ref.read(memoryCollectionProvider),
+      search: _search,
+      publish: _applyQuery,
+      open: _openAsset,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _synchronizationNotifications.accept(_synchronizationSnapshot);
@@ -495,53 +504,13 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(libraryAnalysisEventProvider);
-    ref.listen(libraryAnalysisEventProvider, (_, event) {
-      if (event == null) return;
-      final update = LibraryAnalysisRefresh(event, _preferredDuplicateMode);
-      final current = library.query;
-      final query = _browseWorkspaces.updateScopes(update.apply);
-      if (event.feature == LibraryAnalysisFeature.smart) {
-        ref.invalidate(libraryClassificationNavigationProvider);
-        ref.invalidate(libraryClassificationSettingsProvider);
-      }
-      if (event.feature == LibraryAnalysisFeature.search &&
-          event.change == LibraryAnalysisChange.clear) {
-        _search.adopt(query);
-      }
-      if (query != current || update.refreshes(current)) {
-        unawaited(_applyQuery(query, forceRefresh: true));
-      }
-    });
-    for (final index in [
-      ?ref.watch(libraryTextIndexProvider),
-      ?ref.watch(libraryQualityIndexProvider),
-      ?ref.watch(libraryPlacesProvider)?.index,
-    ]) {
-      ref.listen(libraryIndexErasedProvider(index), (previous, next) {
-        if (previous == null || previous == next) return;
-        final query = _browseWorkspaces.forgetIndex(index.kind);
-        if (query != library.query) {
-          unawaited(_applyQuery(query, preserveGalleryPosition: false));
-        }
-      });
-    }
-    ref.listen(libraryPersonHeadingProvider, (previous, next) {
-      if (previous != null && next == null) {
-        _browseWorkspaces.forgetPeople();
-        if (library.query.collection is LibraryPersonCollection) {
-          unawaited(
-            _applyQuery(
-              LibraryGalleryQuery(
-                collection: const LibraryPeopleCollection(),
-                duplicateMode: library.query.duplicateMode,
-              ),
-              preserveGalleryPosition: false,
-            ),
-          );
-        }
-      }
-    });
+    observeLibraryAnalysis(
+      ref,
+      workspaces: _browseWorkspaces,
+      preferred: _preferredDuplicateMode,
+      search: _search,
+      publish: _applyQuery,
+    );
     ref.listen(libraryConflictStatusProvider, (_, next) {
       final status = next.asData?.value;
       if (status != null) _conflictNotifications.accept(status);
@@ -624,7 +593,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
               _browseWorkspaces.pendingQuery == null &&
               workspace.isBrowsing &&
               (workspace != LibraryWorkspace.albums ||
-                  _hasAlbumPhotos(state.query))
+                  LibraryAlbumDestinations.hasPhotos(state.query))
           ? {
               const SingleActivator(
                 LogicalKeyboardKey.keyA,
@@ -662,7 +631,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                           workspace.isBrowsing &&
                           workspace != LibraryWorkspace.quality &&
                           (workspace != LibraryWorkspace.albums ||
-                              _hasAlbumPhotos(
+                              LibraryAlbumDestinations.hasPhotos(
                                 _browseWorkspaces.pendingQuery ?? state.query,
                               )) &&
                           canEditLibrarySearch(state),
@@ -929,7 +898,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                   enabled:
                       !awaitingWorkspace &&
                       LibraryBrowseAdmission(state).canBrowse,
-                  onSelect: _showMemories,
+                  onSelect: _albums.showMemories,
                 ),
               if (workspace == LibraryWorkspace.albums)
                 LibraryPeopleNavigation(
@@ -939,7 +908,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                       LibraryBrowseAdmission(state).canBrowse,
                   onSelect: () {
                     if (collection is! LibraryPeopleScope) {
-                      _showPeople(const LibraryPeopleCollection());
+                      _albums.showPeople(const LibraryPeopleCollection());
                     }
                   },
                 ),
@@ -950,7 +919,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                       places != null &&
                           !awaitingWorkspace &&
                           LibraryBrowseAdmission(state).canBrowse
-                      ? _showPlaces
+                      ? _albums.showPlaces
                       : null,
                 ),
             ],
@@ -1097,7 +1066,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                 child: IgnorePointer(
                   ignoring: awaitingWorkspace,
                   child: LibraryGalleryHeader(
-                    onBack: _albumBackAction(state.query),
+                    onBack: _albums.backAction(state.query),
                     hasPublishedResults:
                         state.catalogRevision != null && !emptyQuality,
                     resultOpacity: resultOpacity,
@@ -1282,7 +1251,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                 state: state,
                 collection: collection,
                 failure: gallery.failure,
-                onOpen: _showMemories,
+                onOpen: _albums.showMemories,
               );
             }
             if (showingPeople) {
@@ -1293,7 +1262,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                 gallery: gallery.contentWithoutHeader,
                 failure: gallery.failure,
                 selecting: _isSelecting || _viewer.assetId != null,
-                onSelect: _showPeople,
+                onSelect: _albums.showPeople,
               );
             }
             if (collection is! LibraryPlacesCollection ||
@@ -1307,18 +1276,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
               query: state.query,
               gallery: gallery,
               failure: gallery.failure,
-              onChanged: (query) {
-                if (!mounted ||
-                    _destination != LibraryWorkspace.albums ||
-                    library.query.collection is! LibraryPlacesCollection) {
-                  return;
-                }
-                if (_search.active) {
-                  unawaited(_search.changeFilters(query));
-                } else {
-                  unawaited(_applyQuery(query, preserveGalleryPosition: false));
-                }
-              },
+              onChanged: _albums.choosePlace,
             );
           },
         ),
@@ -1623,101 +1581,10 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     final current = library.query.collection;
     if (current is LibraryOnThisDayCollection) {
       final year = _totalItems(library) > 1 ? current.year : null;
-      await _showMemories(ref.read(memoryCollectionProvider).forYear(year));
+      await _albums.showMemories(
+        ref.read(memoryCollectionProvider).forYear(year),
+      );
     }
-  }
-
-  bool _hasAlbumPhotos(LibraryGalleryQuery query) => switch (query.collection) {
-    LibraryAllCollection() || LibraryPeopleCollection() => false,
-    LibraryPlacesCollection() => query.metadataFilter.place != null,
-    LibraryOnThisDayCollection(:final year) => year != null,
-    _ => true,
-  };
-
-  void _showPeople(LibraryPeopleScope collection) {
-    if (_destination != LibraryWorkspace.albums ||
-        _browseWorkspaces.pendingQuery != null ||
-        collection == library.query.collection) {
-      return;
-    }
-    final next = LibraryGalleryQuery(
-      collection: collection,
-      duplicateMode: library.query.duplicateMode,
-    );
-    _search.adopt(next);
-    unawaited(_applyQuery(next, preserveGalleryPosition: false));
-  }
-
-  void _showPlaces() {
-    final current = library.query;
-    if (current.collection is LibraryPlacesCollection &&
-        current.metadataFilter.place == null) {
-      return;
-    }
-    final next = LibraryGalleryQuery(
-      collection: const LibraryPlacesCollection(),
-      duplicateMode: current.duplicateMode,
-    );
-    _search.adopt(next);
-    unawaited(_applyQuery(next, preserveGalleryPosition: false));
-  }
-
-  VoidCallback? _albumBackAction(LibraryGalleryQuery query) =>
-      switch (query.collection) {
-        LibraryPlacesCollection() when query.metadataFilter.place != null =>
-          _showPlaces,
-        LibraryOnThisDayCollection(:final year) when year != null =>
-          () => unawaited(_showMemories(ref.read(memoryCollectionProvider))),
-        _ => null,
-      };
-
-  Future<void> _showMemories(
-    LibraryOnThisDayCollection collection, {
-    String? entryId,
-    LibraryPlaybackOptions? playback,
-  }) async {
-    if (!mounted ||
-        _destination != LibraryWorkspace.albums ||
-        _browseWorkspaces.pendingQuery != null ||
-        _viewer.assetId != null) {
-      return;
-    }
-    final current = library.query;
-    final previous = current.collection;
-    if (previous == collection ||
-        collection.forYear(null) != ref.read(memoryCollectionProvider)) {
-      return;
-    }
-    final continuing =
-        previous is LibraryOnThisDayCollection &&
-        previous.today == collection.today &&
-        previous.year == collection.year;
-    final query = continuing
-        ? current.copyWith(collection: collection)
-        : LibraryGalleryQuery(
-            collection: collection,
-            duplicateMode: current.duplicateMode,
-          );
-    if (!continuing) _search.adopt(query);
-    final outcome = await _applyQuery(
-      query,
-      preserveGalleryPosition: continuing,
-    );
-    if (entryId == null && playback == null) return;
-    if (!mounted ||
-        outcome != LibraryQueryUpdateOutcome.applied ||
-        _destination != LibraryWorkspace.albums ||
-        _browseWorkspaces.pendingQuery != null ||
-        library.query.collection != collection ||
-        _viewer.assetId != null) {
-      return;
-    }
-    final asset = entryId == null
-        ? library.assets.firstOrNull
-        : library.assets
-              .where((photo) => photo.galleryEntryId == entryId)
-              .firstOrNull;
-    if (asset != null) _openAsset(asset, playback: playback);
   }
 
   void _changeGalleryFilter(LibraryGalleryQuery query) {
@@ -2038,7 +1905,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
       return;
     }
     if (_destination == LibraryWorkspace.albums) {
-      final back = _albumBackAction(library.query);
+      final back = _albums.backAction(library.query);
       if (back != null) {
         back();
         return;
