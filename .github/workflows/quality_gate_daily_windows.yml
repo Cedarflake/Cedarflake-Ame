@@ -193,8 +193,8 @@ jobs:
           "TMP=$parent" >> $env:GITHUB_ENV
           "AME_WINDOWS_SCAN_STORAGE_PARENT=$parent" >> $env:GITHUB_ENV
 
-      - name: Build native debug dependencies before the timed accessibility session
-        if: matrix.component == 'windows_accessibility'
+      - name: Build native debug dependencies before timed Windows integration tests
+        if: matrix.component == 'windows_accessibility' || matrix.component == 'windows_scan'
         shell: pwsh
         run: flutter build windows --debug --no-pub
 
