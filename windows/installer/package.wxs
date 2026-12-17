@@ -51,6 +51,37 @@
                      Type="string" Value="[AMEAPPDIR]" KeyPath="yes" />
     </Component>
 
+    <Component Id="AmeImageAssociations" Directory="AMEAPPDIR"
+               Guid="79EB189B-8074-42B1-AFBC-B7D6BA123884" Bitness="always64">
+      <RegistryValue Root="HKLM" Key="SOFTWARE\RegisteredApplications" Name="Cedarflake Ame"
+                     Type="string" Value="SOFTWARE\Cedarflake\Ame\Capabilities" KeyPath="yes" />
+      <RegistryKey Root="HKLM" Key="SOFTWARE\Cedarflake\Ame\Capabilities">
+        <RegistryValue Name="ApplicationName" Type="string" Value="Cedarflake Ame" />
+        <RegistryValue Name="ApplicationDescription" Type="string" Value="Cedarflake Ame" />
+        <RegistryValue Name="ApplicationIcon" Type="string" Value="&quot;[#AmeApplicationExecutable]&quot;,0" />
+        <RegistryKey Key="FileAssociations">
+          <RegistryValue Name=".bmp" Type="string" Value="Cedarflake.Ame.Image" />
+          <RegistryValue Name=".gif" Type="string" Value="Cedarflake.Ame.Image" />
+          <RegistryValue Name=".jpeg" Type="string" Value="Cedarflake.Ame.Image" />
+          <RegistryValue Name=".jpg" Type="string" Value="Cedarflake.Ame.Image" />
+          <RegistryValue Name=".png" Type="string" Value="Cedarflake.Ame.Image" />
+          <RegistryValue Name=".webp" Type="string" Value="Cedarflake.Ame.Image" />
+        </RegistryKey>
+      </RegistryKey>
+      <RegistryKey Root="HKLM" Key="SOFTWARE\Classes\Cedarflake.Ame.Image">
+        <RegistryValue Type="string" Value="Cedarflake Ame" />
+        <RegistryValue Key="DefaultIcon" Type="string" Value="&quot;[#AmeApplicationExecutable]&quot;,0" />
+        <RegistryValue Key="shell\open" Name="MultiSelectModel" Type="string" Value="Single" />
+        <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[#AmeApplicationExecutable]&quot; &quot;%1&quot;" />
+      </RegistryKey>
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.bmp\OpenWithProgids" Name="Cedarflake.Ame.Image" Type="string" Value="" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.gif\OpenWithProgids" Name="Cedarflake.Ame.Image" Type="string" Value="" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.jpeg\OpenWithProgids" Name="Cedarflake.Ame.Image" Type="string" Value="" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.jpg\OpenWithProgids" Name="Cedarflake.Ame.Image" Type="string" Value="" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.png\OpenWithProgids" Name="Cedarflake.Ame.Image" Type="string" Value="" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.webp\OpenWithProgids" Name="Cedarflake.Ame.Image" Type="string" Value="" />
+    </Component>
+
     <Component Id="AmeProductDirectory" Directory="AmeProductFolder"
                Guid="45CBB626-4DE0-5E78-84E3-F7609E409723" Bitness="always64">
       <CreateFolder>
@@ -125,6 +156,7 @@
     <Feature Id="Ame" Title="!(loc.AmeCoreFeatureTitle)" Description="!(loc.AmeCoreFeatureDescription)"
              Level="1" AllowAbsent="no" AllowAdvertise="no" ConfigurableDirectory="AMEAPPDIR" Display="expand">
       <ComponentRef Id="AmeInstallationSettings" />
+      <ComponentRef Id="AmeImageAssociations" />
       <ComponentRef Id="AmeProductDirectory" />
       <ComponentRef Id="AmeBrokerDirectory" />
       <ComponentRef Id="AmeBroker" />

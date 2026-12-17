@@ -18,6 +18,7 @@ pub mod file_operation_publication;
 pub mod file_operation_selection;
 pub mod file_operation_task;
 pub mod file_operations;
+pub(crate) mod file_template;
 pub mod image_features;
 mod path_display;
 pub(crate) mod semantic_discovery;
@@ -25,6 +26,7 @@ pub mod semantic_results;
 pub(crate) use path_display::user_visible_path;
 pub mod media_metadata;
 pub use media_metadata::CameraMetadata;
+pub mod analysis_settings;
 pub mod organization;
 pub mod organization_archive;
 pub mod organization_batch;
@@ -32,6 +34,11 @@ pub mod organization_cleanup;
 pub mod organization_conflicts;
 pub mod organization_queue;
 pub mod organization_review;
+pub mod photo_index;
+pub mod photo_people;
+pub mod photo_place;
+pub mod photo_quality;
+pub mod rule_album;
 pub mod sidebar_order;
 pub(crate) mod similar_images;
 pub use exact_duplicates::{
@@ -469,7 +476,7 @@ pub struct CatalogCursor {
     pub group_key: Option<gallery_groups::GalleryGroupKey>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum GallerySortKey {
     CaptureTime,
     CreatedTime,
@@ -478,19 +485,19 @@ pub enum GallerySortKey {
     LibraryAdmission,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum GallerySortDirection {
     Ascending,
     Descending,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum GalleryDuplicateMode {
     All,
     Merged,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum GalleryCollection {
     Library,
     Favorites,
@@ -500,6 +507,18 @@ pub enum GalleryCollection {
     SmartAlbum {
         category_id: Option<String>,
         review: classification_review::ClassificationReviewFilter,
+    },
+    Person {
+        person_id: u64,
+        cursor: u64,
+    },
+    OnThisDay {
+        today: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        year: Option<u16>,
+        skip_screenshots: bool,
+        excluded_roots: Vec<String>,
+        hidden_assets: Vec<String>,
     },
 }
 

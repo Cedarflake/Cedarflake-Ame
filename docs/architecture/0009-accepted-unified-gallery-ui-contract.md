@@ -144,6 +144,16 @@ Use one unified gallery with these presentation rules.
 
 ### Image viewer
 
+- Opening a local file from Windows presents the same viewer above the current workspace. A second
+  launch locates the active catalog process in the current Windows session by its per-user
+  owner registration, verifies the window process and user, then forwards one path with a bounded
+  [window message](https://learn.microsoft.com/en-us/windows/win32/dataxchg/wm-copydata). The
+  existing instance mutex continues to exclude simultaneous catalog clients and update handoffs.
+  Paths are untrusted. The [directory reader](workflow-ownership/native-composition.md#viewer-source-resources)
+  inspects the selected file without importing its parent and revalidates its identity before decode.
+  Back returns to the existing workspace. Folder navigation needs no catalog rows or thumbnail cache.
+  The viewer uses the same zoom, wheel, information, copy and fullscreen controls. File mutations
+  remain available through the catalog only.
 - The viewer remains a state of the unified gallery rather than a separate library destination.
   While active it replaces browsing chrome with one image-focused toolbar. That toolbar also remains
   the visible application window chrome: its path region owns native window dragging and its trailing
@@ -224,6 +234,11 @@ Use one unified gallery with these presentation rules.
 - Previous and next navigation follow the active gallery query and may extend the bounded loaded
   window through the existing catalog paging contract. Viewer actions remain read-only: view
   information, copy path, and open in File Explorer.
+
+On this day adds playback and hide actions to the existing viewer. Playback advances through the
+current filtered gallery with a single timer, stopping on closure or a changed selection during a
+read. Random playback cycles once using a coprime stride over gallery ordinals. Only the next
+photo needs a window lookup when it lies outside the retained page.
 
 ### Gallery and time navigation
 
@@ -425,7 +440,10 @@ dismissal, input, traversal and focus nodes. The menu tree owns only the active 
 hover, per-level focus return and retiring animations. Pointer hover responds only to pointer
 movement, not layout changes; it opens a branch without entering its child focus scope. Explicit
 keyboard entry focuses a child, and moving to another parent item closes the previous branch.
-All panels use `AmePopupMenuPanel`.
+All panels use `AmePopupMenuPanel`. A selectable parent keeps its own action and has a
+separate expansion arrow. Right Arrow enters its children, and Enter selects the parent.
+A dynamic level observes its bounded entries only while open. Retiring the level releases
+that listener before the exit animation so late folder results cannot replace a sibling.
 For bottom-toolbar menus, the captured `AmePopupMenuSurface` carries the upward origin and the
 button passes the bounded height. Root and child panels reveal from their fixed bottom edge above
 the toolbar; other menus retain their downward origin. Child panels flip horizontally at the viewport edge.

@@ -118,6 +118,8 @@ class LibraryPhotoContextMenu {
         case _PhotoAction.copyFile:
         case _PhotoAction.moveFile:
         case _PhotoAction.renameFile:
+        case _PhotoAction.metadata:
+        case _PhotoAction.privacy:
         case _PhotoAction.deleteFile:
           final currentRevision = ref
               .read(libraryControllerProvider)
@@ -127,6 +129,8 @@ class LibraryPhotoContextMenu {
             _PhotoAction.copyFile => LibraryFileAction.copy,
             _PhotoAction.moveFile => LibraryFileAction.move,
             _PhotoAction.renameFile => LibraryFileAction.rename,
+            _PhotoAction.metadata => LibraryFileAction.editMetadata,
+            _PhotoAction.privacy => LibraryFileAction.removePrivateMetadata,
             _ => LibraryFileAction.recycle,
           };
           await showLibraryFileAction(
@@ -238,6 +242,16 @@ class LibraryPhotoContextMenu {
     ),
     _PhotoEntry(_PhotoAction.renameFile, strings.rename, Symbols.edit_rounded),
     _PhotoEntry(
+      _PhotoAction.metadata,
+      strings.editPhotoMetadata,
+      Symbols.edit_note_rounded,
+    ),
+    _PhotoEntry(
+      _PhotoAction.privacy,
+      strings.metadataPrivate,
+      Symbols.privacy_tip_rounded,
+    ),
+    _PhotoEntry(
       _PhotoAction.deleteFile,
       strings.deleteAction,
       Symbols.delete_rounded,
@@ -274,6 +288,8 @@ enum _PhotoAction {
   copyFile,
   moveFile,
   renameFile,
+  metadata,
+  privacy,
   deleteFile,
   copyPath,
   reveal;
@@ -283,7 +299,12 @@ enum _PhotoAction {
     _ => false,
   };
   bool get changesFiles => switch (this) {
-    copyFile || moveFile || renameFile || deleteFile => true,
+    copyFile ||
+    moveFile ||
+    renameFile ||
+    metadata ||
+    privacy ||
+    deleteFile => true,
     _ => false,
   };
 }

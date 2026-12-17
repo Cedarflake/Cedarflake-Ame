@@ -524,3 +524,110 @@ fn file_operation_selection_rejects_conflicting_physical_generations() {
     assert!(selected.append_locations(&[item]).is_err());
     assert_eq!(selected.prepare().unwrap().file_count, 1);
 }
+
+#[test]
+fn file_template_pages_preserve_gallery_ordinals_and_validate_every_inspected_path() {
+    use crate::domain::file_template::FileTemplate;
+    use crate::domain::{GallerySortDirection, GallerySortKey};
+    use crate::ports::file_operation_selection::TemplateRead;
+
+    let (directory, mut journal, _) = fixture();
+    super::super::super::tests::publish_gallery_fixture(
+        &mut journal.catalog,
+        "scan-b",
+        "root-b",
+        "D:\\Fixture",
+        &[("photo-b", None, 70), ("photo-c", None, 50)],
+    );
+    let path = directory.path().join("catalog.sqlite3");
+    let revision = journal
+        .catalog
+        .connection
+        .query_row("SELECT revision FROM catalog_state", [], |row| {
+            row.get::<_, i64>(0)
+        })
+        .unwrap() as u64;
+    let template = FileTemplate::parse("[abc]-[name]", true).unwrap();
+    for (all_matching, sort_direction, expected) in [
+        (
+            false,
+            GallerySortDirection::Descending,
+            ["photo-b", "photo-c", "photo-a"],
+        ),
+        (
+            true,
+            GallerySortDirection::Ascending,
+            ["photo-a", "photo-c", "photo-b"],
+        ),
+    ] {
+        let mut selected = open(
+            &path,
+            Scope::Gallery {
+                query: Box::new(GalleryQuery {
+                    sort_key: GallerySortKey::ModifiedTime,
+                    sort_direction,
+                    ..GalleryQuery::default()
+                }),
+                catalog_revision: revision,
+                all_matching,
+            },
+        );
+        if !all_matching {
+            let ids = ["photo-a", "photo-b", "photo-c"].map(|id| {
+                journal
+                    .catalog
+                    .load_active_location(id)
+                    .unwrap()
+                    .unwrap()
+                    .asset_id
+            });
+            selected.append_ids(&ids).unwrap();
+        }
+        assert_eq!(selected.prepare().unwrap().file_count, 3);
+        let first = selected
+            .resolve_template(&template, TemplateRead::Examples { after: 0, limit: 1 })
+            .unwrap();
+        let last = selected
+            .resolve_template(&template, TemplateRead::Examples { after: 2, limit: 1 })
+            .unwrap();
+        assert_eq!(first.len(), 1);
+        assert!(first[0].destination.starts_with("a-"));
+        assert!(last[0].destination.starts_with("c-"));
+        let files = selected.page(None).unwrap();
+        assert_eq!(
+            files
+                .iter()
+                .map(|file| file.location.location_id.as_str())
+                .collect::<Vec<_>>(),
+            expected
+        );
+        selected
+            .resolve_template(&template, TemplateRead::Freeze)
+            .unwrap();
+        let prior: String = journal
+            .catalog
+            .connection
+            .query_row(
+                "SELECT absolute_path FROM asset_locations WHERE location_id=?1",
+                [expected[2]],
+                |row| row.get(0),
+            )
+            .unwrap();
+        journal.catalog.connection.execute("UPDATE asset_locations SET absolute_path=absolute_path||'.png' WHERE location_id=?1", [expected[2]]).unwrap();
+        assert_eq!(
+            selected
+                .resolve_template(&template, TemplateRead::Freeze)
+                .unwrap_err()
+                .code,
+            "file_template_changed"
+        );
+        journal
+            .catalog
+            .connection
+            .execute(
+                "UPDATE asset_locations SET absolute_path=?1 WHERE location_id=?2",
+                params![prior, expected[2]],
+            )
+            .unwrap();
+    }
+}

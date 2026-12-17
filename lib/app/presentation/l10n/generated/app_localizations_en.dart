@@ -11,6 +11,845 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get editPhotoMetadata => 'Edit metadata';
+
+  @override
+  String get metadataSaveCopy => 'Save copies';
+
+  @override
+  String get metadataPrivate => 'Remove private data';
+
+  @override
+  String get metadataCopyHelp =>
+      'Fill in only the fields to change. Copies omit embedded thumbnails and maker notes.';
+
+  @override
+  String get metadataRemoves => 'Removed';
+
+  @override
+  String get metadataRemovedFields =>
+      'Capture time, location, camera details, author, comments and other descriptive metadata';
+
+  @override
+  String get metadataKeeps => 'Kept';
+
+  @override
+  String get metadataKeptFields =>
+      'Image content, orientation, color profile and filename';
+
+  @override
+  String get metadataCopyFormats =>
+      'JPEG and still PNG up to 64 MiB. Duplicate names are numbered.';
+
+  @override
+  String get metadataArtist => 'Artist';
+
+  @override
+  String get metadataKeepTime => 'Keep existing time';
+
+  @override
+  String get metadataSetTime => 'Set date and time';
+
+  @override
+  String get metadataEarlier => 'Shift earlier';
+
+  @override
+  String get metadataLater => 'Shift later';
+
+  @override
+  String get metadataTime => 'Time';
+
+  @override
+  String get metadataDayCount => 'Days';
+
+  @override
+  String get metadataHourCount => 'Hours';
+
+  @override
+  String get metadataMinuteCount => 'Minutes';
+
+  @override
+  String get metadataInvalidTime => 'Enter a 24-hour time such as 14:30:00.';
+
+  @override
+  String get metadataInvalidShift =>
+      'Enter a duration with 0–23 hours and 0–59 minutes.';
+
+  @override
+  String get metadataShiftHint =>
+      'Adjust each capture time separately. Files without a capture time won’t be copied.';
+
+  @override
+  String get metadataTextInvalid =>
+      'Shorten the text and remove any control characters.';
+
+  @override
+  String get metadataInvalid =>
+      'Couldn’t read or write the metadata. No copy was saved.';
+
+  @override
+  String get metadataUnsupported =>
+      'Choose a JPEG or still PNG file no larger than 64 MiB.';
+
+  @override
+  String get metadataNoTime =>
+      'No capture time found. Choose Set date and time.';
+
+  @override
+  String get filePatternSave => 'Save template';
+
+  @override
+  String get filePatternName => 'Template name';
+
+  @override
+  String get filePatternReplace => 'Replace template';
+
+  @override
+  String get filePatternConflict =>
+      'A template with this name already exists. Replace it with the current pattern?';
+
+  @override
+  String get filePatternDelete => 'Delete template';
+
+  @override
+  String filePatternDeleteConfirm(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get filePatternSaveFailed => 'Couldn’t save the template. Try again.';
+
+  @override
+  String get filePatternDeleteFailed =>
+      'Couldn’t delete the template. Try again.';
+
+  @override
+  String get filePatternReadFailed => 'Couldn’t load saved templates';
+
+  @override
+  String get filePatternLimit =>
+      'No more templates can be added. Delete or replace a saved template.';
+
+  @override
+  String get indexKeepResults => 'Review and clear saved results by feature';
+
+  @override
+  String get peopleTitle => 'People';
+
+  @override
+  String get peopleLocalIntro =>
+      'Group photos by face on this PC and add names yourself. Photos and face data stay on this device.';
+
+  @override
+  String get peopleIntro =>
+      'Ame downloads about 10 MB of models to group photos by face on this device. Photos and face data stay on your device. Only you add names.';
+
+  @override
+  String get peopleSettings =>
+      'Group photos by face. Photos and face data stay on this device.';
+
+  @override
+  String get peoplePreparing => 'Preparing people albums';
+
+  @override
+  String get peopleStopping => 'Stopping face grouping';
+
+  @override
+  String get peopleStart => 'Enable face grouping';
+
+  @override
+  String get peopleClear => 'Clear face data';
+
+  @override
+  String get peopleConfirm => 'Clear face data?';
+
+  @override
+  String get peopleClearBody =>
+      'This turns off face grouping and removes face data, groups and names from this device. Your photos and other albums are kept.';
+
+  @override
+  String get peopleFailure => 'Face grouping stopped. Try again.';
+
+  @override
+  String get peopleListFailure => 'Couldn’t load people.';
+
+  @override
+  String get peopleMissing => 'No faces found yet.';
+
+  @override
+  String get personUnnamed => 'Unnamed';
+
+  @override
+  String get personName => 'Name';
+
+  @override
+  String get personEdit => 'Edit name';
+
+  @override
+  String get personNameHelp => 'Leave blank to remove the name';
+
+  @override
+  String get personNameFailure =>
+      'Couldn’t save the name. Reopen People and try again.';
+
+  @override
+  String get personNoPhotos => 'No photos left in this album';
+
+  @override
+  String get personNoPhotosHint => 'Open People to see the other groups.';
+
+  @override
+  String get placeTitle => 'Places';
+
+  @override
+  String get placeSettings =>
+      'Read location details from photos to show where they were taken on an offline map.';
+
+  @override
+  String get placeIntro =>
+      'Read GPS coordinates from photos on this PC to group them by place. The map and place names work offline.';
+
+  @override
+  String placeNear(String name) {
+    return 'Near $name';
+  }
+
+  @override
+  String get placeCoordinates => 'GPS coordinates';
+
+  @override
+  String get placeStart => 'Find places';
+
+  @override
+  String get placePreparing => 'Preparing to read locations';
+
+  @override
+  String get placeStopping => 'Stopping location indexing';
+
+  @override
+  String get placeClear => 'Clear places';
+
+  @override
+  String get placeConfirm => 'Clear saved locations?';
+
+  @override
+  String get placeClearBody =>
+      'Stop indexing and clear location results. The GPS data in the photos and your saved filters will remain.';
+
+  @override
+  String get placeFailure => 'Couldn’t read photo locations. Try again.';
+
+  @override
+  String get placeMissing => 'No photos with GPS coordinates found';
+
+  @override
+  String get placeReset => 'Show the whole map';
+
+  @override
+  String get placeOverview => 'Places in your library';
+
+  @override
+  String get placeListFailure => 'Couldn’t load places';
+
+  @override
+  String get placeChoose =>
+      'Choose a place to filter photos in the current view.';
+
+  @override
+  String get qualityTitle => 'Photo quality';
+
+  @override
+  String get qualitySettings =>
+      'Check sharpness, exposure and resolution to help you choose between similar photos.';
+
+  @override
+  String get qualityIntro =>
+      'Check sharpness, exposure and resolution on this device, then review photos by issue.';
+
+  @override
+  String get qualitySoft => 'Possibly blurry';
+
+  @override
+  String get qualityDark => 'Possibly underexposed';
+
+  @override
+  String get qualityBright => 'Possibly overexposed';
+
+  @override
+  String get qualitySmall => 'Low resolution';
+
+  @override
+  String get qualitySizeHint =>
+      'Shorter side below 480 pixels or fewer than 500,000 pixels in total.';
+
+  @override
+  String get qualityStart => 'Start checking';
+
+  @override
+  String get qualityCheck => 'Preparing to check photo quality';
+
+  @override
+  String get qualityPause => 'Stopping the quality check';
+
+  @override
+  String qualityProgress(int count, int total) {
+    return 'Checked $count of $total photos';
+  }
+
+  @override
+  String get qualityFailure => 'The quality check was interrupted. Try again.';
+
+  @override
+  String get qualityErase => 'Clear results';
+
+  @override
+  String get qualityRemoval => 'Clear photo quality results?';
+
+  @override
+  String get qualityRemovalBody =>
+      'This turns off quality checks. Check photos again to use quality filters and suggestions.';
+
+  @override
+  String get qualityPickDetail => 'Suggested · Sharper detail';
+
+  @override
+  String get qualityPickExposure => 'Suggested · Better exposure';
+
+  @override
+  String get qualityPickResolution => 'Suggested · Higher resolution';
+
+  @override
+  String get ruleAlbumsEmpty => 'No rule albums yet';
+
+  @override
+  String get ruleAlbums => 'Rule albums';
+
+  @override
+  String get ruleSave => 'Save as rule album';
+
+  @override
+  String get ruleUpdate => 'Update album rules';
+
+  @override
+  String get ruleHint =>
+      'New photos that match these conditions appear in the album automatically.';
+
+  @override
+  String get ruleSaved => 'Saved to Rule albums in Albums.';
+
+  @override
+  String get ruleReadFailed => 'Couldn’t load the rule album.';
+
+  @override
+  String get ruleSaveFailed => 'Couldn’t save the rule. Try again.';
+
+  @override
+  String get ruleDeleteFailed => 'Couldn’t delete the rule. Try again.';
+
+  @override
+  String get ruleDelete => 'Delete rule album?';
+
+  @override
+  String ruleDeleteDetails(String name) {
+    return 'This removes the rule for “$name” and keeps the photos.';
+  }
+
+  @override
+  String get ruleChanged => 'The rules changed. Reopen the album.';
+
+  @override
+  String get ruleNoSearch => 'Enable content search to open this album.';
+
+  @override
+  String get manageAnalysisResults => 'Manage analysis results';
+
+  @override
+  String get analysisResults => 'Analysis results';
+
+  @override
+  String get analysisReading => 'Loading results';
+
+  @override
+  String get analysisStopping => 'Stopping analysis';
+
+  @override
+  String get analysisPreparing => 'Preparing analysis';
+
+  @override
+  String get analysisClearing => 'Clearing results';
+
+  @override
+  String get analysisTaskFailed => 'Analysis stopped. See analysis results.';
+
+  @override
+  String get analysisEmpty => 'No results yet';
+
+  @override
+  String get analysisStored => 'Saved records available';
+
+  @override
+  String analysisChecked(int count) {
+    return '$count photos checked';
+  }
+
+  @override
+  String get analysisClear => 'Clear';
+
+  @override
+  String get analysisResultFailed => 'Analysis interrupted';
+
+  @override
+  String get settingsData => 'Data';
+
+  @override
+  String get modelTransferFailed =>
+      'Couldn’t finish downloading or enabling the model. Try again.';
+
+  @override
+  String get cancelModelDownload => 'Cancel download';
+
+  @override
+  String get modelBackground => 'Download in background';
+
+  @override
+  String get applyingModel => 'Enabling the model';
+
+  @override
+  String get preparingModelDownload => 'Preparing download';
+
+  @override
+  String get downloadTextModel => 'Download text recognition models';
+
+  @override
+  String get downloadPeopleModel => 'Download models for People';
+
+  @override
+  String get downloadSearchModel => 'Download content search models';
+
+  @override
+  String get searchModelDetail =>
+      'Download about 504 MB to search locally by description or image. Smart albums use the same models, so you only download them once.';
+
+  @override
+  String get viewModelProgress => 'View download progress';
+
+  @override
+  String get analysisSearchIndex => 'Content search';
+
+  @override
+  String get automaticExactHelp =>
+      'Find identical files in the background. Turn this off to show each copy separately.';
+
+  @override
+  String get automaticSimilarHelp =>
+      'Group similar photos for side-by-side comparison.';
+
+  @override
+  String get automaticSmartHelp =>
+      'Classify photos in the background using their content and your terms.';
+
+  @override
+  String get automaticContentHelp =>
+      'Build a background index for searches by description or image and for description rules in albums.';
+
+  @override
+  String get clearExactConfirm => 'Clear duplicate results?';
+
+  @override
+  String get clearSimilarConfirm => 'Clear similar photo results?';
+
+  @override
+  String get clearSmartConfirm => 'Clear smart album classifications?';
+
+  @override
+  String get clearContentConfirm => 'Clear the content search index?';
+
+  @override
+  String get clearExactImpact =>
+      'This turns off duplicate detection and shows each copy separately. Your photos, preferred copies and ignored groups are kept.';
+
+  @override
+  String get clearSimilarImpact =>
+      'This stops detection of similar photos. Your photos, preferences, exclusions and ignored groups are kept.';
+
+  @override
+  String get clearSmartImpact =>
+      'This stops background classification. Your terms, icons and manual choices are kept.';
+
+  @override
+  String get clearContentImpact =>
+      'This stops background indexing. Rebuild the index to search by description or image and to match description rules in albums.';
+
+  @override
+  String analysisDuplicateCount(int count) {
+    return 'Duplicate groups: $count';
+  }
+
+  @override
+  String analysisContentCount(int count) {
+    return 'Index entries: $count';
+  }
+
+  @override
+  String analysisSmartCount(int count) {
+    return 'Classifications: $count';
+  }
+
+  @override
+  String analysisSimilarCount(int count) {
+    return 'Analysis results: $count';
+  }
+
+  @override
+  String get qualityNone => 'No photos match this condition';
+
+  @override
+  String qualitySkipped(int count) {
+    return 'Couldn’t check $count photos';
+  }
+
+  @override
+  String get qualityNotStarted => 'No photo quality results yet';
+
+  @override
+  String get qualityRunning => 'Checking photo quality';
+
+  @override
+  String get analysisSettings => 'Features';
+
+  @override
+  String get photoTextSettingsHelp =>
+      'Recognize text on this device so you can search and copy it.';
+
+  @override
+  String get photoTextTitle => 'Text in images';
+
+  @override
+  String get photoTextAction => 'Extract text';
+
+  @override
+  String get photoTextLocalHelp =>
+      'Recognize Chinese, English and Japanese on this PC, starting with screenshots.';
+
+  @override
+  String get photoTextStart => 'Enable text recognition';
+
+  @override
+  String get photoTextHelp =>
+      'Download a 21.5 MB model to read Chinese, English and Japanese on this PC. Screenshots are processed first.';
+
+  @override
+  String get photoTextPrompt => 'Find text in images';
+
+  @override
+  String filterImageText(String text) {
+    return 'Image text · $text';
+  }
+
+  @override
+  String get photoTextInstall => 'Download and enable';
+
+  @override
+  String get photoTextOff => 'Off';
+
+  @override
+  String get photoTextPrepare => 'Preparing text recognition';
+
+  @override
+  String photoTextDownloading(int percent) {
+    return 'Downloading recognition models · $percent%';
+  }
+
+  @override
+  String photoTextProgress(int count, int total) {
+    return '$count of $total images indexed';
+  }
+
+  @override
+  String photoTextSkipped(int count) {
+    return 'Skipped $count images that could not be read.';
+  }
+
+  @override
+  String get photoTextWaiting => 'Waiting for this PC to be idle';
+
+  @override
+  String get photoTextFailure => 'Text recognition stopped. Try again.';
+
+  @override
+  String get photoTextStopping => 'Stopping text recognition';
+
+  @override
+  String get photoTextClear => 'Clear recognized text';
+
+  @override
+  String get photoTextRemoval => 'Clear recognized text?';
+
+  @override
+  String get photoTextRemovalBody =>
+      'This stops background text recognition. To search for text in photos, run recognition again.';
+
+  @override
+  String get photoTextNone => 'No text was recognized in this image.';
+
+  @override
+  String get photoTextUnavailable => 'Couldn’t read the text. Try again.';
+
+  @override
+  String get photoTextSelect =>
+      'Drag to select characters or click to select a line.';
+
+  @override
+  String get photoTextCopyAll => 'Copy all text';
+
+  @override
+  String get photoTextCopySelection => 'Copy selection';
+
+  @override
+  String get photoTextCopied => 'Text copied';
+
+  @override
+  String get photoTextCopyFailed => 'Couldn’t copy the text. Try again.';
+
+  @override
+  String get photoTextRead => 'Reading this image';
+
+  @override
+  String get photoTextFind => 'Search';
+
+  @override
+  String get photoTextModelNeeded =>
+      'Download 21.5 MB of models to read the text in this image.';
+
+  @override
+  String get photoTextLimit => 'Enter a single line with up to 128 characters.';
+
+  @override
+  String get fileTemplateCustom => 'Custom folders';
+
+  @override
+  String get fileTemplatePath => 'Folder pattern';
+
+  @override
+  String get fileTemplateName => 'File name pattern';
+
+  @override
+  String get fileTemplateInsert => 'Insert field';
+
+  @override
+  String get fileTemplateYear => 'Year';
+
+  @override
+  String get fileTemplateMonth => 'Month';
+
+  @override
+  String get fileTemplateDay => 'Day';
+
+  @override
+  String get fileTemplateOriginal => 'Original name';
+
+  @override
+  String get fileTemplateCounter => 'Sequence';
+
+  @override
+  String get fileTemplateSource => 'Source folder';
+
+  @override
+  String get fileTemplateCategory => 'Category';
+
+  @override
+  String get fileTemplateNameHelp =>
+      'Use [name] for the original name, [NNN] for numbers or [abc] and [ABC] for letters. Extensions are kept.';
+
+  @override
+  String get fileTemplatePathHelp =>
+      'Separate up to 8 folder levels with /. Dates follow the library date.';
+
+  @override
+  String get fileTemplateConflict =>
+      'Conflicting file names get a number at the end.';
+
+  @override
+  String get fileTemplateInvalid =>
+      'Check the fields and remove any characters Windows disallows in names.';
+
+  @override
+  String get fileTemplateMissing =>
+      'Some photos lack a required date, album or category. Adjust the pattern.';
+
+  @override
+  String get fileTemplateChanged =>
+      'A filename or path changed. Check the updated preview.';
+
+  @override
+  String get fileTemplateNeedsName =>
+      'Include [name] or a sequence such as [NNN].';
+
+  @override
+  String get filePartsAdd => 'Add field';
+
+  @override
+  String get filePartsLower => 'Letters (a, b, c)';
+
+  @override
+  String get filePartsUpper => 'Letters (A, B, C)';
+
+  @override
+  String get filePartsLetters => 'Letters';
+
+  @override
+  String get filePartsSequence => 'Numbers';
+
+  @override
+  String get filePartsPresets => 'Templates';
+
+  @override
+  String get filePartsEdit => 'Edit template';
+
+  @override
+  String get filePartsCompose => 'Use fields';
+
+  @override
+  String get filePartsText => 'Custom text';
+
+  @override
+  String get filePartsTextEdit => 'Edit text';
+
+  @override
+  String get filePartsHint =>
+      'Select a field to replace or move it. Select a symbol to change the separator.';
+
+  @override
+  String get filePartsLevelHint =>
+      'Select a symbol between fields to start a subfolder or join names.';
+
+  @override
+  String get filePartsBefore => 'Move earlier';
+
+  @override
+  String get filePartsAfter => 'Move later';
+
+  @override
+  String get filePartsRemove => 'Remove';
+
+  @override
+  String get filePartsSeparator => 'Separator';
+
+  @override
+  String get filePartsNone => 'None';
+
+  @override
+  String get filePartsSpace => 'Space';
+
+  @override
+  String get filePartsUnderscore => 'Underscore';
+
+  @override
+  String get filePartsDash => 'Hyphen';
+
+  @override
+  String get filePartsPeriod => 'Period';
+
+  @override
+  String get filePartsNext => 'Subfolder';
+
+  @override
+  String get filePartsOriginal => 'Original name';
+
+  @override
+  String get filePartsResult => 'New name';
+
+  @override
+  String get filePartsPath => 'Destination preview';
+
+  @override
+  String get filePartsNeedsName => 'Add the original name or a number.';
+
+  @override
+  String get filePartsInvalid =>
+      'Check the text and separators for characters not allowed in a file name.';
+
+  @override
+  String get filePartsNumber => 'Number of digits';
+
+  @override
+  String get filePartsCustom => 'Custom';
+
+  @override
+  String get filePartsDepth => 'Use up to eight folder levels.';
+
+  @override
+  String get filePartsEmpty => 'Add text, a date or another field';
+
+  @override
+  String get onThisDay => 'On this day';
+
+  @override
+  String get memorySettingsHelp =>
+      'Choose which photos to skip when looking back at this day in earlier years';
+
+  @override
+  String get memoryManage => 'Manage';
+
+  @override
+  String get memorySkipScreenshots => 'Skip screenshots';
+
+  @override
+  String get memorySkipFolders => 'Folders to skip';
+
+  @override
+  String get memoryHidePhoto => 'Hide this photo from On this day';
+
+  @override
+  String get memoryUnhide => 'Show hidden photos again';
+
+  @override
+  String get memoryEmpty => 'No photos from this day in previous years';
+
+  @override
+  String memoryYearsAgo(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years ago today',
+      one: 'One year ago today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryLookBack => 'Look back';
+
+  @override
+  String get memoryViewYear => 'View all';
+
+  @override
+  String get slideshow => 'Slideshow';
+
+  @override
+  String get slideshowPlay => 'Play';
+
+  @override
+  String get slideshowShuffle => 'Shuffle';
+
+  @override
+  String get slideshowStop => 'Stop slideshow';
+
+  @override
+  String get slideshowInterval => 'Time per photo';
+
+  @override
+  String slideshowSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds',
+      one: '1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diagnosticsTitle => 'Diagnostics';
 
   @override
@@ -499,7 +1338,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ignored => 'Ignored';
 
   @override
-  String get restoredToInbox => 'Returned to To organize';
+  String get restoredToInbox => 'Returned to “To organize”';
 
   @override
   String get relocationUnsupported =>
@@ -653,7 +1492,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewAction => 'View';
 
   @override
-  String get duplicateWorkspace => 'Find duplicate photos';
+  String get duplicatePhotos => 'Duplicate photos';
+
+  @override
+  String get similarPhotos => 'Similar photos';
 
   @override
   String get openInExplorer => 'Open in File Explorer';
@@ -1163,6 +2005,107 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fileOperationCancelled => 'This operation was canceled.';
 
   @override
+  String get fileReportTitle => 'Ame file organization report';
+
+  @override
+  String get fileReportTime => 'Operation time: ';
+
+  @override
+  String get fileReportFolder => 'Destination folder: ';
+
+  @override
+  String get fileReportSelected => 'Files selected: ';
+
+  @override
+  String get fileReportIntro =>
+      'Only renamed, skipped, failed or unfinished items are listed.';
+
+  @override
+  String get fileReportSource => 'Source: ';
+
+  @override
+  String get fileReportResult => 'Result: ';
+
+  @override
+  String get fileReportSkipped => 'Skipped';
+
+  @override
+  String get fileReportReason => 'Reason: ';
+
+  @override
+  String get fileReportNotStarted =>
+      'Files not processed because preparation was incomplete: ';
+
+  @override
+  String get fileReportRenamed =>
+      'Saved with a number because the name was already in use';
+
+  @override
+  String get fileReportFailed => 'The file operation failed';
+
+  @override
+  String get fileReportCancelled => 'The operation was stopped';
+
+  @override
+  String get fileReportPending =>
+      'File operation complete. Library update pending.';
+
+  @override
+  String get fileReportCopied => 'Copied, but the move is incomplete';
+
+  @override
+  String get fileReportUnknown =>
+      'Check the operation history to confirm the result';
+
+  @override
+  String get fileReportActual => 'Saved to: ';
+
+  @override
+  String get fileReportPlanned => 'Planned destination: ';
+
+  @override
+  String get fileReportDetails => 'Details: ';
+
+  @override
+  String get fileReportMissingDate => 'No library date is available';
+
+  @override
+  String get fileReportAlbumPending =>
+      'Album membership is still being updated';
+
+  @override
+  String get fileReportMissingAlbum => 'No album is available';
+
+  @override
+  String get fileReportMultipleAlbums =>
+      'Multiple albums match. No destination was chosen.';
+
+  @override
+  String get fileReportMissingCategory => 'No image category is available';
+
+  @override
+  String get fileReportMissingFolder => 'No source folder name is available';
+
+  @override
+  String get fileReportUnavailable =>
+      'The source file is unavailable. It may have been removed, be in use or need downloading.';
+
+  @override
+  String get fileReportChanged =>
+      'The source file has changed. Select it again.';
+
+  @override
+  String get fileReportSameTarget => 'The file is already at the destination';
+
+  @override
+  String get fileReportInvalidName =>
+      'The destination name is not valid on Windows';
+
+  @override
+  String get fileReportInvalidFolder =>
+      'The destination folder is unavailable or cannot be written to';
+
+  @override
   String get reportWriteFailed =>
       'The operation result was kept. You can create the report again from history.';
 
@@ -1288,25 +2231,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smartAlbums => 'Smart albums';
 
   @override
-  String get modelDownloading => 'Downloading the smart album model';
+  String get modelDownloading => 'Downloading the image analysis model';
 
   @override
   String get modelVerifying => 'Checking the model';
 
   @override
-  String get modelEnabling => 'Enabling smart albums';
+  String get modelEnabling => 'Enabling the image analysis model';
 
   @override
-  String get modelEnabled => 'Smart albums enabled';
+  String get modelEnabled => 'The image analysis model is ready';
 
   @override
-  String get modelEnableCancelled => 'Smart album setup canceled';
+  String get modelEnableCancelled => 'Model setup canceled';
 
   @override
-  String get modelEnableFailed => 'Couldn\'t enable smart albums';
+  String get modelEnableFailed => 'Couldn\'t enable the image analysis model';
 
   @override
-  String get modelPreparing => 'Preparing the smart album model';
+  String get modelPreparing => 'Preparing the image analysis model';
 
   @override
   String get modelConfigUnreadable =>
@@ -1318,7 +2261,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelEnableRetry =>
-      'Try enabling smart albums again. Already downloaded model files will be reused.';
+      'Try again. Ame will reuse the model files it has already downloaded.';
 
   @override
   String get albumNameInvalid =>
@@ -1499,16 +2442,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get organizeLater => 'Organize later';
 
   @override
-  String get unignore => 'Stop ignoring';
+  String get moveToPending => 'Back to “To organize”';
 
   @override
-  String get ignoreSelected => 'Ignore selected photos';
+  String get markedNoOrganizationNeeded => 'Marked as “No action needed”';
 
   @override
-  String get ignorePhoto => 'Ignore photo';
+  String get noOrganizationNeeded => 'No action needed';
 
   @override
-  String get photoAnalysisPaused => 'Photo analysis paused';
+  String get photoAnalysisPaused => 'Photo analysis interrupted';
 
   @override
   String get searchUnavailable => 'Search is temporarily unavailable';
@@ -2143,7 +3086,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get duplicates => 'Duplicates';
+  String get organize => 'Organize';
+
+  @override
+  String get reviewScope => 'Review scope';
+
+  @override
+  String get duplicateCleanup => 'Duplicate cleanup';
+
+  @override
+  String get organizeTools => 'Organizing tools';
 
   @override
   String get collapseSidebar => 'Collapse sidebar';
@@ -2230,7 +3182,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAlbumImpact =>
-      'Photo groups in this album will move to Ignored. Photo files and favorites will be kept.';
+      'Photos in this album will be marked as “No action needed”. Files and favorites will be kept.';
 
   @override
   String get albumName => 'Album name';
@@ -2342,7 +3294,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAlbumsImpact =>
-      'Photo groups in these albums will move to Ignored. Photo files and favorites will be kept.';
+      'Photos in these albums will be marked as “No action needed”. Files and favorites will be kept.';
 
   @override
   String get deleteAlbum => 'Delete album';
@@ -2801,7 +3753,7 @@ class AppLocalizationsEn extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String ignoredString = ignoredNumberFormat.format(ignored);
 
-    return 'Photos: $totalString · Organized: $organizedString · To organize: $pendingString · Ignored: $ignoredString';
+    return 'Photos: $totalString · Organized: $organizedString · To organize: $pendingString · No action needed: $ignoredString';
   }
 
   @override
@@ -2817,7 +3769,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDeferredPhotos => 'No photos to organize later';
 
   @override
-  String get noIgnoredPhotos => 'No ignored photos';
+  String get noOrganizationNeededPhotos =>
+      'No photos marked as “No action needed”';
 
   @override
   String get organizationEmptyHint =>
@@ -3453,9 +4406,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filePickerFailed => 'Couldn\'t open the file picker';
 
   @override
-  String get organizationRecords => 'Organization records';
-
-  @override
   String get exportOrganizationRecords => 'Export organization records';
 
   @override
@@ -3626,9 +4576,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cleanupAlreadyFinished => 'Cleanup has already finished.';
-
-  @override
-  String get storage => 'Storage';
 
   @override
   String get loadingStorageSettings => 'Loading storage settings';

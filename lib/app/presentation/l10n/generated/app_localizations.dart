@@ -99,6 +99,1488 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
   ];
 
+  /// No description provided for @editPhotoMetadata.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑元数据'**
+  String get editPhotoMetadata;
+
+  /// No description provided for @metadataSaveCopy.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存副本'**
+  String get metadataSaveCopy;
+
+  /// No description provided for @metadataPrivate.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除隐私信息'**
+  String get metadataPrivate;
+
+  /// No description provided for @metadataCopyHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅填写需要修改的字段。副本不含内嵌缩略图和厂商备注。'**
+  String get metadataCopyHelp;
+
+  /// No description provided for @metadataRemoves.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除'**
+  String get metadataRemoves;
+
+  /// No description provided for @metadataRemovedFields.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍摄时间、位置、相机信息、作者和备注等'**
+  String get metadataRemovedFields;
+
+  /// No description provided for @metadataKeeps.
+  ///
+  /// In zh, this message translates to:
+  /// **'保留'**
+  String get metadataKeeps;
+
+  /// No description provided for @metadataKeptFields.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片内容、方向、颜色配置和文件名'**
+  String get metadataKeptFields;
+
+  /// No description provided for @metadataCopyFormats.
+  ///
+  /// In zh, this message translates to:
+  /// **'支持不超过 64 MiB 的 JPEG 和静态 PNG。重名时自动编号。'**
+  String get metadataCopyFormats;
+
+  /// No description provided for @metadataArtist.
+  ///
+  /// In zh, this message translates to:
+  /// **'作者'**
+  String get metadataArtist;
+
+  /// No description provided for @metadataKeepTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'保持不变'**
+  String get metadataKeepTime;
+
+  /// No description provided for @metadataSetTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'指定时间'**
+  String get metadataSetTime;
+
+  /// No description provided for @metadataEarlier.
+  ///
+  /// In zh, this message translates to:
+  /// **'提前'**
+  String get metadataEarlier;
+
+  /// No description provided for @metadataLater.
+  ///
+  /// In zh, this message translates to:
+  /// **'推后'**
+  String get metadataLater;
+
+  /// No description provided for @metadataTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'时间'**
+  String get metadataTime;
+
+  /// No description provided for @metadataDayCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'天'**
+  String get metadataDayCount;
+
+  /// No description provided for @metadataHourCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'小时'**
+  String get metadataHourCount;
+
+  /// No description provided for @metadataMinuteCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'分钟'**
+  String get metadataMinuteCount;
+
+  /// No description provided for @metadataInvalidTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'按 24 小时制输入时分秒，如 14:30:00。'**
+  String get metadataInvalidTime;
+
+  /// No description provided for @metadataInvalidShift.
+  ///
+  /// In zh, this message translates to:
+  /// **'请填写有效的时长，小时不超过 23，分钟不超过 59。'**
+  String get metadataInvalidShift;
+
+  /// No description provided for @metadataShiftHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'按每张照片的拍摄时间调整，缺少拍摄时间的文件不会生成副本。'**
+  String get metadataShiftHint;
+
+  /// No description provided for @metadataTextInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请缩短文字并移除控制字符。'**
+  String get metadataTextInvalid;
+
+  /// No description provided for @metadataInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取或写入图片信息，未保存副本。'**
+  String get metadataInvalid;
+
+  /// No description provided for @metadataUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'此文件不支持编辑。请选择 64 MiB 以内的 JPEG 或静态 PNG。'**
+  String get metadataUnsupported;
+
+  /// No description provided for @metadataNoTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'缺少拍摄时间，请改用「指定时间」。'**
+  String get metadataNoTime;
+
+  /// No description provided for @filePatternSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存模板'**
+  String get filePatternSave;
+
+  /// No description provided for @filePatternName.
+  ///
+  /// In zh, this message translates to:
+  /// **'模板名称'**
+  String get filePatternName;
+
+  /// No description provided for @filePatternReplace.
+  ///
+  /// In zh, this message translates to:
+  /// **'替换模板'**
+  String get filePatternReplace;
+
+  /// No description provided for @filePatternConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'已有同名模板，替换后会使用本次设置。'**
+  String get filePatternConflict;
+
+  /// No description provided for @filePatternDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除模板'**
+  String get filePatternDelete;
+
+  /// No description provided for @filePatternDeleteConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除模板“{name}”？'**
+  String filePatternDeleteConfirm(String name);
+
+  /// No description provided for @filePatternSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能保存模板，请重试。'**
+  String get filePatternSaveFailed;
+
+  /// No description provided for @filePatternDeleteFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能删除模板，请重试。'**
+  String get filePatternDeleteFailed;
+
+  /// No description provided for @filePatternReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取已保存的模板'**
+  String get filePatternReadFailed;
+
+  /// No description provided for @filePatternLimit.
+  ///
+  /// In zh, this message translates to:
+  /// **'模板数量已达上限，请先删除一个模板或替换已有模板。'**
+  String get filePatternLimit;
+
+  /// No description provided for @indexKeepResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看和清除各项功能保存的结果'**
+  String get indexKeepResults;
+
+  /// No description provided for @peopleTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'人物相册'**
+  String get peopleTitle;
+
+  /// No description provided for @peopleLocalIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'Ame 会在本机按人脸为照片分组。你可以为人物添加名字。照片和人脸特征只保存在本机。'**
+  String get peopleLocalIntro;
+
+  /// No description provided for @peopleIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'首次启用需下载约 10 MB 的模型。Ame 会在本机按人脸为照片分组，不会上传照片和人脸特征。你可以为人物添加名字。'**
+  String get peopleIntro;
+
+  /// No description provided for @peopleSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'将同一个人的照片归为一组。照片和人脸特征只保存在本机'**
+  String get peopleSettings;
+
+  /// No description provided for @peoplePreparing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备人物相册'**
+  String get peoplePreparing;
+
+  /// No description provided for @peopleStopping.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在停止人物分组'**
+  String get peopleStopping;
+
+  /// No description provided for @peopleStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'启用人物相册'**
+  String get peopleStart;
+
+  /// No description provided for @peopleClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除人物数据'**
+  String get peopleClear;
+
+  /// No description provided for @peopleConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除人物数据？'**
+  String get peopleConfirm;
+
+  /// No description provided for @peopleClearBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'将关闭人物相册，移除本机保存的人脸特征、分组和名字。照片和其他相册会保留。'**
+  String get peopleClearBody;
+
+  /// No description provided for @peopleFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法继续人物分组，请重试。'**
+  String get peopleFailure;
+
+  /// No description provided for @peopleListFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取人物相册。'**
+  String get peopleListFailure;
+
+  /// No description provided for @peopleMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有找到可以分组的人脸。'**
+  String get peopleMissing;
+
+  /// No description provided for @personUnnamed.
+  ///
+  /// In zh, this message translates to:
+  /// **'未命名'**
+  String get personUnnamed;
+
+  /// No description provided for @personName.
+  ///
+  /// In zh, this message translates to:
+  /// **'名字'**
+  String get personName;
+
+  /// No description provided for @personEdit.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑名字'**
+  String get personEdit;
+
+  /// No description provided for @personNameHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'留空可移除名字'**
+  String get personNameHelp;
+
+  /// No description provided for @personNameFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能保存名字，请重新打开人物相册后再试。'**
+  String get personNameFailure;
+
+  /// No description provided for @personNoPhotos.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个人物相册里已没有照片'**
+  String get personNoPhotos;
+
+  /// No description provided for @personNoPhotosHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开人物相册，查看其他分组。'**
+  String get personNoPhotosHint;
+
+  /// No description provided for @placeTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'拍摄地点'**
+  String get placeTitle;
+
+  /// No description provided for @placeSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'读取照片中的位置信息，在离线地图上显示拍摄地点'**
+  String get placeSettings;
+
+  /// No description provided for @placeIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'在本机读取照片中的 GPS 坐标，按拍摄地点整理。地图和地名可离线使用。'**
+  String get placeIntro;
+
+  /// No description provided for @placeNear.
+  ///
+  /// In zh, this message translates to:
+  /// **'{name}附近'**
+  String placeNear(String name);
+
+  /// No description provided for @placeCoordinates.
+  ///
+  /// In zh, this message translates to:
+  /// **'GPS 坐标'**
+  String get placeCoordinates;
+
+  /// No description provided for @placeStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'读取地点'**
+  String get placeStart;
+
+  /// No description provided for @placePreparing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备读取拍摄地点'**
+  String get placePreparing;
+
+  /// No description provided for @placeStopping.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在停止读取拍摄地点'**
+  String get placeStopping;
+
+  /// No description provided for @placeClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除地点记录'**
+  String get placeClear;
+
+  /// No description provided for @placeConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除地点记录？'**
+  String get placeConfirm;
+
+  /// No description provided for @placeClearBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止读取并清除图库中的地点记录。原图中的 GPS 信息和已保存的筛选条件会保留。'**
+  String get placeClearBody;
+
+  /// No description provided for @placeFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取拍摄地点，请重试。'**
+  String get placeFailure;
+
+  /// No description provided for @placeMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有找到带有 GPS 坐标的照片'**
+  String get placeMissing;
+
+  /// No description provided for @placeReset.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示整个地图'**
+  String get placeReset;
+
+  /// No description provided for @placeOverview.
+  ///
+  /// In zh, this message translates to:
+  /// **'图库中的拍摄地点'**
+  String get placeOverview;
+
+  /// No description provided for @placeListFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法加载地点列表'**
+  String get placeListFailure;
+
+  /// No description provided for @placeChoose.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择地点后会在当前范围内筛选图片。'**
+  String get placeChoose;
+
+  /// No description provided for @qualityTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'画质检查'**
+  String get qualityTitle;
+
+  /// No description provided for @qualitySettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查清晰度、曝光和分辨率，帮助挑选相似图片'**
+  String get qualitySettings;
+
+  /// No description provided for @qualityIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'在本机检查清晰度、曝光和分辨率，按问题查看照片。'**
+  String get qualityIntro;
+
+  /// No description provided for @qualitySoft.
+  ///
+  /// In zh, this message translates to:
+  /// **'可能模糊'**
+  String get qualitySoft;
+
+  /// No description provided for @qualityDark.
+  ///
+  /// In zh, this message translates to:
+  /// **'可能欠曝'**
+  String get qualityDark;
+
+  /// No description provided for @qualityBright.
+  ///
+  /// In zh, this message translates to:
+  /// **'可能过曝'**
+  String get qualityBright;
+
+  /// No description provided for @qualitySmall.
+  ///
+  /// In zh, this message translates to:
+  /// **'分辨率较低'**
+  String get qualitySmall;
+
+  /// No description provided for @qualitySizeHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'短边不足 480 像素，或总像素少于 50 万。'**
+  String get qualitySizeHint;
+
+  /// No description provided for @qualityStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始检查'**
+  String get qualityStart;
+
+  /// No description provided for @qualityCheck.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备画质检查'**
+  String get qualityCheck;
+
+  /// No description provided for @qualityPause.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在停止检查'**
+  String get qualityPause;
+
+  /// No description provided for @qualityProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'已检查 {count} / {total} 张图片'**
+  String qualityProgress(int count, int total);
+
+  /// No description provided for @qualityFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'画质检查中断了，请重试。'**
+  String get qualityFailure;
+
+  /// No description provided for @qualityErase.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除检查结果'**
+  String get qualityErase;
+
+  /// No description provided for @qualityRemoval.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除画质检查结果？'**
+  String get qualityRemoval;
+
+  /// No description provided for @qualityRemovalBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'将关闭画质检查。重新检查后才能按画质筛选图片或查看相似图片推荐。'**
+  String get qualityRemovalBody;
+
+  /// No description provided for @qualityPickDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐 · 细节更清晰'**
+  String get qualityPickDetail;
+
+  /// No description provided for @qualityPickExposure.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐 · 曝光更均衡'**
+  String get qualityPickExposure;
+
+  /// No description provided for @qualityPickResolution.
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐 · 分辨率更高'**
+  String get qualityPickResolution;
+
+  /// No description provided for @ruleAlbumsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有规则相册'**
+  String get ruleAlbumsEmpty;
+
+  /// No description provided for @ruleAlbums.
+  ///
+  /// In zh, this message translates to:
+  /// **'规则相册'**
+  String get ruleAlbums;
+
+  /// No description provided for @ruleSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存为规则相册'**
+  String get ruleSave;
+
+  /// No description provided for @ruleUpdate.
+  ///
+  /// In zh, this message translates to:
+  /// **'更新相册规则'**
+  String get ruleUpdate;
+
+  /// No description provided for @ruleHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'新加入图库的图片符合这些条件时，会自动显示在相册里。'**
+  String get ruleHint;
+
+  /// No description provided for @ruleSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'规则已保存，可在「相册」中查看。'**
+  String get ruleSaved;
+
+  /// No description provided for @ruleReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法读取规则相册。'**
+  String get ruleReadFailed;
+
+  /// No description provided for @ruleSaveFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法保存这条规则，请重试。'**
+  String get ruleSaveFailed;
+
+  /// No description provided for @ruleDeleteFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法删除这条规则，请重试。'**
+  String get ruleDeleteFailed;
+
+  /// No description provided for @ruleDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除规则相册？'**
+  String get ruleDelete;
+
+  /// No description provided for @ruleDeleteDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'只删除「{name}」的规则，图片会保留。'**
+  String ruleDeleteDetails(String name);
+
+  /// No description provided for @ruleChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'相册规则已更改，请重新打开相册。'**
+  String get ruleChanged;
+
+  /// No description provided for @ruleNoSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'此相册需要先启用画面内容搜索。'**
+  String get ruleNoSearch;
+
+  /// No description provided for @manageAnalysisResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理分析结果'**
+  String get manageAnalysisResults;
+
+  /// No description provided for @analysisResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析结果'**
+  String get analysisResults;
+
+  /// No description provided for @analysisReading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在读取分析结果'**
+  String get analysisReading;
+
+  /// No description provided for @analysisStopping.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在停止分析'**
+  String get analysisStopping;
+
+  /// No description provided for @analysisPreparing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备分析'**
+  String get analysisPreparing;
+
+  /// No description provided for @analysisClearing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在清除结果'**
+  String get analysisClearing;
+
+  /// No description provided for @analysisTaskFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析中断，请查看分析结果'**
+  String get analysisTaskFailed;
+
+  /// No description provided for @analysisEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无结果'**
+  String get analysisEmpty;
+
+  /// No description provided for @analysisStored.
+  ///
+  /// In zh, this message translates to:
+  /// **'有已保存的记录'**
+  String get analysisStored;
+
+  /// No description provided for @analysisChecked.
+  ///
+  /// In zh, this message translates to:
+  /// **'已检查 {count} 张图片'**
+  String analysisChecked(int count);
+
+  /// No description provided for @analysisClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除'**
+  String get analysisClear;
+
+  /// No description provided for @analysisResultFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'分析中断'**
+  String get analysisResultFailed;
+
+  /// No description provided for @settingsData.
+  ///
+  /// In zh, this message translates to:
+  /// **'数据'**
+  String get settingsData;
+
+  /// No description provided for @modelTransferFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能完成下载或启用，请重试。'**
+  String get modelTransferFailed;
+
+  /// No description provided for @cancelModelDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消下载'**
+  String get cancelModelDownload;
+
+  /// No description provided for @modelBackground.
+  ///
+  /// In zh, this message translates to:
+  /// **'后台下载'**
+  String get modelBackground;
+
+  /// No description provided for @applyingModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在启用模型'**
+  String get applyingModel;
+
+  /// No description provided for @preparingModelDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备下载'**
+  String get preparingModelDownload;
+
+  /// No description provided for @downloadTextModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载文字识别模型'**
+  String get downloadTextModel;
+
+  /// No description provided for @downloadPeopleModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载人物分组模型'**
+  String get downloadPeopleModel;
+
+  /// No description provided for @downloadSearchModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载内容搜索模型'**
+  String get downloadSearchModel;
+
+  /// No description provided for @searchModelDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载约 504 MB 的模型，在本机按描述或图片搜索。智能相册也使用这套模型，只需下载一次。'**
+  String get searchModelDetail;
+
+  /// No description provided for @viewModelProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看下载进度'**
+  String get viewModelProgress;
+
+  /// No description provided for @analysisSearchIndex.
+  ///
+  /// In zh, this message translates to:
+  /// **'内容搜索'**
+  String get analysisSearchIndex;
+
+  /// No description provided for @automaticExactHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'查找内容完全相同的图片。关闭后无法合并显示重复图片'**
+  String get automaticExactHelp;
+
+  /// No description provided for @automaticSimilarHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'将画面相似的图片分组，方便逐组比较'**
+  String get automaticSimilarHelp;
+
+  /// No description provided for @automaticSmartHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'在后台根据图片内容和词条分类'**
+  String get automaticSmartHelp;
+
+  /// No description provided for @automaticContentHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'在后台建立索引，支持按描述搜索、以图搜图和规则相册中的图片描述'**
+  String get automaticContentHelp;
+
+  /// No description provided for @clearExactConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除重复图片的查找结果？'**
+  String get clearExactConfirm;
+
+  /// No description provided for @clearSimilarConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除相似图片的查找结果？'**
+  String get clearSimilarConfirm;
+
+  /// No description provided for @clearSmartConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除智能相册的分类结果？'**
+  String get clearSmartConfirm;
+
+  /// No description provided for @clearContentConfirm.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除内容搜索索引？'**
+  String get clearContentConfirm;
+
+  /// No description provided for @clearExactImpact.
+  ///
+  /// In zh, this message translates to:
+  /// **'将停止检测重复图片，并关闭合并显示。原图、首选图片和忽略记录会保留。'**
+  String get clearExactImpact;
+
+  /// No description provided for @clearSimilarImpact.
+  ///
+  /// In zh, this message translates to:
+  /// **'将停止查找相似图片。原图以及首选、排除和忽略记录会保留。'**
+  String get clearSimilarImpact;
+
+  /// No description provided for @clearSmartImpact.
+  ///
+  /// In zh, this message translates to:
+  /// **'将停止后台分类。词条、图标和你手动调整的分类会保留。'**
+  String get clearSmartImpact;
+
+  /// No description provided for @clearContentImpact.
+  ///
+  /// In zh, this message translates to:
+  /// **'将停止在后台建立索引。重建索引后，才能按描述搜索、以图搜图和匹配规则相册中的描述条件。'**
+  String get clearContentImpact;
+
+  /// No description provided for @analysisDuplicateCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 组重复图片'**
+  String analysisDuplicateCount(int count);
+
+  /// No description provided for @analysisContentCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存 {count} 条索引记录'**
+  String analysisContentCount(int count);
+
+  /// No description provided for @analysisSmartCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存 {count} 条分类结果'**
+  String analysisSmartCount(int count);
+
+  /// No description provided for @analysisSimilarCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存 {count} 条分析结果'**
+  String analysisSimilarCount(int count);
+
+  /// No description provided for @qualityNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有符合此条件的图片'**
+  String get qualityNone;
+
+  /// No description provided for @qualitySkipped.
+  ///
+  /// In zh, this message translates to:
+  /// **'有 {count} 张图片未能检查'**
+  String qualitySkipped(int count);
+
+  /// No description provided for @qualityNotStarted.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有画质检查结果'**
+  String get qualityNotStarted;
+
+  /// No description provided for @qualityRunning.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在检查画质'**
+  String get qualityRunning;
+
+  /// No description provided for @analysisSettings.
+  ///
+  /// In zh, this message translates to:
+  /// **'功能'**
+  String get analysisSettings;
+
+  /// No description provided for @photoTextSettingsHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'在本机识别图片中的文字，方便搜索和复制'**
+  String get photoTextSettingsHelp;
+
+  /// No description provided for @photoTextTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片文字'**
+  String get photoTextTitle;
+
+  /// No description provided for @photoTextAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'提取文字'**
+  String get photoTextAction;
+
+  /// No description provided for @photoTextLocalHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'在此电脑上识别中文、英文和日文，优先处理截图。'**
+  String get photoTextLocalHelp;
+
+  /// No description provided for @photoTextStart.
+  ///
+  /// In zh, this message translates to:
+  /// **'启用文字识别'**
+  String get photoTextStart;
+
+  /// No description provided for @photoTextHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载约 21.5 MB 的模型，在此电脑上识别中文、英文和日文。截图会优先处理。'**
+  String get photoTextHelp;
+
+  /// No description provided for @photoTextPrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索图片中的文字'**
+  String get photoTextPrompt;
+
+  /// No description provided for @filterImageText.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片文字 · {text}'**
+  String filterImageText(String text);
+
+  /// No description provided for @photoTextInstall.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载并启用'**
+  String get photoTextInstall;
+
+  /// No description provided for @photoTextOff.
+  ///
+  /// In zh, this message translates to:
+  /// **'已关闭'**
+  String get photoTextOff;
+
+  /// No description provided for @photoTextPrepare.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在准备文字识别'**
+  String get photoTextPrepare;
+
+  /// No description provided for @photoTextDownloading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载识别模型 · {percent}%'**
+  String photoTextDownloading(int percent);
+
+  /// No description provided for @photoTextProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'已识别 {count} / {total} 张图片'**
+  String photoTextProgress(int count, int total);
+
+  /// No description provided for @photoTextSkipped.
+  ///
+  /// In zh, this message translates to:
+  /// **'已跳过 {count} 张暂时无法读取的图片。'**
+  String photoTextSkipped(int count);
+
+  /// No description provided for @photoTextWaiting.
+  ///
+  /// In zh, this message translates to:
+  /// **'等待电脑空闲后继续'**
+  String get photoTextWaiting;
+
+  /// No description provided for @photoTextFailure.
+  ///
+  /// In zh, this message translates to:
+  /// **'文字识别已中断，请重试。'**
+  String get photoTextFailure;
+
+  /// No description provided for @photoTextStopping.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在停止识别'**
+  String get photoTextStopping;
+
+  /// No description provided for @photoTextClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除识别结果'**
+  String get photoTextClear;
+
+  /// No description provided for @photoTextRemoval.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除文字识别结果？'**
+  String get photoTextRemoval;
+
+  /// No description provided for @photoTextRemovalBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'将停止在后台识别文字。重新识别后才能搜索图片中的文字。'**
+  String get photoTextRemovalBody;
+
+  /// No description provided for @photoTextNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'这张图片中没有识别到文字。'**
+  String get photoTextNone;
+
+  /// No description provided for @photoTextUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'文字识别失败，请重试。'**
+  String get photoTextUnavailable;
+
+  /// No description provided for @photoTextSelect.
+  ///
+  /// In zh, this message translates to:
+  /// **'拖动选择文字，单击选择整行。'**
+  String get photoTextSelect;
+
+  /// No description provided for @photoTextCopyAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制全部文字'**
+  String get photoTextCopyAll;
+
+  /// No description provided for @photoTextCopySelection.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制所选文字'**
+  String get photoTextCopySelection;
+
+  /// No description provided for @photoTextCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制文字'**
+  String get photoTextCopied;
+
+  /// No description provided for @photoTextCopyFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法复制文字，请重试。'**
+  String get photoTextCopyFailed;
+
+  /// No description provided for @photoTextRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在识别这张图片'**
+  String get photoTextRead;
+
+  /// No description provided for @photoTextFind.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索'**
+  String get photoTextFind;
+
+  /// No description provided for @photoTextModelNeeded.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载约 21.5 MB 的模型，即可识别当前图片中的文字。'**
+  String get photoTextModelNeeded;
+
+  /// No description provided for @photoTextLimit.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入不超过 128 个字符的单行文字。'**
+  String get photoTextLimit;
+
+  /// No description provided for @fileTemplateCustom.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义层级'**
+  String get fileTemplateCustom;
+
+  /// No description provided for @fileTemplatePath.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件夹模板'**
+  String get fileTemplatePath;
+
+  /// No description provided for @fileTemplateName.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件名模板'**
+  String get fileTemplateName;
+
+  /// No description provided for @fileTemplateInsert.
+  ///
+  /// In zh, this message translates to:
+  /// **'插入字段'**
+  String get fileTemplateInsert;
+
+  /// No description provided for @fileTemplateYear.
+  ///
+  /// In zh, this message translates to:
+  /// **'年'**
+  String get fileTemplateYear;
+
+  /// No description provided for @fileTemplateMonth.
+  ///
+  /// In zh, this message translates to:
+  /// **'月'**
+  String get fileTemplateMonth;
+
+  /// No description provided for @fileTemplateDay.
+  ///
+  /// In zh, this message translates to:
+  /// **'日'**
+  String get fileTemplateDay;
+
+  /// No description provided for @fileTemplateOriginal.
+  ///
+  /// In zh, this message translates to:
+  /// **'原文件名'**
+  String get fileTemplateOriginal;
+
+  /// No description provided for @fileTemplateCounter.
+  ///
+  /// In zh, this message translates to:
+  /// **'序号'**
+  String get fileTemplateCounter;
+
+  /// No description provided for @fileTemplateSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源文件夹'**
+  String get fileTemplateSource;
+
+  /// No description provided for @fileTemplateCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'分类'**
+  String get fileTemplateCategory;
+
+  /// No description provided for @fileTemplateNameHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'[name] 代表原名，[NNN] 代表数字序号，[abc] 和 [ABC] 代表字母序号。扩展名自动保留。'**
+  String get fileTemplateNameHelp;
+
+  /// No description provided for @fileTemplatePathHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'用 / 分隔文件夹，最多 8 层。日期沿用图库日期。'**
+  String get fileTemplatePathHelp;
+
+  /// No description provided for @fileTemplateConflict.
+  ///
+  /// In zh, this message translates to:
+  /// **'重名时会自动在文件名后加上编号。'**
+  String get fileTemplateConflict;
+
+  /// No description provided for @fileTemplateInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请检查模板字段和名称中不能使用的字符。'**
+  String get fileTemplateInvalid;
+
+  /// No description provided for @fileTemplateMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'部分图片缺少所需的日期、相册或分类。请调整模板。'**
+  String get fileTemplateMissing;
+
+  /// No description provided for @fileTemplateChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件名或路径有变化，请重新查看预览。'**
+  String get fileTemplateChanged;
+
+  /// No description provided for @fileTemplateNeedsName.
+  ///
+  /// In zh, this message translates to:
+  /// **'请在文件名中加入 [name] 或序号，例如 [NNN]。'**
+  String get fileTemplateNeedsName;
+
+  /// No description provided for @filePartsAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加字段'**
+  String get filePartsAdd;
+
+  /// No description provided for @filePartsLower.
+  ///
+  /// In zh, this message translates to:
+  /// **'字母序号（a、b、c）'**
+  String get filePartsLower;
+
+  /// No description provided for @filePartsUpper.
+  ///
+  /// In zh, this message translates to:
+  /// **'字母序号（A、B、C）'**
+  String get filePartsUpper;
+
+  /// No description provided for @filePartsLetters.
+  ///
+  /// In zh, this message translates to:
+  /// **'字母序号'**
+  String get filePartsLetters;
+
+  /// No description provided for @filePartsSequence.
+  ///
+  /// In zh, this message translates to:
+  /// **'数字序号'**
+  String get filePartsSequence;
+
+  /// No description provided for @filePartsPresets.
+  ///
+  /// In zh, this message translates to:
+  /// **'常用模板'**
+  String get filePartsPresets;
+
+  /// No description provided for @filePartsEdit.
+  ///
+  /// In zh, this message translates to:
+  /// **'手动输入'**
+  String get filePartsEdit;
+
+  /// No description provided for @filePartsCompose.
+  ///
+  /// In zh, this message translates to:
+  /// **'拼接字段'**
+  String get filePartsCompose;
+
+  /// No description provided for @filePartsText.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义文字'**
+  String get filePartsText;
+
+  /// No description provided for @filePartsTextEdit.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑文字'**
+  String get filePartsTextEdit;
+
+  /// No description provided for @filePartsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击字段可替换或移动，点击中间的符号可更换连接符。'**
+  String get filePartsHint;
+
+  /// No description provided for @filePartsLevelHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点选字段间的符号，可切换下一级文件夹或连接符。'**
+  String get filePartsLevelHint;
+
+  /// No description provided for @filePartsBefore.
+  ///
+  /// In zh, this message translates to:
+  /// **'前移'**
+  String get filePartsBefore;
+
+  /// No description provided for @filePartsAfter.
+  ///
+  /// In zh, this message translates to:
+  /// **'后移'**
+  String get filePartsAfter;
+
+  /// No description provided for @filePartsRemove.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除'**
+  String get filePartsRemove;
+
+  /// No description provided for @filePartsSeparator.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接符'**
+  String get filePartsSeparator;
+
+  /// No description provided for @filePartsNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'无'**
+  String get filePartsNone;
+
+  /// No description provided for @filePartsSpace.
+  ///
+  /// In zh, this message translates to:
+  /// **'空格'**
+  String get filePartsSpace;
+
+  /// No description provided for @filePartsUnderscore.
+  ///
+  /// In zh, this message translates to:
+  /// **'下划线'**
+  String get filePartsUnderscore;
+
+  /// No description provided for @filePartsDash.
+  ///
+  /// In zh, this message translates to:
+  /// **'短横线'**
+  String get filePartsDash;
+
+  /// No description provided for @filePartsPeriod.
+  ///
+  /// In zh, this message translates to:
+  /// **'点'**
+  String get filePartsPeriod;
+
+  /// No description provided for @filePartsNext.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一级文件夹'**
+  String get filePartsNext;
+
+  /// No description provided for @filePartsOriginal.
+  ///
+  /// In zh, this message translates to:
+  /// **'原文件名'**
+  String get filePartsOriginal;
+
+  /// No description provided for @filePartsResult.
+  ///
+  /// In zh, this message translates to:
+  /// **'新文件名'**
+  String get filePartsResult;
+
+  /// No description provided for @filePartsPath.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标路径预览'**
+  String get filePartsPath;
+
+  /// No description provided for @filePartsNeedsName.
+  ///
+  /// In zh, this message translates to:
+  /// **'请添加原文件名或序号。'**
+  String get filePartsNeedsName;
+
+  /// No description provided for @filePartsInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请检查文字和连接符，文件名中不能使用特殊符号或路径分隔符。'**
+  String get filePartsInvalid;
+
+  /// No description provided for @filePartsNumber.
+  ///
+  /// In zh, this message translates to:
+  /// **'序号位数'**
+  String get filePartsNumber;
+
+  /// No description provided for @filePartsCustom.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义'**
+  String get filePartsCustom;
+
+  /// No description provided for @filePartsDepth.
+  ///
+  /// In zh, this message translates to:
+  /// **'最多可以设置 8 层文件夹。'**
+  String get filePartsDepth;
+
+  /// No description provided for @filePartsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加文字、日期或其他字段'**
+  String get filePartsEmpty;
+
+  /// No description provided for @onThisDay.
+  ///
+  /// In zh, this message translates to:
+  /// **'往年今日'**
+  String get onThisDay;
+
+  /// No description provided for @memorySettingsHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'回顾往年同一天的图片，选择要跳过的内容'**
+  String get memorySettingsHelp;
+
+  /// No description provided for @memoryManage.
+  ///
+  /// In zh, this message translates to:
+  /// **'管理'**
+  String get memoryManage;
+
+  /// No description provided for @memorySkipScreenshots.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过屏幕截图'**
+  String get memorySkipScreenshots;
+
+  /// No description provided for @memorySkipFolders.
+  ///
+  /// In zh, this message translates to:
+  /// **'跳过这些文件夹'**
+  String get memorySkipFolders;
+
+  /// No description provided for @memoryHidePhoto.
+  ///
+  /// In zh, this message translates to:
+  /// **'不在往年今日显示这张图片'**
+  String get memoryHidePhoto;
+
+  /// No description provided for @memoryUnhide.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复显示隐藏的图片'**
+  String get memoryUnhide;
+
+  /// No description provided for @memoryEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'今天没有可回顾的图片'**
+  String get memoryEmpty;
+
+  /// No description provided for @memoryYearsAgo.
+  ///
+  /// In zh, this message translates to:
+  /// **'{years, plural, =1 {一年前的今天} =2 {两年前的今天} other {{years} 年前的今天}}'**
+  String memoryYearsAgo(int years);
+
+  /// No description provided for @memoryLookBack.
+  ///
+  /// In zh, this message translates to:
+  /// **'回顾这一年'**
+  String get memoryLookBack;
+
+  /// No description provided for @memoryViewYear.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看全部'**
+  String get memoryViewYear;
+
+  /// No description provided for @slideshow.
+  ///
+  /// In zh, this message translates to:
+  /// **'幻灯片播放'**
+  String get slideshow;
+
+  /// No description provided for @slideshowPlay.
+  ///
+  /// In zh, this message translates to:
+  /// **'开始播放'**
+  String get slideshowPlay;
+
+  /// No description provided for @slideshowShuffle.
+  ///
+  /// In zh, this message translates to:
+  /// **'随机播放'**
+  String get slideshowShuffle;
+
+  /// No description provided for @slideshowStop.
+  ///
+  /// In zh, this message translates to:
+  /// **'停止播放'**
+  String get slideshowStop;
+
+  /// No description provided for @slideshowInterval.
+  ///
+  /// In zh, this message translates to:
+  /// **'切换间隔'**
+  String get slideshowInterval;
+
+  /// No description provided for @slideshowSeconds.
+  ///
+  /// In zh, this message translates to:
+  /// **'{seconds} 秒'**
+  String slideshowSeconds(int seconds);
+
   /// No description provided for @diagnosticsTitle.
   ///
   /// In zh, this message translates to:
@@ -978,7 +2460,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoredToInbox.
   ///
   /// In zh, this message translates to:
-  /// **'已恢复待整理'**
+  /// **'已移回待整理'**
   String get restoredToInbox;
 
   /// No description provided for @relocationUnsupported.
@@ -1197,11 +2679,17 @@ abstract class AppLocalizations {
   /// **'查看'**
   String get viewAction;
 
-  /// No description provided for @duplicateWorkspace.
+  /// No description provided for @duplicatePhotos.
   ///
   /// In zh, this message translates to:
-  /// **'重复图片查找'**
-  String get duplicateWorkspace;
+  /// **'重复图片'**
+  String get duplicatePhotos;
+
+  /// No description provided for @similarPhotos.
+  ///
+  /// In zh, this message translates to:
+  /// **'相似图片'**
+  String get similarPhotos;
 
   /// No description provided for @openInExplorer.
   ///
@@ -1857,6 +3345,186 @@ abstract class AppLocalizations {
   /// **'这次操作已取消。'**
   String get fileOperationCancelled;
 
+  /// No description provided for @fileReportTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Ame 文件整理结果'**
+  String get fileReportTitle;
+
+  /// No description provided for @fileReportTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作时间：'**
+  String get fileReportTime;
+
+  /// No description provided for @fileReportFolder.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标文件夹：'**
+  String get fileReportFolder;
+
+  /// No description provided for @fileReportSelected.
+  ///
+  /// In zh, this message translates to:
+  /// **'所选文件数：'**
+  String get fileReportSelected;
+
+  /// No description provided for @fileReportIntro.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅列出重命名、跳过、失败或未完成的项目。'**
+  String get fileReportIntro;
+
+  /// No description provided for @fileReportSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源：'**
+  String get fileReportSource;
+
+  /// No description provided for @fileReportResult.
+  ///
+  /// In zh, this message translates to:
+  /// **'结果：'**
+  String get fileReportResult;
+
+  /// No description provided for @fileReportSkipped.
+  ///
+  /// In zh, this message translates to:
+  /// **'已跳过'**
+  String get fileReportSkipped;
+
+  /// No description provided for @fileReportReason.
+  ///
+  /// In zh, this message translates to:
+  /// **'原因：'**
+  String get fileReportReason;
+
+  /// No description provided for @fileReportNotStarted.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未开始操作的文件数：'**
+  String get fileReportNotStarted;
+
+  /// No description provided for @fileReportRenamed.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标已有同名文件，已按编号保存'**
+  String get fileReportRenamed;
+
+  /// No description provided for @fileReportFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件操作未完成'**
+  String get fileReportFailed;
+
+  /// No description provided for @fileReportCancelled.
+  ///
+  /// In zh, this message translates to:
+  /// **'操作已停止'**
+  String get fileReportCancelled;
+
+  /// No description provided for @fileReportPending.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件操作已完成，图库记录尚待更新'**
+  String get fileReportPending;
+
+  /// No description provided for @fileReportCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'已复制，移动尚未完成'**
+  String get fileReportCopied;
+
+  /// No description provided for @fileReportUnknown.
+  ///
+  /// In zh, this message translates to:
+  /// **'结果尚未确认，请查看操作记录'**
+  String get fileReportUnknown;
+
+  /// No description provided for @fileReportActual.
+  ///
+  /// In zh, this message translates to:
+  /// **'实际目标：'**
+  String get fileReportActual;
+
+  /// No description provided for @fileReportPlanned.
+  ///
+  /// In zh, this message translates to:
+  /// **'计划目标：'**
+  String get fileReportPlanned;
+
+  /// No description provided for @fileReportDetails.
+  ///
+  /// In zh, this message translates to:
+  /// **'详情：'**
+  String get fileReportDetails;
+
+  /// No description provided for @fileReportMissingDate.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可用的图库日期'**
+  String get fileReportMissingDate;
+
+  /// No description provided for @fileReportAlbumPending.
+  ///
+  /// In zh, this message translates to:
+  /// **'相册归属正在更新，尚不能确定目标'**
+  String get fileReportAlbumPending;
+
+  /// No description provided for @fileReportMissingAlbum.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可用的相册归属'**
+  String get fileReportMissingAlbum;
+
+  /// No description provided for @fileReportMultipleAlbums.
+  ///
+  /// In zh, this message translates to:
+  /// **'存在多个相册目标，未选择其中任何一个'**
+  String get fileReportMultipleAlbums;
+
+  /// No description provided for @fileReportMissingCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可用的图片分类'**
+  String get fileReportMissingCategory;
+
+  /// No description provided for @fileReportMissingFolder.
+  ///
+  /// In zh, this message translates to:
+  /// **'来源文件夹没有可用的名称'**
+  String get fileReportMissingFolder;
+
+  /// No description provided for @fileReportUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'源文件不可用，可能已移除、被占用或尚未下载'**
+  String get fileReportUnavailable;
+
+  /// No description provided for @fileReportChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'源文件已发生变化，需要重新选择'**
+  String get fileReportChanged;
+
+  /// No description provided for @fileReportSameTarget.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件已在目标位置'**
+  String get fileReportSameTarget;
+
+  /// No description provided for @fileReportInvalidName.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标名称不符合 Windows 文件命名规则'**
+  String get fileReportInvalidName;
+
+  /// No description provided for @fileReportInvalidFolder.
+  ///
+  /// In zh, this message translates to:
+  /// **'目标文件夹不可用或无法写入'**
+  String get fileReportInvalidFolder;
+
   /// No description provided for @reportWriteFailed.
   ///
   /// In zh, this message translates to:
@@ -2100,7 +3768,7 @@ abstract class AppLocalizations {
   /// No description provided for @modelDownloading.
   ///
   /// In zh, this message translates to:
-  /// **'正在下载智能相册模型'**
+  /// **'正在下载图片分析模型'**
   String get modelDownloading;
 
   /// No description provided for @modelVerifying.
@@ -2112,31 +3780,31 @@ abstract class AppLocalizations {
   /// No description provided for @modelEnabling.
   ///
   /// In zh, this message translates to:
-  /// **'正在启用智能相册'**
+  /// **'正在启用图片分析模型'**
   String get modelEnabling;
 
   /// No description provided for @modelEnabled.
   ///
   /// In zh, this message translates to:
-  /// **'已启用智能相册'**
+  /// **'图片分析模型已就绪'**
   String get modelEnabled;
 
   /// No description provided for @modelEnableCancelled.
   ///
   /// In zh, this message translates to:
-  /// **'已取消启用智能相册'**
+  /// **'已取消模型设置'**
   String get modelEnableCancelled;
 
   /// No description provided for @modelEnableFailed.
   ///
   /// In zh, this message translates to:
-  /// **'智能相册未能启用'**
+  /// **'未能启用图片分析模型'**
   String get modelEnableFailed;
 
   /// No description provided for @modelPreparing.
   ///
   /// In zh, this message translates to:
-  /// **'正在准备智能相册模型'**
+  /// **'正在准备图片分析模型'**
   String get modelPreparing;
 
   /// No description provided for @modelConfigUnreadable.
@@ -2391,28 +4059,28 @@ abstract class AppLocalizations {
   /// **'稍后整理'**
   String get organizeLater;
 
-  /// No description provided for @unignore.
+  /// No description provided for @moveToPending.
   ///
   /// In zh, this message translates to:
-  /// **'取消忽略'**
-  String get unignore;
+  /// **'移回待整理'**
+  String get moveToPending;
 
-  /// No description provided for @ignoreSelected.
+  /// No description provided for @markedNoOrganizationNeeded.
   ///
   /// In zh, this message translates to:
-  /// **'忽略所选'**
-  String get ignoreSelected;
+  /// **'已标为无需整理'**
+  String get markedNoOrganizationNeeded;
 
-  /// No description provided for @ignorePhoto.
+  /// No description provided for @noOrganizationNeeded.
   ///
   /// In zh, this message translates to:
-  /// **'忽略此图'**
-  String get ignorePhoto;
+  /// **'无需整理'**
+  String get noOrganizationNeeded;
 
   /// No description provided for @photoAnalysisPaused.
   ///
   /// In zh, this message translates to:
-  /// **'图片分析已暂停'**
+  /// **'图片分析中断'**
   String get photoAnalysisPaused;
 
   /// No description provided for @searchUnavailable.
@@ -3483,11 +5151,29 @@ abstract class AppLocalizations {
   /// **'{phase}，已检查 {files} 个文件，已找到 {photos} 张图片'**
   String progressFiles(String phase, int files, int photos);
 
-  /// No description provided for @duplicates.
+  /// No description provided for @organize.
   ///
   /// In zh, this message translates to:
-  /// **'去重'**
-  String get duplicates;
+  /// **'整理'**
+  String get organize;
+
+  /// No description provided for @reviewScope.
+  ///
+  /// In zh, this message translates to:
+  /// **'整理范围'**
+  String get reviewScope;
+
+  /// No description provided for @duplicateCleanup.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片去重'**
+  String get duplicateCleanup;
+
+  /// No description provided for @organizeTools.
+  ///
+  /// In zh, this message translates to:
+  /// **'整理工具'**
+  String get organizeTools;
 
   /// No description provided for @collapseSidebar.
   ///
@@ -3618,7 +5304,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAlbumImpact.
   ///
   /// In zh, this message translates to:
-  /// **'其中的图片组将进入已忽略。图片文件和收藏状态会保留。'**
+  /// **'相册中的图片将标为「无需整理」。图片文件和收藏状态会保留。'**
   String get deleteAlbumImpact;
 
   /// No description provided for @albumName.
@@ -3816,7 +5502,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAlbumsImpact.
   ///
   /// In zh, this message translates to:
-  /// **'这些相册中的图片组将进入已忽略。图片文件和收藏状态会保留。'**
+  /// **'这些相册中的图片将标为「无需整理」。图片文件和收藏状态会保留。'**
   String get deleteAlbumsImpact;
 
   /// No description provided for @deleteAlbum.
@@ -4464,7 +6150,7 @@ abstract class AppLocalizations {
   /// No description provided for @organizationCounts.
   ///
   /// In zh, this message translates to:
-  /// **'{total} 张图片 · 已整理 {organized} · 待整理 {pending} · 已忽略 {ignored}'**
+  /// **'{total} 张图片 · 已整理 {organized} · 待整理 {pending} · 无需整理 {ignored}'**
   String organizationCounts(int total, int organized, int pending, int ignored);
 
   /// No description provided for @organizationMode.
@@ -4491,11 +6177,11 @@ abstract class AppLocalizations {
   /// **'没有稍后整理的图片'**
   String get noDeferredPhotos;
 
-  /// No description provided for @noIgnoredPhotos.
+  /// No description provided for @noOrganizationNeededPhotos.
   ///
   /// In zh, this message translates to:
-  /// **'没有已忽略的图片'**
-  String get noIgnoredPhotos;
+  /// **'没有标为「无需整理」的图片'**
+  String get noOrganizationNeededPhotos;
 
   /// No description provided for @organizationEmptyHint.
   ///
@@ -5319,12 +7005,6 @@ abstract class AppLocalizations {
   /// **'无法打开文件选择窗口'**
   String get filePickerFailed;
 
-  /// No description provided for @organizationRecords.
-  ///
-  /// In zh, this message translates to:
-  /// **'整理记录'**
-  String get organizationRecords;
-
   /// No description provided for @exportOrganizationRecords.
   ///
   /// In zh, this message translates to:
@@ -5564,12 +7244,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'清理任务已经结束，无法再取消'**
   String get cleanupAlreadyFinished;
-
-  /// No description provided for @storage.
-  ///
-  /// In zh, this message translates to:
-  /// **'存储'**
-  String get storage;
 
   /// No description provided for @loadingStorageSettings.
   ///

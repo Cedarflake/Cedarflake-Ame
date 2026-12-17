@@ -29,6 +29,48 @@ pub(super) fn open(
             )));
         }
     }
+    open_file(namespace)
+}
+
+#[cfg(any(test, all(windows, feature = "classification-worker")))]
+pub(super) fn existing(
+    directory: &Path,
+) -> Result<Option<super::SqliteSemanticFeatureStore>, ScanError> {
+    #[cfg(windows)]
+    let namespace = PreviewCacheNamespace::open(directory)?;
+    #[cfg(not(windows))]
+    let namespace = {
+        if !directory.try_exists().map_err(|e| invalid(e.to_string()))? {
+            return Ok(None);
+        }
+        PreviewCacheNamespace::for_operation(directory)?
+    };
+    let Some(root) = namespace.root() else {
+        return Ok(None);
+    };
+    match std::fs::symlink_metadata(root.join(FILE_NAME)) {
+        Ok(_) => {}
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(invalid(e.to_string())),
+    }
+    let (connection, _file, _namespace) = open_file(namespace)?;
+    #[cfg(windows)]
+    super::ownership::require(&_namespace, &_file)?;
+    Ok(Some(super::SqliteSemanticFeatureStore {
+        connection,
+        budget: super::DEFAULT_BUDGET,
+        _file,
+        _namespace,
+    }))
+}
+
+fn open_file(
+    namespace: PreviewCacheNamespace,
+) -> Result<(Connection, File, PreviewCacheNamespace), ScanError> {
+    let path = namespace
+        .root()
+        .ok_or_else(|| invalid("The semantic feature directory is unavailable"))?
+        .join(FILE_NAME);
     let (file, _) = crate::adapters::local_files::open_catalog_identity_guard(&path)
         .map_err(|error| invalid(format!("Semantic feature storage is unavailable: {error}")))?;
     let mut header = [0; 72];

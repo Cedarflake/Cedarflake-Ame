@@ -30,6 +30,7 @@ use catalog_namespace::{
 };
 mod connection_policy;
 use connection_policy::{configure_catalog_connection, configure_catalog_read_connection};
+mod analysis_settings;
 mod exact_duplicate_review;
 mod exact_duplicates;
 mod file_operations;
@@ -47,6 +48,7 @@ mod identity_group_state;
 mod journal_namespace;
 mod location_row_read;
 mod location_row_write;
+mod rule_album;
 mod semantic_catalog;
 mod similar_images;
 use location_row_read::{read_stored_asset, stored_asset_view};
@@ -58,6 +60,8 @@ mod migrations;
 mod operation_diagnostics;
 mod organization;
 mod organization_archive;
+#[cfg(all(windows, feature = "classification-worker"))]
+mod photo_index;
 pub(crate) use organization::SqliteOrganizationBatch;
 mod lane_session;
 #[cfg_attr(

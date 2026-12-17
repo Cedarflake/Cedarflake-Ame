@@ -1,4 +1,5 @@
 import "package:cedarflake_ame/features/library/application/library_organization.dart";
+import "package:cedarflake_ame/features/library/application/on_this_day.dart";
 import "package:cedarflake_ame/features/library/domain/library_organization.dart";
 import "package:cedarflake_ame/features/settings/domain/ame_preferences.dart";
 import "package:cedarflake_ame/features/settings/application/ports/ame_preference_store.dart";
@@ -16,13 +17,25 @@ void main() {
   late _PreferenceStore store;
   late OrganizationServiceFixture service;
   late ProviderContainer container;
+  late List<String> revealed;
   setUp(() {
+    revealed = [];
     store = _PreferenceStore();
     service = OrganizationServiceFixture()
       ..albumItems = [const LibraryOrganizationAlbum("a", "Landscape")];
     container = ProviderContainer(
       overrides: applicationTestOverrides([
         amePreferenceStoreProvider.overrideWithValue(store),
+        memoryFolderChoicesProvider.overrideWithValue([
+          for (final id in ["one", "two"])
+            (
+              id: id,
+              path: "C:\\$id\\Photos",
+              reveal: () async {
+                revealed.add(id);
+              },
+            ),
+        ]),
         libraryOrganizationProvider.overrideWithValue(service),
       ]),
     );
@@ -73,6 +86,33 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(store.saved, hasLength(writes));
+    },
+  );
+
+  testWidgets(
+    "revealing a folder leaves the pending exclusions unchanged until save",
+    (tester) async {
+      await host(tester);
+      Future<void> tap(String key) async {
+        await tester.tap(find.byKey(ValueKey(key)));
+        await tester.pumpAndSettle();
+      }
+
+      await tap("settings-memories");
+      await tap("memory-folder-one");
+      await tap("memory-reveal-one");
+      await tap("memory-reveal-two");
+      expect(revealed, ["one", "two"]);
+      expect(store.saved, isEmpty);
+      await tester.tap(find.byType(FilledButton).hitTestable().last);
+      await tester.pumpAndSettle();
+      expect(store.saved.single.memories.excludedRoots, ["one"]);
+      await tap("settings-memories");
+      await tap("memory-folder-two");
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(store.saved, hasLength(1));
+      expect(store.saved.single.memories.excludedRoots, ["one"]);
     },
   );
 

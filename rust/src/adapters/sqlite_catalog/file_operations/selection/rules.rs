@@ -11,6 +11,26 @@ use crate::domain::organization::OrganizationSelection;
 use super::super::super::{database_error, sqlite_unsigned};
 
 mod destination;
+mod template;
+pub(super) use template::resolve_template;
+
+pub(super) fn decode(
+    folder: Option<String>,
+    reason: Option<String>,
+    year: Option<String>,
+    template: Option<String>,
+) -> Result<Destination, ScanError> {
+    match (folder, reason, year, template) {
+        (None, None, None, Some(path)) => serde_json::from_str(&path)
+            .map(Destination::Template)
+            .map_err(|_| super::stale_selection()),
+        (None, Some(reason), None, None) => Ok(Destination::Skip(reason)),
+        (Some(album), None, Some(year), None) => Ok(Destination::AlbumYear { album, year }),
+        (Some(name), None, None, None) => Ok(Destination::Folder(name)),
+        (None, None, None, None) => Ok(Destination::Direct),
+        _ => Err(super::stale_selection()),
+    }
+}
 
 pub(super) fn freeze(
     connection: &Connection,
@@ -57,6 +77,7 @@ pub(super) fn freeze(
             let destination = destination::resolve(&transaction, &selected, rule)?;
             let (folder, year, reason) = match destination {
                 Destination::Direct => (None, None, None),
+                Destination::Template(_) => return Err(crate::domain::file_template::invalid()),
                 Destination::Folder(name) => (Some(name), None, None),
                 Destination::AlbumYear { album, year } => (Some(album), Some(year), None),
                 Destination::Skip(reason) => (None, None, Some(reason)),
@@ -64,7 +85,7 @@ pub(super) fn freeze(
             transaction
                 .execute(
                     "UPDATE temp.file_operation_selection
-                 SET destination_folder = ?2, destination_year = ?3, skip_reason = ?4 WHERE ordinal = ?1",
+                 SET destination_folder = ?2, destination_year = ?3, skip_reason = ?4, template_path = NULL WHERE ordinal = ?1",
                     params![ordinal, folder, year, reason],
                 )
                 .map_err(database_error)?;

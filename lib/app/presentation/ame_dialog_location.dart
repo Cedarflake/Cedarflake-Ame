@@ -68,29 +68,50 @@ class _AmeDialogLocationState extends State<AmeDialogLocation> {
   }
 }
 
+String ameFolderName(String path) {
+  final name = path
+      .replaceFirst(RegExp(r"[\\/]+$"), "")
+      .split(RegExp(r"[\\/]"))
+      .last;
+  return name.isEmpty || name.endsWith(":") ? path : name;
+}
+
 class AmeDialogPath extends StatelessWidget {
-  const AmeDialogPath({required this.path, required this.trailing, super.key});
+  const AmeDialogPath({
+    required this.path,
+    required this.trailing,
+    this.alignment = AlignmentDirectional.centerStart,
+    super.key,
+  });
+
+  final AlignmentGeometry alignment;
 
   final String path;
   final Widget trailing;
 
   @override
   Widget build(BuildContext context) {
-    final name = path
-        .replaceFirst(RegExp(r"[\\/]+$"), "")
-        .split(RegExp(r"[\\/]"))
-        .last;
     return Row(
       children: [
-        const Icon(Symbols.folder_open_rounded),
-        const SizedBox(width: 12),
         Expanded(
-          child: AmeTooltip(
-            message: path,
-            child: Text(
-              name.isEmpty ? path : name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+          child: Align(
+            alignment: alignment,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Symbols.folder_open_rounded),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: AmeTooltip(
+                    message: path,
+                    child: Text(
+                      ameFolderName(path),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

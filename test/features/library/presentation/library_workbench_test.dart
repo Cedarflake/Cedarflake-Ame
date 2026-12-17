@@ -80,7 +80,7 @@ void main() {
     );
     expect(
       rail.destinations.map((destination) => (destination.label as Text).data),
-      ["图库", "相册", "去重"],
+      ["图库", "相册", "整理"],
     );
     await tester.tap(find.byKey(const Key("workbench-albums")));
     await tester.pumpAndSettle();

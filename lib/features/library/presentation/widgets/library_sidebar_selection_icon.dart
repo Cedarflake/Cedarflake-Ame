@@ -1,9 +1,8 @@
 import "package:material_ui/material_ui.dart";
-import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
-import "../../../../app/presentation/ame_flip_transition.dart";
+import "../../../../app/presentation/ame_transition_icon.dart";
 
 class LibrarySidebarSelectionIcon extends StatelessWidget {
   const LibrarySidebarSelectionIcon({
@@ -21,7 +20,6 @@ class LibrarySidebarSelectionIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Semantics(
       container: true,
       child: AmeTooltip(
@@ -36,27 +34,7 @@ class LibrarySidebarSelectionIcon extends StatelessWidget {
             maximumSize: const Size.square(40),
             padding: const EdgeInsets.all(8),
           ),
-          icon: SizedBox.square(
-            dimension: 24,
-            child: AmeFlipTransition(
-              showBack: selected,
-              front: IconTheme.merge(
-                data: const IconThemeData(size: 24),
-                child: icon,
-              ),
-              back: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Symbols.check_rounded,
-                  size: 18,
-                  color: colors.onPrimary,
-                ),
-              ),
-            ),
-          ),
+          icon: AmeSelectionFlip(icon: icon, selected: selected),
         ),
       ),
     );

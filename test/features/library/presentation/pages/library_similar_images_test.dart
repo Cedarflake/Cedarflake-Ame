@@ -87,13 +87,7 @@ void main() {
         const Size(1100, 850),
       );
 
-      Future<void> chooseView(String label) async {
-        final view = switch (label) {
-          "已忽略" => "ignored",
-          "重复组" => "exact",
-          "相似组" => "similar",
-          _ => throw ArgumentError.value(label),
-        };
+      Future<void> chooseView(String view) async {
         await tester.tap(find.byKey(ValueKey("duplicate-view-$view")));
         await tester.pumpAndSettle();
       }
@@ -103,7 +97,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await chooseView("已忽略");
+      await chooseView("ignored");
       expect(find.text("1 个组"), findsOneWidget);
       expect(find.byType(LibrarySimilarGroupCard), findsNothing);
       similar.members.addAll(members);
@@ -130,8 +124,8 @@ void main() {
       final stoppedQueries = similar.queries.length;
       await tester.pump(const Duration(seconds: 4));
       expect(similar.queries.length, stoppedQueries);
-      expect(find.textContaining("重复组"), findsNWidgets(2));
-      expect(find.textContaining("相似组"), findsNWidgets(2));
+      expect(find.textContaining("重复组"), findsOneWidget);
+      expect(find.textContaining("相似组"), findsOneWidget);
       await tester.tap(find.text("查看相似图片"));
       await tester.pumpAndSettle();
       expect(
@@ -150,7 +144,7 @@ void main() {
       expect(find.text("1 个组"), findsOneWidget);
       expect(find.byType(LibrarySimilarGroupCard), findsNothing);
 
-      await chooseView("相似组");
+      await chooseView("similar");
       expect(similar.queries.last.degree, LibrarySimilarityDegree.standard);
       await tester.tap(find.byKey(const Key("duplicate-similarity-degree")));
       await tester.pumpAndSettle();

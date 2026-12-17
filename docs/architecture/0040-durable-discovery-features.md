@@ -102,6 +102,11 @@ percentages or a guarantee of semantic correctness. Text and image similarities 
 distributions. Model/pipeline replacement requires recalibration; do not silently reuse these values.
 The evidence owner records known misses and unrelated-query results alongside retained target ranks.
 
+Explicit index cleanup retires the shared runtime and disables publication before clearing
+the owned index. The feature store advances its generation and resets storage accounting
+atomically. Failure leaves publication off so that cleanup can be retried. During this time
+the classification cache remains usable without replenishing the index.
+
 ## Consequences, validation and replacement
 
 Discovery uses additional disk space to retain features that an LRU cache could discard. Its budget

@@ -85,6 +85,14 @@ function Test-AmeInstallerPolicyRegressions {
         missing_maintenance = { param($value) ($value.Dialog | Where-Object Dialog -CEQ 'MaintenanceTypeDlg').Dialog = 'Missing' }
         mandatory_desktop_shortcut = { param($value) ($value.Feature | Where-Object Feature -CEQ 'AmeDesktopFeature').Attributes = '24' }
         foreign_registry_write = { param($value) $value.Registry[0].Key = 'SOFTWARE\OtherProduct' }
+        unsafe_open_command = {
+            param($value)
+            ($value.Registry | Where-Object Key -CEQ 'SOFTWARE\Classes\Cedarflake.Ame.Image\shell\open\command').Value = '[#AmeApplicationExecutable] %1'
+        }
+        file_default_takeover = {
+            param($value)
+            ($value.Registry | Where-Object Key -CEQ 'SOFTWARE\Classes\.jpg\OpenWithProgids').Key = 'SOFTWARE\Classes\.jpg'
+        }
         missing_choice_page = {
             param($value)
             ($value.InstallUISequence | Where-Object Action -CEQ 'AmeInstallOptionsDlg').Condition = '0'

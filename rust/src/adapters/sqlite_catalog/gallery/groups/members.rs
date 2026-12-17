@@ -4,6 +4,7 @@ use crate::domain::GalleryQuery;
 use crate::domain::gallery_groups::GalleryGroupFilter;
 use crate::domain::similar_images::{SIMILARITY_SCHEME, review::SimilarityDegree};
 
+use super::super::super::analysis_settings::VISIBLE_DUPLICATE;
 use super::super::super::exact_duplicate_review::DECISION_JOIN;
 use super::super::duplicates::{DISPLAY_FINGERPRINTS, compatible_fingerprint};
 use super::super::filters::{gallery_source, push_source_filters};
@@ -81,7 +82,7 @@ fn build(query: &GalleryQuery, parameters: &mut Vec<Value>, include_ignored: boo
               f.byte_length AS exact_bytes, NULL AS similar_group_id, 0 AS distance,
               COALESCE({exact_preference}, 0) AS preferred"),
             String::new(),
-            if include_ignored { "1" } else { "COALESCE(decision.ignored, 0) = 0" }.to_owned(),
+            if include_ignored { VISIBLE_DUPLICATE.to_owned() } else { format!("{VISIBLE_DUPLICATE} AND COALESCE(decision.ignored, 0) = 0") },
         ),
     };
     // Resolve each member before looking up its group; starting from the scheme's

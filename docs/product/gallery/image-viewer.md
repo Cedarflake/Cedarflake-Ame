@@ -7,15 +7,30 @@ shared principles; the roadmap owns current delivery order and acceptance status
 
 ## Single-image loading and zoom
 
-The single-image viewer's More menu contains Copy and Open submenus and a Delete action. Copy offers the
-decoded image and its path; Open offers File Explorer, the default application and the Windows
+Opening another file from Windows replaces the current standalone preview in the same
+window. Close the previous photo's information sheet or download prompt as part of the
+replacement. Returning from the viewer goes back to the original library view.
+
+The More menu offers Extract text in both library and standalone previews. Copy offers the
+decoded image and its path. Open offers File Explorer, the default application and the Windows
 application picker. Selecting another application opens the original file without changing its
 default association. Cancelling the picker returns normally. These actions are shared by gallery
 and duplicate-review previews. Delete uses the existing file-operation confirmation and is
 not repeated in the top toolbar. Menu input takes focus; arrows navigate menu levels rather
 than images, Escape returns one level, and dismissal restores the More button.
 
-In the single-image viewer, `Ctrl+C` and Copy > `复制图片` copy the current
+Text-search matches are highlighted by line in the oriented image. Under Extract text, dragging
+within a line selects one or more complete characters in either direction. A click toggles
+a whole line. A rectangle across lines selects them in reading order. Ctrl+A selects all.
+Ctrl+C copies the selection or all recognized lines if there is no selection. Escape leaves
+text selection before closing the image.
+
+Use an existing result for the current source when available. A request to read one picture
+does not turn on automatic processing or add a standalone file to the library. If the portable
+edition lacks the models, offer a download before making a network request. Cancel outstanding
+work and discard transient selections when switching sources or closing the preview.
+
+In normal viewing, `Ctrl+C` and Copy > `复制图片` copy the current
 decoded image to the Windows clipboard. Copy includes the viewing rotation, keeps the full
 image rather than the zoomed viewport, and takes one frame for animated images. Text inputs
 retain their normal text-copy shortcut. This action is separate from copying files to a folder.
@@ -48,10 +63,10 @@ animations use an immediate transition. Original pixels reveal over the same ima
 in 100 ms after entry finishes, without resetting the zoom transform. A return freezes any active
 quality blend; decoded source arrival cannot replace the travelling preview. The existing preview element stays mounted across
 the original's first frame, including after cache eviction, and is released when the reveal finishes.
-The viewer captures its activated thumbnail and tracks geometry suppliers only for mounted lazy
-cards. Returning to a still-visible matching card reverses the image transition, including after
-adjacent navigation. A removed/offscreen card or rotated viewing direction uses the shared fade
-instead. Missing launch geometry also falls back to the fade.
+The viewer captures the opening thumbnail and uses only active cards as return targets.
+Returning to a visible matching card reverses the image transition, including after adjacent
+navigation. If the target leaves the gallery as the viewer closes, use the same fade as for
+offscreen cards, rotated images and missing launch geometry.
 The image clip follows the card's full bounds and corner radius in screen coordinates, including
 under viewer zoom; the visible viewport clips partial cards throughout the return.
 These transitions reuse the current image element and source lifecycle, without another decode,

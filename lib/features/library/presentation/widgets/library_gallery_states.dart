@@ -185,7 +185,8 @@ class NoGalleryResults extends StatelessWidget {
         title: switch (queue) {
           LibraryOrganizationQueue.pending => context.l10n.noPendingPhotos,
           LibraryOrganizationQueue.deferred => context.l10n.noDeferredPhotos,
-          LibraryOrganizationQueue.ignored => context.l10n.noIgnoredPhotos,
+          LibraryOrganizationQueue.ignored =>
+            context.l10n.noOrganizationNeededPhotos,
         },
         detail: context.l10n.organizationEmptyHint,
       );
@@ -217,6 +218,21 @@ class NoGalleryResults extends StatelessWidget {
         icon: Symbols.photo_album_rounded,
         title: context.l10n.noAlbumPhotos,
         detail: context.l10n.albumEmptyHint,
+      );
+    }
+    if (wholeCollection && query.collection is LibraryPersonCollection) {
+      return LibraryGalleryMessage(
+        key: const Key("library-no-results"),
+        icon: Symbols.people_rounded,
+        title: context.l10n.personNoPhotos,
+        detail: context.l10n.personNoPhotosHint,
+      );
+    }
+    if (wholeCollection && query.collection is LibraryOnThisDayCollection) {
+      return LibraryGalleryMessage(
+        key: const Key("library-no-results"),
+        icon: Symbols.history_rounded,
+        title: context.l10n.memoryEmpty,
       );
     }
     if (wholeCollection && query.collection is LibraryFavoritesCollection) {

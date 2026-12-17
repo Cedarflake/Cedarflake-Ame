@@ -1,9 +1,10 @@
 use crate::application::file_operations::{FileOperationSelectionSession, FileOperationTask};
 use crate::domain::ScanError;
+use crate::domain::file_operation_exports::FileReportLabels;
 use crate::domain::file_operation_journal::FileOperationRecord;
 use crate::domain::file_operation_selection::{
-    DuplicateCleanupGroup, FileOperationCommand, FileOperationPreparationProgress,
-    FileOperationSelectionScope, FileOperationSelectionSummary,
+    DuplicateCleanupGroup, FileNamingExample, FileOperationCommand,
+    FileOperationPreparationProgress, FileOperationSelectionScope, FileOperationSelectionSummary,
 };
 use crate::domain::file_operation_task::FileOperationTaskProgress;
 use crate::domain::organization::OrganizationSelection;
@@ -38,8 +39,11 @@ pub fn load_file_export_history(
     crate::application::file_operations::history::exports(before_id, limit)
 }
 
-pub fn write_file_export_report(batch_id: String) -> Result<FileActionTask, ScanError> {
-    crate::application::file_operations::history::write_report(batch_id)
+pub fn write_file_export_report(
+    batch_id: String,
+    labels: FileReportLabels,
+) -> Result<FileActionTask, ScanError> {
+    crate::application::file_operations::history::write_report(batch_id, labels)
         .map(|inner| FileActionTask { inner })
 }
 
@@ -72,14 +76,24 @@ impl FileSelectionDraft {
     pub fn prepare(&self) -> Result<FileOperationSelectionSummary, ScanError> {
         self.inner.prepare()
     }
+    pub fn naming_examples(
+        &self,
+        template: String,
+        rename: bool,
+        after: u32,
+        limit: u32,
+    ) -> Result<Vec<FileNamingExample>, ScanError> {
+        self.inner.naming_examples(template, rename, after, limit)
+    }
     pub fn execute(
         &self,
         batch_id: String,
         command: FileOperationCommand,
+        labels: FileReportLabels,
         owner_window: Option<u64>,
     ) -> Result<FileActionTask, ScanError> {
         self.inner
-            .execute(batch_id, command, owner_window)
+            .execute(batch_id, command, labels, owner_window)
             .map(|inner| FileActionTask { inner })
     }
     pub fn progress(&self) -> FileOperationPreparationProgress {

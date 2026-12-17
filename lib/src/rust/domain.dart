@@ -10,6 +10,8 @@ import 'domain/gallery_scroll_section.dart';
 import 'domain/media_metadata.dart';
 import 'domain/organization.dart';
 import 'domain/organization_queue.dart';
+import 'domain/photo_place.dart';
+import 'domain/photo_quality.dart';
 import 'domain/semantic_results.dart';
 import 'frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
@@ -453,6 +455,17 @@ sealed class GalleryCollection with _$GalleryCollection {
     String? categoryId,
     required ClassificationReviewFilter review,
   }) = GalleryCollection_SmartAlbum;
+  const factory GalleryCollection.person({
+    required BigInt personId,
+    required BigInt cursor,
+  }) = GalleryCollection_Person;
+  const factory GalleryCollection.onThisDay({
+    required String today,
+    int? year,
+    required bool skipScreenshots,
+    required List<String> excludedRoots,
+    required List<String> hiddenAssets,
+  }) = GalleryCollection_OnThisDay;
 }
 
 enum GalleryDuplicateMode { all, merged }

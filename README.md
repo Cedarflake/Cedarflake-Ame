@@ -40,7 +40,8 @@ closed are synchronized after the next launch.
 
 Search by filename, path, natural-language description, or a related image. Searches can be scoped
 to folders or albums and combined with filters for format, capture/creation/modification dates,
-dimensions, file size, and camera information.
+dimensions, file size, and camera information. You can search for text in images
+and select or copy it in the viewer.
 
 Duplicate-only and similar-group filters keep the gallery's photo wall and timeline for browsing
 and comparison within the current collection.
@@ -53,6 +54,10 @@ smart albums and update as the library changes.
 Built-in category names and feature descriptions are editable, and custom terms can be added.
 Defaults can be restored for one term or all built-in terms; a full reset preserves custom terms
 and enabled states.
+
+People groups photos by face on your PC. You can add names yourself. People and text recognition
+are on by default in the MSI and Microsoft Store editions. In the portable edition, enable them
+individually in **Settings → Image analysis**.
 
 ### Favorites, albums, and organization mode
 
@@ -100,7 +105,7 @@ shortcuts and local diagnostic exports.
 
 To build Ame, use Windows 11 x64, the
 [pinned Flutter SDK](docs/architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)
-(`06f1c243`, Flutter `3.51.0-1.0.pre-357`), the Rust toolchain
+(`493b58a7`, Flutter `3.50.3`), the Rust toolchain
 in [rust-toolchain.toml](rust-toolchain.toml), and Visual Studio 2022 with the **Desktop development
 with C++** workload, Windows SDK, and CMake tools.
 For Windows on Arm, see the [ARM64 build instructions](docs/acceptance/quality/commands.md#build-on-windows-arm64).

@@ -25,7 +25,10 @@ void main() {
     container = ProviderContainer(
       overrides: [
         libraryFileOperationsProvider.overrideWithValue(
-          RustLibraryFileOperations(platform),
+          RustLibraryFileOperations(
+            platform,
+            () => throw StateError("Recovery has no export report"),
+          ),
         ),
       ],
     );

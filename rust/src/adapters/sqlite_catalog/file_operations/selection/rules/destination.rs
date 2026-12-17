@@ -2,7 +2,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::domain::ScanError;
 use crate::domain::file_operation_exports::{
-    FileOrganizationDestination as Destination, FileOrganizationRule as Rule,
+    FileOrganizationDestination as Destination, FileOrganizationRule as Rule, skip_reason,
 };
 use crate::domain::organization::OrganizationSelection;
 
@@ -14,6 +14,7 @@ pub(super) fn resolve(
     rule: Rule,
 ) -> Result<Destination, ScanError> {
     let (name, missing) = match rule {
+        Rule::Template => return Err(crate::domain::file_template::invalid()),
         Rule::Direct => return Ok(Destination::Direct),
         Rule::AlbumYear => {
             let album = match resolve(connection, selected, Rule::Album)? {
@@ -22,7 +23,7 @@ pub(super) fn resolve(
             };
             return Ok(match date_folder(connection, selected, 4)? {
                 Some(year) => Destination::AlbumYear { album, year },
-                None => Destination::Skip("没有可用的图库日期".into()),
+                None => Destination::Skip(skip_reason::MISSING_DATE.into()),
             });
         }
         Rule::Album => {
@@ -30,17 +31,15 @@ pub(super) fn resolve(
                 match organization::inspection::load(connection, std::slice::from_ref(selected)) {
                     Ok(value) => value,
                     Err(error) if error.code == "organization_evidence_pending" => {
-                        return Ok(Destination::Skip("相册归属正在更新，尚不能确定目标".into()));
+                        return Ok(Destination::Skip(skip_reason::ALBUM_PENDING.into()));
                     }
                     Err(error) => return Err(error),
                 };
             let Some(decision) = inspection.decisions.first() else {
-                return Ok(Destination::Skip("没有可用的相册归属".into()));
+                return Ok(Destination::Skip(skip_reason::MISSING_ALBUM.into()));
             };
             if inspection.decisions.len() != 1 || decision.has_conflict {
-                return Ok(Destination::Skip(
-                    "存在多个相册目标，未选择其中任何一个".into(),
-                ));
+                return Ok(Destination::Skip(skip_reason::MULTIPLE_ALBUMS.into()));
             }
             let name = if let Some(album) = &decision.album {
                 connection
@@ -56,7 +55,7 @@ pub(super) fn resolve(
             } else {
                 None
             };
-            (name, "没有可用的相册归属")
+            (name, skip_reason::MISSING_ALBUM)
         }
         Rule::Category => {
             let projection = gallery::classification::command_projection("locations");
@@ -71,9 +70,12 @@ pub(super) fn resolve(
                 |row| row.get::<_, Option<String>>(0),
             )
                 .optional().map_err(database_error)?.flatten();
-            (name, "没有可用的图片分类")
+            (name, skip_reason::MISSING_CATEGORY)
         }
-        Rule::Date => (date_folder(connection, selected, 7)?, "没有可用的图库日期"),
+        Rule::Date => (
+            date_folder(connection, selected, 7)?,
+            skip_reason::MISSING_DATE,
+        ),
         Rule::Source => {
             let path = connection.query_row(
                 "SELECT roots.path FROM library_roots AS roots
@@ -88,7 +90,7 @@ pub(super) fn resolve(
                 .and_then(|path| std::path::Path::new(path).file_name())
                 .and_then(|name| name.to_str())
                 .map(str::to_owned);
-            (name, "来源文件夹没有可用的名称")
+            (name, skip_reason::MISSING_FOLDER)
         }
     };
     Ok(match name.filter(|name| !name.is_empty()) {

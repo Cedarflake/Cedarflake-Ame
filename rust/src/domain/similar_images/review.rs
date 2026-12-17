@@ -50,6 +50,7 @@ pub struct SimilarReviewRange {
 
 #[derive(Clone, Debug)]
 pub struct SimilarReviewMember {
+    pub quality_advantage: Option<crate::domain::photo_quality::QualityAdvantage>,
     pub preferred: bool,
     pub content: SimilarContentKey,
     pub representative: AssetLocationView,

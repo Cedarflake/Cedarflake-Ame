@@ -27,6 +27,7 @@ class LibraryWorkbench extends ConsumerStatefulWidget {
     required this.settingsBuilder,
     required this.onSidebarResizeChanged,
     required this.onPreferenceError,
+    this.reviewNavigation,
     this.onWorkspaceSelected,
     this.albumLanding,
     required this.globalBarBuilder,
@@ -35,6 +36,7 @@ class LibraryWorkbench extends ConsumerStatefulWidget {
 
   final Widget Function(double width) navigationBuilder;
   final Widget Function(double width) albumsNavigationBuilder;
+  final Widget? reviewNavigation;
   final WidgetBuilder galleryBuilder;
   final WidgetBuilder duplicatesBuilder;
   final WidgetBuilder settingsBuilder;
@@ -104,10 +106,7 @@ class _LibraryWorkbenchState extends ConsumerState<LibraryWorkbench> {
               : context.l10n.expandSidebar,
           child: IconButton(
             key: const Key("library-sidebar-toggle"),
-            onPressed:
-                workspace.isBrowsing ||
-                    (workspace == LibraryWorkspace.duplicates &&
-                        constraints.maxWidth >= 920)
+            onPressed: workspace != LibraryWorkspace.settings
                 ? () => unawaited(_persistSidebar(expanded: !expanded))
                 : null,
             icon: const Icon(
@@ -147,9 +146,13 @@ class _LibraryWorkbenchState extends ConsumerState<LibraryWorkbench> {
             children: [
               _retainedWorkspace(
                 workspace: LibraryWorkspace.gallery,
-                visible: workspace != LibraryWorkspace.albums,
+                visible:
+                    workspace != LibraryWorkspace.albums &&
+                    !workspace.isOrganizeTool,
                 child: widget.navigationBuilder(sidebarWidth),
               ),
+              if (workspace.isOrganizeTool && widget.reviewNavigation != null)
+                widget.reviewNavigation!,
               if (_visited.contains(LibraryWorkspace.albums))
                 _retainedWorkspace(
                   workspace: LibraryWorkspace.albums,
@@ -189,11 +192,7 @@ class _LibraryWorkbenchState extends ConsumerState<LibraryWorkbench> {
         );
         return LibraryWorkspaceWidthTransition(
           destination: workspace,
-          contentInset:
-              workspace == LibraryWorkspace.settings ||
-                  !expanded ||
-                  (workspace == LibraryWorkspace.duplicates &&
-                      constraints.maxWidth < 920)
+          contentInset: workspace == LibraryWorkspace.settings || !expanded
               ? LibraryWorkbenchMetrics.contentInset
               : sidebarWidth,
           child: LibraryWorkbenchFrame(
@@ -255,10 +254,12 @@ class _FunctionRail extends ConsumerWidget {
       (
         LibraryWorkspace.duplicates,
         Symbols.stacks_rounded,
-        context.l10n.duplicates,
+        context.l10n.organize,
       ),
     ];
-    final selected = destinations.indexWhere((item) => item.$1 == workspace);
+    final selected = destinations.indexWhere(
+      (item) => item.$1 == workspace.railDestination,
+    );
     return Padding(
       padding: const EdgeInsets.only(top: 20),
       child: NavigationRail(

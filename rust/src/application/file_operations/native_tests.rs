@@ -19,7 +19,9 @@ use super::*;
 mod album_years;
 mod cleanup;
 mod exports;
+mod metadata;
 mod recovery;
+mod templates;
 
 #[test]
 #[ignore = "requires guest-local Windows Sandbox fixtures"]
@@ -191,12 +193,15 @@ fn file_operation_sandbox_recovers_native_move_and_publishes_copy_without_replay
         .execute(
             "native-copy".into(),
             crate::domain::file_operation_selection::FileOperationCommand {
+                metadata_edit: None,
                 organization_rule:
                     crate::domain::file_operation_exports::FileOrganizationRule::Direct,
                 action: FileAction::Copy,
                 destination_directory: Some(exports.to_string_lossy().into_owned()),
                 new_name: None,
+                template: None,
             },
+            Default::default(),
             None,
         )
         .unwrap();
@@ -279,6 +284,7 @@ fn file_operation_sandbox_recovers_native_move_and_publishes_copy_without_replay
     let hard_link = destination.join("other-link.png");
     fs::hard_link(&renamed_path, &hard_link).unwrap();
     let collision = FileOperationRequest {
+        metadata_edit: None,
         action: FileAction::Rename,
         source: engine
             .inspect_source(renamed_path.to_str().unwrap())
@@ -300,6 +306,7 @@ fn file_operation_sandbox_recovers_native_move_and_publishes_copy_without_replay
     let recycled = engine
         .execute(
             &FileOperationRequest {
+                metadata_edit: None,
                 action: FileAction::Recycle,
                 source: engine
                     .inspect_source(extended_copy.to_str().unwrap())
@@ -353,6 +360,7 @@ fn authorization(
             root_generation: root.root_generation.value(),
         },
         request: FileOperationRequest {
+            metadata_edit: None,
             action,
             source: engine.inspect_source(&source.absolute_path).unwrap(),
             destination: Some(FileOperationDestination {

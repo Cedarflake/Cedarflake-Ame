@@ -45,6 +45,7 @@ fn request(
     action: FileAction,
 ) -> Result<FileOperationRequest, Box<dyn std::error::Error>> {
     Ok(FileOperationRequest {
+        metadata_edit: None,
         action,
         source: engine.inspect_source(source.to_str().ok_or("Invalid source encoding")?)?,
         destination: Some(FileOperationDestination {
@@ -258,6 +259,7 @@ fn complete_move(engine: &WindowsFileOperations, source: &Path, destination: &Pa
 
 fn deletion(engine: &WindowsFileOperations, source: &Path) -> ProbeResult {
     let request = FileOperationRequest {
+        metadata_edit: None,
         action: FileAction::Recycle,
         source: engine.inspect_source(source.to_str().ok_or("Invalid source encoding")?)?,
         destination: None,
@@ -280,6 +282,7 @@ fn deletion(engine: &WindowsFileOperations, source: &Path) -> ProbeResult {
 
 fn permanent_deletion(engine: &WindowsFileOperations, source: &Path) -> ProbeResult {
     let mut request = FileOperationRequest {
+        metadata_edit: None,
         action: FileAction::DeletePermanently,
         source: engine.inspect_source(source.to_str().ok_or("Invalid source encoding")?)?,
         destination: None,

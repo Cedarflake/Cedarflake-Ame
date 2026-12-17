@@ -1,8 +1,10 @@
 import "dart:async";
 
 import "package:cedarflake_ame/features/library/application/library_browse_admission.dart";
+import "package:cedarflake_ame/features/library/application/library_quality_scope.dart";
 import "package:cedarflake_ame/features/library/application/library_workbench_controller.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
+import "package:cedarflake_ame/features/library/domain/library_photo_index.dart";
 import "package:cedarflake_ame/features/library/domain/library_query_activity.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_browse_workspaces.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_organization_mode.dart";
@@ -36,6 +38,110 @@ void main() {
     review.dispose();
   });
 
+  test(
+    "clearing recognition in Settings only retires the affected temporary filter",
+    () async {
+      const filtered = LibraryMetadataFilter(
+        imageText: "spring",
+        imageTextCursor: 4,
+        cameraText: "camera",
+      );
+      surface.library = surface.library.copyWith(
+        query: const LibraryGalleryQuery(metadataFilter: filtered),
+      );
+      await navigation.select(LibraryWorkspace.albums);
+      surface.library = surface.library.copyWith(
+        query: const LibraryGalleryQuery(
+          collection: LibraryGalleryCollection.album("a"),
+          metadataFilter: filtered,
+        ),
+      );
+      await navigation.select(LibraryWorkspace.settings);
+      final current = navigation.forgetIndex(LibraryPhotoIndex.text);
+      expect(current.metadataFilter.imageText, isEmpty);
+      expect(current.metadataFilter.imageTextCursor, isNull);
+      expect(current.metadataFilter.cameraText, "camera");
+      expect(current.collection, const LibraryGalleryCollection.album("a"));
+      await navigation.select(LibraryWorkspace.gallery);
+      expect(surface.library.query.metadataFilter.imageText, isEmpty);
+      expect(surface.library.query.metadataFilter.cameraText, "camera");
+    },
+  );
+
+  test(
+    "returning to Albums after removing a rule cannot restore the retired entry",
+    () async {
+      await navigation.select(LibraryWorkspace.albums);
+      final rule = LibraryRuleCollection(
+        (id: BigInt.one, revision: BigInt.one, name: "Spring"),
+        const LibraryAllCollection(),
+        null,
+      );
+      surface.library = surface.library.copyWith(
+        query: LibraryGalleryQuery(collection: rule, searchText: "blossom"),
+      );
+      await navigation.select(LibraryWorkspace.gallery);
+      await navigation.select(LibraryWorkspace.albums);
+      expect(surface.library.query.collection, rule);
+      surface.library = surface.library.copyWith(
+        query: const LibraryGalleryQuery(),
+      );
+      await navigation.select(LibraryWorkspace.gallery);
+      await navigation.select(LibraryWorkspace.albums);
+      expect(surface.library.query.collection, isA<LibraryAllCollection>());
+      expect(surface.library.query.searchText, isEmpty);
+    },
+  );
+
+  test(
+    "checking quality never changes the gallery scope or carries issues into another workspace",
+    () async {
+      const ordinary = LibraryGalleryQuery(
+        rootId: "root",
+        folderRelativePath: "Trip",
+        duplicateMode: LibraryGalleryDuplicateMode.merged,
+        metadataFilter: LibraryMetadataFilter(cameraText: "lens"),
+      );
+      surface.library = surface.library.copyWith(query: ordinary);
+      await navigation.select(LibraryWorkspace.duplicates);
+      await navigation.select(LibraryWorkspace.quality);
+      expect(visible.railDestination, LibraryWorkspace.duplicates);
+      expect(surface.library.query.metadataFilter.quality?.cursor, 0);
+      expect(surface.library.query.metadataFilter.cameraText, isEmpty);
+      expect(surface.library.query.rootId, isNull);
+      expect(
+        surface.library.query.duplicateMode,
+        LibraryGalleryDuplicateMode.all,
+      );
+      final sample = LibraryQualityScope.choose(
+        surface.library.query,
+        LibraryQualityIssue.small,
+        91,
+      );
+      surface.library = surface.library.copyWith(query: sample);
+      await navigation.select(LibraryWorkspace.albums);
+      expect(surface.library.query.metadataFilter.quality, isNull);
+      await navigation.select(LibraryWorkspace.quality);
+      expect(
+        surface.library.query.metadataFilter.quality?.issue,
+        LibraryQualityIssue.small,
+      );
+      expect(navigation.galleryQuery, ordinary);
+      surface.library = surface.library.copyWith(query: sample);
+      expect(
+        navigation
+            .forgetIndex(LibraryPhotoIndex.quality)
+            .metadataFilter
+            .quality
+            ?.cursor,
+        0,
+      );
+      await navigation.select(LibraryWorkspace.gallery);
+      expect(surface.library.query, ordinary);
+      expect(surface.positions.last, isNotNull);
+    },
+  );
+
   Future<void> visitAlbum() async {
     await navigation.select(LibraryWorkspace.albums);
     surface.library = surface.library.copyWith(
@@ -57,7 +163,7 @@ void main() {
         } else {
           surface.publishing = () => query.future;
         }
-        final entering = review.enter();
+        final entering = navigation.select(LibraryWorkspace.review);
         await Future<void>.delayed(Duration.zero);
         final switching = navigation.select(LibraryWorkspace.albums);
         expect(visible, LibraryWorkspace.albums);
@@ -89,6 +195,8 @@ void main() {
           expect(surface.library.query.collection, collection);
         }
         await navigation.select(LibraryWorkspace.gallery);
+        expect(review.isActive, isFalse);
+        await navigation.select(LibraryWorkspace.review);
         expect(review.isActive, isTrue);
         expect(surface.restored!.isSelecting, isTrue);
         expect(surface.positions.last!.globalItemIndex, 23);
@@ -131,7 +239,8 @@ void main() {
     () async {
       final boundary = Completer<BigInt>();
       service.boundary = boundary.future;
-      final entering = review.enter();
+      final entering = navigation.select(LibraryWorkspace.review);
+      await Future<void>.delayed(Duration.zero);
       final switching = navigation.select(LibraryWorkspace.albums);
       boundary.completeError(StateError("boundary unavailable"));
       await entering;
@@ -380,24 +489,72 @@ void main() {
     },
   );
 
+  void wrapAlbum() {
+    surface.library = surface.library.copyWith(
+      query: surface.library.query.copyWith(
+        collection: LibraryRuleCollection(
+          (id: BigInt.one, revision: BigInt.one, name: "Spring"),
+          surface.library.query.collection,
+          null,
+        ),
+        searchText: "blossom",
+      ),
+    );
+  }
+
   test(
-    "retiring an album invalidates saved and in-flight restoration",
+    "leaving a rule whose source was removed also drops its filters",
     () async {
       await visitAlbum();
-      await navigation.select(LibraryWorkspace.gallery);
-      final pending = Completer<bool>();
-      surface.publishing = () => pending.future;
-      final switching = navigation.select(LibraryWorkspace.albums);
-      await navigation.retireAlbum("a");
-      pending.complete(true);
-      await switching;
-      expect(visible, LibraryWorkspace.albums);
+      wrapAlbum();
+      final active = surface.library.query;
+      await navigation.retireAlbum("other");
+      expect(surface.library.query, active);
+      expect(await navigation.retireAlbum("a"), isTrue);
       expect(surface.library.query.collection, isA<LibraryAllCollection>());
-      expect(navigation.pendingQuery, isNull);
+      expect(surface.library.query.searchText, isEmpty);
+    },
+  );
+
+  test(
+    "a failed restoration stops offering a retired rule for retry",
+    () async {
+      await visitAlbum();
+      wrapAlbum();
+      final retired = surface.library.query;
+      await navigation.select(LibraryWorkspace.gallery);
+      surface.publishing = () async => false;
       await navigation.select(LibraryWorkspace.albums);
+      expect(navigation.pendingQuery, retired);
+      surface.publishing = null;
+      await navigation.retireAlbum("a");
+      expect(await navigation.retry(retired), isFalse);
+      expect(navigation.pendingQuery, isNull);
       expect(surface.library.query.collection, isA<LibraryAllCollection>());
     },
   );
+
+  for (final wrapped in [false, true]) {
+    test(
+      "retiring an album invalidates saved and in-flight restoration, rule=$wrapped",
+      () async {
+        await visitAlbum();
+        if (wrapped) wrapAlbum();
+        await navigation.select(LibraryWorkspace.gallery);
+        final pending = Completer<bool>();
+        surface.publishing = () => pending.future;
+        final switching = navigation.select(LibraryWorkspace.albums);
+        await navigation.retireAlbum("a");
+        pending.complete(true);
+        await switching;
+        expect(visible, LibraryWorkspace.albums);
+        expect(surface.library.query.collection, isA<LibraryAllCollection>());
+        expect(navigation.pendingQuery, isNull);
+        await navigation.select(LibraryWorkspace.albums);
+        expect(surface.library.query.collection, isA<LibraryAllCollection>());
+      },
+    );
+  }
 
   test("disposal retires pending destination publication", () async {
     await visitAlbum();

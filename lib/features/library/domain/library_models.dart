@@ -162,8 +162,8 @@ class LibraryGalleryQuery {
   bool get requiresMergedDuplicates =>
       hasGroupFilter ||
       organizationQueue != null ||
-      collection is LibraryAlbumCollection ||
-      collection is LibrarySmartAlbumCollection;
+      collection.source is LibraryAlbumCollection ||
+      collection.source is LibrarySmartAlbumCollection;
 
   bool get foldsDuplicates =>
       requiresMergedDuplicates ||

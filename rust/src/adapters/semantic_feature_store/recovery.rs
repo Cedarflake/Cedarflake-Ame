@@ -114,6 +114,15 @@ fn verify(connection: &Connection) -> Result<(), ScanError> {
         "SELECT generation, feature_count, accounted_bytes FROM semantic_store_state WHERE singleton = 1",
         [], |row| Ok((super::unsigned(row, 0)?, super::unsigned(row, 1)?, super::unsigned(row, 2)?)),
     ).map_err(validation_error)?;
+    if count == 0 {
+        sequence = connection
+            .query_row(
+                "SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name='image_features'),0)",
+                [],
+                |r| super::unsigned(r, 0),
+            )
+            .map_err(validation_error)?;
+    }
     if state != (sequence, count, bytes) {
         return Err(invalid("The semantic feature accounting is damaged"));
     }

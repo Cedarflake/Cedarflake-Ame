@@ -14,9 +14,11 @@ import "package:cedarflake_ame/features/library/adapters/rust/rust_library_organ
 import "package:cedarflake_ame/features/library/adapters/rust/rust_library_organization_conflicts.dart";
 import "package:cedarflake_ame/features/library/adapters/rust/rust_library_previewer.dart";
 import "package:cedarflake_ame/features/library/adapters/rust/rust_library_review.dart";
+import "package:cedarflake_ame/features/library/adapters/rust/rust_library_rule_albums.dart";
 import "package:cedarflake_ame/features/library/adapters/rust/rust_library_scanner.dart";
 import "package:cedarflake_ame/features/library/adapters/rust/rust_library_sidebar_order.dart";
 import "package:cedarflake_ame/features/library/adapters/rust/rust_library_source_reader.dart";
+import "package:cedarflake_ame/features/library/application/external_viewer.dart";
 import "package:cedarflake_ame/features/library/application/library_catalog.dart";
 import "package:cedarflake_ame/features/library/application/library_foreground_reads.dart";
 import "package:cedarflake_ame/features/library/application/library_layout_manifest_catalog.dart";
@@ -27,6 +29,7 @@ import "package:cedarflake_ame/features/library/application/library_organization
 import "package:cedarflake_ame/features/library/application/library_organization_conflicts.dart";
 import "package:cedarflake_ame/features/library/application/library_previewer.dart";
 import "package:cedarflake_ame/features/library/application/library_review.dart";
+import "package:cedarflake_ame/features/library/application/library_rule_albums.dart";
 import "package:cedarflake_ame/features/library/application/library_scanner.dart";
 import "package:cedarflake_ame/features/library/application/library_sidebar_order.dart";
 import "package:cedarflake_ame/features/library/application/library_source_reader.dart";
@@ -59,6 +62,11 @@ void main() {
       addTearDown(shutdown.shutdown);
       expect(container.read(libraryCatalogProvider), same(reads.catalog));
       expect(container.read(libraryCatalogProvider), isA<RustLibraryCatalog>());
+      expect(container.read(externalPhotosProvider), isA<RustExternalPhotos>());
+      expect(
+        container.read(libraryRuleStoreProvider),
+        isA<RustLibraryRuleAlbums>(),
+      );
       expect(container.read(libraryFolderCatalogProvider), same(reads.catalog));
       final previewImages = container.read(libraryPreviewImagesProvider);
       const previewPath = "test-cache/preview.jpg";
@@ -131,6 +139,7 @@ void main() {
                     .toList(),
               ),
           throwsA(isA<Exception>()),
+          reason: "Missing production binding for $omitted",
         );
       }
     },

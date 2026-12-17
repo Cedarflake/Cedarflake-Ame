@@ -88,11 +88,14 @@ per-batch issue, and the task resumes according to an explicit retry policy.
 
 ### Supported prerelease baseline
 
-Fresh catalogs are created at schema 84 in one transaction, with the current tables, indexes,
+Fresh catalogs use the [current schema version](../../rust/src/domain/storage_versions.rs).
+A single transaction installs the tables, indexes,
 triggers and initial singleton state. Schema 83 remains the supported prerelease baseline and
 upgrades transactionally to 84's classification display evidence under
 [ADR 0034](0034-versioned-classification-contracts.md#category-contract). The upgrade validates the
 baseline before changing it and preserves catalogs, user decisions and operation history.
+Later migrations retain classification stability, album icons and the
+[template destination contract](0042-windows-file-operations.md#template-destinations).
 Earlier Alpha schemas and future unsupported versions are rejected without resetting or deleting
 the stored data. No retired historical migration chain or migration-backup mechanism runs at startup.
 

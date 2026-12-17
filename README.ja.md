@@ -30,7 +30,7 @@ GitHub Releases のパッケージは未署名です。変更点や既知の制�
 
 ### 画像の検索と絞り込み
 
-ファイル名、パス、自然言語の説明、画像を使った検索に対応しています。検索範囲をフォルダーやアルバムに限定し、ファイル形式、撮影・作成・更新日時、画像の寸法、ファイルサイズ、カメラ情報による絞り込みを組み合わせられます。
+ファイル名、パス、自然言語の説明、画像を使った検索に対応しています。検索範囲をフォルダーやアルバムに限定し、ファイル形式、撮影・作成・更新日時、画像の寸法、ファイルサイズ、カメラ情報による絞り込みを組み合わせられます。画像内の文字を検索したり、ビューアーで選択してコピーしたりできます。
 
 重複グループや類似グループだけを表示する絞り込みにも対応しています。写真の一覧レイアウトやタイムラインを保ったまま、現在の表示範囲内で画像を探したり比較したりできます。
 
@@ -39,6 +39,8 @@ GitHub Releases のパッケージは未署名です。変更点や既知の制�
 SigLIP 2 を使って PC 上で画像を自動分類し、対応デバイスでは GPU アクセラレーションを利用できます。分類結果はスマートアルバムとして表示され、ライブラリの変化に合わせて更新されます。
 
 標準の分類項目は名前や特徴の説明を編集でき、独自の項目も追加できます。標準の項目は個別または一括で初期状態に戻すことができ、一括リセットでも独自の項目や有効・無効の設定は保たれます。
+
+人物アルバムでは、この PC 上で顔ごとに写真をまとめ、名前を付けられます。MSI 版と Microsoft Store 版では人物アルバムと文字認識が既定でオンになっています。ポータブル版では**設定 → 画像の解析**で個別に有効にできます。
 
 ### お気に入り・アルバム・整理モード
 
@@ -70,7 +72,7 @@ Material 3 のインターフェースを採用し、ライト、ダーク、シ
 
 ## ソースから実行する
 
-Windows 11 x64 でビルドするには、[指定の Flutter SDK](docs/architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)（`06f1c243`、Flutter `3.51.0-1.0.pre-357`）、[rust-toolchain.toml](rust-toolchain.toml) で指定された Rust ツールチェーン、Visual Studio 2022 が必要です。Visual Studio では「C++ によるデスクトップ開発」ワークロード、Windows SDK、CMake ツールをインストールしてください。Windows on Arm でビルドする場合は、[ARM64 のビルド手順](docs/acceptance/quality/commands.md#build-on-windows-arm64)を参照してください。
+Windows 11 x64 でビルドするには、[指定の Flutter SDK](docs/architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)（`493b58a7`、Flutter `3.50.3`）、[rust-toolchain.toml](rust-toolchain.toml) で指定された Rust ツールチェーン、Visual Studio 2022 が必要です。Visual Studio では「C++ によるデスクトップ開発」ワークロード、Windows SDK、CMake ツールをインストールしてください。Windows on Arm でビルドする場合は、[ARM64 のビルド手順](docs/acceptance/quality/commands.md#build-on-windows-arm64)を参照してください。
 
 ```powershell
 flutter pub get

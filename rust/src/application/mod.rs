@@ -1,3 +1,5 @@
+#[cfg(all(windows, feature = "classification-worker"))]
+pub(crate) mod analysis_settings;
 pub(crate) mod application_data;
 pub(crate) mod application_updates;
 mod authoritative_library_changes;
@@ -49,6 +51,8 @@ pub(crate) mod organization_cleanup;
 pub(crate) mod organization_conflicts;
 pub(crate) mod organization_review;
 mod persistent_journal_continuity;
+#[cfg(all(windows, feature = "classification-worker"))]
+pub(crate) mod photo_index;
 mod preview;
 mod preview_cleanup;
 mod preview_health;
@@ -56,6 +60,7 @@ mod preview_health;
 mod preview_performance_acceptance;
 mod preview_reclamation;
 mod preview_recovery;
+pub(crate) mod rule_album;
 mod scan_library;
 #[cfg(all(windows, feature = "classification-worker"))]
 mod semantic_image;

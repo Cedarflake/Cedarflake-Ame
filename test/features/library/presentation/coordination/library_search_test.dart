@@ -7,6 +7,7 @@ import "package:cedarflake_ame/app/notifications/ame_notification_controller.dar
 import "package:cedarflake_ame/features/library/application/library_query_update.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_semantic_search.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
+import "package:cedarflake_ame/features/library/domain/library_rule_albums.dart";
 import "package:cedarflake_ame/features/library/domain/library_semantic_search.dart";
 import "package:cedarflake_ame/features/library/domain/library_view_preferences.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_search.dart";
@@ -17,6 +18,51 @@ import "../../../../support/localized_test_app.dart";
 import "../support/library_screen_fixture.dart";
 
 void main() {
+  testWidgets(
+    "a saved description re-runs in its original scope without a frozen manifest",
+    (tester) async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      final album = (id: BigInt.one, revision: BigInt.one, name: "Spring");
+      final criteria = LibraryRuleCriteria.capture(
+        fixture.query.copyWith(
+          semanticResults: _results("old"),
+          metadataFilter: const LibraryMetadataFilter(extensions: ["png"]),
+        ),
+        description: "cherry blossoms",
+      )!;
+      expect(criteria.query.semanticResults, isNull);
+      final pending = fixture.search.openRule(() async => criteria.open(album));
+      await tester.pump();
+      final scope = fixture.service.scopes.single;
+      expect(scope.rootId, fixture.query.rootId);
+      expect(scope.metadataFilter.extensions, ["png"]);
+      expect(scope.semanticResults, isNull);
+      fixture.service.requests.single.result.complete(_results("current"));
+      await pending;
+      expect(fixture.query.semanticResults?.id, "current");
+      expect(fixture.search.storable?.description, "cherry blossoms");
+      expect(fixture.search.storable?.query, criteria.query);
+      final ordinary = LibraryRuleCriteria.scopeAfterLeaving(
+        fixture.query,
+        fixture.query.copyWith(
+          collection: const LibraryGalleryCollection.favorites(),
+          rootId: null,
+          folderRelativePath: null,
+        ),
+      )!;
+      expect(ordinary.collection, isA<LibraryFavoritesCollection>());
+      expect(ordinary.semanticResults, isNull);
+      expect(ordinary.metadataFilter.isActive, isFalse);
+      final delayed = Completer<LibraryGalleryQuery>();
+      final old = fixture.search.openRule(() => delayed.future);
+      fixture.search.adopt(const LibraryGalleryQuery(searchText: "rain"));
+      delayed.completeError(const LibraryRuleFailure("rule_album_changed"));
+      await old;
+      expect(fixture.text.text, "rain");
+      expect(fixture.service.requests, hasLength(1));
+    },
+  );
   testWidgets("focus and caret changes preserve the current search", (
     tester,
   ) async {

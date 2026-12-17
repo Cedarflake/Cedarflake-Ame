@@ -11,6 +11,11 @@ import "../../../../app/presentation/ame_workbench_surfaces.dart";
 import "../../../settings/application/ame_preferences.dart";
 import "../../../settings/domain/ame_preferences.dart";
 import "../../application/library_source_read_scheduler.dart";
+import "../../application/library_photo_index_controller.dart";
+import "../../application/library_platform_actions.dart";
+import "../coordination/library_photo_text_selection.dart";
+import "library_photo_text_layer.dart";
+import "viewer_text_download.dart";
 import "../../domain/library_models.dart";
 import "../../domain/library_organization.dart";
 import "../library_preview_images.dart";
@@ -45,11 +50,13 @@ class LibraryImageViewer extends ConsumerStatefulWidget {
     this.position,
     this.totalItems,
     this.filmstrip,
+    this.sourceReadScheduler,
     this.sourceNotice,
     this.onReloadSource,
     this.organizationActions,
     this.operationNotice,
     this.canDelete = true,
+    this.imageTextQuery,
     super.key,
   });
 
@@ -65,11 +72,13 @@ class LibraryImageViewer extends ConsumerStatefulWidget {
   final int? position;
   final int? totalItems;
   final Widget? filmstrip;
+  final LibrarySourceReadScheduler? sourceReadScheduler;
   final LibraryViewerSourceNotice? sourceNotice;
   final VoidCallback? onReloadSource;
   final Widget? organizationActions;
   final Widget? operationNotice;
   final bool canDelete;
+  final String? imageTextQuery;
 
   @override
   ConsumerState<LibraryImageViewer> createState() => _LibraryImageViewerState();
@@ -79,10 +88,43 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
     with SingleTickerProviderStateMixin {
   final _viewerFocusNode = FocusNode(debugLabel: "library-image-viewer");
   late final LibraryViewerZoom _zoom;
+  late final LibraryPhotoTextSelection _text;
+  bool _extracting = false;
+  void _extractionChanged() {
+    if (_extracting == _text.active || !mounted) return;
+    setState(() => _extracting = _text.active);
+    _requestViewerFocus();
+  }
+
+  Future<void> _extractText() async {
+    final scheduler =
+        widget.sourceReadScheduler ??
+        LibraryViewerSourceScope.maybeOf(context)?.scheduler ??
+        ref.read(librarySourceReadSchedulerProvider);
+    final reader = scheduler?.textReader;
+    if (!_text.installing) {
+      await _text.enter(reader: reader);
+    }
+    if (!mounted ||
+        !_text.active ||
+        (!_text.installing && _text.notice != LibraryTextNotice.download)) {
+      return;
+    }
+    await showViewerTextDownload(context, _text, reader);
+  }
 
   @override
   void initState() {
     super.initState();
+    _text =
+        LibraryPhotoTextSelection(
+            widget.imageTextQuery == null
+                ? null
+                : ref.read(libraryTextIndexProvider),
+            (value) => ref.read(libraryPlatformActionsProvider).copyText(value),
+          )
+          ..addListener(_extractionChanged)
+          ..update(widget.asset, widget.imageTextQuery);
     _zoom = LibraryViewerZoom(vsync: this)
       ..addListener(_handlePresentationChanged);
     _requestViewerFocus();
@@ -95,6 +137,8 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
   @override
   void didUpdateWidget(covariant LibraryImageViewer oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _text.update(widget.asset, widget.imageTextQuery);
+    _extracting = _text.active;
     if (oldWidget.asset.locationId != widget.asset.locationId) {
       _requestViewerFocus();
     }
@@ -103,6 +147,7 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
   @override
   void dispose() {
     _viewerFocusNode.dispose();
+    _text.dispose();
     _zoom.dispose();
     super.dispose();
   }
@@ -129,6 +174,16 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
                 const SingleActivator(LogicalKeyboardKey.arrowRight):
                     _showNextFromKeyboard,
                 ...libraryViewerZoomShortcuts(_zoom),
+                if (_extracting) ...{
+                  const SingleActivator(LogicalKeyboardKey.escape): _text.leave,
+                  const SingleActivator(
+                    LogicalKeyboardKey.keyC,
+                    control: true,
+                    includeRepeats: false,
+                  ): _text.copy,
+                  const SingleActivator(LogicalKeyboardKey.keyA, control: true):
+                      _text.selectAll,
+                },
               },
               child: Focus(
                 focusNode: _viewerFocusNode,
@@ -209,6 +264,18 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
                 child: LibraryViewerToolbar(
                   asset: widget.asset,
                   positionLabel: _positionLabel,
+                  leading: _extracting
+                      ? LibraryPhotoTextActions(
+                          text: _text,
+                          onRetry: _extractText,
+                        )
+                      : null,
+                  onExtractText:
+                      widget.sourceNotice == null &&
+                          (_text.index != null ||
+                              widget.sourceReadScheduler?.textReader != null)
+                      ? _extractText
+                      : null,
                   onCopyPath: () {
                     open.dismissFailure();
                     widget.onCopyPath();
@@ -261,6 +328,7 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
           previewImages: ref.read(libraryPreviewImagesProvider),
           asset: widget.asset,
           sourceReadScheduler:
+              widget.sourceReadScheduler ??
               LibraryViewerSourceScope.maybeOf(context)?.scheduler ??
               ref.watch(librarySourceReadSchedulerProvider),
           zoomScale: _zoom.transform.value.getMaxScaleOnAxis(),
@@ -303,7 +371,23 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
           widget.asset.height.toDouble(),
         ),
         quarterTurns: _zoom.quarterTurns,
-        child: image,
+        child:
+            _text.index == null &&
+                widget.sourceReadScheduler?.textReader == null
+            ? image
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  image,
+                  LibraryPhotoTextLayer(
+                    text: _text,
+                    imageSize: Size(
+                      widget.asset.width.toDouble(),
+                      widget.asset.height.toDouble(),
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }

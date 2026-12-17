@@ -43,6 +43,10 @@ pub(super) fn open_source(
 
 impl OperationScope {
     pub fn open(request: &FileOperationRequest) -> Result<Self, FileOperationIssue> {
+        if let Some(edit) = &request.metadata_edit {
+            edit.validate_copy(request.action)
+                .map_err(|error| FileOperationIssue::new(Kind::InvalidRequest, error.message))?;
+        }
         let (source, source_name) = open_source(&request.source)?;
         let requires_destination = matches!(
             request.action,
@@ -234,30 +238,7 @@ pub(super) fn open_directory(
 }
 
 pub(super) fn validate_name(name: &str) -> Result<(), FileOperationIssue> {
-    let stem = name
-        .split('.')
-        .next()
-        .unwrap_or_default()
-        .to_ascii_uppercase();
-    let device = matches!(
-        stem.as_str(),
-        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
-    ) || ["COM", "LPT"].iter().any(|prefix| {
-        stem.strip_prefix(prefix).is_some_and(|number| {
-            matches!(
-                number,
-                "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³"
-            )
-        })
-    });
-    if name.is_empty()
-        || name.encode_utf16().count() > 255
-        || name.ends_with(['.', ' '])
-        || name
-            .chars()
-            .any(|value| value < ' ' || "<>:\"/\\|?*".contains(value))
-        || device
-    {
+    if !crate::domain::file_template::supported_name(name) {
         return Err(FileOperationIssue::new(
             Kind::InvalidRequest,
             "The filename is not a supported Windows file name",

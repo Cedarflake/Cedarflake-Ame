@@ -7,6 +7,7 @@ import '../domain.dart';
 import '../domain/exact_duplicates.dart';
 import '../domain/media_metadata.dart';
 import '../domain/organization.dart';
+import '../domain/photo_quality.dart';
 import '../domain/similar_images.dart';
 import '../domain/similar_images/review.dart';
 import '../frb_generated.dart';

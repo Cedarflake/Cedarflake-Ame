@@ -12,7 +12,7 @@ use crate::domain::application_update::{ApplicationUpdateError, ApplicationUpdat
 mod process;
 use process::{Activation, HandoffProcess, Purpose};
 
-const HELPER: &str = "cedarflake_ame_update.exe";
+pub(super) const HELPER: &str = "cedarflake_ame_update.exe";
 
 pub(super) fn is_installed(application: &Path) -> Result<bool, ApplicationUpdateError> {
     let helper = application.with_file_name(HELPER);

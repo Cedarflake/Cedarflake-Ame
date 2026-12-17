@@ -7,9 +7,15 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_menu.dart";
 import "../../../../app/presentation/ame_menu_choice.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
+import "../../application/library_photo_index_controller.dart";
+import "../../application/library_places.dart";
 import "../../domain/library_gallery_group.dart";
 import "../../domain/library_models.dart";
 import "../coordination/library_metadata_filter_summary.dart";
+import "../coordination/library_search.dart";
+import "library_rule_editor.dart";
+import "library_quality_dialog.dart";
+import "library_places_dialog.dart";
 import "library_metadata_filter_sheet.dart";
 
 sealed class _FilterAction {
@@ -24,6 +30,10 @@ enum _FilterChoice implements _FilterAction {
   exactGroups,
   similarGroups,
   metadata,
+  quality,
+  places,
+  saveRule,
+  updateRule,
 }
 
 class _UpdateMetadata extends _FilterAction {
@@ -37,10 +47,20 @@ class LibraryGalleryFilter extends StatefulWidget {
   const LibraryGalleryFilter({
     required this.query,
     required this.onChanged,
+    this.search,
+    this.canMergeDuplicates = true,
+    this.qualityIndex,
+    this.places,
+    this.scopeLabel,
     super.key,
   });
 
   final LibraryGalleryQuery query;
+  final LibrarySearch? search;
+  final bool canMergeDuplicates;
+  final LibraryPhotoIndexController? qualityIndex;
+  final LibraryPlaces? places;
+  final String? scopeLabel;
   final ValueChanged<LibraryGalleryQuery> onChanged;
 
   @override
@@ -50,23 +70,73 @@ class LibraryGalleryFilter extends StatefulWidget {
 class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
   LibraryGalleryQuery get query => widget.query;
 
+  // In the Places album the map owns the area, even when other filters are cleared.
+  LibraryMetadataFilter get _editableFilter =>
+      query.collection is LibraryPlacesCollection
+      ? query.metadataFilter.copyWith(clearPlace: true)
+      : query.metadataFilter;
+
+  void _setMetadata(LibraryMetadataFilter filter) {
+    final scoped = query.collection is LibraryPlacesCollection
+        ? filter.copyWith(place: query.metadataFilter.place)
+        : filter;
+    if (scoped != query.metadataFilter) {
+      widget.onChanged(query.copyWith(metadataFilter: scoped));
+    }
+  }
+
   Future<void> _editMetadata() async {
     final openingQuery = query;
     final filter = await showLibraryMetadataFilterSheet(
       context,
-      query.metadataFilter,
+      _editableFilter,
     );
     if (!mounted || filter == null || query != openingQuery) return;
-    if (filter != query.metadataFilter) {
-      widget.onChanged(query.copyWith(metadataFilter: filter));
+    _setMetadata(filter);
+  }
+
+  Future<void> _applyIndex(Future<LibraryMetadataFilter?> result) async {
+    final opening = query;
+    final filter = await result;
+    if (mounted &&
+        filter != null &&
+        query == opening &&
+        filter != query.metadataFilter) {
+      _setMetadata(filter);
     }
+  }
+
+  Future<void> _saveRule({required bool update}) async {
+    final search = widget.search;
+    final criteria = search?.storable;
+    if (search == null || criteria == null || search.readQuery() != query) {
+      return;
+    }
+    final previous = switch (query.collection) {
+      LibraryRuleCollection(:final album) when update => album,
+      _ => null,
+    };
+    if (update && previous == null) return;
+    final opening = query;
+    final saved = await showLibraryRuleEditor(
+      context,
+      action: update ? LibraryRuleEdit.update : LibraryRuleEdit.create,
+      criteria: criteria,
+      previous: previous,
+      scopeLabel: widget.scopeLabel,
+    );
+    if (!mounted || saved == null || !update || query != opening) return;
+    await search.openRule(() async => criteria.open(saved));
   }
 
   @override
   Widget build(BuildContext context) {
-    final summary = LibraryMetadataFilterSummary(query.metadataFilter);
+    final summary = LibraryMetadataFilterSummary(_editableFilter);
     final conditions = summary.conditions(context.l10n);
-    final active = query.metadataFilter.isActive;
+    final active = _editableFilter.isActive;
+    final canSave =
+        widget.search?.storable != null && widget.search?.readQuery() == query;
+    final canUpdate = canSave && query.collection is LibraryRuleCollection;
     return AmePopupMenuButton<_FilterAction>(
       labels: [
         context.l10n.showSubfolders,
@@ -75,7 +145,11 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
         context.l10n.duplicatesOnly,
         context.l10n.similarOnly,
         context.l10n.mergeDuplicates,
+        if (widget.qualityIndex != null) context.l10n.qualityTitle,
+        if (widget.places != null) context.l10n.placeTitle,
         context.l10n.moreFilters,
+        if (canUpdate) context.l10n.ruleUpdate,
+        if (canSave) context.l10n.ruleSave,
         if (active) context.l10n.clearFilters,
         for (final condition in conditions) condition.label,
       ],
@@ -114,12 +188,33 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
         ameMenuChoice(
           value: _FilterChoice.merged,
           label: context.l10n.mergeDuplicates,
-          isSelected: !query.hasGroupFilter && query.foldsDuplicates,
-          enabled: !query.requiresMergedDuplicates,
+          isSelected:
+              widget.canMergeDuplicates &&
+              !query.hasGroupFilter &&
+              query.foldsDuplicates,
+          enabled: widget.canMergeDuplicates && !query.requiresMergedDuplicates,
           isToggle: true,
           indicatorWidth: AmeMenuMetrics.iconSize,
         ),
         const PopupMenuDivider(height: AmeMenuMetrics.dividerHeight),
+        if (widget.qualityIndex != null)
+          PopupMenuItem(
+            key: const Key("library-quality-filter"),
+            value: _FilterChoice.quality,
+            child: AmeMenuItemContent(
+              icon: Symbols.center_focus_strong_rounded,
+              label: context.l10n.qualityTitle,
+            ),
+          ),
+        if (widget.places != null)
+          PopupMenuItem(
+            key: const Key("library-places-filter"),
+            value: _FilterChoice.places,
+            child: AmeMenuItemContent(
+              icon: Symbols.map_rounded,
+              label: context.l10n.placeTitle,
+            ),
+          ),
         PopupMenuItem(
           value: _FilterChoice.metadata,
           child: Padding(
@@ -165,6 +260,25 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
               ),
             ),
         ],
+        if (canSave) ...[
+          const PopupMenuDivider(height: AmeMenuMetrics.dividerHeight),
+          if (canUpdate)
+            PopupMenuItem(
+              value: _FilterChoice.updateRule,
+              child: AmeMenuItemContent(
+                icon: Symbols.edit_rounded,
+                label: context.l10n.ruleUpdate,
+              ),
+            ),
+          PopupMenuItem(
+            key: const Key("library-rule-save"),
+            value: _FilterChoice.saveRule,
+            child: AmeMenuItemContent(
+              icon: Symbols.bookmark_add_rounded,
+              label: context.l10n.ruleSave,
+            ),
+          ),
+        ],
       ],
       onSelected: (action) => _select(context, action),
       builder: (context, openMenu) => AmeTooltip(
@@ -189,13 +303,36 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
   void _select(BuildContext context, _FilterAction action) {
     if (!context.mounted) return;
     switch (action) {
+      case _FilterChoice.saveRule:
+        unawaited(_saveRule(update: false));
+      case _FilterChoice.updateRule:
+        unawaited(_saveRule(update: true));
+      case _FilterChoice.quality:
+        if (widget.qualityIndex case final index?) {
+          unawaited(
+            _applyIndex(
+              showLibraryQuality(context, index, filter: query.metadataFilter),
+            ),
+          );
+        }
+      case _FilterChoice.places:
+        if (widget.places case final places?) {
+          unawaited(
+            _applyIndex(
+              showLibraryPlaces(context, places, filter: query.metadataFilter),
+            ),
+          );
+        }
       case _FilterChoice.metadata:
         unawaited(_editMetadata());
       case _UpdateMetadata(:final openingQuery, :final filter):
         if (query == openingQuery) {
-          widget.onChanged(query.copyWith(metadataFilter: filter));
+          _setMetadata(filter);
         }
       case final _FilterChoice choice:
+        if (choice == _FilterChoice.merged && !widget.canMergeDuplicates) {
+          return;
+        }
         widget.onChanged(switch (choice) {
           _FilterChoice.descendants => query.copyWith(includeDescendants: true),
           _FilterChoice.folderOnly => query.copyWith(includeDescendants: false),
@@ -213,7 +350,11 @@ class _LibraryGalleryFilterState extends State<LibraryGalleryFilter> {
           _FilterChoice.similarGroups => query.copyWith(
             groupFilter: LibraryGalleryGroupFilter.similar,
           ),
-          _FilterChoice.metadata => query,
+          _FilterChoice.quality ||
+          _FilterChoice.places ||
+          _FilterChoice.metadata ||
+          _FilterChoice.saveRule ||
+          _FilterChoice.updateRule => query,
         });
     }
   }

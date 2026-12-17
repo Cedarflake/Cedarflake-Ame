@@ -63,7 +63,11 @@ pub(super) fn validate(connection: &Connection, version: i64) -> Result<(), Scan
     for (kind, name, sql) in OBJECTS {
         let expanded;
         let expected = if version >= 82 && *name == "file_operation_exports" {
-            expanded = super::album_year_exports::batches_schema();
+            expanded = if version >= 87 {
+                super::template_exports::schema()
+            } else {
+                super::album_year_exports::batches_schema()
+            };
             expanded.as_str()
         } else {
             sql

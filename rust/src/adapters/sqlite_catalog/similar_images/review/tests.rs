@@ -224,16 +224,29 @@ fn choices_follow_current_content_and_stale_undo_cannot_remove_a_new_exclusion()
     assert_eq!(obsolete.decision.revision, new.decision.revision);
     drop(catalog);
     let mut catalog = SqliteCatalog::open(directory.path().join("catalog.sqlite3")).unwrap();
+    use crate::domain::analysis_settings::LibraryAnalysis;
+    use crate::ports::analysis_settings::LibraryAnalysisSettings;
     catalog
-        .connection
-        .execute_batch(
-            "DELETE FROM similarity_match_work;
-         DELETE FROM similarity_members;
-         DELETE FROM similarity_reference_variants;
-         DELETE FROM similarity_references;
-         DELETE FROM similarity_variants;
-         DELETE FROM similarity_evidence;",
-        )
+        .set_analysis(LibraryAnalysis::Similar, false, false)
+        .unwrap();
+    assert!(
+        catalog
+            .inventory(LibraryAnalysis::Similar)
+            .unwrap()
+            .has_records
+    );
+    catalog
+        .set_analysis(LibraryAnalysis::Similar, false, true)
+        .unwrap();
+    assert!(
+        !catalog
+            .inventory(LibraryAnalysis::Similar)
+            .unwrap()
+            .has_records
+    );
+    assert!(catalog.analysis_preferences().unwrap().exact);
+    catalog
+        .set_analysis(LibraryAnalysis::Similar, true, false)
         .unwrap();
     let reanalysis = SimilarAnalysisRun {
         run_id: "compatible-reanalysis".into(),
@@ -461,4 +474,66 @@ fn review_reads_do_not_walk_unrelated_fingerprints() {
         after <= before + 1000,
         "reading the same groups and members must not walk 4096 unrelated fingerprints: {before} -> {after}"
     );
+}
+
+#[test]
+fn quality_comparison_requires_every_current_member_and_preserves_preference() {
+    use crate::domain::photo_index::{PhotoIndexKind, PhotoObservation};
+    use crate::domain::photo_quality::{PhotoQuality, QualityAdvantage};
+    use crate::ports::photo_index::PhotoIndexStore;
+    let (_dir, mut db, run) = evidence_fixture();
+    finish(&mut db, &run);
+    let degree = SimilarityDegree::Standard;
+    let group = db
+        .load_similar_groups(degree, false, "")
+        .unwrap()
+        .groups
+        .remove(0);
+    let read = |db: &SqliteCatalog| {
+        db.load_similar_members(&group.group_id, degree, None)
+            .unwrap()
+    };
+    let initial = read(&db);
+    let a = &initial.members[0].candidate.location;
+    let b = &initial.members[1].candidate.location;
+    let key = SimilarReviewContext {
+        group_id: group.group_id.clone(),
+        degree,
+        revision: initial.decision.revision,
+    };
+    let choice = SimilarMemberSelection {
+        content: initial.members[1].content.clone(),
+        source: selected(&db, &b.location_id),
+    };
+    db.prefer_similar_member(&key, &choice, true).unwrap();
+    let kind = PhotoIndexKind::Quality;
+    db.set_index_enabled(kind, true, false).unwrap();
+    let observation = |detail| {
+        PhotoObservation::Quality(PhotoQuality {
+            detail: Some(detail),
+            mean: 122,
+            width: 1024,
+            height: 768,
+            dark: 0,
+            bright: 0,
+        })
+    };
+    db.record_observation(kind.policy(false), "compare", a, Ok(&observation(828)))
+        .unwrap()
+        .unwrap();
+    assert!(read(&db).recommendation.is_none());
+    db.record_observation(kind.policy(false), "compare", b, Ok(&observation(230)))
+        .unwrap()
+        .unwrap();
+    let result = read(&db);
+    assert_eq!(
+        result.recommendation,
+        Some((a.location_id.clone(), QualityAdvantage::Detail))
+    );
+    assert!(result.members[1].preferred);
+    assert!(!result.members[0].preferred);
+    db.set_index_enabled(kind, false, true).unwrap();
+    let cleared = read(&db);
+    assert!(cleared.recommendation.is_none());
+    assert!(cleared.members[1].preferred);
 }

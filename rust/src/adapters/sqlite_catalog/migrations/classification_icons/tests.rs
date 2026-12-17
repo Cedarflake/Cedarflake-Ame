@@ -5,6 +5,7 @@ use crate::adapters::sqlite_catalog::organization::tests::{fixture, publish};
 use crate::ports::organization::OrganizationRepository;
 
 pub(in crate::adapters::sqlite_catalog) fn restore_legacy_icon_schema(connection: &Connection) {
+    super::super::template_exports::legacy(connection);
     connection
         .execute_batch(
             "DROP TABLE classification_category_icons;

@@ -6,6 +6,7 @@ import "../../application/library_query_update.dart";
 import "../../application/library_semantic_search.dart";
 import "../../application/ports/library_semantic_search.dart";
 import "../../domain/library_models.dart";
+import "../../domain/library_rule_albums.dart";
 import "../../domain/library_semantic_search.dart";
 import "../../domain/library_view_preferences.dart";
 
@@ -60,6 +61,46 @@ class LibrarySearch extends ChangeNotifier {
 
   bool get available => _session != null && allowContent();
   bool get active => _input != null || text.text.trim().isNotEmpty;
+  LibraryRuleCriteria? get storable {
+    if (loading || error != null || related) return null;
+    final current = readQuery();
+    final description = switch (_input) {
+      LibrarySemanticDescription(:final text)
+          when current.semanticResults != null =>
+        text,
+      _ => null,
+    };
+    if ((description ?? current.searchText).trim() != text.text.trim()) {
+      return null;
+    }
+    return LibraryRuleCriteria.capture(current, description: description);
+  }
+
+  Future<void> openRule(Future<LibraryGalleryQuery> Function() resolve) async {
+    cancelPending();
+    final generation = _generation;
+    late final LibraryGalleryQuery query;
+    try {
+      query = await resolve();
+    } on Object {
+      if (_isCurrent(generation)) rethrow;
+      return;
+    }
+    if (!_isCurrent(generation)) return;
+    final collection = query.collection;
+    if (collection is LibraryRuleCollection && collection.description != null) {
+      if (!available) throw const LibraryRuleFailure("rule_requires_content");
+      adopt(query);
+      _scope = query;
+      _mode = LibrarySearchMode.content;
+      _replaceText(collection.description!);
+      await _search(query);
+    } else {
+      adopt(query);
+      await publish(query, preservePosition: false);
+    }
+  }
+
   bool get related => _input is LibrarySemanticReference;
   String? get referenceName => switch (_input) {
     LibrarySemanticReference(:final name) => name,
@@ -142,7 +183,20 @@ class LibrarySearch extends ChangeNotifier {
           return LibraryQueryUpdateOutcome.superseded;
         }
         _input = input;
-        query = scope.copyWith(searchText: "", semanticResults: result);
+        final collection = scope.collection;
+        query = scope.copyWith(
+          searchText: "",
+          semanticResults: result,
+          collection:
+              collection is LibraryRuleCollection &&
+                  input is LibrarySemanticDescription
+              ? LibraryRuleCollection(
+                  collection.album,
+                  collection.source,
+                  input.text,
+                )
+              : collection,
+        );
       }
       if (!_isCurrent(generation)) {
         return LibraryQueryUpdateOutcome.superseded;
@@ -157,10 +211,7 @@ class LibrarySearch extends ChangeNotifier {
       if (outcome == LibraryQueryUpdateOutcome.applied) {
         _poll?.cancel();
         if (query.semanticResults != null) {
-          _poll = Timer.periodic(
-            const Duration(seconds: 3),
-            (_) => unawaited(_pollIndex()),
-          );
+          _watchIndex();
         }
         onFailure(null);
       }
@@ -176,6 +227,14 @@ class LibrarySearch extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  void _watchIndex() {
+    _poll?.cancel();
+    _poll = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => unawaited(_pollIndex()),
+    );
   }
 
   Future<void> _pollIndex() async {
@@ -245,8 +304,17 @@ class LibrarySearch extends ChangeNotifier {
     wholeLibrary = false;
     error = null;
     hasUpdates = false;
-    _replaceText(query.searchText);
-    if (query.searchText.isNotEmpty) _mode = LibrarySearchMode.fileName;
+    if (query.collection case LibraryRuleCollection(
+      description: final description?,
+    ) when query.semanticResults != null) {
+      _input = LibrarySemanticDescription(description);
+      _watchIndex();
+      _replaceText(description);
+      _mode = LibrarySearchMode.content;
+    } else {
+      _replaceText(query.searchText);
+      if (query.searchText.isNotEmpty) _mode = LibrarySearchMode.fileName;
+    }
     notifyListeners();
   }
 

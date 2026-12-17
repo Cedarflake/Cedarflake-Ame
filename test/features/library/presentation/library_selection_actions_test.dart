@@ -151,7 +151,7 @@ void main() {
             find.byKey(const Key("library-review-actions-menu")),
           );
           await tester.pumpAndSettle();
-          expect(find.text("忽略所选"), findsOneWidget);
+          expect(find.text(testChinese.noOrganizationNeeded), findsOneWidget);
           expect(find.text("稍后整理"), findsOneWidget);
           expect(find.text("撤销操作"), findsOneWidget);
           expect(find.text("重做操作"), findsOneWidget);
@@ -207,8 +207,21 @@ void main() {
               find.byKey(const Key("library-review-actions-menu")),
             );
             await tester.pumpAndSettle();
-            expect(find.text(deferred ? "稍后整理" : "忽略所选"), findsNothing);
-            await tester.tap(find.text(deferred ? "取消稍后整理" : "取消忽略"));
+            expect(
+              find.text(
+                deferred
+                    ? testChinese.organizeLater
+                    : testChinese.noOrganizationNeeded,
+              ),
+              findsNothing,
+            );
+            await tester.tap(
+              find.text(
+                deferred
+                    ? testChinese.removeFromLater
+                    : testChinese.moveToPending,
+              ),
+            );
           }
           await tester.pumpAndSettle();
           expect(

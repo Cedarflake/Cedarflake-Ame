@@ -1,7 +1,13 @@
 import "../../application/library_organization_publication.dart";
+import "../../application/library_photo_index_controller.dart";
+import "../../application/library_quality_scope.dart";
+import "gallery_selection.dart";
 import "../../application/library_workbench_controller.dart";
 import "../../domain/library_models.dart";
+import "../../domain/library_photo_index.dart";
+import "../../application/library_index_filters.dart";
 import "../../domain/library_state.dart";
+import "library_duplicate_workspace.dart";
 import "library_organization_mode.dart";
 import "library_settings_visit.dart";
 
@@ -18,9 +24,11 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     required this.publish,
     required this.readLocaleName,
     this.prepareNavigation,
+    this.quality,
   });
 
   final LibraryReviewSurface surface;
+  final LibraryPhotoIndexController? quality;
   final LibraryOrganizationMode review;
   final void Function(LibraryWorkspace) publish;
   final String Function() readLocaleName;
@@ -35,6 +43,32 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
   Future<void>? _switching;
   bool _disposed = false;
 
+  LibraryWorkspace get selected => _selected;
+
+  LibraryGalleryQuery get galleryQuery => _browsing == LibraryWorkspace.gallery
+      ? surface.library.query
+      : _saved[LibraryWorkspace.gallery]?.browse.query ??
+            const LibraryGalleryQuery();
+
+  _WorkspaceBrowse _qualityBrowse() {
+    final previous = _saved[LibraryWorkspace.quality]?.browse;
+    final query = LibraryQualityScope.open(
+      base: galleryQuery,
+      progress:
+          quality?.status ?? const LibraryIndexProgress(LibraryIndexStage.off),
+      previous: previous?.query,
+    );
+    return (
+      browse: LibraryReviewBrowseState(
+        query: query,
+        selection: GallerySelection.empty(""),
+        isSelecting: false,
+        position: previous?.query == query ? previous?.position : null,
+      ),
+      ordinary: null,
+    );
+  }
+
   LibraryGalleryQuery? get pendingQuery {
     if (!_selected.isBrowsing ||
         (_selected == _settled && _failed == null && _requested == null)) {
@@ -42,7 +76,12 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     }
     return _failed?.destination == _selected
         ? _failed!.query
-        : _saved[_selected]?.browse.query ?? surface.library.query;
+        : _selected == LibraryWorkspace.quality
+        ? _qualityBrowse().browse.query
+        : _saved[_selected]?.browse.query ??
+              (_selected == LibraryWorkspace.review
+                  ? galleryQuery
+                  : surface.library.query);
   }
 
   LibraryState presentGallery(LibraryState current) {
@@ -90,15 +129,41 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     }
   }
 
+  LibraryDuplicateView? _groupChoice;
+
+  Future<void> showGroupList(LibraryDuplicateView view) {
+    _groupChoice = view;
+    return select(LibraryWorkspace.duplicates);
+  }
+
+  LibraryDuplicateView? takeGroupChoice() {
+    final choice = _groupChoice;
+    _groupChoice = null;
+    return choice;
+  }
+
   Future<void> select(LibraryWorkspace destination) {
     if (_disposed) return Future.value();
     if (destination == LibraryWorkspace.settings && _selected != destination) {
       _settingsVisit = LibrarySettingsVisit(readLocaleName());
     }
+    if (destination != LibraryWorkspace.duplicates) _groupChoice = null;
     _requested = destination;
     _selected = destination;
     publish(destination);
     return _switching ??= _drain();
+  }
+
+  Future<void> exitReview() async {
+    if (_disposed || _selected != LibraryWorkspace.review || !review.isActive) {
+      return;
+    }
+    await review.exit();
+    if (_disposed || review.isActive) return;
+    _saved.remove(LibraryWorkspace.review);
+    if (_selected == LibraryWorkspace.review) {
+      await select(LibraryWorkspace.duplicates);
+    }
   }
 
   Future<void> _drain() async {
@@ -114,6 +179,13 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
         await review.switchWorkspace(
           () => _disposed || _requested != null ? Future.value() : _show(next),
         );
+        if (!_disposed &&
+            _requested == null &&
+            next == LibraryWorkspace.review &&
+            _failed == null &&
+            !review.isActive) {
+          await review.enter();
+        }
         if (next != LibraryWorkspace.settings &&
             identical(_settingsVisit, settingsVisit)) {
           _settingsVisit = null;
@@ -150,23 +222,44 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
       }
     }
     if (_browsing == LibraryWorkspace.gallery ||
+        _browsing == LibraryWorkspace.quality ||
+        leaving.ordinary != null ||
         surface.library.query.collection is! LibraryAllCollection) {
       _saved[_browsing] = leaving;
+    } else {
+      _saved.remove(_browsing);
     }
-    final saved = _saved[destination];
+    // First entry borrows the gallery's folder scope. Later visits resume the
+    // separate review queue without replacing the ordinary gallery snapshot.
+    final entering = destination == LibraryWorkspace.review;
+    final fromQuality =
+        _browsing == LibraryWorkspace.quality &&
+        destination == LibraryWorkspace.albums;
+    final source = (entering || fromQuality) && !_saved.containsKey(destination)
+        ? LibraryWorkspace.gallery
+        : destination;
+    final saved = destination == LibraryWorkspace.quality
+        ? _qualityBrowse()
+        : _saved[source];
     if (saved != null) {
-      final restored = await surface.showReviewQuery(
-        saved.browse.query,
-        position: saved.browse.position,
-      );
+      final returning =
+          _browsing == LibraryWorkspace.review &&
+          destination == LibraryWorkspace.gallery;
+      final reusing =
+          (entering || returning) &&
+          saved.browse.query == surface.library.query;
+      final restored =
+          reusing ||
+          await surface.showReviewQuery(
+            saved.browse.query,
+            position: saved.browse.position,
+          );
       if (_disposed) return;
-      if (!restored) {
-        _failed = (destination: destination, query: saved.browse.query);
-        return;
-      }
-      if (!identical(_saved[destination], saved)) {
-        final collection = saved.browse.query.collection;
-        if (collection is LibraryAlbumCollection) {
+      if (destination != LibraryWorkspace.quality &&
+          !identical(_saved[source], saved)) {
+        final collection = saved.browse.query.collection.source;
+        if (collection is LibraryAlbumCollection &&
+            !_saved.containsKey(source)) {
           final retired = await review.retireAlbum(collection.albumId);
           if (_disposed) return;
           if (retired) {
@@ -180,8 +273,15 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
         }
         return;
       }
+      if (!restored) {
+        _failed = (destination: destination, query: saved.browse.query);
+        return;
+      }
       if (saved.ordinary case final ordinary?) {
-        if (!review.restoreWorkspace(ordinary)) {
+        final restore = entering
+            ? _saved[LibraryWorkspace.gallery]?.browse ?? ordinary
+            : ordinary;
+        if (!review.restoreWorkspace(restore)) {
           _failed = (destination: destination, query: saved.browse.query);
           return;
         }
@@ -203,6 +303,11 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
         query: current.query,
         selection: current.selection.clear(),
         isSelecting: false,
+        position:
+            _selected == LibraryWorkspace.quality ||
+                _browsing == LibraryWorkspace.quality
+            ? current.position
+            : null,
       ),
       ordinary: null,
     );
@@ -215,13 +320,60 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     return true;
   }
 
+  LibraryGalleryQuery forgetIndex(LibraryPhotoIndex kind) =>
+      updateScopes((query) => query.withoutIndex(kind));
+
+  LibraryGalleryQuery updateScopes(
+    LibraryGalleryQuery Function(LibraryGalleryQuery) update,
+  ) {
+    LibraryGalleryQuery adjust(
+      LibraryWorkspace destination,
+      LibraryGalleryQuery query,
+    ) {
+      final next = update(query);
+      return destination == LibraryWorkspace.quality
+          ? LibraryQualityScope.retain(query, next)
+          : next;
+    }
+
+    _saved.updateAll(
+      (workspace, saved) => (
+        browse: saved.browse.adjusted((query) => adjust(workspace, query)),
+        ordinary: saved.ordinary?.adjusted(update),
+      ),
+    );
+    review.adjustOrdinary(update);
+    if (_failed case final failed?) {
+      _failed = (
+        destination: failed.destination,
+        query: adjust(failed.destination, failed.query),
+      );
+    }
+    return adjust(_browsing, surface.library.query);
+  }
+
+  void forgetPeople() {
+    _saved.removeWhere(
+      (_, saved) => saved.browse.query.collection is LibraryPersonCollection,
+    );
+    if (_failed?.query.collection is LibraryPersonCollection) _failed = null;
+  }
+
   @override
   Future<bool> retireAlbum(String albumId) async {
+    final source = LibraryGalleryCollection.album(albumId);
     _saved.removeWhere(
       (_, saved) =>
-          saved.browse.query.collection ==
-          LibraryGalleryCollection.album(albumId),
+          saved.browse.query.collection.source == source ||
+          saved.ordinary?.query.collection.source == source,
     );
+    final failed = _failed;
+    if (failed != null && failed.query.collection.source == source) {
+      _failed = null;
+      if (!_disposed && _selected == failed.destination) {
+        await select(failed.destination);
+      }
+    }
     return !_disposed && await review.retireAlbum(albumId);
   }
 

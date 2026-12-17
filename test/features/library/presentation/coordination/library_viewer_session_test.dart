@@ -1,9 +1,11 @@
 import "dart:async";
+import "dart:math";
 
 import "package:cedarflake_ame/features/library/application/ports/library_catalog.dart";
 import "package:cedarflake_ame/features/library/domain/library_query_snapshot.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_state.dart";
+import "package:cedarflake_ame/features/library/presentation/coordination/library_slideshow.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_viewer_session.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_viewer_source_state.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -11,6 +13,30 @@ import "package:flutter_test/flutter_test.dart";
 import "../../support/retained_scan_fixture.dart";
 
 void main() {
+  test("slideshow visits each ordinal once from the current photo", () {
+    for (final count in [1, 2, 5, 24, 4098]) {
+      final start = count ~/ 2;
+      final order = LibrarySlideshow(
+        count: count,
+        start: start,
+        shuffle: true,
+        random: Random(42),
+      );
+      final visited = {start};
+      for (var i = 1; i < count; i++) {
+        final ordinal = order.next()!;
+        expect(ordinal, inInclusiveRange(0, count - 1));
+        expect(visited.add(ordinal), isTrue);
+      }
+      expect(order.next(), isNull);
+    }
+    final sequential = LibrarySlideshow(count: 3, start: 2, shuffle: false);
+    expect(
+      [sequential.next(), sequential.next(), sequential.next()],
+      [0, 1, null],
+    );
+  });
+
   for (final stillInCollection in [true, false]) {
     test(
       "revalidates retained position after grouping or collection removal: $stillInCollection",

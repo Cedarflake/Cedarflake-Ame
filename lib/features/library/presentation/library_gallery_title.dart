@@ -5,6 +5,7 @@ import "../domain/library_classification_configuration.dart";
 import "../domain/library_models.dart";
 import "../domain/library_state.dart";
 import "library_category_label.dart";
+import "library_place_strings.dart";
 import "widgets/library_source_navigation_tile.dart" show librarySourceName;
 
 class LibrarySmartAlbumHeading {
@@ -43,9 +44,20 @@ String libraryGalleryTitle(
   LibraryState state, {
   String? albumName,
   String? categoryName,
+  String? personName,
 }) {
   final collectionName = switch (state.query.collection) {
+    LibraryRuleCollection(:final album) => album.name,
     LibraryFavoritesCollection() => strings.favorites,
+    LibraryPlacesCollection() => switch (state.query.metadataFilter.place) {
+      final place? => libraryPlaceLabel(strings, place.area),
+      null => strings.placeTitle,
+    },
+    LibraryOnThisDayCollection(:final today, year: final year?) =>
+      strings.memoryYearsAgo(DateTime.parse(today).year - year),
+    LibraryOnThisDayCollection() => strings.onThisDay,
+    LibraryPeopleCollection() => strings.peopleTitle,
+    LibraryPersonCollection() => personName ?? strings.peopleTitle,
     LibraryAlbumCollection() => albumName ?? strings.albums,
     LibrarySmartAlbumCollection() => categoryName ?? strings.smartAlbums,
     LibraryAllCollection() => null,
@@ -63,5 +75,5 @@ String libraryGalleryTitle(
       return collectionName == null ? name : "$collectionName · $name";
     }
   }
-  return strings.allImages;
+  return collectionName ?? strings.allImages;
 }

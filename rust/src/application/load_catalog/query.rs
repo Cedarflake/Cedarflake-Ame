@@ -43,6 +43,28 @@ pub(crate) fn gallery_query_identity(query: &GalleryQuery) -> String {
         GalleryCollection::Favorites => {
             hasher.update(&[1]);
         }
+        GalleryCollection::Person { person_id, cursor } => {
+            hasher.update(&[5]);
+            hasher.update(&person_id.to_le_bytes());
+            hasher.update(&cursor.to_le_bytes());
+        }
+        GalleryCollection::OnThisDay {
+            today,
+            year,
+            skip_screenshots,
+            excluded_roots,
+            hidden_assets,
+        } => {
+            hasher.update(&[4, u8::from(*skip_screenshots)]);
+            update_query_identity(&mut hasher, today);
+            hasher.update(&year.unwrap_or_default().to_le_bytes());
+            for values in [excluded_roots, hidden_assets] {
+                hasher.update(&(values.len() as u64).to_le_bytes());
+                for id in values {
+                    update_query_identity(&mut hasher, id);
+                }
+            }
+        }
         GalleryCollection::Album { album_id } => {
             hasher.update(&[2]);
             update_query_identity(&mut hasher, album_id);
@@ -115,6 +137,21 @@ fn update_metadata_identity(
         update_query_identity(hasher, extension);
     }
     update_query_identity(hasher, &filter.camera_text);
+    if let Some(place) = &filter.place {
+        hasher.update(b"place-v1");
+        hasher.update(&place.area.id.to_le_bytes());
+        hasher.update(&place.cursor.to_le_bytes());
+    }
+    if let Some(quality) = filter.quality {
+        hasher.update(b"quality-v1");
+        update_query_identity(hasher, quality.issue.key());
+        hasher.update(&quality.cursor.to_le_bytes());
+    }
+    if !filter.image_text.is_empty() {
+        hasher.update(b"image-text-v1");
+        update_query_identity(hasher, &filter.image_text);
+        hasher.update(&filter.image_text_cursor.unwrap_or_default().to_le_bytes());
+    }
     for range in [&filter.bytes, &filter.width, &filter.height] {
         for value in [range.minimum, range.maximum] {
             hasher.update(&[u8::from(value.is_some())]);

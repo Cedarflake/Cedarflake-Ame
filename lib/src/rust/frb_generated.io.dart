@@ -3,6 +3,7 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/analysis_settings.dart';
 import 'api/application_updates.dart';
 import 'api/catalog.dart';
 import 'api/classification.dart';
@@ -22,7 +23,9 @@ import 'api/organization_batch.dart';
 import 'api/organization_cleanup.dart';
 import 'api/organization_conflicts.dart';
 import 'api/organization_review.dart';
+import 'api/photo_index.dart';
 import 'api/preview.dart';
+import 'api/rule_album.dart';
 import 'api/semantic_search.dart';
 import 'api/sidebar_order.dart';
 import 'api/similar_image_review.dart';
@@ -31,10 +34,12 @@ import 'api/storage.dart';
 import 'api/synchronization.dart';
 import 'api/viewer_source.dart';
 import 'application/viewer_source.dart';
+import 'application/viewer_source/external.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;
 import 'domain.dart';
+import 'domain/analysis_settings.dart';
 import 'domain/application_update.dart';
 import 'domain/classification/installation.dart';
 import 'domain/classification/work.dart';
@@ -66,6 +71,11 @@ import 'domain/organization_conflicts.dart';
 import 'domain/organization_queue.dart';
 import 'domain/organization_review.dart';
 import 'domain/persistent_journal.dart';
+import 'domain/photo_index.dart';
+import 'domain/photo_people.dart';
+import 'domain/photo_place.dart';
+import 'domain/photo_quality.dart';
+import 'domain/rule_album.dart';
 import 'domain/semantic_results.dart';
 import 'domain/sidebar_order.dart';
 import 'domain/similar_images.dart';
@@ -97,6 +107,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_DesktopModelInstallationPtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallationPtr;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_DesktopPhotoIndexPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndexPtr;
 
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_FileActionTaskPtr => wire
@@ -134,6 +148,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   get rust_arc_decrement_strong_count_ViewerSourceReadLeasePtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerSourceReadLeasePtr;
 
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_ViewerTextRecognitionPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognitionPtr;
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw);
 
@@ -158,6 +176,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   DesktopModelInstallation
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
+    dynamic raw,
+  );
+
+  @protected
+  DesktopPhotoIndex
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
     dynamic raw,
   );
 
@@ -216,6 +240,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ViewerTextRecognition
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    dynamic raw,
+  );
+
+  @protected
   DesktopApplicationDownload
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopApplicationDownload(
     dynamic raw,
@@ -236,6 +266,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   DesktopModelInstallation
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
+    dynamic raw,
+  );
+
+  @protected
+  DesktopPhotoIndex
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
     dynamic raw,
   );
 
@@ -294,6 +330,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ViewerTextRecognition
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    dynamic raw,
+  );
+
+  @protected
   DesktopApplicationDownload
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopApplicationDownload(
     dynamic raw,
@@ -314,6 +356,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   DesktopModelInstallation
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
+    dynamic raw,
+  );
+
+  @protected
+  DesktopPhotoIndex
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
     dynamic raw,
   );
 
@@ -372,6 +420,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ViewerTextRecognition
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    dynamic raw,
+  );
+
+  @protected
   RustStreamSink<ExactAnalysisProgress>
   dco_decode_StreamSink_exact_analysis_progress_Sse(dynamic raw);
 
@@ -392,6 +446,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String dco_decode_String(dynamic raw);
+
+  @protected
+  AnalysisChange dco_decode_analysis_change(dynamic raw);
+
+  @protected
+  AnalysisInventory dco_decode_analysis_inventory(dynamic raw);
+
+  @protected
+  AnalysisPreferences dco_decode_analysis_preferences(dynamic raw);
 
   @protected
   ApplicationDownloadPhase dco_decode_application_download_phase(dynamic raw);
@@ -517,6 +580,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ExternalPhoto dco_decode_box_autoadd_external_photo(dynamic raw);
+
+  @protected
   FileExportRecord dco_decode_box_autoadd_file_export_record(dynamic raw);
 
   @protected
@@ -550,6 +616,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FileOperationSource dco_decode_box_autoadd_file_operation_source(dynamic raw);
 
   @protected
+  FileReportLabels dco_decode_box_autoadd_file_report_labels(dynamic raw);
+
+  @protected
   GalleryGroup dco_decode_box_autoadd_gallery_group(dynamic raw);
 
   @protected
@@ -577,6 +646,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int dco_decode_box_autoadd_i_16(dynamic raw);
+
+  @protected
+  int dco_decode_box_autoadd_i_32(dynamic raw);
 
   @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
@@ -662,10 +734,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PhotoCoordinates dco_decode_box_autoadd_photo_coordinates(dynamic raw);
+
+  @protected
+  PhotoMetadataEdit dco_decode_box_autoadd_photo_metadata_edit(dynamic raw);
+
+  @protected
+  PhotoQualityCounts dco_decode_box_autoadd_photo_quality_counts(dynamic raw);
+
+  @protected
+  PhotoText dco_decode_box_autoadd_photo_text(dynamic raw);
+
+  @protected
+  PlaceFilter dco_decode_box_autoadd_place_filter(dynamic raw);
+
+  @protected
   PreviewRequest dco_decode_box_autoadd_preview_request(dynamic raw);
 
   @protected
+  QualityAdvantage dco_decode_box_autoadd_quality_advantage(dynamic raw);
+
+  @protected
+  QualityFilter dco_decode_box_autoadd_quality_filter(dynamic raw);
+
+  @protected
   RecoverableScan dco_decode_box_autoadd_recoverable_scan(dynamic raw);
+
+  @protected
+  RuleAlbumCriteria dco_decode_box_autoadd_rule_album_criteria(dynamic raw);
+
+  @protected
+  RuleAlbumKey dco_decode_box_autoadd_rule_album_key(dynamic raw);
 
   @protected
   ScanError dco_decode_box_autoadd_scan_error(dynamic raw);
@@ -714,6 +813,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   StorageSettingsUpdate dco_decode_box_autoadd_storage_settings_update(
     dynamic raw,
   );
+
+  @protected
+  int dco_decode_box_autoadd_u_16(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
@@ -917,6 +1019,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ExpectedFileState dco_decode_expected_file_state(dynamic raw);
 
   @protected
+  ExternalPhoto dco_decode_external_photo(dynamic raw);
+
+  @protected
+  double dco_decode_f_32(dynamic raw);
+
+  @protected
   FileAction dco_decode_file_action(dynamic raw);
 
   @protected
@@ -930,6 +1038,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   FileIdentityEvidence dco_decode_file_identity_evidence(dynamic raw);
+
+  @protected
+  FileNamingExample dco_decode_file_naming_example(dynamic raw);
 
   @protected
   FileOperationCatalogBinding dco_decode_file_operation_catalog_binding(
@@ -999,6 +1110,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   FileOrganizationRule dco_decode_file_organization_rule(dynamic raw);
+
+  @protected
+  FileReportLabels dco_decode_file_report_labels(dynamic raw);
 
   @protected
   GalleryCollection dco_decode_gallery_collection(dynamic raw);
@@ -1113,6 +1227,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  LibraryAnalysis dco_decode_library_analysis(dynamic raw);
+
+  @protected
   LibraryChangeQueueHealth dco_decode_library_change_queue_health(dynamic raw);
 
   @protected
@@ -1213,6 +1330,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<FileExportRecord> dco_decode_list_file_export_record(dynamic raw);
 
   @protected
+  List<FileNamingExample> dco_decode_list_file_naming_example(dynamic raw);
+
+  @protected
   List<FileOperationRecord> dco_decode_list_file_operation_record(dynamic raw);
 
   @protected
@@ -1277,6 +1397,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<PhotoPerson> dco_decode_list_photo_person(dynamic raw);
+
+  @protected
+  List<PhotoPlaceGroup> dco_decode_list_photo_place_group(dynamic raw);
+
+  @protected
+  List<PhotoTextLine> dco_decode_list_photo_text_line(dynamic raw);
+
+  @protected
   Uint16List dco_decode_list_prim_u_16_strict(dynamic raw);
 
   @protected
@@ -1289,6 +1418,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RetiredPreviewRootView> dco_decode_list_retired_preview_root_view(
     dynamic raw,
   );
+
+  @protected
+  List<RuleAlbum> dco_decode_list_rule_album(dynamic raw);
 
   @protected
   List<SimilarReviewGroup> dco_decode_list_similar_review_group(dynamic raw);
@@ -1434,6 +1566,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? dco_decode_opt_box_autoadd_i_16(dynamic raw);
 
   @protected
+  int? dco_decode_opt_box_autoadd_i_32(dynamic raw);
+
+  @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
@@ -1467,7 +1602,35 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PhotoCoordinates? dco_decode_opt_box_autoadd_photo_coordinates(dynamic raw);
+
+  @protected
+  PhotoMetadataEdit? dco_decode_opt_box_autoadd_photo_metadata_edit(
+    dynamic raw,
+  );
+
+  @protected
+  PhotoQualityCounts? dco_decode_opt_box_autoadd_photo_quality_counts(
+    dynamic raw,
+  );
+
+  @protected
+  PhotoText? dco_decode_opt_box_autoadd_photo_text(dynamic raw);
+
+  @protected
+  PlaceFilter? dco_decode_opt_box_autoadd_place_filter(dynamic raw);
+
+  @protected
+  QualityAdvantage? dco_decode_opt_box_autoadd_quality_advantage(dynamic raw);
+
+  @protected
+  QualityFilter? dco_decode_opt_box_autoadd_quality_filter(dynamic raw);
+
+  @protected
   RecoverableScan? dco_decode_opt_box_autoadd_recoverable_scan(dynamic raw);
+
+  @protected
+  RuleAlbumKey? dco_decode_opt_box_autoadd_rule_album_key(dynamic raw);
 
   @protected
   ScanError? dco_decode_opt_box_autoadd_scan_error(dynamic raw);
@@ -1491,6 +1654,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SourceRevisionEvidence? dco_decode_opt_box_autoadd_source_revision_evidence(
     dynamic raw,
   );
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_16(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
@@ -1673,6 +1839,54 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   dco_decode_persistent_journal_continuity_state(dynamic raw);
 
   @protected
+  PhotoCoordinates dco_decode_photo_coordinates(dynamic raw);
+
+  @protected
+  PhotoIndexActivation dco_decode_photo_index_activation(dynamic raw);
+
+  @protected
+  PhotoIndexConfiguration dco_decode_photo_index_configuration(dynamic raw);
+
+  @protected
+  PhotoIndexKind dco_decode_photo_index_kind(dynamic raw);
+
+  @protected
+  PhotoIndexProgress dco_decode_photo_index_progress(dynamic raw);
+
+  @protected
+  PhotoIndexStage dco_decode_photo_index_stage(dynamic raw);
+
+  @protected
+  PhotoMetadataEdit dco_decode_photo_metadata_edit(dynamic raw);
+
+  @protected
+  PhotoPeoplePage dco_decode_photo_people_page(dynamic raw);
+
+  @protected
+  PhotoPerson dco_decode_photo_person(dynamic raw);
+
+  @protected
+  PhotoPlace dco_decode_photo_place(dynamic raw);
+
+  @protected
+  PhotoPlaceGroup dco_decode_photo_place_group(dynamic raw);
+
+  @protected
+  PhotoPlacePage dco_decode_photo_place_page(dynamic raw);
+
+  @protected
+  PhotoQualityCounts dco_decode_photo_quality_counts(dynamic raw);
+
+  @protected
+  PhotoText dco_decode_photo_text(dynamic raw);
+
+  @protected
+  PhotoTextLine dco_decode_photo_text_line(dynamic raw);
+
+  @protected
+  PlaceFilter dco_decode_place_filter(dynamic raw);
+
+  @protected
   PreviewCleanupEvent dco_decode_preview_cleanup_event(dynamic raw);
 
   @protected
@@ -1682,10 +1896,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PreviewStatus dco_decode_preview_status(dynamic raw);
 
   @protected
+  QualityAdvantage dco_decode_quality_advantage(dynamic raw);
+
+  @protected
+  QualityFilter dco_decode_quality_filter(dynamic raw);
+
+  @protected
+  QualityIssue dco_decode_quality_issue(dynamic raw);
+
+  @protected
+  (BigInt, BigInt, bool) dco_decode_record_u_64_u_64_bool(dynamic raw);
+
+  @protected
   RecoverableScan dco_decode_recoverable_scan(dynamic raw);
 
   @protected
   RetiredPreviewRootView dco_decode_retired_preview_root_view(dynamic raw);
+
+  @protected
+  RuleAlbum dco_decode_rule_album(dynamic raw);
+
+  @protected
+  RuleAlbumCriteria dco_decode_rule_album_criteria(dynamic raw);
+
+  @protected
+  RuleAlbumKey dco_decode_rule_album_key(dynamic raw);
 
   @protected
   ScanError dco_decode_scan_error(dynamic raw);
@@ -1787,6 +2022,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt dco_decode_usize(dynamic raw);
 
   @protected
+  ViewerNeighbors dco_decode_viewer_neighbors(dynamic raw);
+
+  @protected
   ViewerSourceRequest dco_decode_viewer_source_request(dynamic raw);
 
   @protected
@@ -1813,6 +2051,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   DesktopModelInstallation
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DesktopPhotoIndex
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
     SseDeserializer deserializer,
   );
 
@@ -1871,6 +2115,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ViewerTextRecognition
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   DesktopApplicationDownload
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopApplicationDownload(
     SseDeserializer deserializer,
@@ -1891,6 +2141,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   DesktopModelInstallation
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DesktopPhotoIndex
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
     SseDeserializer deserializer,
   );
 
@@ -1949,6 +2205,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ViewerTextRecognition
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   DesktopApplicationDownload
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopApplicationDownload(
     SseDeserializer deserializer,
@@ -1969,6 +2231,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   DesktopModelInstallation
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DesktopPhotoIndex
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
     SseDeserializer deserializer,
   );
 
@@ -2027,6 +2295,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ViewerTextRecognition
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RustStreamSink<ExactAnalysisProgress>
   sse_decode_StreamSink_exact_analysis_progress_Sse(
     SseDeserializer deserializer,
@@ -2055,6 +2329,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String sse_decode_String(SseDeserializer deserializer);
+
+  @protected
+  AnalysisChange sse_decode_analysis_change(SseDeserializer deserializer);
+
+  @protected
+  AnalysisInventory sse_decode_analysis_inventory(SseDeserializer deserializer);
+
+  @protected
+  AnalysisPreferences sse_decode_analysis_preferences(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ApplicationDownloadPhase sse_decode_application_download_phase(
@@ -2212,6 +2497,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ExternalPhoto sse_decode_box_autoadd_external_photo(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   FileExportRecord sse_decode_box_autoadd_file_export_record(
     SseDeserializer deserializer,
   );
@@ -2249,6 +2539,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   FileOperationSource sse_decode_box_autoadd_file_operation_source(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FileReportLabels sse_decode_box_autoadd_file_report_labels(
     SseDeserializer deserializer,
   );
 
@@ -2296,6 +2591,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int sse_decode_box_autoadd_i_16(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_box_autoadd_i_32(SseDeserializer deserializer);
 
   @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
@@ -2411,12 +2709,53 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PhotoCoordinates sse_decode_box_autoadd_photo_coordinates(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoMetadataEdit sse_decode_box_autoadd_photo_metadata_edit(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoQualityCounts sse_decode_box_autoadd_photo_quality_counts(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoText sse_decode_box_autoadd_photo_text(SseDeserializer deserializer);
+
+  @protected
+  PlaceFilter sse_decode_box_autoadd_place_filter(SseDeserializer deserializer);
+
+  @protected
   PreviewRequest sse_decode_box_autoadd_preview_request(
     SseDeserializer deserializer,
   );
 
   @protected
+  QualityAdvantage sse_decode_box_autoadd_quality_advantage(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  QualityFilter sse_decode_box_autoadd_quality_filter(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RecoverableScan sse_decode_box_autoadd_recoverable_scan(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RuleAlbumCriteria sse_decode_box_autoadd_rule_album_criteria(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RuleAlbumKey sse_decode_box_autoadd_rule_album_key(
     SseDeserializer deserializer,
   );
 
@@ -2473,6 +2812,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   StorageSettingsUpdate sse_decode_box_autoadd_storage_settings_update(
     SseDeserializer deserializer,
   );
+
+  @protected
+  int sse_decode_box_autoadd_u_16(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
@@ -2734,6 +3076,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ExternalPhoto sse_decode_external_photo(SseDeserializer deserializer);
+
+  @protected
+  double sse_decode_f_32(SseDeserializer deserializer);
+
+  @protected
   FileAction sse_decode_file_action(SseDeserializer deserializer);
 
   @protected
@@ -2747,6 +3095,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   FileIdentityEvidence sse_decode_file_identity_evidence(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  FileNamingExample sse_decode_file_naming_example(
     SseDeserializer deserializer,
   );
 
@@ -2848,6 +3201,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FileOrganizationRule sse_decode_file_organization_rule(
     SseDeserializer deserializer,
   );
+
+  @protected
+  FileReportLabels sse_decode_file_report_labels(SseDeserializer deserializer);
 
   @protected
   GalleryCollection sse_decode_gallery_collection(SseDeserializer deserializer);
@@ -2996,6 +3352,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
+  LibraryAnalysis sse_decode_library_analysis(SseDeserializer deserializer);
+
+  @protected
   LibraryChangeQueueHealth sse_decode_library_change_queue_health(
     SseDeserializer deserializer,
   );
@@ -3114,6 +3473,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<FileNamingExample> sse_decode_list_file_naming_example(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<FileOperationRecord> sse_decode_list_file_operation_record(
     SseDeserializer deserializer,
   );
@@ -3194,6 +3558,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<PhotoPerson> sse_decode_list_photo_person(SseDeserializer deserializer);
+
+  @protected
+  List<PhotoPlaceGroup> sse_decode_list_photo_place_group(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<PhotoTextLine> sse_decode_list_photo_text_line(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   Uint16List sse_decode_list_prim_u_16_strict(SseDeserializer deserializer);
 
   @protected
@@ -3206,6 +3583,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RetiredPreviewRootView> sse_decode_list_retired_preview_root_view(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<RuleAlbum> sse_decode_list_rule_album(SseDeserializer deserializer);
 
   @protected
   List<SimilarReviewGroup> sse_decode_list_similar_review_group(
@@ -3387,6 +3767,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? sse_decode_opt_box_autoadd_i_16(SseDeserializer deserializer);
 
   @protected
+  int? sse_decode_opt_box_autoadd_i_32(SseDeserializer deserializer);
+
+  @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
@@ -3426,7 +3809,47 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  PhotoCoordinates? sse_decode_opt_box_autoadd_photo_coordinates(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoMetadataEdit? sse_decode_opt_box_autoadd_photo_metadata_edit(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoQualityCounts? sse_decode_opt_box_autoadd_photo_quality_counts(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoText? sse_decode_opt_box_autoadd_photo_text(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PlaceFilter? sse_decode_opt_box_autoadd_place_filter(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  QualityAdvantage? sse_decode_opt_box_autoadd_quality_advantage(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  QualityFilter? sse_decode_opt_box_autoadd_quality_filter(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RecoverableScan? sse_decode_opt_box_autoadd_recoverable_scan(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RuleAlbumKey? sse_decode_opt_box_autoadd_rule_album_key(
     SseDeserializer deserializer,
   );
 
@@ -3454,6 +3877,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SourceRevisionEvidence? sse_decode_opt_box_autoadd_source_revision_evidence(
     SseDeserializer deserializer,
   );
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_16(SseDeserializer deserializer);
 
   @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
@@ -3686,6 +4112,64 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   sse_decode_persistent_journal_continuity_state(SseDeserializer deserializer);
 
   @protected
+  PhotoCoordinates sse_decode_photo_coordinates(SseDeserializer deserializer);
+
+  @protected
+  PhotoIndexActivation sse_decode_photo_index_activation(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoIndexConfiguration sse_decode_photo_index_configuration(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoIndexKind sse_decode_photo_index_kind(SseDeserializer deserializer);
+
+  @protected
+  PhotoIndexProgress sse_decode_photo_index_progress(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoIndexStage sse_decode_photo_index_stage(SseDeserializer deserializer);
+
+  @protected
+  PhotoMetadataEdit sse_decode_photo_metadata_edit(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoPeoplePage sse_decode_photo_people_page(SseDeserializer deserializer);
+
+  @protected
+  PhotoPerson sse_decode_photo_person(SseDeserializer deserializer);
+
+  @protected
+  PhotoPlace sse_decode_photo_place(SseDeserializer deserializer);
+
+  @protected
+  PhotoPlaceGroup sse_decode_photo_place_group(SseDeserializer deserializer);
+
+  @protected
+  PhotoPlacePage sse_decode_photo_place_page(SseDeserializer deserializer);
+
+  @protected
+  PhotoQualityCounts sse_decode_photo_quality_counts(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  PhotoText sse_decode_photo_text(SseDeserializer deserializer);
+
+  @protected
+  PhotoTextLine sse_decode_photo_text_line(SseDeserializer deserializer);
+
+  @protected
+  PlaceFilter sse_decode_place_filter(SseDeserializer deserializer);
+
+  @protected
   PreviewCleanupEvent sse_decode_preview_cleanup_event(
     SseDeserializer deserializer,
   );
@@ -3697,12 +4181,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PreviewStatus sse_decode_preview_status(SseDeserializer deserializer);
 
   @protected
+  QualityAdvantage sse_decode_quality_advantage(SseDeserializer deserializer);
+
+  @protected
+  QualityFilter sse_decode_quality_filter(SseDeserializer deserializer);
+
+  @protected
+  QualityIssue sse_decode_quality_issue(SseDeserializer deserializer);
+
+  @protected
+  (BigInt, BigInt, bool) sse_decode_record_u_64_u_64_bool(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RecoverableScan sse_decode_recoverable_scan(SseDeserializer deserializer);
 
   @protected
   RetiredPreviewRootView sse_decode_retired_preview_root_view(
     SseDeserializer deserializer,
   );
+
+  @protected
+  RuleAlbum sse_decode_rule_album(SseDeserializer deserializer);
+
+  @protected
+  RuleAlbumCriteria sse_decode_rule_album_criteria(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RuleAlbumKey sse_decode_rule_album_key(SseDeserializer deserializer);
 
   @protected
   ScanError sse_decode_scan_error(SseDeserializer deserializer);
@@ -3844,6 +4353,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt sse_decode_usize(SseDeserializer deserializer);
 
   @protected
+  ViewerNeighbors sse_decode_viewer_neighbors(SseDeserializer deserializer);
+
+  @protected
   ViewerSourceRequest sse_decode_viewer_source_request(
     SseDeserializer deserializer,
   );
@@ -3879,6 +4391,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
     DesktopModelInstallation self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    DesktopPhotoIndex self,
     SseSerializer serializer,
   );
 
@@ -3947,6 +4466,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    ViewerTextRecognition self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopApplicationDownload(
     DesktopApplicationDownload self,
     SseSerializer serializer,
@@ -3970,6 +4496,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
     DesktopModelInstallation self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    DesktopPhotoIndex self,
     SseSerializer serializer,
   );
 
@@ -4038,6 +4571,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    ViewerTextRecognition self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopApplicationDownload(
     DesktopApplicationDownload self,
     SseSerializer serializer,
@@ -4061,6 +4601,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation(
     DesktopModelInstallation self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    DesktopPhotoIndex self,
     SseSerializer serializer,
   );
 
@@ -4128,6 +4675,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    ViewerTextRecognition self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_StreamSink_exact_analysis_progress_Sse(
     RustStreamSink<ExactAnalysisProgress> self,
     SseSerializer serializer,
@@ -4159,6 +4713,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_String(String self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_analysis_change(
+    AnalysisChange self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_analysis_inventory(
+    AnalysisInventory self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_analysis_preferences(
+    AnalysisPreferences self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_application_download_phase(
@@ -4342,6 +4914,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_external_photo(
+    ExternalPhoto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_file_export_record(
     FileExportRecord self,
     SseSerializer serializer,
@@ -4386,6 +4964,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_file_operation_source(
     FileOperationSource self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_file_report_labels(
+    FileReportLabels self,
     SseSerializer serializer,
   );
 
@@ -4439,6 +5023,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_i_16(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_i_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_i_64(
@@ -4567,14 +5154,68 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_photo_coordinates(
+    PhotoCoordinates self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_photo_metadata_edit(
+    PhotoMetadataEdit self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_photo_quality_counts(
+    PhotoQualityCounts self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_photo_text(
+    PhotoText self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_place_filter(
+    PlaceFilter self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_preview_request(
     PreviewRequest self,
     SseSerializer serializer,
   );
 
   @protected
+  void sse_encode_box_autoadd_quality_advantage(
+    QualityAdvantage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_quality_filter(
+    QualityFilter self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_recoverable_scan(
     RecoverableScan self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_rule_album_criteria(
+    RuleAlbumCriteria self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_rule_album_key(
+    RuleAlbumKey self,
     SseSerializer serializer,
   );
 
@@ -4649,6 +5290,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     StorageSettingsUpdate self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_box_autoadd_u_16(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
@@ -4972,6 +5616,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_external_photo(ExternalPhoto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_f_32(double self, SseSerializer serializer);
+
+  @protected
   void sse_encode_file_action(FileAction self, SseSerializer serializer);
 
   @protected
@@ -4995,6 +5645,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_file_identity_evidence(
     FileIdentityEvidence self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_file_naming_example(
+    FileNamingExample self,
     SseSerializer serializer,
   );
 
@@ -5115,6 +5771,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_file_organization_rule(
     FileOrganizationRule self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_file_report_labels(
+    FileReportLabels self,
     SseSerializer serializer,
   );
 
@@ -5305,6 +5967,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
+  void sse_encode_library_analysis(
+    LibraryAnalysis self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_library_change_queue_health(
     LibraryChangeQueueHealth self,
     SseSerializer serializer,
@@ -5452,6 +6120,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_file_naming_example(
+    List<FileNamingExample> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_file_operation_record(
     List<FileOperationRecord> self,
     SseSerializer serializer,
@@ -5548,6 +6222,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_photo_person(
+    List<PhotoPerson> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_photo_place_group(
+    List<PhotoPlaceGroup> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_photo_text_line(
+    List<PhotoTextLine> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_16_strict(
     Uint16List self,
     SseSerializer serializer,
@@ -5568,6 +6260,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_retired_preview_root_view(
     List<RetiredPreviewRootView> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_rule_album(
+    List<RuleAlbum> self,
     SseSerializer serializer,
   );
 
@@ -5774,6 +6472,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_i_16(int? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_i_32(int? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_i_64(
     PlatformInt64? self,
     SseSerializer serializer,
@@ -5822,8 +6523,56 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_photo_coordinates(
+    PhotoCoordinates? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_photo_metadata_edit(
+    PhotoMetadataEdit? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_photo_quality_counts(
+    PhotoQualityCounts? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_photo_text(
+    PhotoText? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_place_filter(
+    PlaceFilter? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_quality_advantage(
+    QualityAdvantage? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_quality_filter(
+    QualityFilter? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_recoverable_scan(
     RecoverableScan? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_rule_album_key(
+    RuleAlbumKey? self,
     SseSerializer serializer,
   );
 
@@ -5856,6 +6605,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     SourceRevisionEvidence? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_16(int? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
@@ -6140,6 +6892,87 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_photo_coordinates(
+    PhotoCoordinates self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_index_activation(
+    PhotoIndexActivation self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_index_configuration(
+    PhotoIndexConfiguration self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_index_kind(
+    PhotoIndexKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_index_progress(
+    PhotoIndexProgress self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_index_stage(
+    PhotoIndexStage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_metadata_edit(
+    PhotoMetadataEdit self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_people_page(
+    PhotoPeoplePage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_person(PhotoPerson self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_photo_place(PhotoPlace self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_photo_place_group(
+    PhotoPlaceGroup self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_place_page(
+    PhotoPlacePage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_quality_counts(
+    PhotoQualityCounts self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_photo_text(PhotoText self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_photo_text_line(PhotoTextLine self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_place_filter(PlaceFilter self, SseSerializer serializer);
+
+  @protected
   void sse_encode_preview_cleanup_event(
     PreviewCleanupEvent self,
     SseSerializer serializer,
@@ -6155,6 +6988,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_preview_status(PreviewStatus self, SseSerializer serializer);
 
   @protected
+  void sse_encode_quality_advantage(
+    QualityAdvantage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_quality_filter(QualityFilter self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_quality_issue(QualityIssue self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_record_u_64_u_64_bool(
+    (BigInt, BigInt, bool) self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_recoverable_scan(
     RecoverableScan self,
     SseSerializer serializer,
@@ -6165,6 +7016,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     RetiredPreviewRootView self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_rule_album(RuleAlbum self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rule_album_criteria(
+    RuleAlbumCriteria self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_rule_album_key(RuleAlbumKey self, SseSerializer serializer);
 
   @protected
   void sse_encode_scan_error(ScanError self, SseSerializer serializer);
@@ -6332,6 +7195,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_usize(BigInt self, SseSerializer serializer);
 
   @protected
+  void sse_encode_viewer_neighbors(
+    ViewerNeighbors self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_viewer_source_request(
     ViewerSourceRequest self,
     SseSerializer serializer,
@@ -6486,6 +7355,40 @@ class RustLibWire implements BaseWire {
       );
   late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallation =
       _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopModelInstallationPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndexPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_cedarflake_ame_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndexPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndexPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_cedarflake_ame_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndex =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDesktopPhotoIndexPtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void
@@ -6792,5 +7695,39 @@ class RustLibWire implements BaseWire {
       );
   late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerSourceReadLease =
       _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerSourceReadLeasePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognitionPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_cedarflake_ame_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognitionPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognitionPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_cedarflake_ame_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognition =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerViewerTextRecognitionPtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 }

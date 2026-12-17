@@ -85,3 +85,18 @@ hashes. Native persistence and query modules own separate focused tests under AD
 A later forward migration can replace the bounded scope payload while preserving its versioned
 meaning. Failed upgrades roll back; application rollback uses the existing pre-migration backup.
 New predicates must join the same typed identity, saved scope and common query path.
+
+## Saved criteria
+
+Schema 89 separates named rule albums from ordinary album membership and resume state.
+Each entry has a stable ID, a revision and a bounded criteria payload. Edits and removal
+compare the revision in the same write transaction. An unrelated publication cannot
+invalidate an edit. A page reads only names and keys. A rule resolves through the same
+validated gallery query as an interactive search.
+
+Persist the requested scope, ordering and conditions, including a literal filename or
+a natural-language description. Do not persist a ranked result set, an image reference,
+a transient queue or an OCR observation cursor. Resolve the cursor against the current
+index and run description search again on opening. Unavailable or invalid criteria cannot
+fall back to an unrestricted gallery. The saved definition survives changes in source
+membership. It lives in the catalog, outside the existing organization archive.

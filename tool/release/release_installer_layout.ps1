@@ -20,7 +20,7 @@ function Assert-AmeInstallerLayout {
     $components = @{}
     foreach ($row in $Model.Component) {
         $attributes = '256'
-        if ($row.Component -cin @('AmeInstallationSettings', 'AmeStartMenu', 'AmeDesktop')) { $attributes = '260' }
+        if ($row.Component -cin @('AmeInstallationSettings', 'AmeImageAssociations', 'AmeStartMenu', 'AmeDesktop')) { $attributes = '260' }
         Require ($row.Attributes -ceq $attributes -and $row.Condition -ceq '') 'conditional or non-64-bit component'
         $directory = $row.Directory_
         $depth = 0
@@ -87,8 +87,35 @@ function Assert-AmeInstallerLayout {
             $shortcut.Component_ -ceq $shortcut.Shortcut -and $shortcut.Target -ceq '[#AmeApplicationExecutable]' -and
             $shortcut.Arguments -ceq '' -and $shortcut.WkDir -ceq 'AMEAPPDIR') 'application shortcut changed'
     }
-    Require ($Model.Registry.Count -eq 3) 'unexpected installation registry ownership'
+    $registration = 'SOFTWARE\Cedarflake\Ame\Capabilities'
+    $progId = 'SOFTWARE\Classes\Cedarflake.Ame.Image'
+    $icon = '"[#AmeApplicationExecutable]",0'
+    $associations = @{
+        'SOFTWARE\RegisteredApplications|Cedarflake Ame' = $registration
+        "$registration|ApplicationName" = 'Cedarflake Ame'
+        "$registration|ApplicationDescription" = 'Cedarflake Ame'
+        "$registration|ApplicationIcon" = $icon
+        "$progId|" = 'Cedarflake Ame'
+        "$progId\DefaultIcon|" = $icon
+        "$progId\shell\open|MultiSelectModel" = 'Single'
+        "$progId\shell\open\command|" = '"[#AmeApplicationExecutable]" "%1"'
+    }
+    foreach ($extension in '.bmp', '.gif', '.jpeg', '.jpg', '.png', '.webp') {
+        $associations["$registration\FileAssociations|$extension"] = 'Cedarflake.Ame.Image'
+        $associations["SOFTWARE\Classes\$extension\OpenWithProgids|Cedarflake.Ame.Image"] = ''
+    }
+    Require ($Model.Registry.Count -eq (3 + $associations.Count)) 'unexpected installation registry ownership'
     foreach ($entry in $Model.Registry) {
+        if ($entry.Component_ -ceq 'AmeImageAssociations') {
+            $key = "$($entry.Key)|$($entry.Name)"
+            Require ($entry.Root -ceq '2' -and $associations.ContainsKey($key) -and
+                $entry.Value -ceq $associations[$key]) 'unexpected image association or default takeover'
+            if ($entry.Key -ceq 'SOFTWARE\RegisteredApplications') {
+                Require ($components.AmeImageAssociations.KeyPath -ceq $entry.Registry) 'association key path changed'
+            }
+            $associations.Remove($key)
+            continue
+        }
         $settings = @{
             AmeInstallationSettings = @('InstallFolder', '[AMEAPPDIR]')
             AmeStartMenu = @('StartMenu', '#1')
@@ -100,6 +127,7 @@ function Assert-AmeInstallerLayout {
             $entry.Name -ceq $expected[0] -and $entry.Value -ceq $expected[1] -and
             $components[$entry.Component_].KeyPath -ceq $entry.Registry) 'installation setting differs from exact ownership'
     }
+    Require ($associations.Count -eq 0) 'missing image association'
     Require ($Model.Media.Count -gt 0 -and $Model.Media.Count -le $Model.File.Count) 'payload must be embedded'
     foreach ($media in $Model.Media) {
         Require ($media.Cabinet.Length -gt 1 -and $media.Cabinet.StartsWith('#')) 'payload must be embedded'

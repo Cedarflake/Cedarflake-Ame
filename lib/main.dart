@@ -11,10 +11,12 @@ import "app/bootstrap/application_update_restart.dart";
 import "app/bootstrap/ame_bootstrap_failure.dart";
 import "app/bootstrap/ame_provider_assembly.dart";
 import "app/bootstrap/ame_startup_orchestrator.dart";
+import "app/bootstrap/library_analysis_bindings.dart";
 import "app/bootstrap/library_classification_bindings.dart";
 import "app/bootstrap/library_duplicate_bindings.dart";
 import "app/bootstrap/library_file_bindings.dart";
 import "app/bootstrap/library_organization_bindings.dart";
+import "app/bootstrap/library_photo_index_bindings.dart";
 import "app/bootstrap/library_platform_bindings.dart";
 import "app/bootstrap/library_read_bindings.dart";
 import "app/bootstrap/library_scan_bindings.dart";
@@ -27,6 +29,7 @@ import "app/bootstrap/settings_bindings.dart";
 import "app/bootstrap/storage_bindings.dart";
 import "app/bootstrap/workbench_presentation_bindings.dart";
 import "app/window/ame_analysis_environment.dart";
+import "app/window/ame_file_activation.dart";
 import "app/window/ame_shutdown_coordinator.dart";
 import "app/window/ame_window_actions.dart";
 import "app/window/window_manager_bootstrap.dart";
@@ -85,11 +88,12 @@ Future<void> main() async {
         );
         updates = updateBindings;
         shutdownCoordinator.register(updateBindings.close);
+        final analysis = await LibraryAnalysisBindings.load();
         final reads = LibraryReadBindings.production();
         final query = LibraryGalleryQuery(
           sortKey: viewPreferences.sortKey,
           sortDirection: viewPreferences.sortDirection,
-          duplicateMode: viewPreferences.duplicateMode,
+          duplicateMode: analysis.initialMode(viewPreferences.duplicateMode),
         );
         final initialSnapshot = await reads.catalog.loadQuerySnapshot(
           maxItems: libraryCatalogWindow,
@@ -127,16 +131,25 @@ Future<void> main() async {
           services: const LibraryClassificationServices.production(),
           foregroundReads: libraryForegroundReads,
         );
+        analysis.attach(
+          exact: exactAnalysisBindings,
+          similar: similarAnalysisBindings,
+          classification: classificationBindings,
+        );
         final classificationOwner = classificationBindings.lifecycle;
         classificationLifecycle = classificationOwner;
         shutdownCoordinator.register(classificationOwner.close);
+        final indexes = LibraryPhotoIndexBindings();
+        shutdownCoordinator.register(indexes.close);
         final classificationEnvironment = AmeAnalysisEnvironment(
           onSuspendedChanged: (suspended) {
             classificationOwner.setSuspended(suspended);
+            indexes.setSuspended(suspended);
             similarAnalysisBindings.scheduler.setSuspended(suspended);
           },
           onMemoryPressure: () {
             classificationOwner.memoryPressure();
+            indexes.memoryPressure();
             similarAnalysisBindings.scheduler.memoryPressure();
           },
           onError: (error, stack) {
@@ -152,8 +165,11 @@ Future<void> main() async {
         shutdownCoordinator.register(
           classificationBindings.modelInstallation.close,
         );
-        recoverModelInstallation =
-            classificationBindings.recoverModelInstallation;
+        shutdownCoordinator.register(analysis.owner.close);
+        recoverModelInstallation = () async {
+          await classificationBindings.recoverModelInstallation();
+          await analysis.owner.initialize();
+        };
         final container = providerAssembly.assemble(
           requirements: [
             ...libraryPlatformRequirements,
@@ -162,6 +178,8 @@ Future<void> main() async {
             ...storageRequirements,
             ...workbenchPresentationRequirements,
             ...libraryReadRequirements,
+            ...indexes.requirements,
+            ...analysis.requirements,
             ...libraryScanRequirements,
             ...libraryDuplicateRequirements,
             ...libraryExactAnalysisRequirements,
@@ -176,6 +194,7 @@ Future<void> main() async {
             ...updateBindings.overrides,
             ...libraryPlatformBindings(
               preferenceStore: preferenceStores.library,
+              templateStore: preferenceStores.templates,
               initialPreferences: viewPreferences,
             ),
             ...settingsBindings(
@@ -185,6 +204,8 @@ Future<void> main() async {
             ...storageBindings(),
             ...workbenchPresentationBindings(),
             ...reads.overrides,
+            ...indexes.overrides,
+            ...analysis.overrides,
             ...libraryScanBindings(),
             ...duplicates.overrides,
             ...exactAnalysisBindings.overrides,
@@ -205,9 +226,12 @@ Future<void> main() async {
         );
         updateBindings.attachNotifications(container);
         diagnostics.attach(container);
+        indexes.attach(container);
+        final activation = AmeFileActivation();
+        shutdownCoordinator.register(activation.dispose);
         return UncontrolledProviderScope(
           container: container,
-          child: const AmeApp(),
+          child: AmeApp(photoActivations: activation.paths),
         );
       },
     );

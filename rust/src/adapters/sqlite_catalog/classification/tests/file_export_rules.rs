@@ -3,7 +3,7 @@ use std::sync::{Arc, atomic::AtomicBool};
 use super::*;
 use crate::adapters::sqlite_catalog::file_operations::SqliteFileOperationSelection;
 use crate::domain::file_operation_exports::{
-    FileOrganizationDestination as Destination, FileOrganizationRule as Rule,
+    FileOrganizationDestination as Destination, FileOrganizationRule as Rule, skip_reason,
 };
 use crate::domain::file_operation_selection::FileOperationSelectionScope;
 use crate::domain::organization::{OrganizationAction, OrganizationAlbumIcon};
@@ -208,7 +208,7 @@ fn file_operation_rules_freeze_effective_classification_and_skip_ambiguous_album
                 assert_eq!(album, "旅行");
                 assert_eq!(actual, expected);
             }
-            (Destination::Skip(reason), None) => assert_eq!(reason, "没有可用的图库日期"),
+            (Destination::Skip(reason), None) => assert_eq!(reason, skip_reason::MISSING_DATE),
             other => panic!("Unexpected year destination: {other:?}"),
         }
     }
@@ -229,11 +229,11 @@ fn file_operation_rules_freeze_effective_classification_and_skip_ambiguous_album
         .unwrap();
     selection.freeze_rule(Rule::Album).unwrap();
     assert!(
-        matches!(&selection.page(None).unwrap()[0].organization_destination, Destination::Skip(reason) if reason.contains("多个相册"))
+        matches!(&selection.page(None).unwrap()[0].organization_destination, Destination::Skip(reason) if reason == skip_reason::MULTIPLE_ALBUMS)
     );
     selection.freeze_rule(Rule::AlbumYear).unwrap();
     assert!(
-        matches!(&selection.page(None).unwrap()[0].organization_destination, Destination::Skip(reason) if reason.contains("多个相册"))
+        matches!(&selection.page(None).unwrap()[0].organization_destination, Destination::Skip(reason) if reason == skip_reason::MULTIPLE_ALBUMS)
     );
     assert!(
         catalog

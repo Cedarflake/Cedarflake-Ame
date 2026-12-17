@@ -1,3 +1,4 @@
+import "../../../../src/rust/domain/photo_quality.dart" as photo;
 import "../../../../src/rust/api/similar_image_review.dart" as api;
 import "../../../../src/rust/domain/exact_duplicates.dart" as exact;
 import "../../../../src/rust/domain/organization.dart" as organization;
@@ -78,6 +79,14 @@ class RustLibrarySimilarReview implements LibrarySimilarReview {
               locationCount: member.locationCount.toInt(),
               distance: member.distance,
               preferred: member.preferred,
+              qualityAdvantage: switch (member.qualityAdvantage) {
+                photo.QualityAdvantage.detail => LibraryQualityAdvantage.detail,
+                photo.QualityAdvantage.exposure =>
+                  LibraryQualityAdvantage.exposure,
+                photo.QualityAdvantage.resolution =>
+                  LibraryQualityAdvantage.resolution,
+                null => null,
+              },
             ),
           )
           .toList(growable: false),

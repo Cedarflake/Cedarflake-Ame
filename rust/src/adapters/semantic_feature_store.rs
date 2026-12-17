@@ -15,6 +15,8 @@ use crate::ports::semantic_features::SemanticFeatureRepository;
 use super::PreviewCacheNamespace;
 
 mod batch;
+#[cfg(any(test, all(windows, feature = "classification-worker")))]
+mod management;
 #[cfg(windows)]
 mod ownership;
 #[cfg(windows)]

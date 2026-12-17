@@ -60,7 +60,12 @@ where
         super::execution::run(request, catalog, native, state)
     };
     if let Some(id) = batch_id {
-        let report = match super::super::exports::generate(catalog, native, id) {
+        let report = match super::super::exports::generate(
+            catalog,
+            native,
+            id,
+            request.report_labels.as_deref(),
+        ) {
             Ok(report) => report,
             Err(error) => {
                 return result.and(Err(ScanError::new(

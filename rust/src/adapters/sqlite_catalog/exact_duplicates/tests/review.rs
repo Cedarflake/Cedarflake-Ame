@@ -387,3 +387,68 @@ fn ignored_filter_is_applied_before_bounded_group_pagination() {
         );
     }
 }
+
+#[test]
+fn switching_duplicate_detection_preserves_a_snapshot_and_never_erases_shared_identity() {
+    use crate::domain::analysis_settings::LibraryAnalysis;
+    use crate::ports::analysis_settings::LibraryAnalysisSettings;
+    let (dir, mut catalog) = fixture();
+    for location in ["a", "b"] {
+        assert!(publish(&mut catalog, location, &key().digest));
+    }
+    catalog.set_duplicate_ignored(&key(), true).unwrap();
+    let exact = LibraryAnalysis::Exact;
+    catalog.set_analysis(exact, false, false).unwrap();
+    // Another analysis is still allowed to establish identity for a newly inspected file.
+    assert!(publish(&mut catalog, "c", &key().digest));
+    assert_eq!(
+        catalog
+            .load_duplicate_locations(&key().digest, 20, "")
+            .unwrap()
+            .len(),
+        2
+    );
+    drop(catalog);
+    let mut catalog = SqliteCatalog::open(dir.path().join("catalog.sqlite3")).unwrap();
+    let preferences = catalog.analysis_preferences().unwrap();
+    assert!(!preferences.exact && preferences.similar && preferences.smart && preferences.search);
+    assert_eq!(catalog.inventory(exact).unwrap().count, 1);
+    assert_eq!(
+        catalog.load_review_groups(None, true).unwrap().total_groups,
+        1
+    );
+    catalog.set_analysis(exact, false, true).unwrap();
+    assert!(!catalog.inventory(exact).unwrap().has_records);
+    assert_eq!(
+        catalog.load_review_groups(None, true).unwrap().total_groups,
+        0
+    );
+    assert!(
+        catalog
+            .load_duplicate_locations(&key().digest, 20, "")
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(
+        catalog
+            .connection
+            .query_row("SELECT count(*) FROM content_fingerprints", [], |row| row
+                .get::<_, i64>(
+                0
+            ))
+            .unwrap(),
+        3
+    );
+    catalog.set_analysis(exact, true, false).unwrap();
+    assert_eq!(
+        catalog.load_review_groups(None, true).unwrap().total_groups,
+        1
+    );
+    assert_eq!(
+        catalog
+            .load_duplicate_locations(&key().digest, 20, "")
+            .unwrap()
+            .len(),
+        3
+    );
+}

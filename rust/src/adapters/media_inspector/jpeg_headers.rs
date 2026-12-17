@@ -35,6 +35,33 @@ pub(super) fn inspect_with_read_limit<R: Read + Seek>(
     metadata: &KamadakExifExtractor,
     read_limit: u64,
 ) -> Result<MediaInspection, ImageError> {
+    decode(reader, read_limit, |width, height, exif| {
+        let orientation = from_image_orientation(
+            exif.and_then(Orientation::from_exif_chunk)
+                .unwrap_or(Orientation::NoTransforms),
+        );
+        let (width, height) = orientation.display_dimensions(width, height);
+        Ok(MediaInspection {
+            width,
+            height,
+            metadata: metadata.extract(exif, &file.absolute_path),
+        })
+    })
+}
+
+#[cfg(all(windows, feature = "classification-worker"))]
+pub(super) fn raw_exif<R: Read + Seek>(
+    reader: R,
+    limit: u64,
+) -> Result<Option<Vec<u8>>, ImageError> {
+    decode(reader, limit, |_, _, raw| Ok(raw.map(<[u8]>::to_vec)))
+}
+
+fn decode<R: Read + Seek, T>(
+    reader: R,
+    read_limit: u64,
+    finish: impl FnOnce(u32, u32, Option<&[u8]>) -> Result<T, ImageError>,
+) -> Result<T, ImageError> {
     let mut source = HeaderReader {
         reader,
         remaining: read_limit,
@@ -62,16 +89,7 @@ pub(super) fn inspect_with_read_limit<R: Read + Seek>(
                 let width = u32::try_from(width).map_err(|_| dimension_limit())?;
                 let height = u32::try_from(height).map_err(|_| dimension_limit())?;
                 let exif = decoder.exif().map(Vec::as_slice);
-                let orientation = from_image_orientation(
-                    exif.and_then(Orientation::from_exif_chunk)
-                        .unwrap_or(Orientation::NoTransforms),
-                );
-                let (width, height) = orientation.display_dimensions(width, height);
-                Ok(MediaInspection {
-                    width,
-                    height,
-                    metadata: metadata.extract(exif, &file.absolute_path),
-                })
+                finish(width, height, exif)
             })
     };
     // Some decoder byte helpers suppress I/O errors; source failure still wins over parsed output.

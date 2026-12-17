@@ -85,7 +85,7 @@ Invoke-AmeAcceptanceScratch -Name 'portable-archive-tests' -Action {
         @{ Name = 'Cedarflake-Ame/.portable'; Content = 'installed'; Error = '*marker must be empty*' },
         @{ Name = 'Cedarflake-Ame/.portable/'; Content = ''; Error = '*missing required entry: Cedarflake-Ame/.portable*' },
         @{ Name = 'Cedarflake-Ame/unexpected.exe'; Content = 'unexpected'; Error = '*unexpected root*' },
-        @{ Name = ('Cedarflake-Ame/current/' + (Get-AmeClassificationModelsManifest).bundleDirectory + '/model.onnx'); Content = 'model'; Error = '*model*' }
+        @{ Name = 'Cedarflake-Ame/current/data/classification-models/ppocr5-mobile/model.onnx'; Content = 'model'; Error = '*model*' }
     )) {
         $directory = Join-Path $scratch ([guid]::NewGuid().ToString('N'))
         [void][IO.Directory]::CreateDirectory($directory)

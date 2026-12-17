@@ -51,7 +51,7 @@ pub(in crate::application) fn installation_for_execution(
     Ok(installation)
 }
 
-pub(super) fn model_storage() -> Result<PathBuf, ScanError> {
+pub(in crate::application) fn model_storage() -> Result<PathBuf, ScanError> {
     #[cfg(debug_assertions)]
     if let Some(root) = std::env::var_os("CEDARFLAKE_AME_TEST_STORAGE_ROOT") {
         let root = PathBuf::from(root);

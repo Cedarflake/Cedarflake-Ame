@@ -12,6 +12,7 @@ pub enum FileOperationTaskKind {
 #[derive(Clone, Debug)]
 pub struct FileOperationTaskRequest {
     pub kind: FileOperationTaskKind,
+    pub(crate) report_labels: Option<Box<crate::domain::file_operation_exports::FileReportLabels>>,
     pub target: FileOperationTaskTarget,
 }
 

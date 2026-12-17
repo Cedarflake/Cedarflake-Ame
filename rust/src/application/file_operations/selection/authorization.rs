@@ -44,7 +44,12 @@ pub(super) fn record(
         .transpose()
         .map_err(|error| ScanError::new("file_operation_destination_unavailable", error.message))?;
     let authorized_unix_ms = now();
-    if let Some(root) = &directory {
+    // A shareable metadata copy must never be accompanied by a report
+    // containing source paths. Its per-file outcomes stay in local history.
+    let report_root = directory
+        .as_ref()
+        .filter(|_| command.metadata_edit.is_none());
+    if let Some(root) = report_root {
         journal.begin_export(&FileExportBatch {
             batch_id: batch_id.to_owned(),
             authorized_unix_ms,
@@ -74,6 +79,17 @@ pub(super) fn record(
                     .unwrap_or_else(|error| error.into_inner())
                     .current_path = Some(candidate.location.display_path.clone());
                 after = Some(candidate.ordinal);
+                if command.metadata_edit.is_some()
+                    && !matches!(
+                        candidate.organization_destination,
+                        FileOrganizationDestination::Direct
+                    )
+                {
+                    return Err(ScanError::new(
+                        "file_metadata_edit_invalid",
+                        "A metadata copy requires a direct destination",
+                    ));
+                }
                 if let FileOrganizationDestination::Skip(reason) =
                     &candidate.organization_destination
                 {
@@ -92,7 +108,7 @@ pub(super) fn record(
                         authorized_unix_ms,
                     ) {
                         Ok(item) => authorized.push(item),
-                        Err(error) if directory.is_some() => skipped.push(FileExportSkip {
+                        Err(error) if report_root.is_some() => skipped.push(FileExportSkip {
                             ordinal: candidate.ordinal,
                             source: candidate.location.absolute_path.clone(),
                             reason: skip_reason(&error),
@@ -139,7 +155,7 @@ pub(super) fn record(
     result
 }
 
-fn validate(
+pub(super) fn validate(
     command: &FileOperationCommand,
     summary: &FileOperationSelectionSummary,
 ) -> Result<(), ScanError> {
@@ -160,6 +176,19 @@ fn validate(
             "There are no files to delete",
         ));
     }
+    if let Some(edit) = &command.metadata_edit {
+        edit.validate_copy(command.action)?;
+        if command.organization_rule != FileOrganizationRule::Direct {
+            return Err(ScanError::new(
+                "file_metadata_edit_invalid",
+                "Metadata exports preserve each original filename",
+            ));
+        }
+    }
+    let template = command.organization_rule == FileOrganizationRule::Template;
+    if template != command.template.is_some() {
+        return Err(crate::domain::file_template::invalid());
+    }
     let valid = match command.action {
         FileAction::Copy | FileAction::Move => {
             command
@@ -170,12 +199,16 @@ fn validate(
         }
         FileAction::Rename => {
             command.destination_directory.is_none()
-                && command
-                    .new_name
-                    .as_ref()
-                    .is_some_and(|name| !name.is_empty())
-                && summary.file_count == 1
-                && command.organization_rule == FileOrganizationRule::Direct
+                && if template {
+                    command.new_name.is_none() && summary.file_count > 1
+                } else {
+                    command
+                        .new_name
+                        .as_ref()
+                        .is_some_and(|name| !name.is_empty())
+                        && summary.file_count == 1
+                        && command.organization_rule == FileOrganizationRule::Direct
+                }
         }
         FileAction::Recycle | FileAction::DeletePermanently => {
             command.destination_directory.is_none()
@@ -212,18 +245,16 @@ pub(super) fn retire(
 }
 
 fn skip_reason(error: &ScanError) -> String {
-    let message = match error.code.as_str() {
-        "file_operation_source_unavailable" => "源文件不可用，可能已移除、被占用或尚未下载",
-        "file_operation_source_changed" => "源文件已发生变化，需要重新选择",
-        "file_operation_same_destination" => "文件已在目标位置",
-        "file_organization_name_invalid" | "file_operation_name_invalid" => {
-            "目标名称不符合 Windows 文件命名规则"
-        }
-        _ => "目标文件夹不可用或无法写入",
+    use crate::domain::file_operation_exports::skip_reason as reason;
+    let code = match error.code.as_str() {
+        "file_operation_source_unavailable" => reason::UNAVAILABLE,
+        "file_operation_source_changed" => reason::CHANGED,
+        "file_operation_same_destination" => reason::SAME_TARGET,
+        "file_organization_name_invalid" | "file_operation_name_invalid" => reason::INVALID_NAME,
+        _ => reason::INVALID_FOLDER,
     };
-    // Native details remain in the durable explanation without allowing an unbounded item record.
     format!(
-        "{message}：{}",
+        "{code}:{}",
         error.message.chars().take(1000).collect::<String>()
     )
 }
@@ -249,9 +280,11 @@ mod tests {
             cleanup: None,
         };
         let mut command = FileOperationCommand {
+            metadata_edit: None,
             action: FileAction::Recycle,
             destination_directory: None,
             new_name: None,
+            template: None,
             organization_rule: FileOrganizationRule::Direct,
         };
         assert!(validate(&command, &summary).is_ok());

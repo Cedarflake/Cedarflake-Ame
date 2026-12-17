@@ -59,7 +59,9 @@ impl SqliteFileOperationSelection {
              CREATE TEMP TABLE file_operation_selection (
                ordinal INTEGER PRIMARY KEY, asset_id TEXT NOT NULL, location_id TEXT NOT NULL UNIQUE,
                source_generation INTEGER NOT NULL, root_generation INTEGER NOT NULL, file_size INTEGER NOT NULL,
-               destination_folder TEXT, destination_year TEXT, skip_reason TEXT);
+               destination_folder TEXT, destination_year TEXT, skip_reason TEXT, template_path TEXT);
+             CREATE TEMP TABLE reviewed_file_paths(
+               ordinal INTEGER PRIMARY KEY, original TEXT NOT NULL, destination TEXT NOT NULL);
              CREATE INDEX temp.file_operation_selection_asset ON file_operation_selection(asset_id);"
         ).map_err(database_error)?;
         let sql_cancelled = Arc::clone(&cancelled);
@@ -90,6 +92,24 @@ impl SqliteFileOperationSelection {
 }
 
 impl FileOperationSelectionRepository for SqliteFileOperationSelection {
+    fn resolve_template(
+        &mut self,
+        template: &crate::domain::file_template::FileTemplate,
+        read: crate::ports::file_operation_selection::TemplateRead,
+    ) -> Result<Vec<crate::domain::file_operation_selection::FileNamingExample>, ScanError> {
+        if self.prepared.is_none()
+            || matches!(
+                self.scope,
+                Scope::DuplicateCleanup { .. }
+                    | Scope::GalleryCleanup { .. }
+                    | Scope::MergedGalleryGroups { .. }
+            )
+        {
+            return Err(stale_selection());
+        }
+        rules::resolve_template(&self.catalog.connection, template, read, &self.cancelled)
+    }
+
     fn freeze_rule(
         &mut self,
         rule: crate::domain::file_operation_exports::FileOrganizationRule,
@@ -286,7 +306,7 @@ impl FileOperationSelectionRepository for SqliteFileOperationSelection {
             .transpose()?
             .unwrap_or(0);
         let mut statement = self.catalog.connection.prepare(
-            "SELECT ordinal, asset_id, location_id, source_generation, root_generation, destination_folder, skip_reason, destination_year FROM temp.file_operation_selection
+            "SELECT ordinal, asset_id, location_id, source_generation, root_generation, destination_folder, skip_reason, destination_year, template_path FROM temp.file_operation_selection
              WHERE ordinal > ?1 ORDER BY ordinal LIMIT ?2").map_err(database_error)?;
         let rows = statement
             .query_map(params![after, FILE_OPERATION_PAGE_SIZE as i64], |row| {
@@ -299,12 +319,22 @@ impl FileOperationSelectionRepository for SqliteFileOperationSelection {
                     row.get::<_, Option<String>>(5)?,
                     row.get::<_, Option<String>>(6)?,
                     row.get::<_, Option<String>>(7)?,
+                    row.get::<_, Option<String>>(8)?,
                 ))
             })
             .map_err(database_error)?;
         rows.map(|row| {
-            let (ordinal, asset_id, location_id, generation, root_generation, folder, reason, year) =
-                row.map_err(database_error)?;
+            let (
+                ordinal,
+                asset_id,
+                location_id,
+                generation,
+                root_generation,
+                folder,
+                reason,
+                year,
+                template,
+            ) = row.map_err(database_error)?;
             let location = self
                 .catalog
                 .load_active_location(&location_id)?
@@ -318,25 +348,7 @@ impl FileOperationSelectionRepository for SqliteFileOperationSelection {
                 ordinal: sqlite_unsigned(ordinal, "selected ordinal")?,
                 location,
                 root_generation: sqlite_unsigned(root_generation, "selected root generation")?,
-                organization_destination: match (folder, reason, year) {
-                    (_, Some(reason), _) => {
-                        crate::domain::file_operation_exports::FileOrganizationDestination::Skip(
-                            reason,
-                        )
-                    }
-                    (Some(album), _, Some(year)) => {
-                        crate::domain::file_operation_exports::FileOrganizationDestination::AlbumYear {
-                            album,
-                            year,
-                        }
-                    }
-                    (Some(folder), _, _) => {
-                        crate::domain::file_operation_exports::FileOrganizationDestination::Folder(
-                            folder,
-                        )
-                    }
-                    _ => crate::domain::file_operation_exports::FileOrganizationDestination::Direct,
-                },
+                organization_destination: rules::decode(folder, reason, year, template)?,
             })
         })
         .collect()

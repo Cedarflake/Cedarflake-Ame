@@ -230,6 +230,7 @@ fn read(row: &rusqlite::Row<'_>) -> rusqlite::Result<Result<FileExportRecord, Sc
                     "date" => FileOrganizationRule::Date,
                     "source" => FileOrganizationRule::Source,
                     "album_year" => FileOrganizationRule::AlbumYear,
+                    "template" => FileOrganizationRule::Template,
                     _ => return Err(invalid("Invalid export rule")),
                 },
                 selected_files: sqlite_unsigned(count, "export file count")?,
@@ -249,5 +250,6 @@ fn rule_name(rule: FileOrganizationRule) -> &'static str {
         FileOrganizationRule::Date => "date",
         FileOrganizationRule::Source => "source",
         FileOrganizationRule::AlbumYear => "album_year",
+        FileOrganizationRule::Template => "template",
     }
 }

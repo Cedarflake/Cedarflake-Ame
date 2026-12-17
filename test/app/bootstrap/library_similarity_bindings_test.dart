@@ -107,8 +107,15 @@ void main() {
         roots: const {"root": LibraryRootAvailability.available},
         isBusy: false,
       );
+      scheduler.setAutomatic(false);
       scheduler.setSuspended(false);
       update(1);
+      scheduler.setSuspended(true);
+      scheduler.setSuspended(false);
+      await tester.pump(const Duration(minutes: 1));
+      expect(service.sessions, isEmpty);
+      expect(scheduler.isWaiting, isFalse);
+      scheduler.setAutomatic(true);
       await tester.pump(const Duration(seconds: 2));
       expect(service.sessions, isEmpty);
       final openingRead = foreground.acquire();

@@ -16,6 +16,7 @@ pub(crate) struct SimilarMemberCandidate {
 }
 
 pub(crate) struct SimilarMemberCandidates {
+    pub recommendation: Option<(String, crate::domain::photo_quality::QualityAdvantage)>,
     pub members: Vec<SimilarMemberCandidate>,
     pub total_members: u64,
     pub next: Option<SimilarContentKey>,

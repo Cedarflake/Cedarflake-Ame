@@ -16,7 +16,7 @@ User outcome:
 The gallery folds byte-identical content by default so the user does not repeatedly review the same
 image. A folded representative shows its physical-copy count, and `查看重复位置` expands every real
 `AssetLocation`, availability state, and path without modifying a file. The user can still switch to
-show every physical instance in Library or inspect exact duplicate groups in the Duplicates workspace.
+show every physical instance in Library or inspect exact duplicate groups in the Organize workspace.
 
 Scope:
 
@@ -28,7 +28,7 @@ Scope:
 - deterministic representative selection, copy-count badges, and `AssetLocation` expansion with
   local, offline, unavailable, and cloud-backed state;
 - `全部图片` and `合并重复图片` in the gallery filter menu, with a duplicate-location badge in both modes;
-- a function rail, collapsible Library source sidebar and separate Duplicates workspace under ADR 0029;
+- a function rail, collapsible Library source sidebar and separate Organize workspace under ADR 0029;
 - duplicate-group review in that workspace, including preferred-copy and ignore
   decisions that remain durable but do not authorize deletion;
 - explicit distinction between logical group selection and physical-location selection;
@@ -57,7 +57,7 @@ Scope:
   favorites;
 - shared pending, deferred, organized, and ignored progress, including deferred album conflicts and
   content-change reconciliation;
-- organization mode entered from the existing gallery, stable continuation, new groups at the queue
+- organization mode entered from Organize using the shared gallery, stable continuation, new groups at the queue
   front, and the [accepted desktop controls](gallery/organization.md#review-workflow);
 - durable album/Favorite decisions, transactional progress, undo, migrations,
   export/restoration, explicit source-removal cleanup, and manual unresolved-record cleanup.
@@ -261,6 +261,72 @@ under [ADR 0015](../architecture/0015-windows-release-distribution.md).
 Release packaging, hosted quality workflows, and portable-archive verification may be built earlier
 as cross-cutting infrastructure. Their existence does not make R10 complete or turn release work
 into a second active product stage.
+
+## R11 - Folder patterns and batch rename
+
+Copy and Move accept one to eight relative folder components, separated by a slash. In the
+selection toolbar, Rename operates on the selected files in their current directories. A
+single file keeps the literal name editor. Multiple files use a pattern that includes the
+original stem or a sequence number, with extensions preserved.
+
+Build a pattern by adding fields and literal text. Move or replace individual fields and choose
+separators independently, including no separator and the next folder level. Presets and manual
+editing share the same pattern and preview. A composite date preserves its internal hyphens.
+
+Use `[YYYY]`, `[MM]` and `[DD]` for the effective gallery date, `[source]` for the registered root,
+`[album]` for the unambiguous album, `[category]` for the effective category and `[name]` for the
+original stem. One to eight Ns in brackets set the minimum digit count of the sequence in the
+frozen selection. `[abc]` and `[ABC]` use the same ordinal as letters, continuing with `aa` or
+`AA` after `z` or `Z`. A bare sequence that would create a Windows device name receives a
+trailing underscore. Invalid components, missing required values and stale samples stop the request
+before execution. Existing filenames use the numbered collision policy.
+
+Freeze the sequence in gallery order at selection time. Keep the usual root and location tie
+breakers. Both the preview and the operation use those ordinals. A scrollable preview reads
+bounded windows of the selection and reveals the source path for matching filenames. An edit
+withdraws confirmation until the new results arrive. Check every reviewed source and destination
+again when freezing the plan, including files that have scrolled out of view.
+Save a named pattern from a successful preview. Copy and Move share folder templates.
+Rename has a separate list of filename templates. Replacing an existing name and removing
+a saved template require explicit confirmation. Store only the name and pattern in local
+preferences. Applying a template refreshes the preview with the current selection and
+leaves the destination unchanged.
+
+Only the confirmed R8 workflow may create directories, rename or transfer files.
+
+## R13 - Metadata copies
+
+The File menu and each photo's context menu offer two independent commands, **Edit metadata**
+and **Remove private data**. Each opens its own dialog with a destination picker. Both save
+copies of JPEGs and still PNGs up to 64 MiB each. Keep the original extension and number
+collisions. A failed edit produces no unedited substitute.
+
+Keep a field by leaving it empty. Set camera make, model or artist. Set a local capture time
+or shift each existing EXIF time by the same duration. An image without a valid capture
+time needs an explicit date and time to create one. Rewriting EXIF drops thumbnails and
+maker notes.
+
+**Remove private data** shows which details are removed and retained. It strips descriptive
+metadata, including GPS, and retains image content, orientation, color profiles and filenames.
+Operation history distinguishes the two commands. Omit export reports in the destination.
+The [metadata decision](../architecture/0047-metadata-copies.md) defines the format boundaries.
+
+## On this day
+
+Albums always offers On this day. Opening it shows photos from the same local month and day in
+past years, or the empty collection when none match. Use capture time when available, then the
+gallery file date. February 29 matches leap days
+only. Apply display exclusions before grouping, search and counts. Skip known screenshots by
+default. Settings can include screenshots, exclude folders and show all hidden memories again.
+Select the folder icon or name to toggle exclusion. The separate Explorer button reveals that
+folder without changing its exclusion or saving the draft.
+Hiding a memory leaves the photo in its folder and other collections.
+
+Show a dated highlight for each matching year, newest first. Load up to three photos per
+visible year. View all opens that day's full gallery for the selected year. Back returns to the
+highlights. Start a slideshow for a year or from a photo in that year's gallery, choose a 3, 5
+or 10 second interval and optionally shuffle. Keep playback within that day and year and stop
+at the end of one pass or when leaving fullscreen playback.
 
 ## Product value checkpoints
 

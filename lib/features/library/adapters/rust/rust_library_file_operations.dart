@@ -1,6 +1,8 @@
 import "package:flutter_rust_bridge/flutter_rust_bridge.dart" show Uint64List;
 
 import "../../../../src/rust/api/file_operations.dart" as api;
+import "../../../../src/rust/domain/file_operation_exports.dart"
+    show FileReportLabels;
 import "../../../../src/rust/domain/file_operation_selection.dart" as dto;
 import "../../../../src/rust/domain/exact_duplicate_review.dart" as exact;
 import "../../../../src/rust/domain/similar_images/review.dart" as similar;
@@ -13,7 +15,8 @@ import "library_gallery_query_mapping.dart";
 import "rust_library_file_mapping.dart";
 
 class RustLibraryFileOperations implements LibraryFileOperations {
-  const RustLibraryFileOperations(this.platform);
+  const RustLibraryFileOperations(this.platform, this._labels);
+  final FileReportLabels Function() _labels;
   final LibraryFileOperationPlatform platform;
 
   @override
@@ -58,7 +61,7 @@ class RustLibraryFileOperations implements LibraryFileOperations {
       LibraryFilesAtLocations() =>
         const dto.FileOperationSelectionScope.locations(),
     };
-    return _Draft(await api.openFileSelection(scope: scope), platform);
+    return _Draft(await api.openFileSelection(scope: scope), platform, _labels);
   });
 
   @override
@@ -100,12 +103,15 @@ class RustLibraryFileOperations implements LibraryFileOperations {
       );
   @override
   Future<LibraryFileTask> writeReport(String batchId) => fileOperationCall(
-    () async => _Task(await api.writeFileExportReport(batchId: batchId)),
+    () async => _Task(
+      await api.writeFileExportReport(batchId: batchId, labels: _labels()),
+    ),
   );
 }
 
 class _Draft implements LibraryFileSelectionDraft {
-  _Draft(this.value, this.platform);
+  _Draft(this.value, this.platform, this._labels);
+  final FileReportLabels Function() _labels;
   final api.FileSelectionDraft value;
   final LibraryFileOperationPlatform platform;
   Future<void>? _closing;
@@ -164,15 +170,40 @@ class _Draft implements LibraryFileSelectionDraft {
     );
   });
   @override
+  Future<List<LibraryFileNamingExample>> namingExamples(
+    String template, {
+    required bool rename,
+    required int after,
+    required int limit,
+  }) => fileOperationCall(
+    () async => [
+      for (final item in await value.namingExamples(
+        template: template,
+        rename: rename,
+        after: after,
+        limit: limit,
+      ))
+        (
+          original: item.original,
+          sourcePath: item.sourcePath,
+          destination: item.destination,
+        ),
+    ],
+  );
+
+  @override
   Future<LibraryFileTask> execute(String batchId, LibraryFileCommand command) =>
       fileOperationCall(
         () async => _Task(
           await value.execute(
+            labels: _labels(),
             batchId: batchId,
             command: dto.FileOperationCommand(
               action: fileActionToRust(command.action),
               destinationDirectory: command.directory,
               newName: command.name,
+              template: command.template,
+              metadataEdit: metadataEditToRust(command),
               organizationRule: fileOrganizationRuleToRust(command.rule),
             ),
             ownerWindow: await platform.ownerWindow(),

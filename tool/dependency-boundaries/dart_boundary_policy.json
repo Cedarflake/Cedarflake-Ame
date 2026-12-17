@@ -2,6 +2,16 @@
   "activeExceptions": [],
   "publicFeatureEdges": [
     {
+      "source": "lib/features/settings/presentation/widgets/analysis_settings_tool.dart",
+      "target": "lib/features/library/application/library_analysis_control.dart",
+      "contract": "Automatic analysis preferences, checked totals and confirmed result removal"
+    },
+    {
+      "source": "lib/features/settings/presentation/widgets/analysis_settings_tool.dart",
+      "target": "lib/features/library/domain/library_photo_index.dart",
+      "contract": "LibraryIndexProgress and LibraryIndexStage for the analysis results view"
+    },
+    {
       "source": "lib/features/settings/presentation/widgets/diagnostics_settings_row.dart",
       "target": "lib/features/diagnostics/application/diagnostics_controller.dart",
       "contract": "Diagnostic export state and user actions"
@@ -45,6 +55,21 @@
       "source": "lib/features/library/presentation/pages/unified_library_screen.dart",
       "target": "lib/features/settings/application/ame_preferences.dart",
       "contract": "amePreferencesControllerProvider and declared preference state"
+    },
+    {
+      "source": "lib/features/library/application/on_this_day.dart",
+      "target": "lib/features/settings/application/ame_preferences.dart",
+      "contract": "amePreferencesControllerProvider for the local date album exclusions"
+    },
+    {
+      "source": "lib/features/settings/presentation/widgets/memory_settings.dart",
+      "target": "lib/features/library/application/on_this_day.dart",
+      "contract": "memoryFolderChoicesProvider returns root identifiers, display paths and optional Explorer actions"
+    },
+    {
+      "source": "lib/features/library/presentation/widgets/external_photo_host.dart",
+      "target": "lib/features/settings/application/ame_preferences.dart",
+      "contract": "amePreferencesControllerProvider viewer zoom and mouse-wheel preferences"
     },
     {
       "source": "lib/features/library/presentation/widgets/library_album_viewer_action.dart",
@@ -105,6 +130,11 @@
       "source": "lib/features/library/presentation/widgets/library_workbench.dart",
       "target": "lib/features/settings/domain/ame_preferences.dart",
       "contract": "AmePreferences and presentation preference values"
+    },
+    {
+      "source": "lib/features/settings/adapters/platform/shared_preferences_ame_store.dart",
+      "target": "lib/features/library/application/ports/library_file_template_store.dart",
+      "contract": "LibraryFileTemplateStore"
     },
     {
       "source": "lib/features/settings/adapters/platform/shared_preferences_ame_store.dart",
@@ -227,12 +257,12 @@
       "contract": "LibraryArchiveState progress, confirmation and terminal projections"
     },
     {
-      "source": "lib/features/settings/presentation/widgets/organization_archive_section.dart",
+      "source": "lib/features/settings/presentation/widgets/data_settings_section.dart",
       "target": "lib/features/library/application/library_archive_controller.dart",
       "contract": "libraryArchiveControllerProvider and archive command entrypoints"
     },
     {
-      "source": "lib/features/settings/presentation/widgets/organization_archive_section.dart",
+      "source": "lib/features/settings/presentation/widgets/data_settings_section.dart",
       "target": "lib/features/library/application/library_archive_state.dart",
       "contract": "LibraryArchiveState progress, confirmation and terminal projections"
     },

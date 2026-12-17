@@ -2,7 +2,7 @@
 
 Status: canonical active delivery plan
 
-Last planning update: 2026-12-16
+Last planning update: 2026-12-17
 
 Ame is a local-first Windows photo library for everyday browsing, intelligent search,
 automatic classification, and duplicate cleanup.
@@ -47,6 +47,23 @@ candidate gates and downloaded packages passed their owning checks. The
 
 <a id="nightly-maintenance"></a>
 Ongoing stability and performance work follows the [nightly maintenance plan](plans/nightly-maintenance.md).
+
+### Library tools
+
+Deliver these slices in order. Each can ship independently after its desktop workflow, recovery,
+source safety and applicable package checks pass. Retain the R10 large-library budgets throughout.
+
+| Order | Scope | Status |
+| --- | --- | --- |
+| 1 | Open individual images from Windows and browse adjacent files without importing a folder | [Viewer and installed x64 associations verified](acceptance/gallery-foundation.md#open-a-local-image-from-windows) |
+| 2 | On this day, with exclusions and slideshow playback | [Desktop verified](acceptance/gallery-foundation.md#on-this-day) |
+| 3 · R11 | Directory templates, date filing and batch rename previews | [Desktop and Sandbox verified](acceptance/r8-file-operations.md#r11---templates) |
+| 4 | Local text recognition, search, highlighting and copying | [Desktop verified](acceptance/semantic-retrieval-quality.md#image-text-search) |
+| 5 | Rule-based albums and saved searches | [Desktop verified](acceptance/semantic-retrieval-quality.md#rule-albums) |
+| 6 · R12 | Sharpness, exposure, resolution and explainable similar-image recommendations | [Desktop verified](acceptance/semantic-retrieval-quality.md#photo-quality) |
+| 7 · R13 | Capture-time correction, EXIF editing and privacy cleanup | [Desktop and Sandbox verified](acceptance/r8-file-operations.md#r13---metadata-copies) |
+| 8 · R14 | Location metadata, local map browsing and place-based organization | [Offline desktop verified](acceptance/semantic-retrieval-quality.md#photo-locations) |
+| 9 · R15 | Optional, on-device people albums with user-assigned names | [Offline desktop verified](acceptance/semantic-retrieval-quality.md#people) |
 
 ### Microsoft Store distribution
 

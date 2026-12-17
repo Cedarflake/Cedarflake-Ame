@@ -1,6 +1,6 @@
 use crate::adapters::sqlite_catalog::tests::support::{
     TEST_QUERY_ID, load_default_timeline, publish_gallery_dimension_fixture,
-    publish_gallery_fixture,
+    publish_gallery_fixture, publish_gallery_query_fixture,
 };
 
 use tempfile::tempdir;
@@ -8,6 +8,110 @@ use tempfile::tempdir;
 use crate::domain::{GalleryLayoutDateGroup, GalleryTimeBucket};
 
 use crate::adapters::sqlite_catalog::*;
+
+#[test]
+fn on_this_day_filters_before_timeline_and_duplicate_projection() {
+    use crate::domain::{GalleryCollection, GalleryDuplicateMode};
+
+    let directory = tempdir().expect("temporary directory");
+    let mut catalog =
+        SqliteCatalog::open(directory.path().join("memories.sqlite3")).expect("catalog");
+    let earlier = Some("2024-02-29T12:00:00.000000000");
+    publish_gallery_query_fixture(
+        &mut catalog,
+        "memory",
+        "root-a",
+        r"C:\Pictures",
+        &[
+            ("first", "first.png", earlier, None, 0),
+            ("hidden", "hidden.png", earlier, None, 0),
+            ("screen", "Screenshot 01.png", earlier, None, 0),
+            (
+                "next",
+                "next.png",
+                Some("2024-03-01T00:00:00.000000000"),
+                None,
+                0,
+            ),
+            (
+                "today",
+                "today.png",
+                Some("2028-02-29T00:00:00.000000000"),
+                None,
+                0,
+            ),
+            (
+                "prior",
+                "prior.png",
+                Some("2020-02-29T00:00:00.000000000"),
+                None,
+                0,
+            ),
+        ],
+    );
+    publish_gallery_fixture(
+        &mut catalog,
+        "other",
+        "root-b",
+        r"D:\Other",
+        &[("other", earlier, 0)],
+    );
+    let mut query = GalleryQuery {
+        collection: GalleryCollection::OnThisDay {
+            today: "2028-02-29".to_owned(),
+            year: None,
+            skip_screenshots: true,
+            excluded_roots: vec!["root-b".into()],
+            hidden_assets: vec!["asset-memory-hidden".into()],
+        },
+        duplicate_mode: GalleryDuplicateMode::Merged,
+        ..Default::default()
+    };
+    let timeline = catalog
+        .load_gallery_timeline(&query, "memory")
+        .expect("timeline");
+    assert_eq!(timeline.total_items, 2);
+    assert_eq!(timeline.buckets[0].month_key.as_deref(), Some("2024-02"));
+    assert_eq!(timeline.buckets[1].month_key.as_deref(), Some("2020-02"));
+    let mut selection = query.clone();
+    if let GalleryCollection::OnThisDay { year, .. } = &mut selection.collection {
+        *year = Some(2024);
+    }
+    let selected = catalog
+        .load_gallery_timeline(&selection, "only-2024")
+        .unwrap();
+    assert_eq!(selected.total_items, 1);
+    assert_eq!(selected.buckets[0].month_key.as_deref(), Some("2024-02"));
+    if let GalleryCollection::OnThisDay { year, .. } = &mut selection.collection {
+        *year = Some(2028);
+    }
+    assert!(
+        catalog
+            .load_gallery_timeline(&selection, "not-in-past")
+            .is_err()
+    );
+    if let GalleryCollection::OnThisDay {
+        skip_screenshots, ..
+    } = &mut query.collection
+    {
+        *skip_screenshots = false;
+    }
+    assert_eq!(
+        catalog
+            .load_gallery_timeline(&query, "with-screen")
+            .expect("screenshots")
+            .total_items,
+        3
+    );
+    if let GalleryCollection::OnThisDay { today, .. } = &mut query.collection {
+        *today = "2027-02-29".to_owned();
+    }
+    assert!(
+        catalog
+            .load_gallery_timeline(&query, "invalid-day")
+            .is_err()
+    );
+}
 
 fn load_default_layout_manifest_chunk(
     catalog: &mut SqliteCatalog,

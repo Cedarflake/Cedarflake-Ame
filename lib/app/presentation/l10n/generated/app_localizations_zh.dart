@@ -11,6 +11,790 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get editPhotoMetadata => '编辑元数据';
+
+  @override
+  String get metadataSaveCopy => '保存副本';
+
+  @override
+  String get metadataPrivate => '清除隐私信息';
+
+  @override
+  String get metadataCopyHelp => '仅填写需要修改的字段。副本不含内嵌缩略图和厂商备注。';
+
+  @override
+  String get metadataRemoves => '移除';
+
+  @override
+  String get metadataRemovedFields => '拍摄时间、位置、相机信息、作者和备注等';
+
+  @override
+  String get metadataKeeps => '保留';
+
+  @override
+  String get metadataKeptFields => '图片内容、方向、颜色配置和文件名';
+
+  @override
+  String get metadataCopyFormats => '支持不超过 64 MiB 的 JPEG 和静态 PNG。重名时自动编号。';
+
+  @override
+  String get metadataArtist => '作者';
+
+  @override
+  String get metadataKeepTime => '保持不变';
+
+  @override
+  String get metadataSetTime => '指定时间';
+
+  @override
+  String get metadataEarlier => '提前';
+
+  @override
+  String get metadataLater => '推后';
+
+  @override
+  String get metadataTime => '时间';
+
+  @override
+  String get metadataDayCount => '天';
+
+  @override
+  String get metadataHourCount => '小时';
+
+  @override
+  String get metadataMinuteCount => '分钟';
+
+  @override
+  String get metadataInvalidTime => '按 24 小时制输入时分秒，如 14:30:00。';
+
+  @override
+  String get metadataInvalidShift => '请填写有效的时长，小时不超过 23，分钟不超过 59。';
+
+  @override
+  String get metadataShiftHint => '按每张照片的拍摄时间调整，缺少拍摄时间的文件不会生成副本。';
+
+  @override
+  String get metadataTextInvalid => '请缩短文字并移除控制字符。';
+
+  @override
+  String get metadataInvalid => '无法读取或写入图片信息，未保存副本。';
+
+  @override
+  String get metadataUnsupported => '此文件不支持编辑。请选择 64 MiB 以内的 JPEG 或静态 PNG。';
+
+  @override
+  String get metadataNoTime => '缺少拍摄时间，请改用「指定时间」。';
+
+  @override
+  String get filePatternSave => '保存模板';
+
+  @override
+  String get filePatternName => '模板名称';
+
+  @override
+  String get filePatternReplace => '替换模板';
+
+  @override
+  String get filePatternConflict => '已有同名模板，替换后会使用本次设置。';
+
+  @override
+  String get filePatternDelete => '删除模板';
+
+  @override
+  String filePatternDeleteConfirm(String name) {
+    return '删除模板“$name”？';
+  }
+
+  @override
+  String get filePatternSaveFailed => '未能保存模板，请重试。';
+
+  @override
+  String get filePatternDeleteFailed => '未能删除模板，请重试。';
+
+  @override
+  String get filePatternReadFailed => '无法读取已保存的模板';
+
+  @override
+  String get filePatternLimit => '模板数量已达上限，请先删除一个模板或替换已有模板。';
+
+  @override
+  String get indexKeepResults => '查看和清除各项功能保存的结果';
+
+  @override
+  String get peopleTitle => '人物相册';
+
+  @override
+  String get peopleLocalIntro => 'Ame 会在本机按人脸为照片分组。你可以为人物添加名字。照片和人脸特征只保存在本机。';
+
+  @override
+  String get peopleIntro =>
+      '首次启用需下载约 10 MB 的模型。Ame 会在本机按人脸为照片分组，不会上传照片和人脸特征。你可以为人物添加名字。';
+
+  @override
+  String get peopleSettings => '将同一个人的照片归为一组。照片和人脸特征只保存在本机';
+
+  @override
+  String get peoplePreparing => '正在准备人物相册';
+
+  @override
+  String get peopleStopping => '正在停止人物分组';
+
+  @override
+  String get peopleStart => '启用人物相册';
+
+  @override
+  String get peopleClear => '清除人物数据';
+
+  @override
+  String get peopleConfirm => '清除人物数据？';
+
+  @override
+  String get peopleClearBody => '将关闭人物相册，移除本机保存的人脸特征、分组和名字。照片和其他相册会保留。';
+
+  @override
+  String get peopleFailure => '无法继续人物分组，请重试。';
+
+  @override
+  String get peopleListFailure => '无法读取人物相册。';
+
+  @override
+  String get peopleMissing => '还没有找到可以分组的人脸。';
+
+  @override
+  String get personUnnamed => '未命名';
+
+  @override
+  String get personName => '名字';
+
+  @override
+  String get personEdit => '编辑名字';
+
+  @override
+  String get personNameHelp => '留空可移除名字';
+
+  @override
+  String get personNameFailure => '未能保存名字，请重新打开人物相册后再试。';
+
+  @override
+  String get personNoPhotos => '这个人物相册里已没有照片';
+
+  @override
+  String get personNoPhotosHint => '打开人物相册，查看其他分组。';
+
+  @override
+  String get placeTitle => '拍摄地点';
+
+  @override
+  String get placeSettings => '读取照片中的位置信息，在离线地图上显示拍摄地点';
+
+  @override
+  String get placeIntro => '在本机读取照片中的 GPS 坐标，按拍摄地点整理。地图和地名可离线使用。';
+
+  @override
+  String placeNear(String name) {
+    return '$name附近';
+  }
+
+  @override
+  String get placeCoordinates => 'GPS 坐标';
+
+  @override
+  String get placeStart => '读取地点';
+
+  @override
+  String get placePreparing => '正在准备读取拍摄地点';
+
+  @override
+  String get placeStopping => '正在停止读取拍摄地点';
+
+  @override
+  String get placeClear => '清除地点记录';
+
+  @override
+  String get placeConfirm => '清除地点记录？';
+
+  @override
+  String get placeClearBody => '停止读取并清除图库中的地点记录。原图中的 GPS 信息和已保存的筛选条件会保留。';
+
+  @override
+  String get placeFailure => '无法读取拍摄地点，请重试。';
+
+  @override
+  String get placeMissing => '没有找到带有 GPS 坐标的照片';
+
+  @override
+  String get placeReset => '显示整个地图';
+
+  @override
+  String get placeOverview => '图库中的拍摄地点';
+
+  @override
+  String get placeListFailure => '无法加载地点列表';
+
+  @override
+  String get placeChoose => '选择地点后会在当前范围内筛选图片。';
+
+  @override
+  String get qualityTitle => '画质检查';
+
+  @override
+  String get qualitySettings => '检查清晰度、曝光和分辨率，帮助挑选相似图片';
+
+  @override
+  String get qualityIntro => '在本机检查清晰度、曝光和分辨率，按问题查看照片。';
+
+  @override
+  String get qualitySoft => '可能模糊';
+
+  @override
+  String get qualityDark => '可能欠曝';
+
+  @override
+  String get qualityBright => '可能过曝';
+
+  @override
+  String get qualitySmall => '分辨率较低';
+
+  @override
+  String get qualitySizeHint => '短边不足 480 像素，或总像素少于 50 万。';
+
+  @override
+  String get qualityStart => '开始检查';
+
+  @override
+  String get qualityCheck => '正在准备画质检查';
+
+  @override
+  String get qualityPause => '正在停止检查';
+
+  @override
+  String qualityProgress(int count, int total) {
+    return '已检查 $count / $total 张图片';
+  }
+
+  @override
+  String get qualityFailure => '画质检查中断了，请重试。';
+
+  @override
+  String get qualityErase => '清除检查结果';
+
+  @override
+  String get qualityRemoval => '清除画质检查结果？';
+
+  @override
+  String get qualityRemovalBody => '将关闭画质检查。重新检查后才能按画质筛选图片或查看相似图片推荐。';
+
+  @override
+  String get qualityPickDetail => '推荐 · 细节更清晰';
+
+  @override
+  String get qualityPickExposure => '推荐 · 曝光更均衡';
+
+  @override
+  String get qualityPickResolution => '推荐 · 分辨率更高';
+
+  @override
+  String get ruleAlbumsEmpty => '还没有规则相册';
+
+  @override
+  String get ruleAlbums => '规则相册';
+
+  @override
+  String get ruleSave => '保存为规则相册';
+
+  @override
+  String get ruleUpdate => '更新相册规则';
+
+  @override
+  String get ruleHint => '新加入图库的图片符合这些条件时，会自动显示在相册里。';
+
+  @override
+  String get ruleSaved => '规则已保存，可在「相册」中查看。';
+
+  @override
+  String get ruleReadFailed => '无法读取规则相册。';
+
+  @override
+  String get ruleSaveFailed => '无法保存这条规则，请重试。';
+
+  @override
+  String get ruleDeleteFailed => '无法删除这条规则，请重试。';
+
+  @override
+  String get ruleDelete => '删除规则相册？';
+
+  @override
+  String ruleDeleteDetails(String name) {
+    return '只删除「$name」的规则，图片会保留。';
+  }
+
+  @override
+  String get ruleChanged => '相册规则已更改，请重新打开相册。';
+
+  @override
+  String get ruleNoSearch => '此相册需要先启用画面内容搜索。';
+
+  @override
+  String get manageAnalysisResults => '管理分析结果';
+
+  @override
+  String get analysisResults => '分析结果';
+
+  @override
+  String get analysisReading => '正在读取分析结果';
+
+  @override
+  String get analysisStopping => '正在停止分析';
+
+  @override
+  String get analysisPreparing => '正在准备分析';
+
+  @override
+  String get analysisClearing => '正在清除结果';
+
+  @override
+  String get analysisTaskFailed => '分析中断，请查看分析结果';
+
+  @override
+  String get analysisEmpty => '暂无结果';
+
+  @override
+  String get analysisStored => '有已保存的记录';
+
+  @override
+  String analysisChecked(int count) {
+    return '已检查 $count 张图片';
+  }
+
+  @override
+  String get analysisClear => '清除';
+
+  @override
+  String get analysisResultFailed => '分析中断';
+
+  @override
+  String get settingsData => '数据';
+
+  @override
+  String get modelTransferFailed => '未能完成下载或启用，请重试。';
+
+  @override
+  String get cancelModelDownload => '取消下载';
+
+  @override
+  String get modelBackground => '后台下载';
+
+  @override
+  String get applyingModel => '正在启用模型';
+
+  @override
+  String get preparingModelDownload => '正在准备下载';
+
+  @override
+  String get downloadTextModel => '下载文字识别模型';
+
+  @override
+  String get downloadPeopleModel => '下载人物分组模型';
+
+  @override
+  String get downloadSearchModel => '下载内容搜索模型';
+
+  @override
+  String get searchModelDetail =>
+      '下载约 504 MB 的模型，在本机按描述或图片搜索。智能相册也使用这套模型，只需下载一次。';
+
+  @override
+  String get viewModelProgress => '查看下载进度';
+
+  @override
+  String get analysisSearchIndex => '内容搜索';
+
+  @override
+  String get automaticExactHelp => '查找内容完全相同的图片。关闭后无法合并显示重复图片';
+
+  @override
+  String get automaticSimilarHelp => '将画面相似的图片分组，方便逐组比较';
+
+  @override
+  String get automaticSmartHelp => '在后台根据图片内容和词条分类';
+
+  @override
+  String get automaticContentHelp => '在后台建立索引，支持按描述搜索、以图搜图和规则相册中的图片描述';
+
+  @override
+  String get clearExactConfirm => '清除重复图片的查找结果？';
+
+  @override
+  String get clearSimilarConfirm => '清除相似图片的查找结果？';
+
+  @override
+  String get clearSmartConfirm => '清除智能相册的分类结果？';
+
+  @override
+  String get clearContentConfirm => '清除内容搜索索引？';
+
+  @override
+  String get clearExactImpact => '将停止检测重复图片，并关闭合并显示。原图、首选图片和忽略记录会保留。';
+
+  @override
+  String get clearSimilarImpact => '将停止查找相似图片。原图以及首选、排除和忽略记录会保留。';
+
+  @override
+  String get clearSmartImpact => '将停止后台分类。词条、图标和你手动调整的分类会保留。';
+
+  @override
+  String get clearContentImpact =>
+      '将停止在后台建立索引。重建索引后，才能按描述搜索、以图搜图和匹配规则相册中的描述条件。';
+
+  @override
+  String analysisDuplicateCount(int count) {
+    return '$count 组重复图片';
+  }
+
+  @override
+  String analysisContentCount(int count) {
+    return '已保存 $count 条索引记录';
+  }
+
+  @override
+  String analysisSmartCount(int count) {
+    return '已保存 $count 条分类结果';
+  }
+
+  @override
+  String analysisSimilarCount(int count) {
+    return '已保存 $count 条分析结果';
+  }
+
+  @override
+  String get qualityNone => '没有符合此条件的图片';
+
+  @override
+  String qualitySkipped(int count) {
+    return '有 $count 张图片未能检查';
+  }
+
+  @override
+  String get qualityNotStarted => '还没有画质检查结果';
+
+  @override
+  String get qualityRunning => '正在检查画质';
+
+  @override
+  String get analysisSettings => '功能';
+
+  @override
+  String get photoTextSettingsHelp => '在本机识别图片中的文字，方便搜索和复制';
+
+  @override
+  String get photoTextTitle => '图片文字';
+
+  @override
+  String get photoTextAction => '提取文字';
+
+  @override
+  String get photoTextLocalHelp => '在此电脑上识别中文、英文和日文，优先处理截图。';
+
+  @override
+  String get photoTextStart => '启用文字识别';
+
+  @override
+  String get photoTextHelp => '下载约 21.5 MB 的模型，在此电脑上识别中文、英文和日文。截图会优先处理。';
+
+  @override
+  String get photoTextPrompt => '搜索图片中的文字';
+
+  @override
+  String filterImageText(String text) {
+    return '图片文字 · $text';
+  }
+
+  @override
+  String get photoTextInstall => '下载并启用';
+
+  @override
+  String get photoTextOff => '已关闭';
+
+  @override
+  String get photoTextPrepare => '正在准备文字识别';
+
+  @override
+  String photoTextDownloading(int percent) {
+    return '正在下载识别模型 · $percent%';
+  }
+
+  @override
+  String photoTextProgress(int count, int total) {
+    return '已识别 $count / $total 张图片';
+  }
+
+  @override
+  String photoTextSkipped(int count) {
+    return '已跳过 $count 张暂时无法读取的图片。';
+  }
+
+  @override
+  String get photoTextWaiting => '等待电脑空闲后继续';
+
+  @override
+  String get photoTextFailure => '文字识别已中断，请重试。';
+
+  @override
+  String get photoTextStopping => '正在停止识别';
+
+  @override
+  String get photoTextClear => '清除识别结果';
+
+  @override
+  String get photoTextRemoval => '清除文字识别结果？';
+
+  @override
+  String get photoTextRemovalBody => '将停止在后台识别文字。重新识别后才能搜索图片中的文字。';
+
+  @override
+  String get photoTextNone => '这张图片中没有识别到文字。';
+
+  @override
+  String get photoTextUnavailable => '文字识别失败，请重试。';
+
+  @override
+  String get photoTextSelect => '拖动选择文字，单击选择整行。';
+
+  @override
+  String get photoTextCopyAll => '复制全部文字';
+
+  @override
+  String get photoTextCopySelection => '复制所选文字';
+
+  @override
+  String get photoTextCopied => '已复制文字';
+
+  @override
+  String get photoTextCopyFailed => '无法复制文字，请重试。';
+
+  @override
+  String get photoTextRead => '正在识别这张图片';
+
+  @override
+  String get photoTextFind => '搜索';
+
+  @override
+  String get photoTextModelNeeded => '下载约 21.5 MB 的模型，即可识别当前图片中的文字。';
+
+  @override
+  String get photoTextLimit => '请输入不超过 128 个字符的单行文字。';
+
+  @override
+  String get fileTemplateCustom => '自定义层级';
+
+  @override
+  String get fileTemplatePath => '文件夹模板';
+
+  @override
+  String get fileTemplateName => '文件名模板';
+
+  @override
+  String get fileTemplateInsert => '插入字段';
+
+  @override
+  String get fileTemplateYear => '年';
+
+  @override
+  String get fileTemplateMonth => '月';
+
+  @override
+  String get fileTemplateDay => '日';
+
+  @override
+  String get fileTemplateOriginal => '原文件名';
+
+  @override
+  String get fileTemplateCounter => '序号';
+
+  @override
+  String get fileTemplateSource => '来源文件夹';
+
+  @override
+  String get fileTemplateCategory => '分类';
+
+  @override
+  String get fileTemplateNameHelp =>
+      '[name] 代表原名，[NNN] 代表数字序号，[abc] 和 [ABC] 代表字母序号。扩展名自动保留。';
+
+  @override
+  String get fileTemplatePathHelp => '用 / 分隔文件夹，最多 8 层。日期沿用图库日期。';
+
+  @override
+  String get fileTemplateConflict => '重名时会自动在文件名后加上编号。';
+
+  @override
+  String get fileTemplateInvalid => '请检查模板字段和名称中不能使用的字符。';
+
+  @override
+  String get fileTemplateMissing => '部分图片缺少所需的日期、相册或分类。请调整模板。';
+
+  @override
+  String get fileTemplateChanged => '文件名或路径有变化，请重新查看预览。';
+
+  @override
+  String get fileTemplateNeedsName => '请在文件名中加入 [name] 或序号，例如 [NNN]。';
+
+  @override
+  String get filePartsAdd => '添加字段';
+
+  @override
+  String get filePartsLower => '字母序号（a、b、c）';
+
+  @override
+  String get filePartsUpper => '字母序号（A、B、C）';
+
+  @override
+  String get filePartsLetters => '字母序号';
+
+  @override
+  String get filePartsSequence => '数字序号';
+
+  @override
+  String get filePartsPresets => '常用模板';
+
+  @override
+  String get filePartsEdit => '手动输入';
+
+  @override
+  String get filePartsCompose => '拼接字段';
+
+  @override
+  String get filePartsText => '自定义文字';
+
+  @override
+  String get filePartsTextEdit => '编辑文字';
+
+  @override
+  String get filePartsHint => '点击字段可替换或移动，点击中间的符号可更换连接符。';
+
+  @override
+  String get filePartsLevelHint => '点选字段间的符号，可切换下一级文件夹或连接符。';
+
+  @override
+  String get filePartsBefore => '前移';
+
+  @override
+  String get filePartsAfter => '后移';
+
+  @override
+  String get filePartsRemove => '移除';
+
+  @override
+  String get filePartsSeparator => '连接符';
+
+  @override
+  String get filePartsNone => '无';
+
+  @override
+  String get filePartsSpace => '空格';
+
+  @override
+  String get filePartsUnderscore => '下划线';
+
+  @override
+  String get filePartsDash => '短横线';
+
+  @override
+  String get filePartsPeriod => '点';
+
+  @override
+  String get filePartsNext => '下一级文件夹';
+
+  @override
+  String get filePartsOriginal => '原文件名';
+
+  @override
+  String get filePartsResult => '新文件名';
+
+  @override
+  String get filePartsPath => '目标路径预览';
+
+  @override
+  String get filePartsNeedsName => '请添加原文件名或序号。';
+
+  @override
+  String get filePartsInvalid => '请检查文字和连接符，文件名中不能使用特殊符号或路径分隔符。';
+
+  @override
+  String get filePartsNumber => '序号位数';
+
+  @override
+  String get filePartsCustom => '自定义';
+
+  @override
+  String get filePartsDepth => '最多可以设置 8 层文件夹。';
+
+  @override
+  String get filePartsEmpty => '添加文字、日期或其他字段';
+
+  @override
+  String get onThisDay => '往年今日';
+
+  @override
+  String get memorySettingsHelp => '回顾往年同一天的图片，选择要跳过的内容';
+
+  @override
+  String get memoryManage => '管理';
+
+  @override
+  String get memorySkipScreenshots => '跳过屏幕截图';
+
+  @override
+  String get memorySkipFolders => '跳过这些文件夹';
+
+  @override
+  String get memoryHidePhoto => '不在往年今日显示这张图片';
+
+  @override
+  String get memoryUnhide => '恢复显示隐藏的图片';
+
+  @override
+  String get memoryEmpty => '今天没有可回顾的图片';
+
+  @override
+  String memoryYearsAgo(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years 年前的今天',
+      two: '两年前的今天',
+      one: '一年前的今天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryLookBack => '回顾这一年';
+
+  @override
+  String get memoryViewYear => '查看全部';
+
+  @override
+  String get slideshow => '幻灯片播放';
+
+  @override
+  String get slideshowPlay => '开始播放';
+
+  @override
+  String get slideshowShuffle => '随机播放';
+
+  @override
+  String get slideshowStop => '停止播放';
+
+  @override
+  String get slideshowInterval => '切换间隔';
+
+  @override
+  String slideshowSeconds(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
   String get diagnosticsTitle => '诊断信息';
 
   @override
@@ -468,7 +1252,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ignored => '已忽略';
 
   @override
-  String get restoredToInbox => '已恢复待整理';
+  String get restoredToInbox => '已移回待整理';
 
   @override
   String get relocationUnsupported => '当前扫描服务不支持重新定位图库。';
@@ -597,7 +1381,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get viewAction => '查看';
 
   @override
-  String get duplicateWorkspace => '重复图片查找';
+  String get duplicatePhotos => '重复图片';
+
+  @override
+  String get similarPhotos => '相似图片';
 
   @override
   String get openInExplorer => '在文件资源管理器中打开';
@@ -1020,6 +1807,96 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fileOperationCancelled => '这次操作已取消。';
 
   @override
+  String get fileReportTitle => 'Ame 文件整理结果';
+
+  @override
+  String get fileReportTime => '操作时间：';
+
+  @override
+  String get fileReportFolder => '目标文件夹：';
+
+  @override
+  String get fileReportSelected => '所选文件数：';
+
+  @override
+  String get fileReportIntro => '仅列出重命名、跳过、失败或未完成的项目。';
+
+  @override
+  String get fileReportSource => '来源：';
+
+  @override
+  String get fileReportResult => '结果：';
+
+  @override
+  String get fileReportSkipped => '已跳过';
+
+  @override
+  String get fileReportReason => '原因：';
+
+  @override
+  String get fileReportNotStarted => '尚未开始操作的文件数：';
+
+  @override
+  String get fileReportRenamed => '目标已有同名文件，已按编号保存';
+
+  @override
+  String get fileReportFailed => '文件操作未完成';
+
+  @override
+  String get fileReportCancelled => '操作已停止';
+
+  @override
+  String get fileReportPending => '文件操作已完成，图库记录尚待更新';
+
+  @override
+  String get fileReportCopied => '已复制，移动尚未完成';
+
+  @override
+  String get fileReportUnknown => '结果尚未确认，请查看操作记录';
+
+  @override
+  String get fileReportActual => '实际目标：';
+
+  @override
+  String get fileReportPlanned => '计划目标：';
+
+  @override
+  String get fileReportDetails => '详情：';
+
+  @override
+  String get fileReportMissingDate => '没有可用的图库日期';
+
+  @override
+  String get fileReportAlbumPending => '相册归属正在更新，尚不能确定目标';
+
+  @override
+  String get fileReportMissingAlbum => '没有可用的相册归属';
+
+  @override
+  String get fileReportMultipleAlbums => '存在多个相册目标，未选择其中任何一个';
+
+  @override
+  String get fileReportMissingCategory => '没有可用的图片分类';
+
+  @override
+  String get fileReportMissingFolder => '来源文件夹没有可用的名称';
+
+  @override
+  String get fileReportUnavailable => '源文件不可用，可能已移除、被占用或尚未下载';
+
+  @override
+  String get fileReportChanged => '源文件已发生变化，需要重新选择';
+
+  @override
+  String get fileReportSameTarget => '文件已在目标位置';
+
+  @override
+  String get fileReportInvalidName => '目标名称不符合 Windows 文件命名规则';
+
+  @override
+  String get fileReportInvalidFolder => '目标文件夹不可用或无法写入';
+
+  @override
   String get reportWriteFailed => '文件操作结果已保留，但结果清单未能写入。可在记录中重新生成清单。';
 
   @override
@@ -1140,25 +2017,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get smartAlbums => '智能相册';
 
   @override
-  String get modelDownloading => '正在下载智能相册模型';
+  String get modelDownloading => '正在下载图片分析模型';
 
   @override
   String get modelVerifying => '正在校验模型';
 
   @override
-  String get modelEnabling => '正在启用智能相册';
+  String get modelEnabling => '正在启用图片分析模型';
 
   @override
-  String get modelEnabled => '已启用智能相册';
+  String get modelEnabled => '图片分析模型已就绪';
 
   @override
-  String get modelEnableCancelled => '已取消启用智能相册';
+  String get modelEnableCancelled => '已取消模型设置';
 
   @override
-  String get modelEnableFailed => '智能相册未能启用';
+  String get modelEnableFailed => '未能启用图片分析模型';
 
   @override
-  String get modelPreparing => '正在准备智能相册模型';
+  String get modelPreparing => '正在准备图片分析模型';
 
   @override
   String get modelConfigUnreadable => '暂时无法读取模型配置，请重试。';
@@ -1326,16 +2203,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get organizeLater => '稍后整理';
 
   @override
-  String get unignore => '取消忽略';
+  String get moveToPending => '移回待整理';
 
   @override
-  String get ignoreSelected => '忽略所选';
+  String get markedNoOrganizationNeeded => '已标为无需整理';
 
   @override
-  String get ignorePhoto => '忽略此图';
+  String get noOrganizationNeeded => '无需整理';
 
   @override
-  String get photoAnalysisPaused => '图片分析已暂停';
+  String get photoAnalysisPaused => '图片分析中断';
 
   @override
   String get searchUnavailable => '搜索暂时不可用';
@@ -1924,7 +2801,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get duplicates => '去重';
+  String get organize => '整理';
+
+  @override
+  String get reviewScope => '整理范围';
+
+  @override
+  String get duplicateCleanup => '图片去重';
+
+  @override
+  String get organizeTools => '整理工具';
 
   @override
   String get collapseSidebar => '收起侧栏';
@@ -2004,7 +2890,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saving => '正在保存';
 
   @override
-  String get deleteAlbumImpact => '其中的图片组将进入已忽略。图片文件和收藏状态会保留。';
+  String get deleteAlbumImpact => '相册中的图片将标为「无需整理」。图片文件和收藏状态会保留。';
 
   @override
   String get albumName => '相册名称';
@@ -2109,7 +2995,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get deleteAlbumsImpact => '这些相册中的图片组将进入已忽略。图片文件和收藏状态会保留。';
+  String get deleteAlbumsImpact => '这些相册中的图片将标为「无需整理」。图片文件和收藏状态会保留。';
 
   @override
   String get deleteAlbum => '删除相册';
@@ -2520,7 +3406,7 @@ class AppLocalizationsZh extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String ignoredString = ignoredNumberFormat.format(ignored);
 
-    return '$totalString 张图片 · 已整理 $organizedString · 待整理 $pendingString · 已忽略 $ignoredString';
+    return '$totalString 张图片 · 已整理 $organizedString · 待整理 $pendingString · 无需整理 $ignoredString';
   }
 
   @override
@@ -2536,7 +3422,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noDeferredPhotos => '没有稍后整理的图片';
 
   @override
-  String get noIgnoredPhotos => '没有已忽略的图片';
+  String get noOrganizationNeededPhotos => '没有标为「无需整理」的图片';
 
   @override
   String get organizationEmptyHint => '可以切换整理队列，或在更多菜单中退出整理模式。';
@@ -3072,9 +3958,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filePickerFailed => '无法打开文件选择窗口';
 
   @override
-  String get organizationRecords => '整理记录';
-
-  @override
   String get exportOrganizationRecords => '导出整理记录';
 
   @override
@@ -3231,9 +4114,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cleanupAlreadyFinished => '清理任务已经结束，无法再取消';
-
-  @override
-  String get storage => '存储';
 
   @override
   String get loadingStorageSettings => '正在读取存储设置';

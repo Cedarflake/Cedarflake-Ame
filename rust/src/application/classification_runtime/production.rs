@@ -45,8 +45,8 @@ pub(super) fn semantic_readers() -> (
     )
 }
 
-pub(super) fn recover_semantic_features(directory: &std::path::Path) -> Result<(), ScanError> {
-    crate::adapters::SqliteSemanticFeatureStore::recover(directory)
+pub(crate) fn semantic_index() -> impl crate::ports::semantic_features::SemanticIndexMaintenance {
+    crate::adapters::SqliteSemanticFeatureStore::maintenance()
 }
 
 pub(crate) fn available_gpus(

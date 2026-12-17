@@ -44,7 +44,7 @@ pub(super) fn authorize(
         command.action,
         FileAction::Copy | FileAction::Move | FileAction::Rename
     ) {
-        let name = match &command.new_name {
+        let mut name = match &command.new_name {
             Some(name) => name.clone(),
             None => Path::new(&location.absolute_path)
                 .file_name()
@@ -77,6 +77,21 @@ pub(super) fn authorize(
                     })?,
                     &[album, year],
                 )?,
+            FileOrganizationDestination::Template(path) => {
+                let (file, parents) = path
+                    .split_last()
+                    .ok_or_else(crate::domain::file_template::invalid)?;
+                name = file.clone();
+                if command.action == FileAction::Rename && parents.is_empty() {
+                    source.parent.clone()
+                } else {
+                    let root = root.ok_or_else(crate::domain::file_template::invalid)?;
+                    native.organization_directory(
+                        root,
+                        &parents.iter().map(String::as_str).collect::<Vec<_>>(),
+                    )?
+                }
+            }
             FileOrganizationDestination::Direct => {
                 root.cloned().unwrap_or_else(|| source.parent.clone())
             }
@@ -118,6 +133,7 @@ pub(super) fn authorize(
         },
         request: FileOperationRequest {
             action: command.action,
+            metadata_edit: command.metadata_edit.clone(),
             source,
             destination,
         },

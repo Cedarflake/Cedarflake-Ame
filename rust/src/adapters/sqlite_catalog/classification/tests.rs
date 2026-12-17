@@ -150,10 +150,36 @@ fn confirmation_survives_restart_without_prediction_cache_and_keeps_r4_state() {
         ),
         0
     );
+    use crate::domain::analysis_settings::LibraryAnalysis;
+    use crate::ports::analysis_settings::LibraryAnalysisSettings;
+    let revision = scalar(&catalog, "SELECT revision FROM catalog_state");
     catalog
-        .connection
-        .execute("DELETE FROM classification_predictions", [])
+        .set_analysis(LibraryAnalysis::Smart, false, false)
         .unwrap();
+    assert!(
+        catalog
+            .inventory(LibraryAnalysis::Smart)
+            .unwrap()
+            .has_records
+    );
+    assert_eq!(
+        scalar(&catalog, "SELECT revision FROM catalog_state"),
+        revision
+    );
+    catalog
+        .set_analysis(LibraryAnalysis::Smart, false, true)
+        .unwrap();
+    assert!(
+        !catalog
+            .inventory(LibraryAnalysis::Smart)
+            .unwrap()
+            .has_records
+    );
+    assert_eq!(
+        scalar(&catalog, "SELECT revision FROM catalog_state"),
+        revision + 1
+    );
+    assert!(catalog.analysis_preferences().unwrap().search);
     drop(catalog);
     let mut catalog = SqliteCatalog::open(directory.path().join("catalog.sqlite3")).unwrap();
     let current = prepare(&catalog, &["a", "c"]);

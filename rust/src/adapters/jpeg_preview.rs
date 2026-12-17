@@ -57,6 +57,35 @@ pub(crate) fn decode_scaled_jpeg(
     requested_edge: u32,
     max_decoding_buffer_size: u64,
 ) -> Result<JpegPreviewDecode, JpegPreviewError> {
+    let decoder = open_decoder(source, max_decoding_buffer_size)?;
+    scaled(decoder, requested_edge, max_decoding_buffer_size)
+}
+
+pub(crate) fn decode_large_photo_sample(
+    source: impl Read,
+    requested_edge: u32,
+) -> Result<DecodedJpegPreview, JpegPreviewError> {
+    const BUDGET: u64 = 64 * 1024 * 1024;
+    let decoder = open_decoder(source, BUDGET)?;
+    let info = decoder.info().ok_or(JpegPreviewError::InvalidOutput)?;
+    // Progressive coefficients can occupy the entire source raster even at reduced output.
+    if info.coding_process != jpeg_decoder::CodingProcess::DctSequential
+        || !matches!(info.pixel_format, PixelFormat::L8 | PixelFormat::RGB24)
+        || info.width.max(info.height) > 16_384
+        || u64::from(info.width) * u64::from(info.height) > 64_000_000
+    {
+        return Err(JpegPreviewError::ResourceLimit);
+    }
+    match scaled(decoder, requested_edge, BUDGET)? {
+        JpegPreviewDecode::Decoded(value) => Ok(value),
+        JpegPreviewDecode::UnsupportedPixelFormat => Err(JpegPreviewError::InvalidOutput),
+    }
+}
+
+fn open_decoder<R: Read>(
+    source: R,
+    max_decoding_buffer_size: u64,
+) -> Result<Decoder<BufReader<R>>, JpegPreviewError> {
     let mut decoder = Decoder::new(BufReader::new(source));
     decoder.set_max_decoding_buffer_size(
         max_decoding_buffer_size
@@ -64,6 +93,14 @@ pub(crate) fn decode_scaled_jpeg(
             .map_err(|_| JpegPreviewError::ResourceLimit)?,
     );
     decoder.read_info()?;
+    Ok(decoder)
+}
+
+fn scaled(
+    mut decoder: Decoder<impl Read>,
+    requested_edge: u32,
+    max_decoding_buffer_size: u64,
+) -> Result<JpegPreviewDecode, JpegPreviewError> {
     let original = decoder.info().ok_or(JpegPreviewError::InvalidOutput)?;
     if !matches!(original.pixel_format, PixelFormat::L8 | PixelFormat::RGB24) {
         // Validate the source before asking the general decoder for a different pixel format.

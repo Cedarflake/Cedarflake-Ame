@@ -225,6 +225,39 @@ fn media_failure(
     }
 }
 
+#[cfg(all(windows, feature = "classification-worker"))]
+pub(super) fn read_photo_exif<R: Read + Seek>(
+    reader: R,
+) -> Result<Option<Vec<u8>>, image::ImageError> {
+    const READ_LIMIT: u64 = 16 * 1024 * 1024;
+    let mut source = ImageReader::new(BufReader::new(reader)).with_guessed_format()?;
+    let raw = match source.format() {
+        Some(image::ImageFormat::Jpeg) => {
+            let mut reader = source.into_inner();
+            reader.seek(SeekFrom::Start(0))?;
+            jpeg_headers::raw_exif(reader.into_inner(), READ_LIMIT)?
+        }
+        Some(image::ImageFormat::Png | image::ImageFormat::WebP | image::ImageFormat::Tiff) => {
+            let mut limits = Limits::default();
+            limits.max_image_width = Some(MAX_SOURCE_DIMENSION);
+            limits.max_image_height = Some(MAX_SOURCE_DIMENSION);
+            limits.max_alloc = Some(READ_LIMIT);
+            source.limits(limits);
+            source.into_decoder()?.exif_metadata()?
+        }
+        _ => None,
+    };
+    if raw
+        .as_ref()
+        .is_some_and(|bytes| bytes.len() > 4 * 1024 * 1024)
+    {
+        return Err(image::ImageError::Limits(
+            image::error::LimitError::from_kind(image::error::LimitErrorKind::InsufficientMemory),
+        ));
+    }
+    Ok(raw)
+}
+
 #[cfg(test)]
 mod tests {
     use std::io::Cursor;

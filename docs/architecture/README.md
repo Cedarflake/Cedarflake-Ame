@@ -57,3 +57,7 @@ Recorded decisions:
 - [ADR 0043: Coordinate application updates outside the catalog](0043-application-update-coordination.md)
 - [ADR 0044: Export bounded local diagnostics independently of catalog startup](0044-local-diagnostic-export.md)
 - [ADR 0045: Microsoft Store owns packaged deployment and updates](0045-microsoft-store-distribution.md)
+- [ADR 0046: Local photo observations](0046-local-photo-observations.md)
+- [ADR 0047: Export edits to photo metadata](0047-metadata-copies.md)
+- [ADR 0048: Offline photo locations](0048-offline-photo-locations.md)
+- [ADR 0049: Optional local people albums](0049-local-people-albums.md)

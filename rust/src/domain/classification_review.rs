@@ -4,7 +4,7 @@ use super::classification::{
 use super::classification_catalog::ClassificationWriteReceipt;
 use super::{GalleryDuplicateMode, GalleryQuery};
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum ClassificationReviewFilter {
     #[default]
     All,

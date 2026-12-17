@@ -11,6 +11,797 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get editPhotoMetadata => 'メタデータを編集';
+
+  @override
+  String get metadataSaveCopy => 'コピーを保存';
+
+  @override
+  String get metadataPrivate => '個人情報を削除';
+
+  @override
+  String get metadataCopyHelp =>
+      '変更する項目だけを入力してください。コピーには埋め込みサムネイルとメーカー独自のメモは含まれません。';
+
+  @override
+  String get metadataRemoves => '削除する情報';
+
+  @override
+  String get metadataRemovedFields => '撮影日時、位置情報、カメラ情報、作成者、コメントなど';
+
+  @override
+  String get metadataKeeps => '保持する情報';
+
+  @override
+  String get metadataKeptFields => '画像の内容、向き、カラープロファイル、ファイル名';
+
+  @override
+  String get metadataCopyFormats =>
+      '64 MiB 以下の JPEG と静止 PNG に対応。同名のファイルには番号を付けます。';
+
+  @override
+  String get metadataArtist => '作成者';
+
+  @override
+  String get metadataKeepTime => '変更しない';
+
+  @override
+  String get metadataSetTime => '日時を指定';
+
+  @override
+  String get metadataEarlier => '早める';
+
+  @override
+  String get metadataLater => '遅らせる';
+
+  @override
+  String get metadataTime => '時刻';
+
+  @override
+  String get metadataDayCount => '日';
+
+  @override
+  String get metadataHourCount => '時間';
+
+  @override
+  String get metadataMinuteCount => '分';
+
+  @override
+  String get metadataInvalidTime => '14:30:00 のように 24 時間表記で入力してください。';
+
+  @override
+  String get metadataInvalidShift => '時間は 0～23、分は 0～59 の範囲で入力してください。';
+
+  @override
+  String get metadataShiftHint => '各写真の撮影日時を基準に調整します。撮影日時のないファイルはコピーされません。';
+
+  @override
+  String get metadataTextInvalid => '文字数を減らし、制御文字を削除してください。';
+
+  @override
+  String get metadataInvalid => 'メタデータを読み書きできなかったため、コピーを保存できませんでした。';
+
+  @override
+  String get metadataUnsupported => '64 MiB 以下の JPEG または静止 PNG を選択してください。';
+
+  @override
+  String get metadataNoTime => '撮影日時がありません。「日時を指定」を選択してください。';
+
+  @override
+  String get filePatternSave => 'テンプレートを保存';
+
+  @override
+  String get filePatternName => 'テンプレート名';
+
+  @override
+  String get filePatternReplace => 'テンプレートを置き換え';
+
+  @override
+  String get filePatternConflict => '同名のテンプレートを現在の内容で置き換えます。';
+
+  @override
+  String get filePatternDelete => 'テンプレートを削除';
+
+  @override
+  String filePatternDeleteConfirm(String name) {
+    return '「$name」を削除しますか？';
+  }
+
+  @override
+  String get filePatternSaveFailed => 'テンプレートを保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get filePatternDeleteFailed => 'テンプレートを削除できませんでした。もう一度お試しください。';
+
+  @override
+  String get filePatternReadFailed => '保存済みのテンプレートを読み込めませんでした';
+
+  @override
+  String get filePatternLimit => '保存数が上限に達しました。既存のテンプレートを削除するか置き換えてください。';
+
+  @override
+  String get indexKeepResults => '機能ごとに保存された結果を確認、消去します';
+
+  @override
+  String get peopleTitle => '人物アルバム';
+
+  @override
+  String get peopleLocalIntro =>
+      'この PC で顔の特徴をもとに写真をまとめます。名前は自分で付けられます。写真や顔のデータは送信されません。';
+
+  @override
+  String get peopleIntro =>
+      '約 10 MB のモデルをダウンロードし、このデバイス上で顔の特徴をもとに写真をまとめます。写真や顔のデータは送信されません。名前は自分で付けられます。';
+
+  @override
+  String get peopleSettings => '顔をもとに同じ人物の写真をまとめます。写真と顔のデータはこの PC にのみ保存されます。';
+
+  @override
+  String get peoplePreparing => '人物アルバムを準備しています';
+
+  @override
+  String get peopleStopping => '人物のグループ分けを停止しています';
+
+  @override
+  String get peopleStart => '人物アルバムを有効にする';
+
+  @override
+  String get peopleClear => '人物データを消去';
+
+  @override
+  String get peopleConfirm => '人物データを消去しますか？';
+
+  @override
+  String get peopleClearBody =>
+      '人物アルバムを無効にし、このデバイスに保存した顔の特徴、グループ、名前を削除します。写真や他のアルバムは残ります。';
+
+  @override
+  String get peopleFailure => '人物のグループ分けが停止しました。もう一度お試しください。';
+
+  @override
+  String get peopleListFailure => '人物アルバムを読み込めませんでした。';
+
+  @override
+  String get peopleMissing => 'まだ顔が見つかっていません。';
+
+  @override
+  String get personUnnamed => '名前なし';
+
+  @override
+  String get personName => '名前';
+
+  @override
+  String get personEdit => '名前を編集';
+
+  @override
+  String get personNameHelp => '空欄にすると名前が削除されます';
+
+  @override
+  String get personNameFailure => '名前を保存できませんでした。人物アルバムを開き直して、もう一度お試しください。';
+
+  @override
+  String get personNoPhotos => 'この人物の写真はありません';
+
+  @override
+  String get personNoPhotosHint => '人物アルバムを開くと、他のグループを確認できます。';
+
+  @override
+  String get placeTitle => '撮影場所';
+
+  @override
+  String get placeSettings => '写真の位置情報を読み取り、オフライン地図に撮影場所を表示します。';
+
+  @override
+  String get placeIntro =>
+      'この PC で写真の GPS 座標を読み取り、撮影場所ごとにまとめます。地図と地名はオフラインで利用できます。';
+
+  @override
+  String placeNear(String name) {
+    return '$name周辺';
+  }
+
+  @override
+  String get placeCoordinates => 'GPS 座標';
+
+  @override
+  String get placeStart => '撮影場所を読み取る';
+
+  @override
+  String get placePreparing => '撮影場所の読み取りを準備しています';
+
+  @override
+  String get placeStopping => '撮影場所の読み取りを停止しています';
+
+  @override
+  String get placeClear => '撮影場所の記録を消去';
+
+  @override
+  String get placeConfirm => '撮影場所の記録を消去しますか？';
+
+  @override
+  String get placeClearBody =>
+      '読み取りを停止し、ライブラリの撮影場所の記録を消去します。元の写真の GPS 情報と保存した条件は残ります。';
+
+  @override
+  String get placeFailure => '撮影場所を読み取れませんでした。もう一度お試しください。';
+
+  @override
+  String get placeMissing => 'GPS 座標のある写真がありません';
+
+  @override
+  String get placeReset => '地図全体を表示';
+
+  @override
+  String get placeOverview => 'ライブラリ内の撮影場所';
+
+  @override
+  String get placeListFailure => '撮影場所を読み込めませんでした';
+
+  @override
+  String get placeChoose => '撮影場所を選択すると、現在の範囲内で写真を絞り込みます。';
+
+  @override
+  String get qualityTitle => '画質チェック';
+
+  @override
+  String get qualitySettings => '鮮明さ、露出、解像度を調べ、似ている写真から残すものを選びやすくします。';
+
+  @override
+  String get qualityIntro => 'この PC で鮮明さ、露出、解像度をチェックし、項目ごとに写真を確認できます。';
+
+  @override
+  String get qualitySoft => 'ぼやけの可能性';
+
+  @override
+  String get qualityDark => '露出不足の可能性';
+
+  @override
+  String get qualityBright => '露出過多の可能性';
+
+  @override
+  String get qualitySmall => '低解像度';
+
+  @override
+  String get qualitySizeHint => '短辺が 480 ピクセル未満、または総画素数が 50 万未満です。';
+
+  @override
+  String get qualityStart => 'チェックを開始';
+
+  @override
+  String get qualityCheck => '画質チェックを準備しています';
+
+  @override
+  String get qualityPause => '画質チェックを停止しています';
+
+  @override
+  String qualityProgress(int count, int total) {
+    return '$total 枚中 $count 枚をチェック済み';
+  }
+
+  @override
+  String get qualityFailure => '画質チェックが中断されました。もう一度お試しください。';
+
+  @override
+  String get qualityErase => '結果を消去';
+
+  @override
+  String get qualityRemoval => '画質チェックの結果を消去しますか？';
+
+  @override
+  String get qualityRemovalBody =>
+      '画質チェックがオフになります。再度チェックすると、画質での絞り込みとおすすめを利用できます。';
+
+  @override
+  String get qualityPickDetail => 'おすすめ · より鮮明';
+
+  @override
+  String get qualityPickExposure => 'おすすめ · 露出が良好';
+
+  @override
+  String get qualityPickResolution => 'おすすめ · より高解像度';
+
+  @override
+  String get ruleAlbumsEmpty => 'ルールアルバムはまだありません';
+
+  @override
+  String get ruleAlbums => 'ルールアルバム';
+
+  @override
+  String get ruleSave => 'ルールアルバムとして保存';
+
+  @override
+  String get ruleUpdate => 'アルバムのルールを更新';
+
+  @override
+  String get ruleHint => '条件に合う画像はライブラリへの追加時に自動で表示されます。';
+
+  @override
+  String get ruleSaved => '「アルバム」の「ルールアルバム」に保存しました。';
+
+  @override
+  String get ruleReadFailed => 'ルールアルバムを読み込めません。';
+
+  @override
+  String get ruleSaveFailed => 'ルールを保存できません。もう一度お試しください。';
+
+  @override
+  String get ruleDeleteFailed => 'ルールを削除できません。もう一度お試しください。';
+
+  @override
+  String get ruleDelete => 'ルールアルバムを削除しますか？';
+
+  @override
+  String ruleDeleteDetails(String name) {
+    return '「$name」のルールだけを削除します。画像は残ります。';
+  }
+
+  @override
+  String get ruleChanged => 'ルールが変更されました。アルバムを開き直してください。';
+
+  @override
+  String get ruleNoSearch => 'このアルバムを開くには画像の内容での検索を有効にしてください。';
+
+  @override
+  String get manageAnalysisResults => '解析結果を管理';
+
+  @override
+  String get analysisResults => '解析結果';
+
+  @override
+  String get analysisReading => '解析結果を読み込んでいます';
+
+  @override
+  String get analysisStopping => '解析を停止しています';
+
+  @override
+  String get analysisPreparing => '解析を準備しています';
+
+  @override
+  String get analysisClearing => '結果を消去しています';
+
+  @override
+  String get analysisTaskFailed => '解析が中断されました。解析結果を確認してください。';
+
+  @override
+  String get analysisEmpty => '結果はまだありません';
+
+  @override
+  String get analysisStored => '保存済みの記録があります';
+
+  @override
+  String analysisChecked(int count) {
+    return '$count 枚の写真を確認済み';
+  }
+
+  @override
+  String get analysisClear => '消去';
+
+  @override
+  String get analysisResultFailed => '解析が中断されました';
+
+  @override
+  String get settingsData => 'データ';
+
+  @override
+  String get modelTransferFailed => 'モデルのダウンロードまたは有効化に失敗しました。もう一度お試しください。';
+
+  @override
+  String get cancelModelDownload => 'ダウンロードをキャンセル';
+
+  @override
+  String get modelBackground => 'バックグラウンドで続ける';
+
+  @override
+  String get applyingModel => 'モデルを有効にしています';
+
+  @override
+  String get preparingModelDownload => 'ダウンロードを準備しています';
+
+  @override
+  String get downloadTextModel => '文字認識モデルをダウンロード';
+
+  @override
+  String get downloadPeopleModel => '人物のグループ分け用モデルをダウンロード';
+
+  @override
+  String get downloadSearchModel => 'コンテンツ検索モデルをダウンロード';
+
+  @override
+  String get searchModelDetail =>
+      '約 504 MB のモデルを使って、説明や画像からこの PC で検索します。スマートアルバムと共通のため、ダウンロードは一度だけです。';
+
+  @override
+  String get viewModelProgress => 'ダウンロード状況を表示';
+
+  @override
+  String get analysisSearchIndex => 'コンテンツ検索';
+
+  @override
+  String get automaticExactHelp =>
+      'バックグラウンドで同じファイルを検出します。オフにすると重複写真は個別に表示されます。';
+
+  @override
+  String get automaticSimilarHelp => '見た目が似ている写真をグループにまとめて比較できます。';
+
+  @override
+  String get automaticSmartHelp => '画像の内容と登録したキーワードをもとにバックグラウンドで分類します。';
+
+  @override
+  String get automaticContentHelp =>
+      '説明や画像を使った検索とルールアルバムの説明条件に使う索引をバックグラウンドで作成します。';
+
+  @override
+  String get clearExactConfirm => '重複した画像の検出結果を消去しますか？';
+
+  @override
+  String get clearSimilarConfirm => '似ている画像の検出結果を消去しますか？';
+
+  @override
+  String get clearSmartConfirm => 'スマートアルバムの分類結果を消去しますか？';
+
+  @override
+  String get clearContentConfirm => 'コンテンツ検索の索引を消去しますか？';
+
+  @override
+  String get clearExactImpact =>
+      '重複の検出とまとめ表示をオフにします。元の写真、優先する画像、無視したグループの記録は残ります。';
+
+  @override
+  String get clearSimilarImpact => '類似写真の検出を停止します。元の写真、優先設定、除外と無視の記録は残ります。';
+
+  @override
+  String get clearSmartImpact =>
+      'バックグラウンドでの分類を停止します。キーワード、アイコン、手動で設定した分類は残ります。';
+
+  @override
+  String get clearContentImpact =>
+      'バックグラウンドでの索引作成を停止します。説明や画像を使った検索とルールアルバムの説明条件を利用するには、索引の再作成が必要です。';
+
+  @override
+  String analysisDuplicateCount(int count) {
+    return '重複した画像 $count グループ';
+  }
+
+  @override
+  String analysisContentCount(int count) {
+    return '索引の登録件数 $count 件';
+  }
+
+  @override
+  String analysisSmartCount(int count) {
+    return '分類結果 $count 件';
+  }
+
+  @override
+  String analysisSimilarCount(int count) {
+    return '解析結果 $count 件';
+  }
+
+  @override
+  String get qualityNone => 'この条件に一致する写真はありません';
+
+  @override
+  String qualitySkipped(int count) {
+    return '$count 枚の写真をチェックできませんでした';
+  }
+
+  @override
+  String get qualityNotStarted => '画質チェックの結果はまだありません';
+
+  @override
+  String get qualityRunning => '画質をチェック中';
+
+  @override
+  String get analysisSettings => '機能';
+
+  @override
+  String get photoTextSettingsHelp => 'この PC で画像内の文字を認識し、検索やコピーができるようにします。';
+
+  @override
+  String get photoTextTitle => '画像内の文字';
+
+  @override
+  String get photoTextAction => '文字を抽出';
+
+  @override
+  String get photoTextLocalHelp => 'この PC で中国語、英語、日本語を認識します。スクリーンショットを優先します。';
+
+  @override
+  String get photoTextStart => '文字認識を有効にする';
+
+  @override
+  String get photoTextHelp =>
+      '約 21.5 MB のモデルをダウンロードして、この PC で中国語、英語、日本語を認識します。スクリーンショットを優先します。';
+
+  @override
+  String get photoTextPrompt => '画像内の文字を検索';
+
+  @override
+  String filterImageText(String text) {
+    return '画像内の文字 · $text';
+  }
+
+  @override
+  String get photoTextInstall => 'ダウンロードして有効にする';
+
+  @override
+  String get photoTextOff => 'オフ';
+
+  @override
+  String get photoTextPrepare => '文字認識を準備中';
+
+  @override
+  String photoTextDownloading(int percent) {
+    return '文字認識モデルをダウンロード中 · $percent%';
+  }
+
+  @override
+  String photoTextProgress(int count, int total) {
+    return '$total 枚中 $count 枚の文字を認識済み';
+  }
+
+  @override
+  String photoTextSkipped(int count) {
+    return '読み取れなかった画像 $count 枚をスキップしました。';
+  }
+
+  @override
+  String get photoTextWaiting => 'PC が空き次第再開します';
+
+  @override
+  String get photoTextFailure => '文字認識が中断されました。もう一度お試しください。';
+
+  @override
+  String get photoTextStopping => '文字認識を停止しています';
+
+  @override
+  String get photoTextClear => '認識結果を消去';
+
+  @override
+  String get photoTextRemoval => '文字認識の結果を消去しますか？';
+
+  @override
+  String get photoTextRemovalBody =>
+      'バックグラウンドでの文字認識を停止します。画像内の文字を検索するには、もう一度文字認識を行ってください。';
+
+  @override
+  String get photoTextNone => 'この画像から文字を認識できませんでした。';
+
+  @override
+  String get photoTextUnavailable => '文字を認識できませんでした。もう一度お試しください。';
+
+  @override
+  String get photoTextSelect => 'ドラッグして文字を選択するか、クリックして行を選択します。';
+
+  @override
+  String get photoTextCopyAll => 'すべての文字をコピー';
+
+  @override
+  String get photoTextCopySelection => '選択した文字をコピー';
+
+  @override
+  String get photoTextCopied => '文字をコピーしました';
+
+  @override
+  String get photoTextCopyFailed => '文字をコピーできません。もう一度お試しください。';
+
+  @override
+  String get photoTextRead => 'この画像の文字を認識中';
+
+  @override
+  String get photoTextFind => '検索';
+
+  @override
+  String get photoTextModelNeeded =>
+      'この画像の文字を認識するには、約 21.5 MB のモデルをダウンロードしてください。';
+
+  @override
+  String get photoTextLimit => '128 文字以内の 1 行の文字列を入力してください。';
+
+  @override
+  String get fileTemplateCustom => 'フォルダーをカスタマイズ';
+
+  @override
+  String get fileTemplatePath => 'フォルダーのパターン';
+
+  @override
+  String get fileTemplateName => 'ファイル名のパターン';
+
+  @override
+  String get fileTemplateInsert => '項目を挿入';
+
+  @override
+  String get fileTemplateYear => '年';
+
+  @override
+  String get fileTemplateMonth => '月';
+
+  @override
+  String get fileTemplateDay => '日';
+
+  @override
+  String get fileTemplateOriginal => '元のファイル名';
+
+  @override
+  String get fileTemplateCounter => '連番';
+
+  @override
+  String get fileTemplateSource => '元のフォルダー';
+
+  @override
+  String get fileTemplateCategory => '分類';
+
+  @override
+  String get fileTemplateNameHelp =>
+      '[name] は元の名前、[NNN] は数字、[abc] と [ABC] は英字の連番です。拡張子は保持されます。';
+
+  @override
+  String get fileTemplatePathHelp => '/ で区切り、最大8階層まで指定できます。日付はライブラリの日付に従います。';
+
+  @override
+  String get fileTemplateConflict => '同名のファイルがある場合は末尾に番号が付きます。';
+
+  @override
+  String get fileTemplateInvalid => '項目や名前に使用できない文字を確認してください。';
+
+  @override
+  String get fileTemplateMissing => '日付、アルバム、分類がない画像があります。パターンを変更してください。';
+
+  @override
+  String get fileTemplateChanged => 'ファイル名またはパスが変わりました。プレビューをもう一度確認してください。';
+
+  @override
+  String get fileTemplateNeedsName => '[name] または [NNN] などの連番を含めてください。';
+
+  @override
+  String get filePartsAdd => '項目を追加';
+
+  @override
+  String get filePartsLower => 'アルファベット（a、b、c）';
+
+  @override
+  String get filePartsUpper => 'アルファベット（A、B、C）';
+
+  @override
+  String get filePartsLetters => 'アルファベット';
+
+  @override
+  String get filePartsSequence => '連番';
+
+  @override
+  String get filePartsPresets => 'テンプレート';
+
+  @override
+  String get filePartsEdit => '直接入力';
+
+  @override
+  String get filePartsCompose => '項目を組み合わせる';
+
+  @override
+  String get filePartsText => '任意の文字';
+
+  @override
+  String get filePartsTextEdit => '文字を編集';
+
+  @override
+  String get filePartsHint => '項目をクリックすると変更や移動ができます。項目の間の記号をクリックすると区切りを変更できます。';
+
+  @override
+  String get filePartsLevelHint => '項目の間の記号をクリックすると、サブフォルダーと区切り文字を切り替えられます。';
+
+  @override
+  String get filePartsBefore => '前に移動';
+
+  @override
+  String get filePartsAfter => '後ろに移動';
+
+  @override
+  String get filePartsRemove => '削除';
+
+  @override
+  String get filePartsSeparator => '区切り文字';
+
+  @override
+  String get filePartsNone => 'なし';
+
+  @override
+  String get filePartsSpace => 'スペース';
+
+  @override
+  String get filePartsUnderscore => 'アンダースコア';
+
+  @override
+  String get filePartsDash => 'ハイフン';
+
+  @override
+  String get filePartsPeriod => 'ピリオド';
+
+  @override
+  String get filePartsNext => 'サブフォルダー';
+
+  @override
+  String get filePartsOriginal => '元のファイル名';
+
+  @override
+  String get filePartsResult => '新しいファイル名';
+
+  @override
+  String get filePartsPath => '保存先のプレビュー';
+
+  @override
+  String get filePartsNeedsName => '元のファイル名または連番を追加してください。';
+
+  @override
+  String get filePartsInvalid => 'ファイル名に使用できない文字が含まれていないか確認してください。';
+
+  @override
+  String get filePartsNumber => '連番の桁数';
+
+  @override
+  String get filePartsCustom => 'カスタム';
+
+  @override
+  String get filePartsDepth => 'フォルダーの階層は 8 段階までです。';
+
+  @override
+  String get filePartsEmpty => '文字や日付などの項目を追加';
+
+  @override
+  String get onThisDay => '過去の今日';
+
+  @override
+  String get memorySettingsHelp => '過去の同じ日の写真から、表示しないものを選びます';
+
+  @override
+  String get memoryManage => '管理';
+
+  @override
+  String get memorySkipScreenshots => 'スクリーンショットを除く';
+
+  @override
+  String get memorySkipFolders => '除外するフォルダー';
+
+  @override
+  String get memoryHidePhoto => 'この写真を「過去の今日」に表示しない';
+
+  @override
+  String get memoryUnhide => '非表示にした写真を再表示';
+
+  @override
+  String get memoryEmpty => '過去のこの日の写真はありません';
+
+  @override
+  String memoryYearsAgo(int years) {
+    return '$years 年前の今日';
+  }
+
+  @override
+  String get memoryLookBack => 'この年を振り返る';
+
+  @override
+  String get memoryViewYear => 'すべて表示';
+
+  @override
+  String get slideshow => 'スライドショー';
+
+  @override
+  String get slideshowPlay => '再生';
+
+  @override
+  String get slideshowShuffle => 'シャッフル再生';
+
+  @override
+  String get slideshowStop => 'スライドショーを停止';
+
+  @override
+  String get slideshowInterval => '表示間隔';
+
+  @override
+  String slideshowSeconds(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
   String get diagnosticsTitle => '診断情報';
 
   @override
@@ -607,7 +1398,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get viewAction => '表示';
 
   @override
-  String get duplicateWorkspace => '重複写真を探す';
+  String get duplicatePhotos => '重複写真';
+
+  @override
+  String get similarPhotos => '類似写真';
 
   @override
   String get openInExplorer => 'エクスプローラーで開く';
@@ -1047,6 +1841,97 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fileOperationCancelled => '操作をキャンセルしました。';
 
   @override
+  String get fileReportTitle => 'Ame ファイル整理結果';
+
+  @override
+  String get fileReportTime => '操作日時：';
+
+  @override
+  String get fileReportFolder => '保存先フォルダー：';
+
+  @override
+  String get fileReportSelected => '選択したファイル数：';
+
+  @override
+  String get fileReportIntro => '名前を変更した項目、スキップした項目、失敗した項目、未完了の項目のみ表示します。';
+
+  @override
+  String get fileReportSource => '元のファイル：';
+
+  @override
+  String get fileReportResult => '結果：';
+
+  @override
+  String get fileReportSkipped => 'スキップしました';
+
+  @override
+  String get fileReportReason => '理由：';
+
+  @override
+  String get fileReportNotStarted => '準備が完了せず処理を開始できなかったファイル数：';
+
+  @override
+  String get fileReportRenamed => '同名のファイルがあるため、番号を付けて保存しました';
+
+  @override
+  String get fileReportFailed => 'ファイルの操作に失敗しました';
+
+  @override
+  String get fileReportCancelled => '操作を停止しました';
+
+  @override
+  String get fileReportPending => 'ファイルの操作が完了しました。ライブラリの更新を待っています';
+
+  @override
+  String get fileReportCopied => 'コピーは完了しましたが、移動は未完了です';
+
+  @override
+  String get fileReportUnknown => '操作履歴で結果を確認してください';
+
+  @override
+  String get fileReportActual => '実際の保存先：';
+
+  @override
+  String get fileReportPlanned => '予定していた保存先：';
+
+  @override
+  String get fileReportDetails => '詳細：';
+
+  @override
+  String get fileReportMissingDate => 'ライブラリの日付がありません';
+
+  @override
+  String get fileReportAlbumPending => 'アルバムの所属情報を更新しています';
+
+  @override
+  String get fileReportMissingAlbum => '利用できるアルバムがありません';
+
+  @override
+  String get fileReportMultipleAlbums => '複数のアルバムに該当するため、保存先を特定できません';
+
+  @override
+  String get fileReportMissingCategory => '画像の分類がありません';
+
+  @override
+  String get fileReportMissingFolder => '元のフォルダーの名前がありません';
+
+  @override
+  String get fileReportUnavailable =>
+      '元のファイルを利用できません。削除済み、使用中、または未ダウンロードの可能性があります';
+
+  @override
+  String get fileReportChanged => '元のファイルが変更されました。もう一度選択してください';
+
+  @override
+  String get fileReportSameTarget => 'ファイルはすでに移動先にあります';
+
+  @override
+  String get fileReportInvalidName => 'Windows で使用できない名前です';
+
+  @override
+  String get fileReportInvalidFolder => '保存先のフォルダーを利用できないか、書き込めません';
+
+  @override
   String get reportWriteFailed => '操作結果は保存されています。履歴からレポートを作成し直せます。';
 
   @override
@@ -1169,25 +2054,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get smartAlbums => 'スマートアルバム';
 
   @override
-  String get modelDownloading => 'スマートアルバムのモデルをダウンロード中';
+  String get modelDownloading => '画像解析モデルをダウンロード中';
 
   @override
   String get modelVerifying => 'モデルを確認中';
 
   @override
-  String get modelEnabling => 'スマートアルバムを有効にしています';
+  String get modelEnabling => '画像解析モデルを有効にしています';
 
   @override
-  String get modelEnabled => 'スマートアルバムを有効にしました';
+  String get modelEnabled => '画像解析モデルの準備ができました';
 
   @override
-  String get modelEnableCancelled => 'スマートアルバムの設定をキャンセルしました';
+  String get modelEnableCancelled => 'モデルの設定をキャンセルしました';
 
   @override
-  String get modelEnableFailed => 'スマートアルバムを有効にできませんでした';
+  String get modelEnableFailed => '画像解析モデルを有効にできませんでした';
 
   @override
-  String get modelPreparing => 'スマートアルバムのモデルを準備中';
+  String get modelPreparing => '画像解析モデルを準備中';
 
   @override
   String get modelConfigUnreadable => 'モデルの設定を読み込めませんでした。もう一度お試しください。';
@@ -1196,8 +2081,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get modelDownloadRetained => 'ダウンロードの進行状況を保存しました。再試行できます。';
 
   @override
-  String get modelEnableRetry =>
-      'スマートアルバムをもう一度有効にしてください。ダウンロード済みのモデルファイルは再利用されます。';
+  String get modelEnableRetry => 'もう一度お試しください。ダウンロード済みのモデルファイルは再利用されます。';
 
   @override
   String get albumNameInvalid => 'アルバム名を 1～128 文字で入力してください。';
@@ -1358,16 +2242,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get organizeLater => 'あとで整理';
 
   @override
-  String get unignore => '除外を解除';
+  String get moveToPending => '「未整理」に戻す';
 
   @override
-  String get ignoreSelected => '選択した写真を除外';
+  String get markedNoOrganizationNeeded => '「整理不要」にしました';
 
   @override
-  String get ignorePhoto => '写真を除外';
+  String get noOrganizationNeeded => '整理不要';
 
   @override
-  String get photoAnalysisPaused => '写真の解析を一時停止しました';
+  String get photoAnalysisPaused => '写真の解析が中断されました';
 
   @override
   String get searchUnavailable => '検索は一時的に利用できません';
@@ -1969,7 +2853,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get duplicates => '重複写真';
+  String get organize => '整理';
+
+  @override
+  String get reviewScope => '整理する範囲';
+
+  @override
+  String get duplicateCleanup => '重複の整理';
+
+  @override
+  String get organizeTools => '整理ツール';
 
   @override
   String get collapseSidebar => 'サイドバーを折りたたむ';
@@ -2050,7 +2943,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get deleteAlbumImpact =>
-      'このアルバムの写真グループは「除外済み」に移動します。写真ファイルとお気に入りはそのまま残ります。';
+      'このアルバムの写真は「整理不要」になります。写真ファイルとお気に入りはそのまま残ります。';
 
   @override
   String get albumName => 'アルバム名';
@@ -2156,7 +3049,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get deleteAlbumsImpact =>
-      'これらのアルバムの写真グループは「除外済み」に移動します。写真ファイルとお気に入りはそのまま残ります。';
+      'これらのアルバムの写真は「整理不要」になります。写真ファイルとお気に入りはそのまま残ります。';
 
   @override
   String get deleteAlbum => 'アルバムを削除';
@@ -2567,7 +3460,7 @@ class AppLocalizationsJa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String ignoredString = ignoredNumberFormat.format(ignored);
 
-    return '写真 $totalString 枚・整理済み $organizedString 枚・未整理 $pendingString 枚・除外済み $ignoredString 枚';
+    return '写真 $totalString 枚・整理済み $organizedString 枚・未整理 $pendingString 枚・整理不要 $ignoredString 枚';
   }
 
   @override
@@ -2583,7 +3476,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noDeferredPhotos => '「あとで整理」に写真はありません';
 
   @override
-  String get noIgnoredPhotos => '除外した写真はありません';
+  String get noOrganizationNeededPhotos => '「整理不要」の写真はありません';
 
   @override
   String get organizationEmptyHint => '「その他」メニューで整理対象を切り替えるか、整理モードを終了してください。';
@@ -3125,9 +4018,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filePickerFailed => 'ファイル選択画面を開けませんでした';
 
   @override
-  String get organizationRecords => '整理記録';
-
-  @override
   String get exportOrganizationRecords => '整理記録をエクスポート';
 
   @override
@@ -3287,9 +4177,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cleanupAlreadyFinished => 'クリーンアップはすでに終了しています。';
-
-  @override
-  String get storage => 'ストレージ';
 
   @override
   String get loadingStorageSettings => 'ストレージ設定を読み込み中';

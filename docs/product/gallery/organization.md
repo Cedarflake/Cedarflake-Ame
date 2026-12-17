@@ -13,22 +13,21 @@ rows place the icon and album name on the left and the selection checkbox on the
 an icon does not enter organization undo history or alter album membership. Existing albums use
 the default album icon until changed.
 
-R4 uses the existing desktop gallery and image viewer. Ordinary browsing is the default. Only the
-Library workspace's upper-right `更多` menu contains `整理模式`: Library covers every configured
-source, while a source or folder selection restricts the queues and counts to that scope, including
-descendants under the existing folder rule. Favorites, manual albums, and smart albums expose no
-R4 organization mode.
-Primary-sidebar visits preserve the organizing Library's mode, scope, selection and position for
-its return; Albums itself remains ordinary browsing.
-Entering organization mode reveals its controls and `整理模式` beside the gallery title; the same menu offers
-`退出整理`. The title status disappears on exit. Do not add a separate review
-workspace, mobile layout, or `返回全部图片` action duplicating mode exit.
+Open `整理模式` from `整理` → `整理工具`. The Organize rail item remains selected while the
+existing gallery and viewer show the review queue. First entry uses the Library's current source,
+folder and descendant policy. Keep the Organize sidebar in place with `整理模式` selected.
+Use `整理模式` as the title and show the current scope beside it. Its dropdown selects
+all images, a source or a subfolder. Hover or use the right arrow to open a submenu of child folders while the parent menu stays visible. Group destinations remain accessible during review.
 
-The existing count row contains the total, `已整理`, `待整理`, and `已忽略` counts on one line. During
+A return to Library or Albums shows ordinary browsing. Reopening organization mode resumes its
+queue, scope, selection and position. `退出整理` in the toolbar and More ends the visit and
+returns to the previous Organize group list.
+
+The existing count row contains the total, `已整理`, `待整理`, and `无需整理` counts on one line. During
 organization, the upper-right operation area has two right-aligned rows. The first retains browsing
 or selection actions. The second contains one mode dropdown showing the current queue's icon, name
 and dropdown chevron, followed by `退出整理` and `继续整理`. The trigger's visible label omits counts;
-its tooltip and accessible name retain the queue name and count. Its menu offers `待整理`, `稍后整理`, and `已忽略`,
+its tooltip and accessible name retain the queue name and count. Its menu offers `待整理`, `稍后整理`, and `无需整理`,
 marks the current choice and omits queue counts. Exit and continuation use a close
 icon and forward arrow with their text labels. Use compact shared button spacing and horizontal
 padding in this row, with four pixels between the action rows. Both rows remain available during
@@ -74,16 +73,14 @@ There is no separate `新增` selector or button. Organization inherits the gall
 the sort menu, adding `新加入优先` for admission-descending order. New groups follow the chosen sort
 without moving the currently viewed image or overwriting the saved anchor.
 
-During organization-mode selection and viewing, `稍后整理` appears in the rightmost More menu
-alongside ignore and operation history. Successful album assignment completes organization
-automatically; omit separate `标为已整理`, `保存并完成`, and `完成并下一张` controls. The organization-mode
-viewer can advance after the save commits, while the ordinary-mode viewer stays on the current image. Shared progress is
-updated in either mode. Organization-mode actions provide `忽略` where applicable, plus `撤销操作` and
-`重做操作` following committed operation order across groups, with unavailable directions disabled.
-Ordinary viewing and selection omit these R4 organization actions. The history commands replace the
-current-group `恢复待整理` shortcut. The contextual `取消稍后整理` or `取消忽略` action only clears the
-corresponding current state; it remains distinct from chronological undo. Organization ignore
-remains separate from Duplicates' review ignore.
+In organization mode, the More menu offers `稍后整理`, `无需整理` and operation history during selection
+and viewing. Successful album assignment marks the group organized automatically. The viewer can
+advance after the save commits. The ordinary viewer stays on the current image. Both update progress.
+
+`撤销操作` and `重做操作` follow the order of committed operations across groups. Disable unavailable
+directions. `取消稍后整理` and `移回待整理` return the current group to pending without undoing
+other actions. The `无需整理` queue is independent of `已忽略` under `图片去重`. Ordinary viewing
+and selection omit these organization actions.
 
 Album conflicts are visible in `稍后整理` with the label `相册归属冲突`, the involved albums, and an
 action to choose the destination. Use the shared notification surface to point to deferred conflicts

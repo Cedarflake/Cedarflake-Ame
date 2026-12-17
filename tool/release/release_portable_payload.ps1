@@ -81,7 +81,7 @@ function Assert-AmePortableLayout {
         }
     }
     if ($Entries[$Prefix + '.portable'].Length -ne 0) { throw 'Portable marker must be empty' }
-    $modelPrefix = $Prefix + 'current/' + (Get-AmeClassificationModelsManifest).bundleDirectory + '/'
+    $modelPrefix = $Prefix + 'current/data/classification-models/'
     foreach ($name in $Entries.Keys) {
         if ($name -ceq $Prefix.TrimEnd('/')) { continue }
         if (-not $name.StartsWith($Prefix, [StringComparison]::Ordinal) -or

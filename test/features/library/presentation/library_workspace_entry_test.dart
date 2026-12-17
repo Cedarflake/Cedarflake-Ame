@@ -57,7 +57,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key("library-more-menu")));
       await tester.pumpAndSettle();
-      await tester.tap(find.text("整理模式"));
+      expect(find.text("整理模式"), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("workbench-duplicates")));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("organize-review")));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.byKey(const Key("workbench-albums")));
       await tester.pump();
@@ -78,7 +83,9 @@ void main() {
         catalog.loadQueries.last.collection,
         const LibraryGalleryCollection.favorites(),
       );
-      await tester.tap(find.byKey(const Key("workbench-gallery")));
+      await tester.tap(find.byKey(const Key("workbench-duplicates")));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("organize-review")));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("library-review-toolbar")), findsOneWidget);
       expect(

@@ -8,6 +8,7 @@ import '../../frb_generated.dart';
 import '../exact_duplicates.dart';
 import '../media_metadata.dart';
 import '../organization.dart';
+import '../photo_quality.dart';
 import '../similar_images.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -146,6 +147,7 @@ class SimilarReviewGroup {
 }
 
 class SimilarReviewMember {
+  final QualityAdvantage? qualityAdvantage;
   final bool preferred;
   final SimilarContentKey content;
   final AssetLocationView representative;
@@ -154,6 +156,7 @@ class SimilarReviewMember {
   final int distance;
 
   const SimilarReviewMember({
+    this.qualityAdvantage,
     required this.preferred,
     required this.content,
     required this.representative,
@@ -164,6 +167,7 @@ class SimilarReviewMember {
 
   @override
   int get hashCode =>
+      qualityAdvantage.hashCode ^
       preferred.hashCode ^
       content.hashCode ^
       representative.hashCode ^
@@ -176,6 +180,7 @@ class SimilarReviewMember {
       identical(this, other) ||
       other is SimilarReviewMember &&
           runtimeType == other.runtimeType &&
+          qualityAdvantage == other.qualityAdvantage &&
           preferred == other.preferred &&
           content == other.content &&
           representative == other.representative &&

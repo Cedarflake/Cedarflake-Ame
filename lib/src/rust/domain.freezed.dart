@@ -56,14 +56,16 @@ extension GalleryCollectionPatterns on GalleryCollection {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( GalleryCollection_Library value)?  library_,TResult Function( GalleryCollection_Favorites value)?  favorites,TResult Function( GalleryCollection_Album value)?  album,TResult Function( GalleryCollection_SmartAlbum value)?  smartAlbum,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( GalleryCollection_Library value)?  library_,TResult Function( GalleryCollection_Favorites value)?  favorites,TResult Function( GalleryCollection_Album value)?  album,TResult Function( GalleryCollection_SmartAlbum value)?  smartAlbum,TResult Function( GalleryCollection_Person value)?  person,TResult Function( GalleryCollection_OnThisDay value)?  onThisDay,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case GalleryCollection_Library() when library_ != null:
 return library_(_that);case GalleryCollection_Favorites() when favorites != null:
 return favorites(_that);case GalleryCollection_Album() when album != null:
 return album(_that);case GalleryCollection_SmartAlbum() when smartAlbum != null:
-return smartAlbum(_that);case _:
+return smartAlbum(_that);case GalleryCollection_Person() when person != null:
+return person(_that);case GalleryCollection_OnThisDay() when onThisDay != null:
+return onThisDay(_that);case _:
   return orElse();
 
 }
@@ -81,14 +83,16 @@ return smartAlbum(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( GalleryCollection_Library value)  library_,required TResult Function( GalleryCollection_Favorites value)  favorites,required TResult Function( GalleryCollection_Album value)  album,required TResult Function( GalleryCollection_SmartAlbum value)  smartAlbum,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( GalleryCollection_Library value)  library_,required TResult Function( GalleryCollection_Favorites value)  favorites,required TResult Function( GalleryCollection_Album value)  album,required TResult Function( GalleryCollection_SmartAlbum value)  smartAlbum,required TResult Function( GalleryCollection_Person value)  person,required TResult Function( GalleryCollection_OnThisDay value)  onThisDay,}){
 final _that = this;
 switch (_that) {
 case GalleryCollection_Library():
 return library_(_that);case GalleryCollection_Favorites():
 return favorites(_that);case GalleryCollection_Album():
 return album(_that);case GalleryCollection_SmartAlbum():
-return smartAlbum(_that);}
+return smartAlbum(_that);case GalleryCollection_Person():
+return person(_that);case GalleryCollection_OnThisDay():
+return onThisDay(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -102,14 +106,16 @@ return smartAlbum(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( GalleryCollection_Library value)?  library_,TResult? Function( GalleryCollection_Favorites value)?  favorites,TResult? Function( GalleryCollection_Album value)?  album,TResult? Function( GalleryCollection_SmartAlbum value)?  smartAlbum,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( GalleryCollection_Library value)?  library_,TResult? Function( GalleryCollection_Favorites value)?  favorites,TResult? Function( GalleryCollection_Album value)?  album,TResult? Function( GalleryCollection_SmartAlbum value)?  smartAlbum,TResult? Function( GalleryCollection_Person value)?  person,TResult? Function( GalleryCollection_OnThisDay value)?  onThisDay,}){
 final _that = this;
 switch (_that) {
 case GalleryCollection_Library() when library_ != null:
 return library_(_that);case GalleryCollection_Favorites() when favorites != null:
 return favorites(_that);case GalleryCollection_Album() when album != null:
 return album(_that);case GalleryCollection_SmartAlbum() when smartAlbum != null:
-return smartAlbum(_that);case _:
+return smartAlbum(_that);case GalleryCollection_Person() when person != null:
+return person(_that);case GalleryCollection_OnThisDay() when onThisDay != null:
+return onThisDay(_that);case _:
   return null;
 
 }
@@ -126,13 +132,15 @@ return smartAlbum(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  library_,TResult Function()?  favorites,TResult Function( String albumId)?  album,TResult Function( String? categoryId,  ClassificationReviewFilter review)?  smartAlbum,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  library_,TResult Function()?  favorites,TResult Function( String albumId)?  album,TResult Function( String? categoryId,  ClassificationReviewFilter review)?  smartAlbum,TResult Function( BigInt personId,  BigInt cursor)?  person,TResult Function( String today,  int? year,  bool skipScreenshots,  List<String> excludedRoots,  List<String> hiddenAssets)?  onThisDay,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case GalleryCollection_Library() when library_ != null:
 return library_();case GalleryCollection_Favorites() when favorites != null:
 return favorites();case GalleryCollection_Album() when album != null:
 return album(_that.albumId);case GalleryCollection_SmartAlbum() when smartAlbum != null:
-return smartAlbum(_that.categoryId,_that.review);case _:
+return smartAlbum(_that.categoryId,_that.review);case GalleryCollection_Person() when person != null:
+return person(_that.personId,_that.cursor);case GalleryCollection_OnThisDay() when onThisDay != null:
+return onThisDay(_that.today,_that.year,_that.skipScreenshots,_that.excludedRoots,_that.hiddenAssets);case _:
   return orElse();
 
 }
@@ -150,13 +158,15 @@ return smartAlbum(_that.categoryId,_that.review);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  library_,required TResult Function()  favorites,required TResult Function( String albumId)  album,required TResult Function( String? categoryId,  ClassificationReviewFilter review)  smartAlbum,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  library_,required TResult Function()  favorites,required TResult Function( String albumId)  album,required TResult Function( String? categoryId,  ClassificationReviewFilter review)  smartAlbum,required TResult Function( BigInt personId,  BigInt cursor)  person,required TResult Function( String today,  int? year,  bool skipScreenshots,  List<String> excludedRoots,  List<String> hiddenAssets)  onThisDay,}) {final _that = this;
 switch (_that) {
 case GalleryCollection_Library():
 return library_();case GalleryCollection_Favorites():
 return favorites();case GalleryCollection_Album():
 return album(_that.albumId);case GalleryCollection_SmartAlbum():
-return smartAlbum(_that.categoryId,_that.review);}
+return smartAlbum(_that.categoryId,_that.review);case GalleryCollection_Person():
+return person(_that.personId,_that.cursor);case GalleryCollection_OnThisDay():
+return onThisDay(_that.today,_that.year,_that.skipScreenshots,_that.excludedRoots,_that.hiddenAssets);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -170,13 +180,15 @@ return smartAlbum(_that.categoryId,_that.review);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  library_,TResult? Function()?  favorites,TResult? Function( String albumId)?  album,TResult? Function( String? categoryId,  ClassificationReviewFilter review)?  smartAlbum,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  library_,TResult? Function()?  favorites,TResult? Function( String albumId)?  album,TResult? Function( String? categoryId,  ClassificationReviewFilter review)?  smartAlbum,TResult? Function( BigInt personId,  BigInt cursor)?  person,TResult? Function( String today,  int? year,  bool skipScreenshots,  List<String> excludedRoots,  List<String> hiddenAssets)?  onThisDay,}) {final _that = this;
 switch (_that) {
 case GalleryCollection_Library() when library_ != null:
 return library_();case GalleryCollection_Favorites() when favorites != null:
 return favorites();case GalleryCollection_Album() when album != null:
 return album(_that.albumId);case GalleryCollection_SmartAlbum() when smartAlbum != null:
-return smartAlbum(_that.categoryId,_that.review);case _:
+return smartAlbum(_that.categoryId,_that.review);case GalleryCollection_Person() when person != null:
+return person(_that.personId,_that.cursor);case GalleryCollection_OnThisDay() when onThisDay != null:
+return onThisDay(_that.today,_that.year,_that.skipScreenshots,_that.excludedRoots,_that.hiddenAssets);case _:
   return null;
 
 }
@@ -380,6 +392,164 @@ class _$GalleryCollection_SmartAlbumCopyWithImpl<$Res>
 categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
 as String?,review: null == review ? _self.review : review // ignore: cast_nullable_to_non_nullable
 as ClassificationReviewFilter,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class GalleryCollection_Person extends GalleryCollection {
+  const GalleryCollection_Person({required this.personId, required this.cursor}): super._();
+
+
+ final  BigInt personId;
+ final  BigInt cursor;
+
+/// Create a copy of GalleryCollection
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GalleryCollection_PersonCopyWith<GalleryCollection_Person> get copyWith => _$GalleryCollection_PersonCopyWithImpl<GalleryCollection_Person>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GalleryCollection_Person&&(identical(other.personId, personId) || other.personId == personId)&&(identical(other.cursor, cursor) || other.cursor == cursor));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,personId,cursor);
+}
+
+@override
+String toString() {
+    return 'GalleryCollection.person(personId: $personId, cursor: $cursor)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $GalleryCollection_PersonCopyWith<$Res> implements $GalleryCollectionCopyWith<$Res> {
+  factory $GalleryCollection_PersonCopyWith(GalleryCollection_Person value, $Res Function(GalleryCollection_Person) _then) = _$GalleryCollection_PersonCopyWithImpl;
+@useResult
+$Res call({
+ BigInt personId, BigInt cursor
+});
+
+
+
+
+}
+/// @nodoc
+class _$GalleryCollection_PersonCopyWithImpl<$Res>
+    implements $GalleryCollection_PersonCopyWith<$Res> {
+  _$GalleryCollection_PersonCopyWithImpl(this._self, this._then);
+
+  final GalleryCollection_Person _self;
+  final $Res Function(GalleryCollection_Person) _then;
+
+/// Create a copy of GalleryCollection
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? personId = null,Object? cursor = null,}) {
+  return _then(GalleryCollection_Person(
+personId: null == personId ? _self.personId : personId // ignore: cast_nullable_to_non_nullable
+as BigInt,cursor: null == cursor ? _self.cursor : cursor // ignore: cast_nullable_to_non_nullable
+as BigInt,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class GalleryCollection_OnThisDay extends GalleryCollection {
+  const GalleryCollection_OnThisDay({required this.today, this.year, required this.skipScreenshots, required  List<String> excludedRoots, required  List<String> hiddenAssets}): _excludedRoots = excludedRoots,_hiddenAssets = hiddenAssets,super._();
+
+
+ final  String today;
+ final  int? year;
+ final  bool skipScreenshots;
+ final  List<String> _excludedRoots;
+ List<String> get excludedRoots {
+  if (_excludedRoots is EqualUnmodifiableListView) return _excludedRoots;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_excludedRoots);
+}
+
+ final  List<String> _hiddenAssets;
+ List<String> get hiddenAssets {
+  if (_hiddenAssets is EqualUnmodifiableListView) return _hiddenAssets;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_hiddenAssets);
+}
+
+
+/// Create a copy of GalleryCollection
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GalleryCollection_OnThisDayCopyWith<GalleryCollection_OnThisDay> get copyWith => _$GalleryCollection_OnThisDayCopyWithImpl<GalleryCollection_OnThisDay>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GalleryCollection_OnThisDay&&(identical(other.today, today) || other.today == today)&&(identical(other.year, year) || other.year == year)&&(identical(other.skipScreenshots, skipScreenshots) || other.skipScreenshots == skipScreenshots)&&const DeepCollectionEquality().equals(other.excludedRoots, _excludedRoots)&&const DeepCollectionEquality().equals(other.hiddenAssets, _hiddenAssets));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,today,year,skipScreenshots,const DeepCollectionEquality().hash(_excludedRoots),const DeepCollectionEquality().hash(_hiddenAssets));
+}
+
+@override
+String toString() {
+    return 'GalleryCollection.onThisDay(today: $today, year: $year, skipScreenshots: $skipScreenshots, excludedRoots: $excludedRoots, hiddenAssets: $hiddenAssets)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $GalleryCollection_OnThisDayCopyWith<$Res> implements $GalleryCollectionCopyWith<$Res> {
+  factory $GalleryCollection_OnThisDayCopyWith(GalleryCollection_OnThisDay value, $Res Function(GalleryCollection_OnThisDay) _then) = _$GalleryCollection_OnThisDayCopyWithImpl;
+@useResult
+$Res call({
+ String today, int? year, bool skipScreenshots, List<String> excludedRoots, List<String> hiddenAssets
+});
+
+
+
+
+}
+/// @nodoc
+class _$GalleryCollection_OnThisDayCopyWithImpl<$Res>
+    implements $GalleryCollection_OnThisDayCopyWith<$Res> {
+  _$GalleryCollection_OnThisDayCopyWithImpl(this._self, this._then);
+
+  final GalleryCollection_OnThisDay _self;
+  final $Res Function(GalleryCollection_OnThisDay) _then;
+
+/// Create a copy of GalleryCollection
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? today = null,Object? year = freezed,Object? skipScreenshots = null,Object? excludedRoots = null,Object? hiddenAssets = null,}) {
+  return _then(GalleryCollection_OnThisDay(
+today: null == today ? _self.today : today // ignore: cast_nullable_to_non_nullable
+as String,year: freezed == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
+as int?,skipScreenshots: null == skipScreenshots ? _self.skipScreenshots : skipScreenshots // ignore: cast_nullable_to_non_nullable
+as bool,excludedRoots: null == excludedRoots ? _self._excludedRoots : excludedRoots // ignore: cast_nullable_to_non_nullable
+as List<String>,hiddenAssets: null == hiddenAssets ? _self._hiddenAssets : hiddenAssets // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 

@@ -13,8 +13,11 @@ import '../domain/file_operation_task.dart';
 import '../domain/file_operations.dart';
 import '../domain/gallery_groups.dart';
 import '../domain/gallery_metadata_filter.dart';
+import '../domain/media_metadata.dart';
 import '../domain/organization.dart';
 import '../domain/organization_queue.dart';
+import '../domain/photo_place.dart';
+import '../domain/photo_quality.dart';
 import '../domain/semantic_results.dart';
 import '../domain/similar_images/review.dart';
 import '../frb_generated.dart';
@@ -41,10 +44,13 @@ Future<List<FileExportRecord>> loadFileExportHistory({
   limit: limit,
 );
 
-Future<FileActionTask> writeFileExportReport({required String batchId}) =>
-    RustLib.instance.api.crateApiFileOperationsWriteFileExportReport(
-      batchId: batchId,
-    );
+Future<FileActionTask> writeFileExportReport({
+  required String batchId,
+  required FileReportLabels labels,
+}) => RustLib.instance.api.crateApiFileOperationsWriteFileExportReport(
+  batchId: batchId,
+  labels: labels,
+);
 
 Future<List<FileOperationRecord>> loadUnfinishedFileOperations({
   required BigInt afterId,
@@ -90,7 +96,15 @@ abstract class FileSelectionDraft implements RustOpaqueInterface {
   Future<FileActionTask> execute({
     required String batchId,
     required FileOperationCommand command,
+    required FileReportLabels labels,
     BigInt? ownerWindow,
+  });
+
+  Future<List<FileNamingExample>> namingExamples({
+    required String template,
+    required bool rename,
+    required int after,
+    required int limit,
   });
 
   Future<FileOperationSelectionSummary> prepare();

@@ -62,6 +62,48 @@ pub(crate) fn prepare(
     )
 }
 
+pub(super) fn verify_bundled_vision(
+    models: &Path,
+    runtime: &Path,
+    source: super::vision::ModelSource,
+    cancel: &AtomicBool,
+) -> Result<(), ScanError> {
+    prepare_bundled_with(
+        models,
+        runtime,
+        source.files(),
+        &[&binaries::native().cpu, &binaries::native().cpu_provider],
+        [NOTICES[0], ("NOTICE.txt", source.notice())],
+        cancel,
+        &mut |_| {},
+    )
+    .map(drop)
+}
+
+pub(super) fn prepare_vision(
+    models: &Path,
+    runtime: &Path,
+    source: super::vision::ModelSource,
+    cancel: &AtomicBool,
+    progress: &mut dyn FnMut(u64, u64),
+) -> Result<(), ScanError> {
+    let package = prepare_with(
+        models,
+        runtime,
+        source.files(),
+        &[&binaries::native().cpu, &binaries::native().cpu_provider],
+        &mut HttpsModelDownload::for_vision(source),
+        cancel,
+        &mut |p| {
+            if matches!(p.phase, ModelInstallationPhase::Downloading) {
+                progress(p.completed_bytes, p.total_bytes)
+            }
+        },
+    )?;
+    drop(package);
+    Ok(())
+}
+
 fn prepare_with(
     models: &Path,
     runtime: &Path,
@@ -132,7 +174,7 @@ fn prepare_with(
         files.push(verify_file_cancellable(&path, artifact, cancelled).map_err(runtime_error)?);
         completed_bytes += artifact.length;
     }
-    for (name, contents) in NOTICES {
+    for (name, contents) in download.notices() {
         install_notice(root, name, contents, cancelled, &mut files)?;
     }
     check_cancelled(cancelled)?;
@@ -163,6 +205,7 @@ pub(crate) fn prepare_bundled(
         runtime,
         &MODEL_FILES,
         &[&binaries::native().cpu, &binaries::native().cpu_provider],
+        NOTICES,
         cancelled,
         progress,
     )
@@ -173,6 +216,7 @@ fn prepare_bundled_with(
     runtime: &Path,
     model_files: &[&Artifact],
     runtime_files: &[&Artifact],
+    notices: [(&'static str, &'static [u8]); 2],
     cancelled: &AtomicBool,
     progress: &mut dyn FnMut(ModelInstallationProgress),
 ) -> Result<VerifiedModelInstallation, ScanError> {
@@ -204,7 +248,7 @@ fn prepare_bundled_with(
             total_bytes,
         });
     }
-    for (name, contents) in NOTICES {
+    for (name, contents) in notices {
         verify_notice(models, name, contents, &mut files)?;
     }
     check_cancelled(cancelled)?;

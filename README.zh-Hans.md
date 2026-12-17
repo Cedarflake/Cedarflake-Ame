@@ -30,7 +30,7 @@ GitHub Releases 提供的包未签名。各版本的改动和已知限制见[发
 
 ### 图片搜索与筛选
 
-支持文件名、路径、自然语言搜索和以图找图。搜索范围可限定到文件夹或相册，并组合文件格式、拍摄／创建／修改日期、图片尺寸、文件大小和相机信息等条件。
+支持文件名、路径、自然语言搜索和以图找图。搜索范围可限定到文件夹或相册，并组合文件格式、拍摄／创建／修改日期、图片尺寸、文件大小和相机信息等条件。还可以搜索图片中的文字，在预览时选取和复制。
 
 图库还提供仅显示重复组或相似组的筛选，保留图片墙和时间轴，便于在当前浏览范围内查找和比较。
 
@@ -39,6 +39,8 @@ GitHub Releases 提供的包未签名。各版本的改动和已知限制见[发
 使用本地 SigLIP 2 模型自动分类图片，支持 GPU 加速。分类结果以智能相册呈现，并随图库变化更新。
 
 支持编辑内置分类词条的名称和特征描述、添加自定义词条，以及恢复单项或全部内置词条。恢复全部内置词条时保留自定义词条和启用状态。
+
+人物相册在本机按人脸分组，支持手动添加名字。MSI 和 Microsoft Store 版默认开启人物相册和图片文字识别，便携版可在**设置 → 图片分析**中分别开启。
 
 ### 收藏、相册与整理模式
 
@@ -70,7 +72,7 @@ GitHub Releases 提供的包未签名。各版本的改动和已知限制见[发
 
 ## 从源码运行
 
-在 Windows 11 x64 上构建需要[固定版本的 Flutter SDK](docs/architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)（`06f1c243`，Flutter `3.51.0-1.0.pre-357`）、[rust-toolchain.toml](rust-toolchain.toml) 指定的 Rust 工具链，以及 Visual Studio 2022。安装 Visual Studio 时，请勾选「使用 C++ 的桌面开发」工作负载，并安装 Windows SDK 和 CMake 工具。在 Windows on Arm 设备上构建请参阅 [ARM64 构建指南](docs/acceptance/quality/commands.md#build-on-windows-arm64)。
+在 Windows 11 x64 上构建需要[固定版本的 Flutter SDK](docs/architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)（`493b58a7`，Flutter `3.50.3`）、[rust-toolchain.toml](rust-toolchain.toml) 指定的 Rust 工具链，以及 Visual Studio 2022。安装 Visual Studio 时，请勾选「使用 C++ 的桌面开发」工作负载，并安装 Windows SDK 和 CMake 工具。在 Windows on Arm 设备上构建请参阅 [ARM64 构建指南](docs/acceptance/quality/commands.md#build-on-windows-arm64)。
 
 ```powershell
 flutter pub get

@@ -5,6 +5,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../domain/library_models.dart";
 import "library_source_reader.dart";
 import "ports/library_source_reader.dart";
+import "ports/viewer_text_reader.dart";
 
 /// Owns one active read and the latest waiting viewer intent, without closing an
 /// active lease before the native buffer copy that uses it has finished.
@@ -12,6 +13,10 @@ class LibrarySourceReadScheduler {
   LibrarySourceReadScheduler({required this._reader});
 
   final LibrarySourceReader _reader;
+  ViewerTextReader? get textReader => switch (_reader) {
+    final ViewerTextReader reader when !_isDisposed => reader,
+    _ => null,
+  };
   LibrarySourceReadRequest? _active;
   LibrarySourceReadRequest? _pending;
   bool _isDisposed = false;

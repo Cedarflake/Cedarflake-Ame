@@ -58,7 +58,16 @@ pub(crate) fn members(
         .into_iter()
         .map(|member| {
             let availability = inspect_candidate_availability(&member.candidate);
+            let quality_advantage = page
+                .recommendation
+                .as_ref()
+                .filter(|(id, _)| {
+                    id == &member.candidate.location.location_id
+                        && availability == crate::domain::DuplicateLocationAvailability::Local
+                })
+                .map(|(_, reason)| *reason);
             SimilarReviewMember {
+                quality_advantage,
                 preferred: member.preferred,
                 content: member.content,
                 representative: member.candidate.location,

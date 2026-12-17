@@ -19,6 +19,7 @@ use super::{FileOperationTask, production};
 mod authorization;
 mod candidate;
 mod retained;
+mod templates;
 
 static OPEN_SELECTIONS: AtomicUsize = AtomicUsize::new(0);
 
@@ -49,6 +50,7 @@ impl Drop for SelectionPermit {
 struct SelectedFiles {
     repository: Box<dyn FileOperationSelectionRepository>,
     submitted: bool,
+    review: Option<templates::TemplateReview>,
     _permit: SelectionPermit,
 }
 
@@ -75,6 +77,7 @@ impl FileOperationSelectionSession {
             selected: Mutex::new(Some(SelectedFiles {
                 repository,
                 submitted: false,
+                review: None,
                 _permit: permit,
             })),
             cancelled,
@@ -130,15 +133,27 @@ impl FileOperationSelectionSession {
         self.with_selection(|selected| selected.repository.append_groups(&groups))
     }
 
+    pub(crate) fn naming_examples(
+        &self,
+        pattern: String,
+        rename: bool,
+        after: u32,
+        limit: u32,
+    ) -> Result<Vec<crate::domain::file_operation_selection::FileNamingExample>, ScanError> {
+        self.with_selection(|selected| templates::examples(selected, pattern, rename, after, limit))
+    }
+
     pub(crate) fn execute(
         &self,
         batch_id: String,
         command: FileOperationCommand,
+        labels: crate::domain::file_operation_exports::FileReportLabels,
         owner_window: Option<u64>,
     ) -> Result<FileOperationTask, ScanError> {
         self.with_selection(|selected| {
             let summary = selected.repository.prepare()?;
-            selected.repository.freeze_rule(command.organization_rule)?;
+            authorization::validate(&command, &summary)?;
+            templates::freeze(selected, &command)?;
             let mut journal = production::open_journal(&self.catalog_path)?;
             let native = production::source_inspector()?;
             let executable = authorization::record(
@@ -156,6 +171,7 @@ impl FileOperationSelectionSession {
                     self.catalog_path.clone(),
                     FileOperationTaskRequest {
                         kind: FileOperationTaskKind::Execute,
+                        report_labels: Some(Box::new(labels)),
                         target: FileOperationTaskTarget::Batch {
                             batch_id: batch_id.clone(),
                             expected_items: executable,

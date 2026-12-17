@@ -7,6 +7,60 @@ The [roadmap](../roadmap.md) owns delivery status. The
 owns authorization and file-operation behavior. Windows Sandbox is the local isolation
 route; hosted Windows checks provide repeatable integration coverage.
 
+## R13 - Metadata copies
+
+The JPEG and static PNG fixtures cover EXIF correction across a leap day, offset and
+subsecond handling, removal of embedded previews, GPS and descriptive fields, preserved
+orientation and pixel equality. The compact EXIF fixture recovers a complete capture date
+from a child directory missing its terminator. A truncated date, bad field pointer or
+ambiguous container prevents publication.
+
+In Windows Sandbox, cancelling before execution produced no output. A conflict left the
+occupied file untouched and published an edited copy with a new identity and corrected
+camera and capture time. Removing its metadata produced the original PNG bytes. Neither
+operation wrote a source-path report. A separate organization run retained report-only retry.
+
+In the x64 desktop client, a PNG and two JPEGs, including a compact EXIF directory, each
+produced one edited copy and one privacy copy. Importing the destination recovered the
+2024 leap-day timestamp and a Chinese camera model on the edited set. The privacy set
+contained neither. File and single-photo context menus opened separate dialogs. The operation
+journal distinguished three edits from three privacy copies. All sources matched their initial bytes.
+
+## R11 - Templates
+
+A Windows Sandbox run on four disposable PNGs exercised four-level filing, including dates and
+non-ASCII names, and sequence-based rename in place. A second request loaded the fourth
+destination and preserved its letter and number across the preview boundary.
+Traversal and an unreviewed pattern were rejected. Sampling created no files. Both operations
+published four results, preserving the contents and sizes of the four files. A collision and an
+unrelated sibling retained their original bytes.
+
+The migration regression exercises a rejected upgrade, retry and reopening with retained export
+history and skips. The selection checks cover ascending and descending gallery order and a source
+change on a later preview page. The widget check jumps to the tail of a simulated 70,137-file
+selection, delays that window during a template edit and then narrows the dialog. It verifies
+bounded reads, confirmation timing, the retained scroll offset and late-result rejection.
+
+The x64 Windows client previewed two photos and a separate 163-file selection. The latter put
+template controls beside the scrolling preview. The last result changed from a hyphen to a space
+before `fg` without resetting the list. Folder levels and manual input shared the same preview.
+The form rejected traversal and closing the dialog preserved every source name.
+
+With 163 disposable photos in Windows Sandbox, changing between composed and manual input
+kept the template title fixed. The field centers were 48 logical pixels below the action
+row center and both hints started at 72 pixels, including at 1100 × 700. Scrolling to
+the last field in the menu left the preview in place. A folder pattern saved in Copy
+reopened from Move and stayed out of Rename. Removing it retired the stored entry while
+keeping the current draft editable. Closing the dialogs left the original selection intact.
+
+In the x64 Sandbox client, three photos were copied into year and month folders, renamed
+in place using letter and number fields, then moved into dated subfolders. The journal
+recorded all nine changes. All six destination files matched the original hashes.
+Cancelling permanent deletion left a separate three-file selection intact. The next
+confirmation defaulted to the Recycle Bin. After restoration through Windows and a
+restart, Ame showed all three photos and their deletion records without a manual import.
+The restored files retained their names and bytes.
+
 ## Disposable data and execution boundaries
 
 Stage client binaries and sample copies from the established `build/test` corpus in a leased
@@ -71,7 +125,8 @@ Recovery preserves the original authorization scope and rechecks files before fu
 
 Small integrity and recovery fixtures run for changes affecting file operations. Desktop checks
 cover choosing an action, its target, conflict resolution, progress, cancellation and recovery with
-sample copies; no preview UI is part of acceptance. Existing unrelated UI changes do not acquire a
+sample copies. For custom naming, compare the inline examples with the eventual destinations
+and verify that closing the dialog has no effect on files. Existing unrelated UI changes do not acquire a
 new full filesystem suite. Follow the [test-design standard](../development/testing.md) and
 [existing CI selection](quality/gate-selection.md).
 

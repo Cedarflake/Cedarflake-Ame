@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../../../app/presentation/ame_choice.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../domain/library_models.dart";
@@ -80,6 +81,8 @@ class _LibraryUpdateDialogState extends State<_LibraryUpdateDialog> {
                 final isEnabled = !isActive && isAvailable;
                 final isSelected = _selectedRootIds.contains(root.id);
                 return CheckboxListTile(
+                  shape: AmeChoiceTileStyle.shape,
+                  overlayColor: AmeChoiceTileStyle.controlOverlay,
                   key: ValueKey("library-update-root-${root.id}"),
                   value: isSelected,
                   enabled: isEnabled,

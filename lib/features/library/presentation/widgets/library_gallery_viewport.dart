@@ -29,8 +29,12 @@ class LibraryGalleryViewport extends StatelessWidget {
   final bool? showContentIndicator;
   final Duration loadingDelay;
 
+  Widget get contentWithoutHeader => _viewport(null);
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _viewport(header);
+
+  Widget _viewport(Widget? heading) {
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -46,7 +50,8 @@ class LibraryGalleryViewport extends StatelessWidget {
           ),
         Column(
           children: [
-            Semantics(sortKey: const OrdinalSortKey(0), child: header),
+            if (heading != null)
+              Semantics(sortKey: const OrdinalSortKey(0), child: heading),
             ?failure,
             Expanded(
               child: LibraryGalleryLoadingRegion(

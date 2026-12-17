@@ -140,7 +140,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key("library-review-actions-menu")));
       await tester.pumpAndSettle();
-      expect(find.text("忽略此图"), findsOneWidget);
+      expect(find.text(testChinese.noOrganizationNeeded), findsOneWidget);
       expect(find.text("稍后整理"), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -298,7 +298,7 @@ void main() {
         find.byKey(const Key("library-review-actions-menu")),
         findsNothing,
       );
-      expect(find.text("忽略此图"), findsNothing);
+      expect(find.text(testChinese.noOrganizationNeeded), findsNothing);
       expect(find.text("撤销操作"), findsNothing);
       expect(find.text("重做操作"), findsNothing);
       expect(review.writes, isEmpty);
@@ -377,7 +377,13 @@ void main() {
         expect(find.text("恢复待整理"), findsNothing);
         expect(find.text("撤销操作"), findsOneWidget);
         expect(find.text("重做操作"), findsOneWidget);
-        await tester.tap(find.text(ignored ? "取消忽略" : "忽略此图"));
+        await tester.tap(
+          find.text(
+            ignored
+                ? testChinese.moveToPending
+                : testChinese.noOrganizationNeeded,
+          ),
+        );
         await tester.pumpAndSettle();
         expect(
           (review.writes.single.action as LibraryReviewProgress).action,
@@ -433,7 +439,10 @@ void main() {
           );
           if (tray) {
             expect(
-              find.descendant(of: button, matching: find.text("取消稍后整理")),
+              find.descendant(
+                of: button,
+                matching: find.text(testChinese.removeFromLater),
+              ),
               findsOneWidget,
             );
             expect(
@@ -445,7 +454,7 @@ void main() {
               tester.widget<PopupMenuItem<Object?>>(button).enabled,
               !conflict,
             );
-            expect(find.text("取消稍后整理"), findsOneWidget);
+            expect(find.text(testChinese.removeFromLater), findsOneWidget);
           }
           if (conflict) {
             expect(review.writes, isEmpty);

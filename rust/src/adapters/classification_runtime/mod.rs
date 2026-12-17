@@ -28,6 +28,8 @@ mod protocol;
 #[cfg(windows)]
 mod transport;
 #[cfg(windows)]
+pub(crate) mod vision;
+#[cfg(windows)]
 mod windows_job;
 #[cfg(windows)]
 mod worker;

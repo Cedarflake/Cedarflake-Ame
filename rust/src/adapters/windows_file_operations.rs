@@ -2,7 +2,9 @@ mod complete_move;
 mod copy;
 mod directories;
 mod exports;
+mod metadata;
 mod output;
+mod pending_output;
 mod recovery;
 mod remove;
 mod rename;
@@ -149,21 +151,62 @@ fn transfer(
         return Err(cancelled());
     }
     let destination_path = target.operation_path(&destination.name);
+    let (destination_identity, expected_size) = if let Some(edit) = &request.metadata_edit {
+        let (identity, length) = metadata::export(
+            &source,
+            request.source.state.file_size,
+            target,
+            &destination_path,
+            edit,
+            control,
+        )?;
+        (Some(identity), length)
+    } else {
+        (
+            transfer_original(request, scope, &source, &destination_path, control)?,
+            request.source.state.file_size,
+        )
+    };
+    let observed = scope::inspect_guarded(target, &destination.directory, &destination.name)
+        .map_err(|error| FileOperationIssue::new(Kind::OutcomeUnknown, error.message))?;
+    if observed.state.file_size != expected_size
+        || observed.state.file_identity != destination_identity
+    {
+        return Err(FileOperationIssue::new(
+            Kind::OutcomeUnknown,
+            "The native destination no longer matches the completed operation",
+        ));
+    }
+    drop(source);
+    Ok(FileOperationReceipt {
+        destination: Some(observed),
+        recovery: FileOperationRecovery::None,
+    })
+}
+
+fn transfer_original(
+    request: &FileOperationRequest,
+    scope: &OperationScope,
+    source: &std::fs::File,
+    destination_path: &std::path::Path,
+    control: &FileOperationControl,
+) -> Result<Option<crate::domain::FileIdentityEvidence>, FileOperationIssue> {
+    let moving = request.action != FileAction::Copy;
     let result = if moving {
-        rename::rename(&source, &destination_path)
+        rename::rename(source, destination_path)
             .map(|()| request.source.state.file_identity.clone())
     } else {
         control.publish_copy_progress(0, request.source.state.file_size);
         copy::copy(
             &scope.source.operation_path(&scope.source_name),
-            &destination_path,
-            &source,
+            destination_path,
+            source,
             control,
         )
         .map(Some)
     };
-    let destination_identity = match result {
-        Ok(identity) => identity,
+    match result {
+        Ok(identity) => Ok(identity),
         Err(error) => {
             let kind = match error.raw_os_error() {
                 Some(80 | 183) => Kind::Collision,
@@ -180,24 +223,9 @@ fn transfer(
             } else {
                 kind
             };
-            return Err(FileOperationIssue::new(kind, error.to_string()));
+            Err(FileOperationIssue::new(kind, error.to_string()))
         }
-    };
-    let observed = scope::inspect_guarded(target, &destination.directory, &destination.name)
-        .map_err(|error| FileOperationIssue::new(Kind::OutcomeUnknown, error.message))?;
-    if observed.state.file_size != request.source.state.file_size
-        || observed.state.file_identity != destination_identity
-    {
-        return Err(FileOperationIssue::new(
-            Kind::OutcomeUnknown,
-            "The native destination no longer matches the completed operation",
-        ));
     }
-    drop(source);
-    Ok(FileOperationReceipt {
-        destination: Some(observed),
-        recovery: FileOperationRecovery::None,
-    })
 }
 
 fn cancelled() -> FileOperationIssue {

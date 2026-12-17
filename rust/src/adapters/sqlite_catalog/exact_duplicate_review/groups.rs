@@ -1,3 +1,4 @@
+use super::super::analysis_settings::VISIBLE_DUPLICATE;
 use rusqlite::{Connection, params};
 
 use crate::domain::exact_duplicate_review::{
@@ -63,7 +64,7 @@ fn load_page(
                COUNT(DISTINCT l.source_generation) AS physical_files,
                {representative} AS representative
         FROM {sources}
-        WHERE {COMPATIBLE_FINGERPRINT} AND (f.digest, f.byte_length) > (?2, ?3)
+        WHERE {COMPATIBLE_FINGERPRINT} AND {VISIBLE_DUPLICATE} AND (f.digest, f.byte_length) > (?2, ?3)
           AND COALESCE(decision.ignored, 0) = ?4
         GROUP BY f.digest, f.byte_length HAVING COUNT(*) > 1
         ORDER BY f.digest, f.byte_length LIMIT ?5 OFFSET ?6
@@ -147,7 +148,7 @@ fn count(connection: &Connection, ignored: bool) -> Result<u64, ScanError> {
                 "SELECT COUNT(*) FROM (
                 SELECT f.digest, f.byte_length
                 FROM {sources}
-                WHERE {COMPATIBLE_FINGERPRINT} AND COALESCE(decision.ignored, 0) = ?2
+                WHERE {COMPATIBLE_FINGERPRINT} AND {VISIBLE_DUPLICATE} AND COALESCE(decision.ignored, 0) = ?2
                 GROUP BY f.digest, f.byte_length
                 HAVING COUNT(*) > 1
             )"

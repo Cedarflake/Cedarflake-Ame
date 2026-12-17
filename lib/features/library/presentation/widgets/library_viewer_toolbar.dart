@@ -16,6 +16,7 @@ class LibraryViewerToolbar extends StatelessWidget {
     this.onInformation,
     this.onCopyPath,
     this.onCopyImage,
+    this.onExtractText,
     this.onRevealFile,
     this.onOpenDefaultApplication,
     this.onChooseApplication,
@@ -43,6 +44,7 @@ class LibraryViewerToolbar extends StatelessWidget {
   final VoidCallback? onInformation;
   final VoidCallback? onCopyPath;
   final VoidCallback? onCopyImage;
+  final VoidCallback? onExtractText;
   final VoidCallback? onRevealFile;
   final VoidCallback? onOpenDefaultApplication;
   final VoidCallback? onChooseApplication;
@@ -97,6 +99,7 @@ class LibraryViewerToolbar extends StatelessWidget {
                   ),
                   LibraryViewerMoreMenu(
                     onCopyImage: onCopyImage,
+                    onExtractText: onExtractText,
                     onCopyPath: onCopyPath,
                     onRevealFile: onRevealFile,
                     onOpenDefaultApplication: onOpenDefaultApplication,

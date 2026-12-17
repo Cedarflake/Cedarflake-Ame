@@ -54,3 +54,127 @@ No automatic caption prefix, scope-relative threshold, translation dictionary or
 admission threshold follows from these experiments. Chinese queries retain their existing encoding
 and relevance threshold; the English normalization correction does not establish an improvement in
 Chinese-language accuracy.
+
+## Model delivery and defaults
+
+The x64 offline Windows Sandbox ran the application with the verified OCR and People files in
+the installation layout and an empty user profile. Both indexes started automatically. Five
+inputs produced ten text lines and seven groups, with no downloads or skipped files. With
+damaged attribution files, startup and explicit retry both rejected the packages without a
+download. A new portable profile left both features off with no managed models.
+
+The MSI and MSIX inventory contains seven model artifacts and six attribution files verified
+by length and SHA-256. Portable checks reject the entire model payload directory. The Windows
+checks used a Debug client with the optimized Rust development profile. They do not establish
+ARM64 inference performance.
+
+In a separate offline run, all eight feature switches were accessible under Features. Turning
+off exact duplicate detection expanded the gallery and disabled merging. The Data section kept
+analysis results, storage and organization records together. The portable client requested
+confirmation for each missing model. A controlled byte stream exercised progress, background
+transfer, reopening and cancellation without using the network. The recognition and grouping
+checks used the local model files.
+
+## Image text search
+
+The Windows x64 client downloaded and verified both mobile OCR files and indexed three isolated
+screenshots. A literal query for `Cedarflake` returned one image. The viewer highlighted its line,
+selected that line by a rectangle and sent the three recognized lines to the recording clipboard
+adapter. Escape returned to the image and then to the gallery. Turning off automatic recognition
+keeps existing text. Clearing the results in Settings removes it.
+One English sample confused lowercase L and uppercase I in *Album*.
+These fixtures verify the workflow and do not measure recognition accuracy across a collection.
+
+Native checks cover CTC repeats, disconnected noise, source replacement, screenshot priority,
+literal multilingual search, the selection boundary during indexing, retry and migration rollback.
+The desktop lifecycle checks cover disabling and removal, coalesced background reads, no unattended
+downloads and rejection of late results for a different source generation.
+
+In Windows Sandbox, a text search result, a library image with background recognition off
+and a standalone image all supported selecting a single Chinese character, a range in either
+direction, a line, multiple lines and the whole image. Both Ctrl+C and the toolbar action
+copied the expected text to the guest clipboard. Opening the next standalone file reset the
+selection and produced a new reading. A cancelled model prompt left the portable profile
+unchanged. Manual reads added no files or index records and left automatic recognition off.
+
+The interaction checks also cover complete graphemes in earlier records, delayed responses
+after changing images and foreground reading while an index job is suspended.
+
+## Rule albums
+
+On Windows x64, the desktop client in an isolated Sandbox scanned three images. Saving a
+filename search, clearing the search and opening the rule from Albums restored one matching
+photo. Editing the search and updating the rule advanced its revision. Switching to the
+gallery and back retained the new result. Renaming changed the heading. After removal all
+three images remained, and navigation back to Albums did not restore the deleted rule.
+
+The SQLite check replaced the contents of one source while a second source was present.
+Reopening used the new members of the original root. Conflicting names, stale revisions and
+mixed literal/description inputs were rejected. A failed schema 89 upgrade rolled back.
+The search-session fixture reran a saved description with an extension filter against a new
+result set and superseded a delayed rule read. It did not evaluate model accuracy.
+
+## Photo quality
+
+The x64 Windows Sandbox checked the four issue counters against each category’s photo wall
+across six files. Each exposure issue and low resolution had one match. Blur had none.
+Opening a result and returning kept the chosen category. The gallery's independent exposure
+filter survived a round trip through Organize. The same sidebar and photo wall remained usable
+at 1100 × 700 and with the sidebar collapsed.
+
+A Windows desktop session in Sandbox checked low resolution and both exposure filters.
+Each selected the intended image among five fixtures. Clearing filters restored the complete
+selection. The same composition at 768 and 1,536 pixels formed one similar group and showed
+a resolution reason on the larger image. Neither member became preferred. Text recognition
+remained off. Turning off automatic checks preserved existing results. Clearing them
+removed only quality observations.
+A second run included a 6,000 × 4,000 camera JPEG. All six images completed. In the open
+similar group, the reason disappeared after erasure and returned after reanalysis without
+reopening the group. Returning from Settings after clearing results removed stale matches.
+
+Native checks compared sharp and blurred versions of the same pattern, flat and transparent
+inputs and a reduced 5,040 × 3,456 JPEG with its original dimensions retained. Incomplete
+groups and ties produced no recommendation. Clearing results kept independent OCR records
+and the manual choice. Measuring field accuracy requires a separately labeled collection.
+
+## Photo locations
+
+In a network-disabled x64 Windows Sandbox, the client started with location reading off.
+Ten of twelve disposable JPEG copies contained synthetic GPS fixes. Two untagged files
+stayed outside the map. The place list included a grid cell away from mapped cities.
+Choosing Tokyo on the map and in the list returned the three expected files. The viewer
+showed the recorded coordinates. A saved rule resolved to the selected area.
+
+The checks covered zoom, pan, reset, compact and wide layouts, switching automatic
+location updates off and on, and cancelling a clear action. Confirming erasure restored all twelve images, removed the fixes and left
+text recognition and quality checks off. Fixtures cover invalid coordinates, stale generations
+and observations added after a filter was applied. City labels are approximate under
+[ADR 0048](../architecture/0048-offline-photo-locations.md).
+
+Two additional offline libraries contained twelve tagged copies each, covering eight cities
+across China and eight in Sichuan respectively. In Albums, the map fitted each distribution
+automatically. The list and pins changed the photo wall, returning from the viewer kept the
+selected place, and switching to Favorites cleared the area filter. The gallery filter reused
+the existing location index. Checks included 1240 × 820, 1100 × 700 and 840 × 710 windows.
+
+## People
+
+A Windows x64 Debug client ran offline in a fresh Sandbox with CPU inference and the
+[verified models](../architecture/0049-local-people-albums.md) already present. The inputs
+were five [NASA photographs](https://www.nasa.gov/gallery/former-astronaut-eileen-collins/)
+(S99-00858, KSC-04pd0520, s114e6751, sts093-322-017 and KSC-04pd1239),
+[astronaut and camera](https://scikit-image.org/docs/stable/api/skimage.data.html) from
+scikit-image and one Met Open Access landscape. Two files are versions of the same portrait.
+
+In the on-demand configuration, opening People left grouping off. Enabling it checked all eight
+files with no skips. The first group opened six files in the gallery, including portraits and
+group photographs. Editing and removing a name worked. Turning grouping off and on
+preserved names and groups.
+Clearing from Settings removed names and results, closed the active person scope, kept the
+eight library files available and left People off when reopened. These fixtures check the
+workflow, not general recognition accuracy.
+
+Native checks cover the pinned download boundary, landmark alignment, ambiguous matches,
+two faces in one image, more than 256 references, frozen membership, restart, name conflicts,
+stale sources, independent erasure and rollback when migrating from schema 89. No real library was
+enrolled. The offline run did not exercise first-time download or ARM64 inference.

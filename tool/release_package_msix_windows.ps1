@@ -53,18 +53,20 @@ try {
     $bundledModels = @($source.Files | Where-Object { $_.relativePath -cin $modelNames })
     $additionalModels = @()
     if ($bundledModels.Count -eq 0) {
-        $modelDirectory = Join-Path $repository "build/classification-models/$($modelManifest.package)"
+        $modelDirectory = Join-Path $repository "build/classification-models"
         & (Join-Path $PSScriptRoot 'release_prepare_classification_models.ps1') `
             -OutputDirectory $modelDirectory -SourceDirectory $ModelSourceDirectory -MetadataDirectory $ModelMetadataDirectory
         $additionalModels = @(Get-AmeClassificationModelsPayload $modelDirectory -Manifest $modelManifest)
     } else {
-        Assert-AmeClassificationModelsDirectory (Join-Path $source.Root $modelManifest.bundleDirectory) $modelManifest
+        foreach ($family in Get-AmeModelPackages $modelManifest) {
+            Assert-AmeClassificationModelsDirectory (Join-Path $source.Root $family.bundleDirectory) $family
+        }
     }
     $completePayload = @($source.Files) + $additionalModels
     Assert-AmeInstallerPayloadNames $completePayload -ModelManifest $modelManifest -Architecture $Architecture
     $payload = @($completePayload | Where-Object { Test-AmeMsixPayloadFile $_.relativePath })
     foreach ($file in $additionalModels) {
-        $path = Join-Path $modelDirectory ([IO.Path]::GetFileName($file.relativePath))
+        $path = Get-AmeModelSourcePath $ModelDirectory $file.relativePath
         $leases.Add([IO.FileStream]::new($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read))
         Assert-AmeClassificationRuntimeArtifact $path $file
     }
@@ -89,7 +91,7 @@ try {
             [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
             $inputPath = Join-Path $source.Root $file.relativePath
             if ($additionalModels.Count -gt 0 -and $file.relativePath -cin $modelNames) {
-                $inputPath = Join-Path $modelDirectory ([IO.Path]::GetFileName($file.relativePath))
+                $inputPath = Get-AmeModelSourcePath $ModelDirectory $file.relativePath
             }
             Copy-Item -LiteralPath $inputPath -Destination $target
         }

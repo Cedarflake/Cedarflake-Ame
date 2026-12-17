@@ -7,7 +7,7 @@ import "package:cedarflake_ame/features/library/application/library_organization
 import "package:cedarflake_ame/features/library/domain/library_organization_archive.dart";
 import "package:cedarflake_ame/features/settings/application/ports/organization_archive_picker.dart";
 import "package:cedarflake_ame/features/settings/application/organization_archive_picker.dart";
-import "package:cedarflake_ame/features/settings/presentation/widgets/organization_archive_section.dart";
+import "package:cedarflake_ame/features/settings/presentation/widgets/data_settings_section.dart";
 import "package:cedarflake_ame/features/settings/presentation/widgets/organization_record_feedback.dart";
 import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -50,9 +50,7 @@ void main() {
             home: Scaffold(
               body: Stack(
                 children: [
-                  const SingleChildScrollView(
-                    child: OrganizationArchiveSection(),
-                  ),
+                  const SingleChildScrollView(child: DataSettingsSection()),
                   Consumer(
                     builder: (context, ref, _) => Align(
                       alignment: Alignment.bottomCenter,
@@ -171,9 +169,7 @@ void main() {
         tester
             .getTopLeft(find.byKey(const Key("organization-record-feedback")))
             .dy,
-        greaterThan(
-          tester.getBottomLeft(find.byType(OrganizationArchiveSection)).dy,
-        ),
+        greaterThan(tester.getBottomLeft(find.byType(DataSettingsSection)).dy),
       );
       await tester.tap(find.byKey(const Key("settings-archive-cancel")));
       await tester.pump();

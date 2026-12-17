@@ -30,6 +30,7 @@ abstract final class LibraryFileStrings {
     LibraryFileOrganizationRule.date => strings.byDate,
     LibraryFileOrganizationRule.source => strings.bySourceFolder,
     LibraryFileOrganizationRule.albumYear => strings.byAlbumYear,
+    LibraryFileOrganizationRule.template => strings.fileTemplateCustom,
   };
   static String ruleDescription(
     AppLocalizations strings,
@@ -42,6 +43,8 @@ abstract final class LibraryFileStrings {
   static String action(AppLocalizations strings, LibraryFileAction action) =>
       switch (action) {
         LibraryFileAction.copy => strings.copy,
+        LibraryFileAction.editMetadata => strings.editPhotoMetadata,
+        LibraryFileAction.removePrivateMetadata => strings.metadataPrivate,
         LibraryFileAction.move => strings.move,
         LibraryFileAction.rename => strings.rename,
         LibraryFileAction.recycle ||
@@ -135,6 +138,13 @@ abstract final class LibraryFileStrings {
     LibraryFileAction? action,
     LibraryFileSelection? selection,
   }) => switch (failure?.code) {
+    "file_metadata_edit_invalid" ||
+    "file_metadata_invalid" => strings.metadataInvalid,
+    "file_metadata_time_missing" => strings.metadataNoTime,
+    "file_metadata_unsupported" => strings.metadataUnsupported,
+    "file_template_invalid" => strings.fileTemplateInvalid,
+    "file_template_missing" => strings.fileTemplateMissing,
+    "file_template_changed" => strings.fileTemplateChanged,
     "organization_evidence_pending"
         when selection is LibraryFileGroupsInGallery =>
       strings.photoCopiesPending,

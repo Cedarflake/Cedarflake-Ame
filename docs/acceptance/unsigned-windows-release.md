@@ -622,3 +622,24 @@ files, not only the localization additions.
 passed for the implementation revision above. All selected static, Flutter, Rust, Windows scan,
 accessibility and production-build jobs passed. The merged tree matches the checked head.
 Local `main` was synchronized, and `codex/msi-localization` was deleted locally and remotely.
+
+## Stable Flutter 3.50.3
+
+Windows x64 used the [complete stable SDK](../architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)
+with Dart 3.14.3. The Debug runner's `flutter_windows.dll` matched the SDK artifact byte for byte.
+The existing Skia choice and Windows image I/O scheduling stayed in place.
+
+- The original 33-frame GIF reproducer ran for 190.397 seconds. Its frame counter reached 4,400,
+  the process exited normally and the GIF hash stayed unchanged. No EGL or native fault was logged.
+  The [3.50.0 comparison](#windows-graphics-patch-validation--2026-11-28) failed within 20 seconds.
+- The offline Windows Sandbox viewer opened all five fixtures, including the reported PNG. It
+  toggled the filmstrip and exercised maximize, restore, resize and minimize. Ten center-frame
+  samples were distinct both before and after the window transitions. The process exited with
+  code 0, no graphics fault and matching source hashes.
+- Three window lifecycle cases and two real-engine retirement cases passed, including explicit
+  destruction and scope exit.
+- Two file-open requests to the Debug application entry point reused one process and one HWND.
+  The displayed pixels changed to the second PNG, and Left returned to the first. Both file
+  hashes matched and both invocations exited successfully.
+
+These checks cover local Windows x64. Hosted builds and ARM64 use the release gates.

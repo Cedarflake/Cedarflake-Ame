@@ -16,12 +16,16 @@ pub(crate) fn exports(
     production::open_journal(&path)?.export_history(before_id, limit as usize)
 }
 
-pub(crate) fn write_report(batch_id: String) -> Result<FileOperationTask, ScanError> {
+pub(crate) fn write_report(
+    batch_id: String,
+    labels: crate::domain::file_operation_exports::FileReportLabels,
+) -> Result<FileOperationTask, ScanError> {
     let path = crate::application::storage_paths()?.catalog_path;
     super::start_file_operation_task(
         path,
         FileOperationTaskRequest {
             kind: FileOperationTaskKind::WriteReport,
+            report_labels: Some(Box::new(labels)),
             target: FileOperationTaskTarget::Export(batch_id),
         },
         None,
@@ -56,6 +60,7 @@ pub(crate) fn recover(
         path,
         FileOperationTaskRequest {
             kind,
+            report_labels: None,
             target: FileOperationTaskTarget::Items(ids),
         },
         owner_window,

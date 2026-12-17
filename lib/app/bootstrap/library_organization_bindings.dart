@@ -6,6 +6,8 @@ import "../../features/library/adapters/rust/rust_library_organization_archive.d
 import "../../features/library/adapters/rust/rust_library_organization_cleanup.dart";
 import "../../features/library/adapters/rust/rust_library_organization_conflicts.dart";
 import "../../features/library/adapters/rust/rust_library_review.dart";
+import "../../features/library/adapters/rust/rust_library_rule_albums.dart";
+import "../../features/library/application/library_rule_albums.dart";
 import "../../features/library/adapters/rust/rust_library_sidebar_order.dart";
 import "../../features/library/application/library_organization.dart";
 import "../../features/library/application/library_organization_batch.dart";
@@ -16,6 +18,7 @@ import "../../features/library/application/library_review.dart";
 import "../../features/library/application/library_sidebar_order.dart";
 
 List<Override> libraryOrganizationBindings() => [
+  libraryRuleStoreProvider.overrideWithValue(const RustLibraryRuleAlbums()),
   libraryOrganizationProvider.overrideWithValue(
     const RustLibraryOrganization(),
   ),
@@ -38,6 +41,7 @@ List<Override> libraryOrganizationBindings() => [
 ];
 
 final libraryOrganizationRequirements = <ProviderListenable<Object?>>[
+  libraryRuleStoreProvider,
   libraryOrganizationProvider,
   libraryOrganizationBatchesProvider,
   libraryReviewProvider,

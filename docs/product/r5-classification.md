@@ -177,7 +177,7 @@ write. Old model tasks, pages, and viewer callbacks cannot publish into a newer 
 | Publish a prediction | Update compatible evidence and derived results | None |
 | Recover failed analysis | Resume the compatible shared task when its recovery condition is met | None |
 | Add or move to a manual album | None | Apply R4 membership and organized-state rules |
-| Remove from the last manual album | None | Become `已忽略` under R4 |
+| Remove from the last manual album | None | Become `无需整理` under R4 |
 | Favorite or unfavorite | None | Change Favorite only |
 
 Adding an item to a manual album from a smart-album view uses the existing tray and ordinary-mode
@@ -264,8 +264,11 @@ completed results. Never hydrate cloud-only files or hold catalog transactions o
 ## Analysis lifecycle
 
 Task admission, model residency, derived results, and retained legacy decisions have separate lifetimes.
-Classification runs automatically after verified bundled setup or an explicitly authorized download. The desktop
-offers no pause, continue, stop or disable controls. Queue existing catalog
+Classification runs automatically after verified bundled setup or an explicitly authorized download
+when enabled in Settings. Smart albums and content search have separate automatic-work
+switches. Both can read retained features. Turning off smart albums also stops automatic
+category maintenance. Turning off content indexing stops search-index publication, including
+promotion from the classification cache. Queue existing catalog
 content and later changes in bounded persistent windows; eligibility still requires each content
 version's completed exact verification. Initial import and foreground image work retain priority.
 

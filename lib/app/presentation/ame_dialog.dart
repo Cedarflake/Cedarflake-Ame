@@ -14,6 +14,7 @@ class AmeDialog extends StatelessWidget {
     this.loadingLabel,
     this.isLoading = false,
     this.scrollable = true,
+    this.contentWidth = 440,
     super.key,
   });
 
@@ -23,6 +24,7 @@ class AmeDialog extends StatelessWidget {
   final String? loadingLabel;
   final bool isLoading;
   final bool scrollable;
+  final double contentWidth;
 
   @override
   Widget build(BuildContext context) => AmeActionTheme(
@@ -30,7 +32,7 @@ class AmeDialog extends StatelessWidget {
       title: Text(title),
       scrollable: scrollable,
       content: SizedBox(
-        width: 440,
+        width: contentWidth,
         child: loadingLabel == null
             ? content
             : AmeDialogContent(

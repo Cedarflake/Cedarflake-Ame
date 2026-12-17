@@ -45,7 +45,7 @@ file count or gallery feature breadth. Each applicable stage records:
   uses bounded cursor windows.
 - The shared right scroll rail follows the active sort: dates show time ranges, names show letter
   ranges, and organization-only new-first order retains its admitted-range annotation.
-- The primary function rail selects Library, Albums, and Duplicates, with Settings below, under
+- The primary function rail selects Library, Albums, and Organize, with Settings below, under
   [ADR 0029](../architecture/0029-functional-workbench-navigation.md). The secondary Library sidebar
   owns source folders; Albums owns Favorites, manual albums, and R5 smart-album results.
 - Gallery operations live in the upper-right contextual action area.
@@ -71,12 +71,17 @@ file count or gallery feature breadth. Each applicable stage records:
   Album actions apply to the whole group across folders. Favorites are an independent preference
   and can coexist with an album assignment; neither changes source files. The
   [R4 requirements](r4-organization.md) own conflicts, progress, regrouping, and recovery.
-- Person recognition, face clustering, identity naming, pixel editing, RAW development, cloud sync,
-  and a Lightroom-style editor are outside the product scope.
+- MSI and Microsoft Store installations include models for text recognition and People.
+  Both features run locally by default. The portable ZIP starts with both off and downloads
+  models only on request. Explicit settings take precedence over installation defaults.
+  Names come from the user. No identity lookup, remote matching or automatic naming is allowed.
+  This feature is separate from R5 classification and must support removing its local data.
+- Pixel editing, RAW development, cloud sync and a Lightroom-style editor are outside the product scope.
 - File-changing controls use the R8 workflow for action authorization, current-state revalidation,
   operation history, partial-failure reporting, and recovery. Its
   [scope](organization-workflows.md#r8---file-organization-and-recovery) covers copying, moving,
-  renaming, recycling, and explicitly selected permanent deletion.
+  renaming, [exporting metadata edits](organization-workflows.md#r13---metadata-copies),
+  recycling, and explicitly selected permanent deletion.
 
 ### 2.1 Stable workbench concepts
 

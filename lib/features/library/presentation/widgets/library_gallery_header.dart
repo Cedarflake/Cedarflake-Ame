@@ -17,18 +17,36 @@ import "library_sidebar_content.dart";
 import "library_workbench_metrics.dart";
 import "library_file_history.dart";
 
+enum LibraryHeadingLayout {
+  standard,
+  compact,
+  titleOnly;
+
+  static LibraryHeadingLayout forPeople(LibraryGalleryQuery query) {
+    final filtered =
+        query.searchText.isNotEmpty ||
+        query.metadataFilter.isActive ||
+        query.rootId != null ||
+        query.semanticResults != null ||
+        query.hasGroupFilter;
+    return filtered ? compact : titleOnly;
+  }
+}
+
 class LibraryGalleryHeader extends StatelessWidget {
   const LibraryGalleryHeader({
     required this.galleryTitle,
-    this.leading,
+    this.onBack,
+    this.headingLayout = LibraryHeadingLayout.standard,
     this.filter,
     this.selectionToolbar,
+    this.reviewScope,
     this.reviewToolbar,
     this.reviewCounts,
     this.semanticSummary,
     this.semanticNotice,
     this.isReviewing = false,
-    this.onToggleReview,
+    this.onExitReview,
     required this.totalItems,
     this.hasPublishedResults = true,
     this.resultOpacity = const AlwaysStoppedAnimation(1),
@@ -51,15 +69,17 @@ class LibraryGalleryHeader extends StatelessWidget {
   });
 
   final String galleryTitle;
-  final Widget? leading;
+  final VoidCallback? onBack;
+  final LibraryHeadingLayout headingLayout;
   final Widget? filter;
   final Widget? selectionToolbar;
+  final Widget? reviewScope;
   final Widget? reviewToolbar;
   final LibraryOrganizationCounts? reviewCounts;
   final String? semanticSummary;
   final String? semanticNotice;
   final bool isReviewing;
-  final VoidCallback? onToggleReview;
+  final VoidCallback? onExitReview;
   final int totalItems;
   final bool hasPublishedResults;
   final Animation<double> resultOpacity;
@@ -71,9 +91,9 @@ class LibraryGalleryHeader extends StatelessWidget {
   final GalleryThumbnailSize thumbnailSize;
   final LibraryGallerySortKey sortKey;
   final LibraryGallerySortDirection sortDirection;
-  final VoidCallback onBeginSelection;
+  final VoidCallback? onBeginSelection;
   final VoidCallback onCancelSelection;
-  final VoidCallback onSelectAll;
+  final VoidCallback? onSelectAll;
   final ValueChanged<GalleryLayoutShape> onLayoutShapeChanged;
   final ValueChanged<GalleryThumbnailSize> onThumbnailSizeChanged;
   final ValueChanged<LibraryGallerySortKey> onSortKeyChanged;
@@ -83,6 +103,8 @@ class LibraryGalleryHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final title = isSelecting
         ? context.l10n.selectedItems(selectedCount)
+        : reviewScope != null
+        ? context.l10n.organizationMode
         : galleryTitle;
     var subtitle = switch (groupFilter) {
       LibraryGalleryGroupFilter.exact => context.l10n.duplicateGroupCount(
@@ -109,17 +131,24 @@ class LibraryGalleryHeader extends StatelessWidget {
     } else if (isSelecting) {
       subtitle = galleryTitle;
     }
+    final compact = headingLayout != LibraryHeadingLayout.standard;
+    final includeSummary =
+        headingLayout != LibraryHeadingLayout.titleOnly ||
+        isSelecting ||
+        mergedItems != null && mergedItems != totalItems;
     return SizedBox(
       key: const Key("library-gallery-header"),
       width: double.infinity,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 104),
+        constraints: BoxConstraints(minHeight: compact ? 72 : 104),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            LibraryWorkbenchMetrics.galleryHeadingInset,
-            18,
+          padding: EdgeInsets.fromLTRB(
+            onBack == null && !compact
+                ? LibraryWorkbenchMetrics.galleryHeadingInset
+                : LibraryWorkbenchMetrics.photoWallInset,
+            compact ? 2 : 18,
             20,
-            16,
+            compact ? 0 : 16,
           ),
           child: Builder(
             builder: (context) {
@@ -134,13 +163,7 @@ class LibraryGalleryHeader extends StatelessWidget {
                       fontWeight: ameFontWeightRegular,
                     ),
                   ),
-                  if (isReviewing)
-                    Text(
-                      context.l10n.organizationMode,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
+                  ?reviewScope,
                 ],
               );
               final summary = LibrarySidebarLeading(
@@ -161,26 +184,16 @@ class LibraryGalleryHeader extends StatelessWidget {
                   ),
                 ),
               );
-              final titleBlock = LibrarySidebarLeading(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (leading != null) ...[
-                      leading!,
-                      const SizedBox(width: 8),
-                    ],
-                    Flexible(child: titleText),
-                  ],
-                ),
-              );
+              final titleBlock = LibrarySidebarLeading(child: titleText);
               final toolbar = isSelecting
                   ? selectionToolbar ??
                         _SelectionToolbar(onCancel: onCancelSelection)
                   : _BrowsingToolbar(
+                      onBack: onBack,
                       filter: filter,
                       relevanceOrder: semanticSummary != null,
                       isReviewing: isReviewing,
-                      onToggleReview: onToggleReview,
+                      onExitReview: onExitReview,
                       layoutShape: layoutShape,
                       thumbnailSize: thumbnailSize,
                       sortKey: sortKey,
@@ -194,13 +207,18 @@ class LibraryGalleryHeader extends StatelessWidget {
                     );
               return LibraryGalleryHeaderActions(
                 title: titleBlock,
-                summary: Visibility(
-                  visible: hasPublishedResults,
-                  maintainSize: true,
-                  maintainAnimation: true,
-                  maintainState: true,
-                  child: FadeTransition(opacity: resultOpacity, child: summary),
-                ),
+                summary: !includeSummary
+                    ? const SizedBox.shrink()
+                    : Visibility(
+                        visible: hasPublishedResults,
+                        maintainSize: true,
+                        maintainAnimation: true,
+                        maintainState: true,
+                        child: FadeTransition(
+                          opacity: resultOpacity,
+                          child: summary,
+                        ),
+                      ),
                 primary: AmeContentResize(
                   alignment: AlignmentDirectional.centerEnd,
                   child: toolbar,
@@ -217,10 +235,11 @@ class LibraryGalleryHeader extends StatelessWidget {
 
 class _BrowsingToolbar extends StatelessWidget {
   const _BrowsingToolbar({
+    required this.onBack,
     this.filter,
     required this.relevanceOrder,
     required this.isReviewing,
-    this.onToggleReview,
+    this.onExitReview,
     required this.layoutShape,
     required this.thumbnailSize,
     required this.sortKey,
@@ -234,15 +253,16 @@ class _BrowsingToolbar extends StatelessWidget {
   });
 
   final Widget? filter;
+  final VoidCallback? onBack;
   final bool relevanceOrder;
   final bool isReviewing;
-  final VoidCallback? onToggleReview;
+  final VoidCallback? onExitReview;
   final GalleryLayoutShape layoutShape;
   final GalleryThumbnailSize thumbnailSize;
   final LibraryGallerySortKey sortKey;
   final LibraryGallerySortDirection sortDirection;
-  final VoidCallback onBeginSelection;
-  final VoidCallback onSelectAll;
+  final VoidCallback? onBeginSelection;
+  final VoidCallback? onSelectAll;
   final ValueChanged<GalleryLayoutShape> onLayoutShapeChanged;
   final ValueChanged<GalleryThumbnailSize> onThumbnailSizeChanged;
   final ValueChanged<LibraryGallerySortKey> onSortKeyChanged;
@@ -254,6 +274,13 @@ class _BrowsingToolbar extends StatelessWidget {
       key: const Key("library-browsing-toolbar"),
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (onBack != null)
+          TextButton.icon(
+            key: const Key("library-album-back"),
+            onPressed: onBack,
+            icon: const Icon(Symbols.arrow_back_rounded),
+            label: Text(context.l10n.back),
+          ),
         TextButton.icon(
           key: const Key("library-select-button"),
           onPressed: onBeginSelection,
@@ -277,8 +304,7 @@ class _BrowsingToolbar extends StatelessWidget {
         ),
         _MoreMenu(
           onSelectAll: onSelectAll,
-          isReviewing: isReviewing,
-          onToggleReview: onToggleReview,
+          onExitReview: isReviewing ? onExitReview : null,
         ),
       ],
     );
@@ -508,32 +534,26 @@ class _LayoutMenu extends StatelessWidget {
 }
 
 class _MoreMenu extends StatelessWidget {
-  const _MoreMenu({
-    required this.onSelectAll,
-    required this.isReviewing,
-    this.onToggleReview,
-  });
+  const _MoreMenu({required this.onSelectAll, this.onExitReview});
 
-  final VoidCallback onSelectAll;
-  final bool isReviewing;
-  final VoidCallback? onToggleReview;
+  final VoidCallback? onSelectAll;
+  final VoidCallback? onExitReview;
 
   @override
   Widget build(BuildContext context) {
-    final reviewLabel = isReviewing
-        ? context.l10n.exitOrganization
-        : context.l10n.organizationMode;
+    final reviewLabel = context.l10n.exitOrganization;
     return AmePopupMenuButton<_MoreMenuAction>(
       labels: [
         context.l10n.selectAll,
         context.l10n.fileOperationHistory,
-        if (onToggleReview != null) reviewLabel,
+        if (onExitReview != null) reviewLabel,
       ],
       shortcuts: const ["Ctrl+A"],
       viewportRightMargin: AmeMenuMetrics.viewportPadding,
       items: [
         PopupMenuItem(
           value: _MoreMenuAction.selectAll,
+          enabled: onSelectAll != null,
           child: AmeMenuItemContent(
             icon: Symbols.select_all_rounded,
             label: context.l10n.selectAll,
@@ -547,11 +567,11 @@ class _MoreMenu extends StatelessWidget {
             label: context.l10n.fileOperationHistory,
           ),
         ),
-        if (onToggleReview != null)
+        if (onExitReview != null)
           PopupMenuItem(
-            value: _MoreMenuAction.review,
+            value: _MoreMenuAction.exitReview,
             child: AmeMenuItemContent(
-              icon: Symbols.checklist_rounded,
+              icon: Symbols.close_rounded,
               label: reviewLabel,
             ),
           ),
@@ -559,9 +579,9 @@ class _MoreMenu extends StatelessWidget {
       onSelected: (action) {
         switch (action) {
           case _MoreMenuAction.selectAll:
-            onSelectAll();
-          case _MoreMenuAction.review:
-            onToggleReview?.call();
+            onSelectAll?.call();
+          case _MoreMenuAction.exitReview:
+            onExitReview?.call();
           case _MoreMenuAction.fileHistory:
             showLibraryFileHistory(context);
         }
@@ -590,4 +610,4 @@ enum _SortMenuAction {
 
 enum _LayoutMenuAction { equalHeight, square, small, medium, large }
 
-enum _MoreMenuAction { selectAll, review, fileHistory }
+enum _MoreMenuAction { selectAll, exitReview, fileHistory }

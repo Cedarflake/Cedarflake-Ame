@@ -55,3 +55,84 @@ fn candidate_terms(search: &str) -> Option<String> {
     }
     Some(terms.into_iter().collect::<Vec<_>>().join(" AND "))
 }
+
+pub(super) fn push_image_text(
+    filter: &crate::domain::gallery_metadata_filter::GalleryMetadataFilter,
+    clauses: &mut Vec<String>,
+    parameters: &mut Vec<Value>,
+) {
+    let text = filter.image_text.trim().to_lowercase();
+    if text.is_empty() {
+        return;
+    }
+    let mut sql = String::from(
+        "(locations.location_id, locations.source_generation, locations.asset_id) IN (
+         SELECT location_id,source_generation,asset_id FROM photo_observations
+         WHERE kind='text' AND pipeline=? AND id<=? AND instr(search_text,?)>0",
+    );
+    parameters.push(Value::Text(
+        crate::domain::photo_index::PhotoIndexKind::Text
+            .pipeline()
+            .into(),
+    ));
+    parameters.push(Value::Integer(
+        filter.image_text_cursor.unwrap_or_default() as i64
+    ));
+    if let Some(terms) = candidate_terms(&text) {
+        sql.push_str(
+            " AND id IN (SELECT rowid FROM photo_text_terms WHERE photo_text_terms MATCH ?)",
+        );
+        parameters.push(Value::Text(text));
+        parameters.push(Value::Text(terms));
+    } else {
+        parameters.push(Value::Text(text));
+    }
+    sql.push(')');
+    clauses.push(sql);
+}
+
+pub(super) fn push_quality(
+    filter: &crate::domain::gallery_metadata_filter::GalleryMetadataFilter,
+    clauses: &mut Vec<String>,
+    parameters: &mut Vec<Value>,
+) {
+    let Some(quality) = filter.quality else {
+        return;
+    };
+    clauses.push(
+        "EXISTS(SELECT 1 FROM photo_observations q
+        WHERE q.kind='quality' AND q.pipeline=? AND q.location_id=locations.location_id
+          AND q.source_generation=locations.source_generation AND q.asset_id=locations.asset_id
+          AND q.id<=? AND instr(' '||q.search_text||' ',?)>0)"
+            .to_owned(),
+    );
+    parameters.push(Value::Text(
+        crate::domain::photo_index::PhotoIndexKind::Quality
+            .pipeline()
+            .into(),
+    ));
+    parameters.push(Value::Integer(quality.cursor as i64));
+    parameters.push(Value::Text(format!(" {} ", quality.issue.key())));
+}
+
+pub(super) fn push_place(
+    filter: &crate::domain::gallery_metadata_filter::GalleryMetadataFilter,
+    clauses: &mut Vec<String>,
+    parameters: &mut Vec<Value>,
+) {
+    let Some(place) = &filter.place else { return };
+    clauses.push(
+        "EXISTS(SELECT 1 FROM photo_observations p
+        WHERE p.kind='places' AND p.pipeline=? AND p.location_id=locations.location_id
+          AND p.source_generation=locations.source_generation AND p.asset_id=locations.asset_id
+          AND p.id<=? AND p.search_text=?)"
+            .to_owned(),
+    );
+    parameters.push(Value::Text(
+        crate::domain::photo_index::PhotoIndexKind::Places
+            .pipeline()
+            .into(),
+    ));
+    parameters.push(Value::Integer(place.cursor as i64));
+    parameters.push(Value::Text(place.area.id.to_string()));
+}

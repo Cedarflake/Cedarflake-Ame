@@ -1,6 +1,6 @@
 # Cedarflake Ame Privacy Statement
 
-Last updated: 2026-11-28
+Last updated: 2026-12-17
 
 This statement describes how Cedarflake Ame ("Ame"), published by Cedarflake and maintained by
 the Cedarflake Ame contributors, handles information. It covers the Microsoft Store, MSI and
@@ -17,6 +17,33 @@ Ame stores its catalog, thumbnails and previews, image fingerprints and analysis
 classification results, favorites, albums, organization decisions, file-operation history,
 preferences and task records on your device. Search input is processed locally; search features
 and search/filter state used to resume organization sessions may also be saved locally.
+When you save edited photo copies, the destination files include your chosen changes. Ame
+records the requested fields, file paths and outcome in local operation history. Removing
+private metadata from a copy leaves its visual contents, filename and color profile intact.
+Saving a rule album stores its name, search terms, scope and filters in the local catalog.
+Removing the rule album removes the saved query.
+
+In the Microsoft Store and MSI editions, People and text recognition are enabled by default
+and their models are included. In the portable edition, both are off by default. You can
+turn off either feature or clear its results in Settings. Ame remembers your choices.
+
+People detects faces and groups similar ones on your device. The local catalog stores face positions,
+a numerical reference for each group, group membership and any names you enter. Ame does not look up identities or send photos,
+face data or names to a server. Turning off face grouping keeps these records. In Settings, **Clear face data**
+turns off grouping and removes the records, including names. Photos and model files remain.
+
+If you enable Places, Ame reads GPS coordinates embedded in photos and stores them in the
+local catalog. The map and place names work offline. You can turn off indexing or clear the
+location results in Settings. Saved rules can retain a selected area until you remove them.
+
+If you enable photo quality checks, Ame stores focus, exposure and resolution measurements
+locally. You can turn off checking or clear the results in Settings.
+
+Automatic text recognition stores words and their positions in the local catalog for search
+and copying. You can turn it off or clear its results in Settings. Extracting text from
+one picture can use an existing result or read the picture locally for that preview. This
+action does not add the picture to your library or turn on automatic recognition. Text you
+copy goes to the Windows clipboard.
 
 Duplicate detection, similar-image comparison, smart-album classification and semantic search run
 on your device. Ame does not upload your images, image metadata, search input or library records
@@ -34,6 +61,10 @@ Ame uses HTTPS for its own update and model downloads:
   downloading.
 - When model installation or recovery requires a download, Ame retrieves model files from
   Hugging Face and its download infrastructure. Image analysis then runs locally.
+- After you approve a download in the portable edition, Ame retrieves missing face models from
+  [OpenCV Zoo on GitHub](https://github.com/opencv/opencv_zoo).
+- After you approve a text recognition download in the portable edition, Ame retrieves models from
+  [ModelScope](https://www.modelscope.cn/models/RapidAI/RapidOCR) and its download servers.
 
 These services receive normal connection and request information, such as your IP address,
 request time, requested release/model resource and application request headers. These requests

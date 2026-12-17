@@ -5,6 +5,22 @@ import "ame_menu_choice.dart";
 import "ame_transition_icon.dart";
 import "ame_typography.dart";
 
+abstract final class AmeChoiceTileStyle {
+  static const shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(12)),
+  );
+
+  // The tile already shows hover for its single action. Keep press and focus feedback.
+  static final controlOverlay = WidgetStateProperty.resolveWith<Color?>(
+    (states) =>
+        states.contains(WidgetState.hovered) &&
+            !states.contains(WidgetState.focused) &&
+            !states.contains(WidgetState.pressed)
+        ? Colors.transparent
+        : null,
+  );
+}
+
 @immutable
 class AmeChoiceEntry<T> {
   const AmeChoiceEntry({
@@ -24,6 +40,7 @@ class AmeChoice<T> extends StatefulWidget {
     required this.entries,
     required this.onSelected,
     this.enabled = true,
+    this.maximumHeight,
     double width = 176,
     this.selectedLabel,
     this.label,
@@ -37,6 +54,7 @@ class AmeChoice<T> extends StatefulWidget {
     required this.entries,
     required this.onSelected,
     this.enabled = true,
+    this.maximumHeight,
     this.selectedLabel,
     super.key,
   }) : width = null,
@@ -48,6 +66,7 @@ class AmeChoice<T> extends StatefulWidget {
   final ValueChanged<T?> onSelected;
   final bool enabled;
   final double? width;
+  final double? maximumHeight;
   final String? selectedLabel;
   final String? label;
   final bool _isMenu;
@@ -67,6 +86,7 @@ class _AmeChoiceState<T> extends State<AmeChoice<T>> {
     return AmePopupMenuButton<T>(
       labels: widget.entries.map((entry) => entry.label),
       menuWidth: widget.width,
+      maximumHeight: widget.maximumHeight,
       initialValue: widget.value,
       hasContentIcon: !widget._isMenu,
       leadingIconWidth: widget._isMenu

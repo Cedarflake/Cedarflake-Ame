@@ -69,6 +69,8 @@ pub struct FileOperationCommand {
     pub destination_directory: Option<String>,
     pub new_name: Option<String>,
     pub organization_rule: FileOrganizationRule,
+    pub template: Option<String>,
+    pub metadata_edit: Option<super::media_metadata::PhotoMetadataEdit>,
 }
 
 #[derive(Clone, Debug)]
@@ -76,4 +78,11 @@ pub struct FileOperationPreparationProgress {
     pub prepared_files: u64,
     pub total_files: u64,
     pub current_path: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FileNamingExample {
+    pub source_path: String,
+    pub original: String,
+    pub destination: String,
 }

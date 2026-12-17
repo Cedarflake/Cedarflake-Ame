@@ -173,8 +173,24 @@ impl RetainedProjections {
 
 pub(super) fn query_bytes(query: &GalleryQuery) -> usize {
     let collection = match &query.collection {
-        GalleryCollection::Library | GalleryCollection::Favorites => 0,
+        GalleryCollection::Library
+        | GalleryCollection::Favorites
+        | GalleryCollection::Person { .. } => 0,
         GalleryCollection::Album { album_id } => album_id.capacity(),
+        GalleryCollection::OnThisDay {
+            today,
+            excluded_roots,
+            hidden_assets,
+            ..
+        } => {
+            today.capacity()
+                + (excluded_roots.capacity() + hidden_assets.capacity()) * size_of::<String>()
+                + excluded_roots
+                    .iter()
+                    .chain(hidden_assets)
+                    .map(String::capacity)
+                    .sum::<usize>()
+        }
         GalleryCollection::SmartAlbum { category_id, .. } => {
             category_id.as_ref().map_or(0, String::capacity)
         }
@@ -188,6 +204,10 @@ pub(super) fn query_bytes(query: &GalleryQuery) -> usize {
             .map_or(0, String::capacity)
         + query.search_text.capacity()
         + filter.camera_text.capacity()
+        + filter.image_text.capacity()
+        + filter.place.as_ref().map_or(0, |p| {
+            p.area.english.capacity() + p.area.chinese.capacity() + p.area.japanese.capacity()
+        })
         + filter.extensions.capacity() * size_of::<String>()
         + filter
             .extensions

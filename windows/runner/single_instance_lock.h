@@ -18,11 +18,13 @@ class SingleInstanceLock {
   SingleInstanceLock& operator=(const SingleInstanceLock&) = delete;
 
   SingleInstanceLockResult Acquire();
+  static bool IsActivationOwner(DWORD pid);
   bool RetainForHandoff();
   void Release();
 
  private:
   HANDLE mutex_ = nullptr;
+  HANDLE owner_ = nullptr;
   bool owns_mutex_ = false;
 };
 

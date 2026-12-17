@@ -133,6 +133,7 @@ fn file_operation_task_cancellation_joins_native_work_and_retires_unstarted_auth
         records.extend(journal.authorize(&page).unwrap());
     }
     let request = FileOperationTaskRequest {
+        report_labels: Some(Box::default()),
         kind: FileOperationTaskKind::Execute,
         target: FileOperationTaskTarget::Batch {
             batch_id: first.batch_id.clone(),

@@ -1,6 +1,7 @@
 import "package:flutter_riverpod/misc.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
+import "../../features/library/application/ports/library_file_template_store.dart";
 import "../../features/library/application/ports/library_view_preference_store.dart";
 import "../../features/settings/adapters/platform/organization_archive_picker.dart";
 import "../../features/settings/adapters/platform/shared_preferences_ame_store.dart";
@@ -16,6 +17,7 @@ class AmePreferenceStores {
   const AmePreferenceStores({
     required this.application,
     required this.library,
+    required this.templates,
     required this.window,
   });
 
@@ -26,12 +28,14 @@ class AmePreferenceStores {
     return AmePreferenceStores(
       application: store,
       library: store,
+      templates: store,
       window: store,
     );
   }
 
   final AmePreferenceStore application;
   final LibraryViewPreferenceStore library;
+  final LibraryFileTemplateStore templates;
   final AmeWindowPreferenceStore window;
 }
 

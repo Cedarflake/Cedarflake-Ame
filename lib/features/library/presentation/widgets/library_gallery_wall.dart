@@ -24,6 +24,7 @@ import "library_gallery_position.dart";
 import "library_gallery_reflow.dart";
 import "library_photo_tile.dart";
 import "library_virtual_gallery_geometry.dart";
+import "library_workbench_metrics.dart";
 
 export "library_gallery_position.dart";
 export "library_gallery_viewport_feedback.dart" show LibraryGalleryVisibleRange;
@@ -100,7 +101,8 @@ class LibraryGalleryWall extends StatelessWidget {
   onLayoutChanged;
 
   static const double _maximumViewportExtent = 16384;
-  static const double _leadingHorizontalPadding = 24;
+  static const _leadingHorizontalPadding =
+      LibraryWorkbenchMetrics.photoWallInset;
   static const double _trailingHorizontalPadding = 16;
 
   static bool _hasUsableViewport(BoxConstraints constraints) {

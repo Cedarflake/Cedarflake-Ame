@@ -14,6 +14,8 @@ import '../domain/gallery_time_snapshot.dart';
 import '../domain/media_metadata.dart';
 import '../domain/organization.dart';
 import '../domain/organization_queue.dart';
+import '../domain/photo_place.dart';
+import '../domain/photo_quality.dart';
 import '../domain/semantic_results.dart';
 import '../domain/similar_images.dart';
 import '../frb_generated.dart';

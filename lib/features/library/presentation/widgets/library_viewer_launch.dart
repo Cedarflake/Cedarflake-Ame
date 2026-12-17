@@ -50,7 +50,7 @@ class LibraryViewerOrigin {
   }
 }
 
-/// Keeps geometry suppliers only for currently mounted lazy thumbnails.
+/// Keeps geometry suppliers only for active lazy thumbnails.
 class LibraryViewerOrigins {
   final _sources =
       <
@@ -149,7 +149,7 @@ class LibraryViewerLaunch extends StatelessWidget {
   );
 }
 
-/// Registers only a mounted thumbnail; navigation does not change the return flight.
+/// Only active thumbnails can supply a return target.
 class LibraryViewerThumbnail extends StatefulWidget {
   const LibraryViewerThumbnail({
     required this.locationId,
@@ -211,13 +211,15 @@ class _LibraryViewerThumbnailState extends State<LibraryViewerThumbnail> {
   }
 
   @override
-  void dispose() {
+  void deactivate() {
+    // A card can leave the gallery in the same frame that the viewer starts its return.
     _origins?.unregister(this);
-    super.dispose();
+    _origins = null;
+    super.deactivate();
   }
 
   LibraryViewerGeometry? _geometry(String entryId) {
-    if (!mounted || (widget.entryId ?? widget.locationId) != entryId) {
+    if (_origins == null || (widget.entryId ?? widget.locationId) != entryId) {
       return null;
     }
     final box = _thumbnailKey.currentContext?.findRenderObject();

@@ -1,3 +1,5 @@
+import "library_place.dart";
+
 enum LibraryDateField { capture, created, modified }
 
 class LibraryNumberRange {
@@ -38,6 +40,10 @@ class LibraryDateRange {
       end == other.end;
 }
 
+enum LibraryQualityIssue { softFocus, underexposed, overexposed, small }
+
+typedef LibraryQualityFilter = ({LibraryQualityIssue issue, int cursor});
+
 class LibraryMetadataFilter {
   const LibraryMetadataFilter({
     this.extensions = const [],
@@ -46,6 +52,10 @@ class LibraryMetadataFilter {
     this.height = const LibraryNumberRange(),
     this.date = const LibraryDateRange(),
     this.cameraText = "",
+    this.imageText = "",
+    this.imageTextCursor,
+    this.quality,
+    this.place,
   });
 
   final List<String> extensions;
@@ -54,6 +64,10 @@ class LibraryMetadataFilter {
   final LibraryNumberRange height;
   final LibraryDateRange date;
   final String cameraText;
+  final String imageText;
+  final int? imageTextCursor;
+  final LibraryQualityFilter? quality;
+  final LibraryPlaceFilter? place;
 
   LibraryMetadataFilter copyWith({
     List<String>? extensions,
@@ -62,6 +76,12 @@ class LibraryMetadataFilter {
     LibraryNumberRange? height,
     LibraryDateRange? date,
     String? cameraText,
+    String? imageText,
+    int? imageTextCursor,
+    LibraryQualityFilter? quality,
+    bool clearQuality = false,
+    LibraryPlaceFilter? place,
+    bool clearPlace = false,
   }) => LibraryMetadataFilter(
     extensions: extensions ?? this.extensions,
     bytes: bytes ?? this.bytes,
@@ -69,6 +89,12 @@ class LibraryMetadataFilter {
     height: height ?? this.height,
     date: date ?? this.date,
     cameraText: cameraText ?? this.cameraText,
+    imageText: imageText ?? this.imageText,
+    quality: clearQuality ? null : quality ?? this.quality,
+    place: clearPlace ? null : place ?? this.place,
+    imageTextCursor: imageText?.trim().isEmpty == true
+        ? null
+        : imageTextCursor ?? this.imageTextCursor,
   );
 
   LibraryMetadataFilter get normalized => LibraryMetadataFilter(
@@ -90,6 +116,10 @@ class LibraryMetadataFilter {
         ? const LibraryDateRange()
         : date,
     cameraText: cameraText.trim(),
+    imageText: imageText.trim(),
+    quality: quality,
+    place: place,
+    imageTextCursor: imageText.trim().isEmpty ? null : imageTextCursor,
   );
 
   bool get isActive => normalized != const LibraryMetadataFilter();
@@ -102,6 +132,10 @@ class LibraryMetadataFilter {
     height,
     date,
     cameraText,
+    imageText,
+    imageTextCursor,
+    quality,
+    place,
   );
 
   @override
@@ -115,5 +149,9 @@ class LibraryMetadataFilter {
       width == other.width &&
       height == other.height &&
       date == other.date &&
-      cameraText == other.cameraText;
+      cameraText == other.cameraText &&
+      imageText == other.imageText &&
+      imageTextCursor == other.imageTextCursor &&
+      quality == other.quality &&
+      place == other.place;
 }

@@ -7,12 +7,14 @@ mod filters;
 pub(super) mod groups;
 mod location_anchor;
 mod member_locations;
+mod memories;
 mod metadata_filters;
 mod ordering;
 pub(super) mod organization;
 mod organization_counts;
 mod organization_groups;
 pub(super) mod organization_queue;
+mod people;
 pub(super) mod retained_membership;
 pub(super) mod review;
 mod scroll_sections;
@@ -23,6 +25,7 @@ mod semantic;
 mod time_anchor;
 mod timeline;
 
+pub(super) use ordering::selection_order;
 pub(super) use organization_groups::uses_grouped_organization;
 pub(super) use scroll_sections::project_name_sections;
 pub(super) use timeline::load_gallery_timeline;
@@ -69,6 +72,8 @@ pub(super) const ASSET_COLUMNS: &str = "locations.asset_id, locations.location_i
 
 pub(super) fn validate_gallery_query(query: &GalleryQuery) -> Result<(), ScanError> {
     classification::validate(query)?;
+    memories::validate(query)?;
+    people::validate(query)?;
     if let Some(manifest) = &query.semantic_results {
         manifest.validate()?;
     }

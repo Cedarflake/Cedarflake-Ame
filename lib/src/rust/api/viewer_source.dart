@@ -4,11 +4,25 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../application/viewer_source.dart';
+import '../application/viewer_source/external.dart';
 import '../domain.dart';
+import '../domain/media_metadata.dart';
+import '../domain/photo_index.dart';
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `lease_error`
+
+Future<ExternalPhoto> inspectExternalPhoto({required String path}) =>
+    RustLib.instance.api.crateApiViewerSourceInspectExternalPhoto(path: path);
+
+Future<ViewerNeighbors> loadViewerNeighbors({required String path}) =>
+    RustLib.instance.api.crateApiViewerSourceLoadViewerNeighbors(path: path);
+
+Future<ViewerSourceReadLease> acquireExternalPhoto({
+  required ExternalPhoto photo,
+}) =>
+    RustLib.instance.api.crateApiViewerSourceAcquireExternalPhoto(photo: photo);
 
 Future<ViewerSourceReadLease> acquireViewerSource({
   required ViewerSourceRequest request,
@@ -16,9 +30,29 @@ Future<ViewerSourceReadLease> acquireViewerSource({
   request: request,
 );
 
+Future<ViewerTextRecognition> createViewerTextRecognition() =>
+    RustLib.instance.api.crateApiViewerSourceCreateViewerTextRecognition();
+
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerSourceReadLease>>
 abstract class ViewerSourceReadLease implements RustOpaqueInterface {
   Future<void> close();
 
   Future<String> sourcePath();
+}
+
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ViewerTextRecognition>>
+abstract class ViewerTextRecognition implements RustOpaqueInterface {
+  Future<void> cancel();
+
+  Future<(BigInt, BigInt, bool)> downloadProgress();
+
+  Future<PhotoText> recognizeExternal({
+    required ExternalPhoto photo,
+    required bool install,
+  });
+
+  Future<PhotoText> recognizeLibrary({
+    required ViewerSourceRequest request,
+    required bool install,
+  });
 }

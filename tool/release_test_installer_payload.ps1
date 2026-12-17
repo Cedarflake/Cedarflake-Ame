@@ -57,7 +57,7 @@ foreach ($missing in (@('cedarflake_ame_update.exe') + @(Get-AmeClassificationRu
         throw "Installer payload did not reject missing classification file: $missing"
     }
 }
-foreach ($badPath in @("../outside.exe", "C:/outside.exe", "data/../outside.exe", "data//x", "data/a:stream", "data/filename.")) {
+foreach ($badPath in @("data/classification-models/unlisted/model.onnx", "../outside.exe", "C:/outside.exe", "data/../outside.exe", "data//x", "data/a:stream", "data/filename.")) {
     $badFiles = $files + [pscustomobject]@{ relativePath = $badPath; length = 1L; sha256 = "a" * 64 }
     Assert-InstallerRejected { Assert-AmeInstallerPayloadNames $badFiles }
 }
@@ -75,16 +75,19 @@ try {
     $namespaces.AddNamespace("w", $script:AmeInstallerNamespace)
     $entries = @($source.SelectNodes("//w:File", $namespaces))
     foreach ($name in Get-AmeClassificationModelsPayloadNames) {
-        $modelPath = Join-Path "C:\verified-model-fixture" ([IO.Path]::GetFileName($name))
+        $relative = $name.Substring('data/classification-models/'.Length).Replace('/', '\')
+        $modelPath = Join-Path "C:\verified-model-fixture" $relative
         if (@($entries | Where-Object { $_.Source -ceq $modelPath }).Count -ne 1) {
             throw 'Model installer components must bind the separately verified model payload'
         }
     }
-    if ($entries.Count -ne 44 -or
+    $expectedFileCount = $files.Count - 1 + @(Get-AmeMsvcRuntimePayloadNames).Count
+    $folderCount = @($source.SelectNodes("//w:CreateFolder", $namespaces)).Count
+    if ($entries.Count -ne $expectedFileCount -or
         @($entries | Where-Object { $_.Source -like "*cedarflake_ame_journal_broker.exe" }).Count -ne 0 -or
         $source.SelectNodes("//w:Shortcut", $namespaces).Count -ne 2 -or
-        $source.SelectNodes("//w:ComponentRef", $namespaces).Count -ne 53 -or
-        $source.SelectNodes("//w:PermissionEx", $namespaces).Count -ne 51) {
+        $source.SelectNodes("//w:ComponentRef", $namespaces).Count -ne ($expectedFileCount + $folderCount + 2) -or
+        $source.SelectNodes("//w:PermissionEx", $namespaces).Count -ne ($expectedFileCount + $folderCount)) {
         throw "MSI generated component, broker exclusion, shortcut or ACL ownership is incomplete"
     }
     foreach ($name in (Get-AmeMsvcRuntimePayloadNames)) {

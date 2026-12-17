@@ -42,6 +42,7 @@ void main() {
     () async {
       final stores = AmePreferenceStores.production();
       expect(stores.application, same(stores.library));
+      expect(stores.application, same(stores.templates));
       expect(stores.application, same(stores.window));
       const initial = AmePreferences(sidebarWidth: 320);
       const view = LibraryViewPreferences(
@@ -53,6 +54,7 @@ void main() {
         overrides: [
           ...libraryPlatformBindings(
             preferenceStore: stores.library,
+            templateStore: stores.templates,
             initialPreferences: view,
           ),
           ...settingsBindings(
@@ -180,6 +182,7 @@ void main() {
     final overrides = [
       ...libraryPlatformBindings(
         preferenceStore: stores.library,
+        templateStore: stores.templates,
         initialPreferences: const LibraryViewPreferences(),
       ),
       ...settingsBindings(

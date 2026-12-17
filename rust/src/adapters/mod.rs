@@ -2,6 +2,8 @@
 mod analysis_source;
 pub(crate) mod application_data;
 mod catalog_capacity;
+#[cfg(all(windows, feature = "classification-worker"))]
+pub(crate) mod photo_analysis;
 pub(crate) use catalog_capacity::LocalCatalogCapacity;
 mod classification_feature_cache;
 mod semantic_feature_store;
@@ -41,6 +43,8 @@ pub use windows_file_operations::WindowsFileOperations;
 #[cfg(test)]
 mod local_metadata_inventory;
 mod media_inspector;
+#[cfg(any(windows, test))]
+mod metadata_copy;
 mod persistent_journal;
 #[cfg(test)]
 pub(crate) use persistent_journal::{

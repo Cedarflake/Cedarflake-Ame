@@ -186,7 +186,14 @@ fn validate_receipt(
     match (expected, receipt.destination.as_ref()) {
         (Some(expected), Some(actual)) => {
             validate_completed_destination(Some(expected), actual)?;
-            if actual.state.file_size != authorization.request.source.state.file_size {
+            if authorization.request.metadata_edit.is_some() {
+                if actual.state.file_size == 0
+                    || actual.state.file_identity
+                        == authorization.request.source.state.file_identity
+                {
+                    return Err(invalid("An edited copy needs a new, non-empty file"));
+                }
+            } else if actual.state.file_size != authorization.request.source.state.file_size {
                 return Err(invalid("The transfer receipt changed the file size"));
             }
         }

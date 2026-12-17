@@ -23,6 +23,22 @@ void main() {
     (const LibraryGalleryCollection.library(), true, true),
     (const LibraryGalleryCollection.album("album"), true, false),
     (const LibraryGalleryCollection.favorites(), false, false),
+    (const LibraryPlacesCollection(), true, true),
+    (const LibraryPersonCollection(personId: 4, cursor: 7), false, false),
+    (
+      const LibraryGalleryCollection.onThisDay(today: "2026-01-01"),
+      true,
+      false,
+    ),
+    (
+      LibraryRuleCollection(
+        (id: BigInt.one, revision: BigInt.two, name: "Travel"),
+        const LibraryGalleryCollection.favorites(),
+        null,
+      ),
+      true,
+      false,
+    ),
     (
       const LibraryGalleryCollection.smartAlbum(categoryId: "drawing"),
       true,
@@ -35,6 +51,10 @@ void main() {
       LibraryFavoritesCollection() => "favorites",
       LibraryAlbumCollection() => "album",
       LibrarySmartAlbumCollection() => "smart album",
+      LibraryPlacesCollection() => "places",
+      LibraryPeopleScope() => "people",
+      LibraryOnThisDayCollection() => "memories",
+      LibraryRuleCollection() => "rule album",
     };
     testWidgets(
       clickAgain

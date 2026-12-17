@@ -6,6 +6,7 @@ use super::{SCHEMA_VERSION, SQLITE_APPLICATION_ID, database_error, unix_time_ms}
 
 mod album_icons;
 mod album_year_exports;
+mod automatic_analysis;
 mod camera_metadata;
 mod catch_up_contract;
 mod change_lane_contract;
@@ -61,8 +62,10 @@ mod organization_review;
 mod organization_review_filters;
 mod organization_review_order;
 mod organization_transitions;
+mod people;
 mod persistent_journal_baseline;
 mod persistent_journal_range_history;
+mod photo_index;
 mod preferred_copy_index;
 mod preview_expectation_repair;
 mod queue_retirement_indexes;
@@ -77,6 +80,7 @@ mod retained_source_state;
 mod retired_live_gap_repair;
 mod retired_root_authority;
 mod root_namespace_contract;
+mod rule_albums;
 mod scan_handoff_contract;
 mod scan_owner_contract;
 mod scan_resume_inventory;
@@ -84,9 +88,11 @@ mod schema_shape;
 mod sidebar_order;
 mod similar_images;
 mod source_revision_contract;
+mod template_exports;
 mod terminal_inventory_repair;
 mod terminal_journal_handoff;
 mod terminal_media_contract;
+mod upgrade;
 
 mod initialization;
 mod schema_definitions;

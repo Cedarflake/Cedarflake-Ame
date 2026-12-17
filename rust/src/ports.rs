@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
+pub(crate) mod analysis_settings;
 pub(crate) mod application_data;
 pub(crate) mod application_updates;
 pub(crate) mod catalog_capacity;
@@ -51,10 +52,13 @@ pub(crate) mod organization_batch;
 pub(crate) mod organization_cleanup;
 pub(crate) mod organization_conflicts;
 pub(crate) mod organization_review;
+#[cfg(all(windows, feature = "classification-worker"))]
+pub(crate) mod photo_index;
 pub(crate) mod preview_cache_storage;
 pub(crate) mod preview_source;
 #[cfg(windows)]
 pub(crate) mod root_location;
+pub(crate) mod rule_album;
 pub(crate) mod scan_admission;
 pub(crate) mod scan_discovery;
 pub(crate) mod scan_publication;
@@ -68,6 +72,8 @@ pub(crate) mod similar_images;
 pub(crate) mod source_identity;
 pub(crate) mod source_publication;
 pub(crate) mod source_state;
+#[cfg(windows)]
+pub(crate) mod viewer_directory;
 pub use gallery_query::GalleryQueryRepository;
 mod source_reconciliation;
 pub(crate) use source_reconciliation::{

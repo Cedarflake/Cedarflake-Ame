@@ -5,6 +5,7 @@ import "package:flutter_markdown_plus/flutter_markdown_plus.dart";
 
 import "../../../../../app/presentation/ame_dialog.dart";
 import "../../../../../app/presentation/ame_motion.dart";
+import "../../../../../app/presentation/ame_progress.dart";
 import "../../../../../app/presentation/ame_localizations.dart";
 import "../../../../updates/application/application_update_controller.dart";
 import "../../../../updates/application/application_update_state.dart";
@@ -95,10 +96,9 @@ class ApplicationUpdateDialog extends StatelessWidget {
               else if (ready)
                 Text(strings.updateReadyHelp),
               if (transferring) ...[
-                _UpdateDownloadProgress(
+                AmeDownloadProgress(
                   value: progressValue,
                   semanticsLabel: title,
-                  semanticsValue: percentage,
                 ),
                 if (percentage != null) Text(percentage),
               ],
@@ -144,40 +144,4 @@ class ApplicationUpdateDialog extends StatelessWidget {
       );
     },
   );
-}
-
-class _UpdateDownloadProgress extends StatelessWidget {
-  const _UpdateDownloadProgress({
-    required this.value,
-    required this.semanticsLabel,
-    required this.semanticsValue,
-  });
-
-  final double? value;
-  final String semanticsLabel;
-  final String? semanticsValue;
-
-  @override
-  Widget build(BuildContext context) {
-    final target = value;
-    if (target == null ||
-        MediaQuery.disableAnimationsOf(context) ||
-        !TickerMode.valuesOf(context).enabled) {
-      return LinearProgressIndicator(
-        value: target,
-        semanticsLabel: semanticsLabel,
-        semanticsValue: semanticsValue,
-      );
-    }
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: target, end: target),
-      duration: Durations.short4,
-      curve: Curves.linear,
-      builder: (context, displayed, _) => LinearProgressIndicator(
-        value: displayed,
-        semanticsLabel: semanticsLabel,
-        semanticsValue: semanticsValue,
-      ),
-    );
-  }
 }

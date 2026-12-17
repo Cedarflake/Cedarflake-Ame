@@ -5,6 +5,8 @@ import "package:cedarflake_ame/features/library/application/ports/directory_pick
 import "package:cedarflake_ame/features/library/presentation/widgets/library_file_menu.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_duplicate_group_thumbnail.dart";
 import "package:cedarflake_ame/app/presentation/ame_dialog.dart";
+import "package:cedarflake_ame/app/presentation/ame_localizations.dart";
+import "package:cedarflake_ame/features/library/presentation/coordination/library_metadata_edit_draft.dart";
 import "package:cedarflake_ame/app/presentation/ame_loading_indicator.dart";
 import "package:cedarflake_ame/features/library/application/library_file_operations.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
@@ -13,6 +15,7 @@ import "package:cedarflake_ame/features/library/application/library_organization
 import "package:cedarflake_ame/features/library/application/library_duplicate_review_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_similar_review_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_file_selection.dart";
+import "package:cedarflake_ame/features/library/application/library_file_templates.dart";
 import "package:cedarflake_ame/features/library/application/library_file_publication.dart";
 import "package:cedarflake_ame/features/library/application/library_file_selection_scope.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_file_operations.dart";
@@ -255,6 +258,299 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    "privacy copies require their own destination and discard cancelled edits",
+    (tester) async {
+      final backend = _Backend()
+        ..summary = const LibraryFileSelectionSummary(3, 900);
+      final strings = await AppLocalizations.delegate.load(
+        const Locale.fromSubtags(languageCode: "zh", scriptCode: "Hans"),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: applicationTestOverrides([
+            libraryFileOperationsProvider.overrideWithValue(backend),
+            directoryPickerProvider.overrideWithValue(_ExportPicker()),
+          ]),
+          child: LocalizedTestApp(
+            home: Scaffold(
+              body: LibraryFileMenu(
+                selection: LibraryOrganizationSelection(
+                  query: const LibraryGalleryQuery(),
+                  catalogRevision: BigInt.one,
+                  allMatching: true,
+                  assetIds: const [],
+                ),
+                enabled: true,
+                onCommitted: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      Future<void> choose(String label) async {
+        final target = find.text(label).last;
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await choose(strings.file);
+      await choose(strings.editPhotoMetadata);
+      await choose(strings.chooseFolder);
+      bool canSave() =>
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, strings.metadataSaveCopy),
+              )
+              .onPressed !=
+          null;
+      expect(canSave(), isFalse);
+      await choose(strings.metadataKeepTime);
+      await tester.tap(
+        find.byKey(ValueKey("ame-choice-option-${CaptureChange.earlier}")),
+      );
+      await tester.pumpAndSettle();
+      final hours = find.byKey(const ValueKey("metadata-hours"));
+      await tester.enterText(hours, "24");
+      await tester.pumpAndSettle();
+      expect(canSave(), isFalse);
+      await tester.enterText(hours, "1");
+      await tester.pumpAndSettle();
+      expect(canSave(), isTrue);
+      await tester.enterText(
+        find.byKey(const ValueKey("metadata-artist")),
+        "Test artist",
+      );
+      await tester.pumpAndSettle();
+      await choose(strings.cancel);
+      await choose(strings.file);
+      await choose(strings.metadataPrivate);
+      expect(canSave(), isFalse);
+      await choose(strings.chooseFolder);
+      expect(canSave(), isTrue);
+      expect(backend.commands, isEmpty);
+      await choose(strings.metadataSaveCopy);
+      final command = backend.commands.single;
+      expect(command.action, LibraryFileAction.removePrivateMetadata);
+      expect(command.directory, r"C:\Destination");
+      expect(command.rule, LibraryFileOrganizationRule.direct);
+      expect(command.metadataEdit!.stripPrivate, isTrue);
+      expect(command.metadataEdit!.artist, isNull);
+      expect(command.metadataEdit!.shiftMinutes, isNull);
+    },
+  );
+  test("a clock change needs a real local date or a nonzero signed offset", () {
+    final draft = LibraryMetadataEditDraft()..change = CaptureChange.set;
+    draft.fields[MetadataInput.date] = "2023-02-29";
+    draft.fields[MetadataInput.clock] = "23:59:59";
+    expect(draft.edit, isNull);
+    draft.fields[MetadataInput.date] = "2024-02-29";
+    expect(draft.edit!.captureTime, "2024-02-29T23:59:59");
+    draft.fields[MetadataInput.clock] = "24:00:00";
+    expect(draft.edit, isNull);
+    draft.change = CaptureChange.earlier;
+    expect(draft.edit, isNull);
+    draft.fields[MetadataInput.days] = "1";
+    draft.fields[MetadataInput.minutes] = "30";
+    expect(draft.edit!.shiftMinutes, -1470);
+    draft.change = CaptureChange.later;
+    expect(draft.edit!.shiftMinutes, 1470);
+    expect(draft.edit!.captureTime, isNull);
+    draft.fields[MetadataInput.artist] = "猫" * 43;
+    expect(draft.edit, isNull);
+  });
+  testWidgets(
+    "a large template window reuses the visible ordinals after field edits",
+    (tester) async {
+      const count = 70137;
+      final backend = _Backend()
+        ..summary = const LibraryFileSelectionSummary(count, 150000);
+      final requested = <int>[];
+      final pendingTail = Completer<void>();
+      backend.page = (template, after, limit) async {
+        requested.add(after);
+        if (after > 0 && template.contains("[abc]")) await pendingTail.future;
+        return List.generate(
+          (count - after).clamp(0, limit),
+          (i) => (
+            sourcePath: "source.png",
+            original: "img-${i + after}.png",
+            destination: "$template-${i + after}.png",
+          ),
+        );
+      };
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1190, 730);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            libraryFileOperationsProvider.overrideWithValue(backend),
+            libraryFileTemplateStoreProvider.overrideWithValue(
+              MemoryPreferenceStore(),
+            ),
+          ],
+          child: LocalizedTestApp(
+            home: Scaffold(
+              body: LibraryFileMenu(
+                selection: LibraryOrganizationSelection(
+                  query: const LibraryGalleryQuery(),
+                  catalogRevision: BigInt.one,
+                  allMatching: true,
+                  assetIds: const [],
+                ),
+                enabled: true,
+                onCommitted: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text("文件"));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("重命名"));
+      await tester.pumpAndSettle();
+      final list = find.byKey(const Key("file-preview-list"));
+      final editor = find.byKey(const Key("file-field-1"));
+      expect(
+        tester.getTopRight(editor).dx,
+        lessThan(tester.getTopLeft(list).dx),
+      );
+      expect(requested, [0]);
+      final ctrl = tester.widget<ListView>(list).controller!;
+      ctrl.jumpTo(ctrl.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(requested.length, lessThanOrEqualTo(3));
+      expect(requested.last, greaterThan(count - 100));
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is SelectableText && w.data == "img-70136.png",
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(editor);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key("file-part-[abc]")));
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(milliseconds: 250));
+      final submit = find.descendant(
+        of: find.byType(AmeDialog),
+        matching: find.byType(FilledButton),
+      );
+      expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+      pendingTail.complete();
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is SelectableText && (w.data ?? "").endsWith("[abc]-70136.png"),
+        ),
+        findsOneWidget,
+      );
+      final offset = ctrl.offset;
+      tester.view.physicalSize = const Size(660, 570);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(list).dy,
+        greaterThan(tester.getBottomLeft(editor).dy),
+      );
+      expect(tester.widget<ListView>(list).controller!.offset, offset);
+      expect(backend.commands, isEmpty);
+      await tester.tap(find.text("取消"));
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets("rename only submits the last reviewed pattern", (tester) async {
+    final backend = _Backend()
+      ..summary = const LibraryFileSelectionSummary(3, 60);
+    final delayed = Completer<List<LibraryFileNamingExample>>();
+    backend.preview = (text) => text == "old-[NN]"
+        ? delayed.future
+        : Future.value(
+            List.generate(
+              3,
+              (i) => (
+                sourcePath: "source.png",
+                original: "$i.png",
+                destination: "preview-$text-$i.png",
+              ),
+            ),
+          );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          libraryFileOperationsProvider.overrideWithValue(backend),
+          libraryFileTemplateStoreProvider.overrideWithValue(
+            MemoryPreferenceStore(),
+          ),
+        ],
+        child: LocalizedTestApp(
+          home: Scaffold(
+            body: LibraryFileMenu(
+              selection: LibraryOrganizationSelection(
+                query: const LibraryGalleryQuery(),
+                catalogRevision: BigInt.one,
+                allMatching: true,
+                assetIds: const [],
+              ),
+              enabled: true,
+              onCommitted: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text("文件"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("重命名"));
+    await tester.pumpAndSettle();
+    Future<void> chooseField(String id) async {
+      await tester.ensureVisible(find.byKey(Key(id)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(Key(id)));
+      await tester.pumpAndSettle();
+    }
+
+    await chooseField("file-field-1");
+    await chooseField("file-part-[ABC]");
+    await chooseField("file-join-1");
+    await chooseField("file-separator-.");
+    await chooseField("file-toggle-mode");
+    final input = find.byKey(const Key("file-template-field"));
+    expect(
+      tester.widget<TextField>(input).controller!.text,
+      "[YYYY]-[MM]-[DD].[ABC]",
+    );
+    final submit = find.descendant(
+      of: find.byType(AmeDialog),
+      matching: find.byType(FilledButton),
+    );
+    await tester.enterText(input, "old-[NN]");
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+    await tester.enterText(input, "new-[NN]");
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pumpAndSettle();
+    delayed.complete([
+      (sourcePath: "source.png", original: "a.png", destination: "old-01.png"),
+    ]);
+    await tester.pumpAndSettle();
+    expect(backend.commands, isEmpty);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    final command = backend.commands.single;
+    expect(command.action, LibraryFileAction.rename);
+    expect(command.template, "new-[NN]");
+    expect(command.name, isNull);
+    expect(command.directory, isNull);
+    expect(command.rule, LibraryFileOrganizationRule.template);
+  });
 
   testWidgets(
     "file selection uses the revision when the menu action is chosen",
@@ -925,6 +1221,8 @@ class _Backend implements LibraryFileOperations {
       throw UnimplementedError();
   final task = _Task();
   final commands = <LibraryFileCommand>[];
+  Future<List<LibraryFileNamingExample>> Function(String)? preview;
+  Future<List<LibraryFileNamingExample>> Function(String, int, int)? page;
   List<LibraryFileRecord> records = [];
   bool readFailure = false;
   Future<LibraryFileSelectionDraft>? opening;
@@ -980,6 +1278,23 @@ class _Draft implements LibraryFileSelectionDraft {
 
   @override
   Future<LibraryFileSelectionSummary> prepare() async => backend.summary;
+
+  @override
+  Future<List<LibraryFileNamingExample>> namingExamples(
+    String template, {
+    required bool rename,
+    required int after,
+    required int limit,
+  }) =>
+      backend.page?.call(template, after, limit) ??
+      backend.preview?.call(template) ??
+      Future.value([
+        (
+          sourcePath: "source.png",
+          original: "photo.png",
+          destination: template,
+        ),
+      ]);
   @override
   Future<LibraryFileTask> execute(
     String batchId,

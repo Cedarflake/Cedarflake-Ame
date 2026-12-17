@@ -7,9 +7,9 @@
 
 namespace {
 
-std::wstring CurrentUserSid() {
+std::wstring UserSid(HANDLE process) {
   HANDLE token = nullptr;
-  if (!::OpenProcessToken(::GetCurrentProcess(), TOKEN_QUERY, &token)) {
+  if (!::OpenProcessToken(process, TOKEN_QUERY, &token)) {
     return {};
   }
 
@@ -39,13 +39,63 @@ std::wstring CurrentUserSid() {
   return result;
 }
 
+std::wstring OwnerName(const std::wstring& sid) {
+  return L"Local\\Cedarflake.Ame.ActivationOwner." + sid;
+}
+
+// Only the catalog client publishes an owner. The updater retains the mutex
+// during handoff but is never a destination for file activation.
+HANDLE PublishOwner(const std::wstring& sid) {
+  const auto name = OwnerName(sid);
+  ::SetLastError(ERROR_SUCCESS);
+  HANDLE mapping = ::CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr,
+                                        PAGE_READWRITE, 0, sizeof(DWORD),
+                                        name.c_str());
+  if (!mapping) return nullptr;
+  if (::GetLastError() != ERROR_ALREADY_EXISTS) {
+    auto* pid = static_cast<DWORD*>(
+        ::MapViewOfFile(mapping, FILE_MAP_WRITE, 0, 0, sizeof(DWORD)));
+    if (pid) {
+      *pid = ::GetCurrentProcessId();
+      ::UnmapViewOfFile(pid);
+      return mapping;
+    }
+  }
+  ::CloseHandle(mapping);
+  return nullptr;
+}
+
 }  // namespace
+
+bool SingleInstanceLock::IsActivationOwner(DWORD pid) {
+  if (!pid) return false;
+  const auto sid = UserSid(::GetCurrentProcess());
+  if (sid.empty()) return false;
+  HANDLE mapping =
+      ::OpenFileMappingW(FILE_MAP_READ, FALSE, OwnerName(sid).c_str());
+  if (!mapping) return false;
+  const auto* owner = static_cast<const DWORD*>(
+      ::MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, sizeof(DWORD)));
+  const bool matches = owner && *owner == pid;
+  if (owner) ::UnmapViewOfFile(owner);
+  ::CloseHandle(mapping);
+  if (!matches) return false;
+  HANDLE process = ::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+  if (!process) return false;
+  const bool same_user = UserSid(process) == sid;
+  ::CloseHandle(process);
+  return same_user;
+}
 
 SingleInstanceLock::SingleInstanceLock() = default;
 
 SingleInstanceLock::~SingleInstanceLock() { Release(); }
 
 void SingleInstanceLock::Release() {
+  if (owner_) {
+    ::CloseHandle(owner_);
+    owner_ = nullptr;
+  }
   if (owns_mutex_) {
     ::ReleaseMutex(mutex_);
   }
@@ -58,7 +108,7 @@ void SingleInstanceLock::Release() {
 
 bool SingleInstanceLock::RetainForHandoff() {
   if (mutex_ != nullptr) return false;
-  const auto user_sid = CurrentUserSid();
+  const auto user_sid = UserSid(::GetCurrentProcess());
   if (user_sid.empty()) return false;
   const auto name = L"Global\\Cedarflake.Ame.SingleInstance." + user_sid;
   // Keeping the named object alive makes ordinary startup reject competitors
@@ -72,7 +122,7 @@ SingleInstanceLockResult SingleInstanceLock::Acquire() {
     return SingleInstanceLockResult::kFailed;
   }
 
-  const std::wstring user_sid = CurrentUserSid();
+  const std::wstring user_sid = UserSid(::GetCurrentProcess());
   if (user_sid.empty()) {
     return SingleInstanceLockResult::kFailed;
   }
@@ -91,5 +141,6 @@ SingleInstanceLockResult SingleInstanceLock::Acquire() {
 
   mutex_ = mutex;
   owns_mutex_ = true;
+  owner_ = PublishOwner(user_sid);
   return SingleInstanceLockResult::kAcquired;
 }

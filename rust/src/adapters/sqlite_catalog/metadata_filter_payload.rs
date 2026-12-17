@@ -40,6 +40,7 @@ pub(super) fn decode(payload: &str, version: i64) -> Result<GalleryMetadataFilte
                 height: legacy.height,
                 date: legacy.date,
                 camera_text: legacy.camera_text,
+                ..Default::default()
             }
         }
         VERSION => serde_json::from_str(payload).map_err(|_| invalid())?,

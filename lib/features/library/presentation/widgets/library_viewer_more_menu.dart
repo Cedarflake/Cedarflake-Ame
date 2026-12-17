@@ -8,6 +8,7 @@ class LibraryViewerMoreMenu extends StatefulWidget {
   const LibraryViewerMoreMenu({
     required this.builder,
     this.onCopyImage,
+    this.onExtractText,
     this.onCopyPath,
     this.onRevealFile,
     this.onOpenDefaultApplication,
@@ -18,6 +19,7 @@ class LibraryViewerMoreMenu extends StatefulWidget {
 
   final Widget Function(BuildContext, VoidCallback, FocusNode) builder;
   final VoidCallback? onCopyImage;
+  final VoidCallback? onExtractText;
   final VoidCallback? onCopyPath;
   final VoidCallback? onRevealFile;
   final VoidCallback? onOpenDefaultApplication;
@@ -30,6 +32,7 @@ class LibraryViewerMoreMenu extends StatefulWidget {
 
 enum _ViewerMenuAction {
   copyImage,
+  extractText,
   copyPath,
   reveal,
   openDefault,
@@ -51,6 +54,7 @@ class _LibraryViewerMoreMenuState extends State<LibraryViewerMoreMenu> {
     final strings = context.l10n;
     final actions = <_ViewerMenuAction, VoidCallback?>{
       _ViewerMenuAction.copyImage: widget.onCopyImage,
+      _ViewerMenuAction.extractText: widget.onExtractText,
       _ViewerMenuAction.copyPath: widget.onCopyPath,
       _ViewerMenuAction.reveal: widget.onRevealFile,
       _ViewerMenuAction.openDefault: widget.onOpenDefaultApplication,
@@ -72,7 +76,12 @@ class _LibraryViewerMoreMenuState extends State<LibraryViewerMoreMenu> {
     return AmePopupMenuButton<_ViewerMenuAction>(
       openAboveAnchor: true,
       leadingIconWidth: AmeMenuMetrics.iconSize,
-      labels: [strings.copy, strings.open, strings.deleteAction],
+      labels: [
+        strings.copy,
+        strings.open,
+        if (widget.onExtractText != null) strings.photoTextAction,
+        strings.deleteAction,
+      ],
       onSelected: (action) => actions[action]?.call(),
       builder: (context, open) => widget.builder(context, open, _focus),
       items: [
@@ -136,6 +145,13 @@ class _LibraryViewerMoreMenuState extends State<LibraryViewerMoreMenu> {
             icon: Symbols.folder_open_rounded,
           ),
         ),
+        if (widget.onExtractText != null)
+          item(
+            "viewer-extract-text",
+            _ViewerMenuAction.extractText,
+            strings.photoTextAction,
+            Symbols.text_snippet_rounded,
+          ),
         item(
           "viewer-delete-file",
           _ViewerMenuAction.delete,

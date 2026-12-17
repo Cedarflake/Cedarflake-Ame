@@ -7,7 +7,7 @@ version: 0.1.0-beta.6+9
 
 environment:
   sdk: ^3.12.2
-  flutter: ">=3.50.0"
+  flutter: ">=3.50.3"
 
 dependencies:
   archive: 4.7.1
@@ -49,5 +49,8 @@ flutter:
     - assets/licenses/similarity.txt
     - assets/licenses/classification_schema.txt
     - assets/licenses/application_updates.txt
+    - assets/licenses/metadata.txt
     - assets/branding/ame_light.png
     - assets/branding/ame_outline.png
+    - assets/map/land.json
+    - assets/map/water.json

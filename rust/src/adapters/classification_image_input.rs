@@ -9,7 +9,7 @@ use crate::ports::classification_analysis::{
 
 use super::analysis_source::{AnalysisContent, AnalysisSourceFailure, GuardedAnalysisSource};
 
-mod pixels;
+pub(super) mod pixels;
 
 pub(crate) struct GuardedClassificationImageReader;
 

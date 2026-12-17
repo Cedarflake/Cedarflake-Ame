@@ -71,6 +71,11 @@ state and submits intents without owning task handles or publication. Album pref
 live in `tool/dependency-boundaries/dart_boundary_policy.json`; this admits no other library internals
 or cross-feature widget imports.
 
+The shared Settings preferences adapter implements the library's `LibraryFileTemplateStore`.
+It serializes named file and folder patterns on the same write queue as window and view
+preferences. The library owns validation and preview. A saved pattern carries no destination,
+file selection or authority to run an operation.
+
 The Settings preview-cleanup confirmation consumes `libraryPlatformActionsProvider` only to open
 the displayed retired preview directory. Cleanup authority remains with the storage application;
 the shared dialog location component receives a callback and has no feature or filesystem dependency.
@@ -87,15 +92,29 @@ select localized feedback from its stable error code and disclose its diagnostic
 retains path validation and configuration updates. The exact consumer-to-contract registration lives
 in the boundary policy alongside the existing storage settings entrypoints.
 
+The On this day application reads album display filters through `amePreferencesControllerProvider`.
+Settings consumes only `memoryFolderChoicesProvider` for root IDs, display paths and an
+optional reveal action. The library owns the local calendar date, inclusion query, sidebar
+availability and dispatch to the native folder action.
+
 The Settings analysis row consumes `libraryClassificationConfigurationProvider` and
 `LibraryClassificationAcceleration`. The library application owns retirement, preference saving and
 replacement; Settings only renders the selected preference/device and submits the requested change.
+
+Settings consumes the library's `LibraryAnalysisControl` and `LibraryIndexProgress` through
+the analysis rows. Bootstrap selects each control. Library application owners retain all
+scheduling, cancellation, storage and result-removal decisions. Browsing surfaces do not
+depend on Settings for their results.
 
 Cross-feature assembly belongs in application bootstrap. A business workflow spanning features
 still has one application owner and narrow collaborators. Promote a component to shared ownership
 only when independent consumers need the same stable behavior; shared visual primitives cannot
 depend on feature modules. A common directory must not become a second implementation of feature
 policy. Page count alone does not justify splitting a feature into packages or Rust crates.
+
+The external viewer reads the existing Settings preference controller for the initial zoom
+and mouse wheel behavior used in the gallery viewer. Bootstrap binds its file reader with
+the other foreground readers. The external viewer never requests catalog mutation authority.
 
 The duplicate-workspace layout consumes the Settings preference controller and sidebar-width limits
 already used by the workbench. Settings retains persistence; the layout only renders sidebar width

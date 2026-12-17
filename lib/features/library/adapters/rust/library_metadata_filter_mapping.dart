@@ -1,5 +1,7 @@
 import "../../../../src/rust/domain/gallery_metadata_filter.dart" as rust;
+import "../../../../src/rust/domain/photo_quality.dart" as photo;
 import "../../domain/library_metadata_filter.dart";
+import "rust_library_places.dart";
 
 rust.GalleryMetadataFilter mapLibraryMetadataFilter(
   LibraryMetadataFilter filter,
@@ -18,6 +20,26 @@ rust.GalleryMetadataFilter mapLibraryMetadataFilter(
     end: filter.date.end,
   ),
   cameraText: filter.cameraText,
+  imageText: filter.imageText,
+  quality: switch (filter.quality) {
+    null => null,
+    final q => photo.QualityFilter(
+      issue: switch (q.issue) {
+        LibraryQualityIssue.softFocus => photo.QualityIssue.softFocus,
+        LibraryQualityIssue.underexposed => photo.QualityIssue.underexposed,
+        LibraryQualityIssue.overexposed => photo.QualityIssue.overexposed,
+        LibraryQualityIssue.small => photo.QualityIssue.small,
+      },
+      cursor: BigInt.from(q.cursor),
+    ),
+  },
+  place: switch (filter.place) {
+    null => null,
+    final place => mapLibraryPlaceFilter(place),
+  },
+  imageTextCursor: filter.imageTextCursor == null
+      ? null
+      : BigInt.from(filter.imageTextCursor!),
 );
 
 LibraryMetadataFilter mapRustMetadataFilter(
@@ -37,6 +59,27 @@ LibraryMetadataFilter mapRustMetadataFilter(
     end: filter.date.end,
   ),
   cameraText: filter.cameraText,
+  imageText: filter.imageText,
+  imageTextCursor: filter.imageTextCursor?.toInt(),
+  place: switch (filter.place) {
+    null => null,
+    final selected => (
+      area: mapRustPlace(selected.area),
+      cursor: selected.cursor.toInt(),
+    ),
+  },
+  quality: switch (filter.quality) {
+    null => null,
+    final q => (
+      issue: switch (q.issue) {
+        photo.QualityIssue.softFocus => LibraryQualityIssue.softFocus,
+        photo.QualityIssue.underexposed => LibraryQualityIssue.underexposed,
+        photo.QualityIssue.overexposed => LibraryQualityIssue.overexposed,
+        photo.QualityIssue.small => LibraryQualityIssue.small,
+      },
+      cursor: q.cursor.toInt(),
+    ),
+  },
 );
 
 rust.GalleryNumberRange _toRange(LibraryNumberRange range) =>

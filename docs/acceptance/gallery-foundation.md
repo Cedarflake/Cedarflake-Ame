@@ -8,6 +8,59 @@ This contract owns preview/geometry checks and the retained interaction comparis
 [ADR 0014](../architecture/0014-query-wide-gallery-layout-manifest.md) own storage and layout decisions.
 No new retained-library run is authorized by these historical results.
 
+## Organize navigation
+
+In the Windows x64 Sandbox, Organize opened file history and its own [quality results](semantic-retrieval-quality.md#photo-quality).
+The scope menu switched between a one-photo subfolder and its six-photo parent.
+The sidebar stayed in place when switching between review and the group list. A visit to Library restored ordinary browsing and kept
+the deferred queue for the return to Organize. Explicit exit returned to the previous group
+list. At 1100 × 700 the hamburger collapsed and restored the same sidebar, and entering again
+started in Pending. The similar-photo detail still showed the resolution recommendation.
+Widget coverage includes changing destinations during entry, switching through Albums and
+Settings, and opening album conflicts from a notification.
+
+Returning the last photo in a review queue to Pending removed its card and closed the
+viewer in Windows Sandbox. The transition test also repaints the viewer in the frame
+that removes its card. The viewer fades out in that case and still zooms back to a
+visible card when one is available.
+
+## On this day
+
+A Windows x64 Debug run with production sync and an isolated catalog imported three images from
+different prior years on the same calendar day. Albums showed all three. Playback advanced to a
+different image and stopped on request. Hiding one photo left two memories and all three images
+in the library. Settings offered both the reset control and the registered folder.
+In Windows Sandbox, clicking the folder icon toggled exclusion. The separate Explorer action
+resolved the intended folder with a non-ASCII name. The draft survived both a simulated Shell
+failure and a successful retry. Cancel discarded the selection. Saving, reopening and clearing
+it worked across two registered folders. The [Material list](https://m3.material.io/components/lists/overview)
+uses the installed ListTile shape with Ame's shared selection flip. A separate IconButton keeps
+Explorer out of CheckboxListTile's merged selection semantics. Pointer checks showed a rounded
+row highlight and a separate state layer for the Explorer button.
+
+The catalog fixture covers February 29, screenshot exclusion, hidden assets, excluded roots and
+duplicate projection. The playback check covers non-repeating cycles including composite counts.
+
+## Open a local image from Windows
+
+In the x64 Debug runner on 2026-12-16, a second execution with a PNG path opened the production
+viewer over an isolated host. Right Arrow decoded the adjacent JPEG with a space and Japanese
+characters in its name. Another execution selected the third image. The check required rendered
+pixels, the expected filename and position for each image, and return to the host on Escape.
+The Rust fixtures cover the bounded 65-entry directory window, replacement and lease release.
+
+In the offline Windows client, a new activation while the information sheet or model prompt
+was visible dismissed the overlay and replaced the file in the original viewer. One Escape
+returned to the library. Dismissing the model prompt did not enable background recognition.
+
+On 2026-12-17, separate offline x64 Windows Sandbox sessions installed an MSI fixture using
+the production image-association component and a guest-signed MSIX fixture built with the
+production manifest. Both used the Debug runner. Windows listed Ame for BMP, GIF, JPEG, JPG,
+PNG and WebP. Invoking the Shell handler first for a PNG and then for a JPEG with spaces and
+non-ASCII characters in their paths decoded both images in the same process. Source hashes
+and existing default choices stayed unchanged. Uninstall removed all six registrations.
+This checks association wiring only. ARM64 coverage here is limited to manifest tests.
+
 ## Viewer menu component admission
 
 The viewer uses the existing `AmePopupMenuButton` with `AmePopupSubmenuItem` entries.

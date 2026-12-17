@@ -30,12 +30,12 @@ component details, and wording, but it must not silently reverse these accepted
 information-architecture choices:
 
 - one reusable gallery for folder, timeline, category and search scopes;
-- a permanent function rail selects `图库`, `相册`, and `去重`, in that order;
+- a permanent function rail selects `图库`, `相册`, and `整理`, in that order;
 - the Library workspace owns the collapsible source/folder sidebar and Add folder;
   its all-source entry and corresponding content heading use `所有图片`;
 - the Albums workspace owns its flat album list and shares the gallery and viewer;
 - Settings remains pinned to the bottom of the function rail;
-- the gallery filter changes duplicate display; the Duplicates workspace owns group review;
+- the gallery filter changes duplicate display; the Organize workspace owns group review;
 - temporary action-specific import progress rather than permanent task navigation;
 - a plain-language settings canvas rather than a dialog or engineering dashboard;
 - Simplified Chinese, English and Japanese in the Windows application.
@@ -166,7 +166,7 @@ states without becoming production data paths:
 - source tree, unavailable source, and source overflow menu;
 - selection and cancellation;
 - filter menu with subfolder and exact-duplicate groups, merged representatives and location badges;
-- function-rail navigation, retained collapsible source sidebar and duplicate review in Duplicates;
+- function-rail navigation, retained collapsible source sidebar and duplicate review in Organize;
 - layout menu with both shape modes and all three thumbnail sizes;
 - search results and empty results;
 - preview failure and retry;
@@ -180,7 +180,7 @@ states without becoming production data paths:
 The production UI does not show:
 
 - manual classification confirmation, correction, or review controls;
-- people, faces, or identity features;
+- automatic naming or external identity lookup;
 - editing tools;
 - quarantine controls;
 - a permanent task center, read-only-validation entry, cache diagnostics, or engineering limits.
@@ -191,6 +191,6 @@ the visible collection entry remains in Albums. Category membership and definiti
 managed, with no manual classification controls. The [R5 requirements](r5-classification.md) own
 that behavior and legacy-record compatibility.
 
-Perceptual similarity is scoped to Duplicates under the
+Perceptual similarity is scoped to Organize under the
 [workbench contract](gallery/workbench-and-navigation.md#workbench-blueprint); it does not add a
 Library filter or similarity-driven folding.
