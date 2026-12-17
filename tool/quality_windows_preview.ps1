@@ -8,6 +8,47 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'quality_common.ps1')
 . (Join-Path $PSScriptRoot 'quality/quality_unsigned_windows_payload.ps1')
+. (Join-Path $PSScriptRoot 'acceptance_scratch_storage.ps1')
+
+function Assert-AmePhotoHandoff([Diagnostics.Process]$Primary, [string]$Release, [string]$Photo) {
+    Add-Type -Namespace AmePreview -Name Window -MemberDefinition @'
+        [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
+        [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr window, int command);
+'@
+    Invoke-AmeAcceptanceScratch -Name 'photo-handoff' -Action {
+        param($scratch)
+        $other = Join-Path $scratch 'Second installation'
+        Copy-Item -LiteralPath $Release -Destination $other -Recurse
+        $window = $Primary.MainWindowHandle
+        # A second process can exit successfully without forwarding anything. Only an
+        # acknowledged photo activation restores the existing minimized window.
+        if (-not [AmePreview.Window]::ShowWindowAsync($window, 6)) { throw 'Could not minimize Ame' }
+        $elapsed = [Diagnostics.Stopwatch]::StartNew()
+        while (-not [AmePreview.Window]::IsIconic($window)) {
+            if ($Primary.HasExited -or $elapsed.Elapsed.TotalSeconds -ge 10) { throw 'Ame did not minimize' }
+            Start-Sleep -Milliseconds 50
+        }
+        $sender = Start-Process -FilePath (Join-Path $other 'cedarflake_ame.exe') -WorkingDirectory $other `
+            -ArgumentList "`"$Photo`"" -WindowStyle Hidden -PassThru
+        try {
+            if (-not $sender.WaitForExit(15000) -or $sender.ExitCode -ne 0) {
+                throw 'Second installation did not forward the photo and exit cleanly'
+            }
+        } finally {
+            if (-not $sender.HasExited) { $sender.Kill(); $sender.WaitForExit() }
+            $sender.Dispose()
+        }
+        $elapsed.Restart()
+        while ([AmePreview.Window]::IsIconic($window) -and $elapsed.Elapsed.TotalSeconds -lt 10) {
+            Start-Sleep -Milliseconds 50
+        }
+        $Primary.Refresh()
+        if ($Primary.HasExited -or $Primary.MainWindowHandle -ne $window -or [AmePreview.Window]::IsIconic($window)) {
+            throw 'Opening a photo from a second installation did not restore the original window'
+        }
+        Write-Host 'Photo activation from a different directory restored the original Ame window.'
+    }
+}
 
 if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() -ine $Architecture -or
     [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString() -ine $Architecture -or
@@ -61,6 +102,7 @@ try {
             if ($elapsed.Elapsed.TotalSeconds -ge 60) { throw 'Ame did not show its first window within 60 seconds' }
         } until ($app.MainWindowHandle -ne 0 -and $app.MainWindowTitle -eq 'Cedarflake Ame')
         Write-Host "$Architecture desktop window appeared in $($elapsed.ElapsedMilliseconds) ms"
+        Assert-AmePhotoHandoff $app $bundle (Get-Item -LiteralPath (Join-Path $root 'assets/branding/ame_light.png')).FullName
         if (-not $app.CloseMainWindow() -or -not $app.WaitForExit(30000) -or $app.ExitCode -ne 0) {
             throw 'The application did not exit cleanly after closing its window'
         }

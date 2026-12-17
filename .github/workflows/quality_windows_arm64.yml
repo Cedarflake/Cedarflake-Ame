@@ -72,23 +72,43 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Package MSI with offline models
+      - name: Verify one native payload for both installers
         shell: pwsh
         run: |
           $arch = $env:FLUTTER_HOST_ARCH
           $tag = 'v' + ((Select-String -LiteralPath pubspec.yaml -Pattern '^version: ([^+]+)\+' -Encoding utf8).Matches.Groups[1].Value)
+          ./tool/release_stage_native_candidate.ps1 -Architecture $arch -Tag $tag -SourceCommit $env:GITHUB_SHA `
+            -BundlePath "build/windows/$arch/runner/Release" -EvidencePath "build/windows/$arch/preview-evidence.json" `
+            -CandidateRoot build/preview-candidate
+          "AME_PREVIEW_TAG=$tag" >> $env:GITHUB_ENV
+
+      - name: Package MSI with offline models
+        shell: pwsh
+        run: |
+          $arch = $env:FLUTTER_HOST_ARCH
           $cache = Get-Content -LiteralPath "build/windows/$arch/CMakeCache.txt" -Encoding utf8
           $env:CMAKE_GENERATOR = ($cache | Select-String '^CMAKE_GENERATOR:INTERNAL=(.+)$').Matches.Groups[1].Value
           $cmake = ($cache | Select-String '^CMAKE_COMMAND:INTERNAL=(.+)$').Matches.Groups[1].Value
           $wix = ./tool/release_prepare_installer_toolchain.ps1 -OutputDirectory build/installer-toolchain
-          ./tool/release_package_installer_windows.ps1 @wix -Tag $tag -Architecture $arch `
-            -BundlePath "build/windows/$arch/runner/Release" -UnsignedEvidencePath "build/windows/$arch/preview-evidence.json" `
+          ./tool/release_package_installer_windows.ps1 @wix -Tag $env:AME_PREVIEW_TAG -Architecture $arch `
+            -CandidateRoot build/preview-candidate -SourceCommit $env:GITHUB_SHA `
             -CMakePath $cmake -OutputDirectory build/preview-installer -AcceptWixBinaryEula -MsiOnly
 
       - name: Install, repair and uninstall on Windows 11
         if: matrix.architecture == 'arm64'
         shell: pwsh
         run: ./tool/acceptance_windows_msi_preview.ps1 -PackageDirectory build/preview-installer
+
+      - name: Package and verify MSIX with the same offline models
+        shell: pwsh
+        run: |
+          ./tool/release_package_msix_windows.ps1 -Tag $env:AME_PREVIEW_TAG -Architecture $env:FLUTTER_HOST_ARCH `
+            -CandidateRoot build/preview-candidate -SourceCommit $env:GITHUB_SHA -OutputDirectory build/preview-msix
+
+      - name: Install, launch and uninstall MSIX on Windows 11
+        if: matrix.architecture == 'arm64'
+        shell: pwsh
+        run: ./tool/acceptance_windows_msix_preview.ps1 -PackageDirectory build/preview-msix -SourceCommit $env:GITHUB_SHA
 
       - name: Upload verified installer
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
