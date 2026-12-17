@@ -17,7 +17,7 @@ Ame is available for **Windows 11 x64 and ARM64**. Choose a version below:
 | --- | --- |
 | <a href="https://apps.microsoft.com/detail/9NRXBZ70WGVX"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Download from the Microsoft Store" width="200"></a> | Install and update through Microsoft Store. |
 | **[MSI installer](https://github.com/Cedarflake/Cedarflake-Ame/releases)** | Includes image-analysis models, the runtime, and a background library-update service. Installation requires administrator permissions. Supports in-app updates. |
-| **[Portable ZIP](https://github.com/Cedarflake/Cedarflake-Ame/releases)** | Extract and run without installation. Image-analysis models download when first needed. Supports in-app updates. |
+| **[Portable ZIP](https://github.com/Cedarflake/Cedarflake-Ame/releases)** | Extract and run without installation. Enable analysis features in Settings to download their models. Supports in-app updates. |
 
 Choose `x64` for Intel or AMD PCs and `arm64` for Windows on Arm PCs.
 Switching from an installed x64 MSI to ARM64 requires uninstalling the x64 version first.
@@ -27,79 +27,80 @@ for changes and known limits.
 
 ## Features
 
-### Browsing and automatic synchronization
+### Browse your library and revisit past years
 
-Photo wall and square-grid layouts bring folders from different drives into one library, with
-folder-scoped browsing. Images can be sorted by capture, creation, modification date, or filename,
-with a timeline for browsing by date.
+Bring folders from different drives into a photo wall or a square grid. Sort by capture, creation
+or modification date, or by filename. Jump to a date on the timeline. Ame tracks new, changed,
+moved and deleted files and catches up at the next launch if you made changes while it was closed.
 
-Background monitoring tracks added, changed, moved, and deleted files. Changes made while Ame is
-closed are synchronized after the next launch.
+**On this day** brings together photos taken on today's date in previous years. Browse by year,
+watch a slideshow, or exclude screenshots, folders and individual photos.
 
-### Search and filters
+### Find pictures and read text in them
 
-Search by filename, path, natural-language description, or a related image. Searches can be scoped
-to folders or albums and combined with filters for format, capture/creation/modification dates,
-dimensions, file size, and camera information. You can search for text in images
-and select or copy it in the viewer.
+Search by filename, path, a reference image or a description such as “sunset by the sea”.
+Narrow the search to a folder or album and filter by format, date, dimensions, file size or camera.
 
-Duplicate-only and similar-group filters keep the gallery's photo wall and timeline for browsing
-and comparison within the current collection.
+To find a screenshot, search for words you remember seeing in it. Open the image to see matches
+highlighted, then select and copy any part of the text, down to a single character.
 
-### Smart albums
+### Albums and favorites
 
-SigLIP 2 classifies images locally, with GPU acceleration on supported devices. Results appear as
-smart albums and update as the library changes.
+- **Favorites and albums** let you handpick photos, choose album icons and move photos between albums.
+- **Rule albums** save searches and filters, including descriptions and camera filters. Open an
+  album to see which photos match now.
+- **Smart albums** use SigLIP 2 to classify images on your PC. Change icons, edit category names
+  and descriptions, or add your own terms. Reset one built-in term or all of them while keeping
+  your custom terms and enabled categories.
+- **People** groups photos by face on your device. Add names and select a portrait to see photos
+  of that person.
+- **Places** shows geotagged photos on an offline map. Select a pin or a place in the list to see
+  the photos. Return to the map at the same position and zoom level.
 
-Built-in category names and feature descriptions are editable, and custom terms can be added.
-Defaults can be restored for one term or all built-in terms; a full reset preserves custom terms
-and enabled states.
+### Organize photos and check image quality
 
-People groups photos by face on your PC. You can add names yourself. People and text recognition
-are on by default in the MSI and Microsoft Store editions. In the portable edition, enable them
-individually in **Settings → Image analysis**.
+In **Organize**, review exact duplicates and visually similar photos separately. Adjust how closely
+images need to match and compare files and locations. In the gallery, collapse identical copies
+or filter the photo wall to show only duplicate or similar groups.
 
-### Favorites, albums, and organization mode
+Clean up one group, selected groups or the entire list. Keep the preferred copy of an exact
+duplicate or the photos you select in a similar group. If you make no selection, Ame keeps the
+group's representative. **Photo quality** flags possible blur, overexposure, underexposure and
+low resolution, and explains which photos it recommends keeping in similar groups.
 
-Favorites and virtual albums provide independent ways to organize images. Albums offer a choice
-of icons and support moving images between collections.
+Use organization mode to review photos one at a time. Defer an image or mark it as
+**No action needed**. Undo and redo decisions, and pick up where you left off.
 
-Organization mode tracks pending, deferred, organized, and ignored images. It saves progress and
-browsing position for later continuation, with undo and redo for organization actions.
+### Manage files and metadata
 
-### Duplicate and similar-image cleanup
+- Copy, move, rename, recycle or permanently delete files in batches. Check conflicts, skipped
+  files and failures in the operation history and resume supported interrupted operations.
+- File photos under `destination/album name/year` or build folders from dates, source folders,
+  albums, categories and custom text. Rename files with numbers or letters in sequence.
+  Preview the results and save templates for reuse.
+- For JPEG and still PNG files up to 64 MiB each, save copies with corrected capture times or
+  edited details such as the author. Before sharing, you can also make copies without private
+  metadata such as location, capture time and camera details.
 
-Byte-identical and visually similar images form separate groups, with adjustable similarity
-strictness. Exact duplicates can be folded or expanded in the gallery. Group review includes
-members, file locations, comparison, preferred-image selection, and ignored groups.
+### View and compare images
 
-Cleanup is available within a group, across selected groups, or for the current group list.
-Exact cleanup retains the preferred image; similar-image cleanup retains the selected images.
-When no choice is specified, the automatic representative is retained.
+Open a picture from File Explorer and browse nearby images in its folder. Zoom, fit to the window,
+view at actual size, rotate, go full screen or compare two photos side by side. Use the thumbnail
+strip to switch images and return to the same spot in the gallery.
 
-### File management and year-based organization
+Inspect dimensions, format, file size, path, camera details and dates, or copy the displayed image
+to the clipboard.
 
-File operations include copying, moving, renaming, recycling, and permanent deletion, with batch
-actions, progress feedback, operation history, and continuation of supported interrupted work.
+### Features and data settings
 
-Album files can be moved into year folders using the default structure
-`destination/album name/year`, with years taken from library dates. Operation results record
-conflicts, skipped items, and failures.
+Choose which analyses run in **Settings → Features**. People and text recognition are on by
+default in the MSI and Microsoft Store editions. In the portable edition, enable each feature to
+download its models. Smart albums can use an available GPU, a GPU you choose or the CPU.
+Manage analysis results, thumbnails and the library database in **Settings → Data**.
 
-### Image viewing and comparison
-
-The viewer supports zoom, fit-to-window, actual size, viewing rotation, full screen, and
-side-by-side comparison. A thumbnail strip provides nearby-image navigation, while returning
-from the viewer preserves the gallery position.
-
-Image information includes format, dimensions, file size, path, camera details, and dates.
-The displayed image can also be copied to the system clipboard for use in other applications.
-
-### Interface and desktop features
-
-The Material 3 interface supports light, dark, and system themes, with an accent color that follows
-Windows. Simplified Chinese, English, and Japanese interfaces are available, alongside keyboard
-shortcuts and local diagnostic exports.
+Ame uses Material 3 with light, dark and system themes and the Windows accent color. The interface
+is available in English, Simplified Chinese and Japanese, with keyboard shortcuts and local
+diagnostic exports.
 
 ## Run from source
 

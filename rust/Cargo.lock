@@ -2160,7 +2160,7 @@ dependencies = [
 
 [[package]]
 name = "rust_lib_cedarflake_ame"
-version = "0.1.0-beta.6"
+version = "0.1.0-beta.7"
 dependencies = [
  "bk-tree",
  "blake3",

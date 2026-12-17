@@ -1,0 +1,19 @@
+Before you update
+Beta 7 upgrades the library database the first time you open it. Beta 6 and earlier cannot open the upgraded library. If you use multiple editions under the same Windows account, update them together.
+
+Added
+• Open a picture in File Explorer and browse others in its folder.
+• Revisit photos from past years with On this day. Watch a slideshow or exclude specific photos and folders.
+• Search for text in images, see matches highlighted and copy text down to a single character.
+• Save searches and filters as rule albums that refresh when opened.
+• Group photos by face on your PC and add names in People. Explore geotagged photos on an offline map in Places.
+• Check for blur, exposure problems and low resolution. See which similar photos Ame recommends keeping and why.
+• Organize folders and rename files in batches. Preview results and save reusable templates.
+• Correct capture times, edit metadata or remove private details in new copies.
+
+Changed
+• Organize brings together duplicate and similar photos, quality checks and organization mode.
+• People and text recognition are on by default. Turn them off individually in Settings → Features. Manage results, thumbnails and the library database in Settings → Data.
+
+Fixed
+• Fixed an issue where plugins could continue handling window messages after the main window closed.
