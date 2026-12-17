@@ -31,7 +31,7 @@ pub use control::ClassificationRuntimeControl;
 pub(crate) use discovery::policy::bundled_naming;
 use executor::NativeExecutor;
 pub use maintenance::{PreparedCategoryMaintenance, commit_category_maintenance};
-pub(crate) use production::{available_gpus, vocabulary};
+pub(crate) use production::{available_gpus, semantic_index, vocabulary};
 
 pub(crate) fn while_retired<T>(
     change: impl FnOnce() -> Result<T, ScanError>,
@@ -41,7 +41,8 @@ pub(crate) fn while_retired<T>(
 }
 
 pub(crate) fn recover_semantic_index(directory: &std::path::Path) -> Result<(), ScanError> {
-    while_retired(|| production::recover_semantic_features(directory))
+    use crate::ports::semantic_features::SemanticIndexMaintenance;
+    while_retired(|| semantic_index().recover(directory))
 }
 
 pub struct ClassificationRuntimePaths {

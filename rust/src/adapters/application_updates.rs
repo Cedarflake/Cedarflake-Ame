@@ -8,6 +8,8 @@ mod result;
 mod retention;
 mod store;
 mod transport;
+#[cfg(feature = "classification-worker")]
+pub(crate) use distribution::bundled_models;
 pub(crate) use distribution::{open, startup};
 
 use std::path::PathBuf;

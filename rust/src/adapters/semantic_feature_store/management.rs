@@ -3,7 +3,33 @@ use crate::domain::{ScanError, analysis_settings::AnalysisInventory};
 use crate::ports::semantic_features::SemanticFeatureRepository;
 use std::path::Path;
 
+#[cfg(all(windows, feature = "classification-worker"))]
+use crate::ports::semantic_features::SemanticIndexMaintenance;
+
+#[cfg(all(windows, feature = "classification-worker"))]
+struct Maintenance;
+
+#[cfg(all(windows, feature = "classification-worker"))]
+impl SemanticIndexMaintenance for Maintenance {
+    fn inventory(&self, directory: &Path) -> Result<AnalysisInventory, ScanError> {
+        SqliteSemanticFeatureStore::inventory(directory)
+    }
+
+    fn clear_index(&self, directory: &Path) -> Result<(), ScanError> {
+        SqliteSemanticFeatureStore::clear_index(directory)
+    }
+
+    fn recover(&self, directory: &Path) -> Result<(), ScanError> {
+        SqliteSemanticFeatureStore::recover(directory)
+    }
+}
+
 impl SqliteSemanticFeatureStore {
+    #[cfg(all(windows, feature = "classification-worker"))]
+    pub(crate) fn maintenance() -> impl SemanticIndexMaintenance {
+        Maintenance
+    }
+
     pub(crate) fn inventory(directory: &Path) -> Result<AnalysisInventory, ScanError> {
         let Some(store) = storage::existing(directory)? else {
             return Ok(AnalysisInventory {

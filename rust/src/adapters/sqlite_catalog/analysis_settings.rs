@@ -83,7 +83,9 @@ fn clear_similar(db: &Transaction<'_>) -> Result<(), ScanError> {
 
 fn clear_smart(db: &Transaction<'_>) -> Result<(), ScanError> {
     db.execute_batch(
-        "DELETE FROM classification_work_items;
+        "UPDATE catalog_state SET revision = revision + 1
+            WHERE EXISTS (SELECT 1 FROM classification_predictions);
+        DELETE FROM classification_work_items;
         DELETE FROM classification_predictions;
         UPDATE classification_dispatch_state SET epoch=epoch+1, revision=revision+1,
             session_id=NULL,source_cursor=0 WHERE singleton=1;

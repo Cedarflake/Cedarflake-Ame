@@ -1,5 +1,5 @@
 mod location;
-pub(crate) mod places;
+mod places;
 mod quality;
 
 use super::classification_image_input::pixels;
@@ -8,26 +8,41 @@ use super::{PreviewPublicationGuard, open_viewer_source_guard};
 use crate::domain::exact_duplicates::{FingerprintCandidate, MAX_FINGERPRINT_SOURCE_BYTES};
 use crate::domain::photo_index::{IndexPolicy, PhotoIndexKind, PhotoObservation, PhotoText};
 use crate::domain::{ExpectedFileState, ScanError};
-use crate::ports::photo_index::PhotoAnalyzer;
+use crate::ports::photo_index::{PhotoAnalyzer, PhotoIndexResources};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
-pub(crate) struct LocalPhotoAnalyzer {
-    policy: IndexPolicy,
-    models: PathBuf,
-    data: PathBuf,
-    worker: Option<VisionSession>,
-}
+pub(crate) struct LocalPhotoResources;
 
-impl LocalPhotoAnalyzer {
-    pub(crate) fn new(policy: IndexPolicy, models: PathBuf, data: PathBuf) -> Self {
-        Self {
+impl PhotoIndexResources for LocalPhotoResources {
+    type Analyzer = LocalPhotoAnalyzer;
+    fn bundled(&self, data: &Path) -> Result<bool, ScanError> {
+        super::application_updates::bundled_models(data)
+    }
+
+    fn needs_download(&self, kind: PhotoIndexKind, models: &Path) -> Result<bool, ScanError> {
+        VisionSession::needs_download(kind, models)
+    }
+
+    fn area(&self, id: u32) -> Result<crate::domain::photo_place::PhotoPlace, ScanError> {
+        places::area(id)
+    }
+
+    fn analyzer(&self, policy: IndexPolicy, models: PathBuf, data: PathBuf) -> Self::Analyzer {
+        LocalPhotoAnalyzer {
             policy,
             models,
             data,
             worker: None,
         }
     }
+}
+
+pub(crate) struct LocalPhotoAnalyzer {
+    policy: IndexPolicy,
+    models: PathBuf,
+    data: PathBuf,
+    worker: Option<VisionSession>,
 }
 
 impl PhotoAnalyzer for LocalPhotoAnalyzer {

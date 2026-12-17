@@ -18,11 +18,47 @@ fn select(
     family: Option<&str>,
     direct: impl FnOnce() -> Result<Box<dyn ApplicationUpdateSource>, ApplicationUpdateError>,
 ) -> Result<Box<dyn ApplicationUpdateSource>, ApplicationUpdateError> {
+    if store_distribution(family)? {
+        Ok(Box::new(StoreApplicationUpdates))
+    } else {
+        direct()
+    }
+}
+
+fn store_distribution(family: Option<&str>) -> Result<bool, ApplicationUpdateError> {
     match family {
-        None => direct(),
-        Some(STORE_PACKAGE_FAMILY) => Ok(Box::new(StoreApplicationUpdates)),
+        None => Ok(false),
+        Some(STORE_PACKAGE_FAMILY) => Ok(true),
         Some(_) => Err(identity_error("Unrecognized application package family")),
     }
+}
+
+#[cfg(feature = "classification-worker")]
+pub(crate) fn bundled_models(data: &std::path::Path) -> Result<bool, crate::domain::ScanError> {
+    use crate::domain::ScanError;
+    let unavailable = || {
+        ScanError::new(
+            "photo_model_directory",
+            "Cannot check the application package",
+        )
+    };
+    let family = current_package_family().map_err(|_| unavailable())?;
+    if store_distribution(family.as_deref()).map_err(|_| unavailable())? {
+        return Ok(true);
+    }
+    if super::PortableInstallation::locate()
+        .map_err(|_| unavailable())?
+        .is_some()
+    {
+        return Ok(false);
+    }
+    let app = data.parent().ok_or_else(unavailable)?;
+    // A damaged installed payload must never turn into an automatic download.
+    Ok(data
+        .join("classification-models")
+        .try_exists()
+        .map_err(|_| unavailable())?
+        || (!cfg!(debug_assertions) && app.join(super::handoff::HELPER).is_file()))
 }
 
 pub(crate) fn startup() -> Result<(), ApplicationUpdateError> {

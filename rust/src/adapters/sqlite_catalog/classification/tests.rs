@@ -152,6 +152,7 @@ fn confirmation_survives_restart_without_prediction_cache_and_keeps_r4_state() {
     );
     use crate::domain::analysis_settings::LibraryAnalysis;
     use crate::ports::analysis_settings::LibraryAnalysisSettings;
+    let revision = scalar(&catalog, "SELECT revision FROM catalog_state");
     catalog
         .set_analysis(LibraryAnalysis::Smart, false, false)
         .unwrap();
@@ -161,6 +162,10 @@ fn confirmation_survives_restart_without_prediction_cache_and_keeps_r4_state() {
             .unwrap()
             .has_records
     );
+    assert_eq!(
+        scalar(&catalog, "SELECT revision FROM catalog_state"),
+        revision
+    );
     catalog
         .set_analysis(LibraryAnalysis::Smart, false, true)
         .unwrap();
@@ -169,6 +174,10 @@ fn confirmation_survives_restart_without_prediction_cache_and_keeps_r4_state() {
             .inventory(LibraryAnalysis::Smart)
             .unwrap()
             .has_records
+    );
+    assert_eq!(
+        scalar(&catalog, "SELECT revision FROM catalog_state"),
+        revision + 1
     );
     assert!(catalog.analysis_preferences().unwrap().search);
     drop(catalog);

@@ -171,8 +171,8 @@ owns per-worker demand loading, cancellation, idle retirement and replacement.
 host cancels and joins foreground/background work, then retires both encoders before releasing process
 ownership; unproven retirement prevents another runtime.
 
-`production::recover_semantic_features` selects the derived-store recovery adapter after
-`while_retired` acquires that same ownership token. The desktop lifecycle joins both executors before
+`production::semantic_index` supplies the maintenance port for reading counts, clearing derived
+features, and recovery. Both mutations require `while_retired` to acquire the execution token. The desktop lifecycle joins both executors before
 maintenance and reopens them afterward. Replacing storage preserves healthy data, rejects unproven
 file ownership and retains SQLite's locked-file behavior; recovery never acquires catalog write or
 source-media mutation authority.
@@ -525,7 +525,10 @@ dependencies, missing decision/lifetime/replacement metadata, duplicate admissio
 
 ## Photo index resources
 
-The photo index binds its analyzer and capacity probe in `photo_index/production`. One job
+The photo index binds a resource provider and capacity probe in `photo_index/production`. The
+provider resolves place data, checks installed models using the update distribution identity,
+and constructs the analyzer. Store and installed builds use bundled models. Portable builds
+require explicit download authorization. One job
 consumes local image pixels with a bounded worker and opens source guards again for publication.
 The catalog retains matched lines by location, generation, asset and pipeline. Replacing the
 runtime preserves this contract and does not change file access or the user's indexing choice.

@@ -57,6 +57,23 @@ pub(crate) trait PhotoIndexStore: PeopleStore {
     fn discard_retired(&mut self, kind: PhotoIndexKind) -> Result<usize, ScanError>;
 }
 
+pub(crate) trait PhotoIndexResources {
+    type Analyzer: PhotoAnalyzer;
+    fn bundled(&self, data: &std::path::Path) -> Result<bool, ScanError>;
+    fn needs_download(
+        &self,
+        kind: PhotoIndexKind,
+        models: &std::path::Path,
+    ) -> Result<bool, ScanError>;
+    fn area(&self, id: u32) -> Result<crate::domain::photo_place::PhotoPlace, ScanError>;
+    fn analyzer(
+        &self,
+        policy: IndexPolicy,
+        models: std::path::PathBuf,
+        data: std::path::PathBuf,
+    ) -> Self::Analyzer;
+}
+
 pub(crate) trait PhotoAnalyzer {
     type Proof;
     fn revalidate(&self, candidate: &FingerprintCandidate) -> Result<Self::Proof, ScanError>;

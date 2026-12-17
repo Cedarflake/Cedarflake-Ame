@@ -4,6 +4,16 @@ use crate::domain::semantic_discovery::{
     FeaturePublication, ImageContentIdentity, SemanticFeatureStorage,
 };
 
+#[cfg(all(windows, feature = "classification-worker"))]
+pub(crate) trait SemanticIndexMaintenance {
+    fn inventory(
+        &self,
+        directory: &std::path::Path,
+    ) -> Result<crate::domain::analysis_settings::AnalysisInventory, ScanError>;
+    fn clear_index(&self, directory: &std::path::Path) -> Result<(), ScanError>;
+    fn recover(&self, directory: &std::path::Path) -> Result<(), ScanError>;
+}
+
 pub trait SemanticFeatureRepository {
     fn load_images(
         &self,
