@@ -16,17 +16,20 @@ class LibraryAlbumCover extends ConsumerStatefulWidget {
   const LibraryAlbumCover(
     this.asset, {
     this.fallback = Symbols.image_rounded,
+    this.fit = BoxFit.cover,
     super.key,
   }) : person = null;
 
   LibraryAlbumCover.person(LibraryPerson group, {super.key})
     : asset = group.cover,
       person = group,
-      fallback = Symbols.person_rounded;
+      fallback = Symbols.person_rounded,
+      fit = BoxFit.cover;
 
   final LibraryAsset asset;
   final LibraryPerson? person;
   final IconData fallback;
+  final BoxFit fit;
 
   @override
   ConsumerState<LibraryAlbumCover> createState() => _CoverState();
@@ -102,7 +105,7 @@ class _CoverState extends ConsumerState<LibraryAlbumCover> {
           ref.read(libraryPreviewImagesProvider)(asset.previewPath),
         ),
         revealIdentity: LibraryPreviewSourceIdentity.fromAsset(asset),
-        fit: BoxFit.cover,
+        fit: widget.fit,
         frameBuilder: (context, child, frame, synchronous) =>
             frame == null ? icon : child,
         errorBuilder: (context, error, trace) => icon,

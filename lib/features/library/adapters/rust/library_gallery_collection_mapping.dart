@@ -17,12 +17,14 @@ rust.GalleryCollection mapLibraryCollection(LibraryGalleryCollection value) =>
         ),
       LibraryOnThisDayCollection(
         :final today,
+        :final year,
         :final skipScreenshots,
         :final excludedRoots,
         :final hiddenAssets,
       ) =>
         rust.GalleryCollection.onThisDay(
           today: today,
+          year: year,
           skipScreenshots: skipScreenshots,
           excludedRoots: excludedRoots,
           hiddenAssets: hiddenAssets,
@@ -55,12 +57,14 @@ LibraryGalleryCollection mapRustCollection(rust.GalleryCollection value) =>
         ),
       rust.GalleryCollection_OnThisDay(
         :final today,
+        :final year,
         :final skipScreenshots,
         :final excludedRoots,
         :final hiddenAssets,
       ) =>
         LibraryOnThisDayCollection(
           today: today,
+          year: year,
           skipScreenshots: skipScreenshots,
           excludedRoots: List.unmodifiable(excludedRoots),
           hiddenAssets: List.unmodifiable(hiddenAssets),

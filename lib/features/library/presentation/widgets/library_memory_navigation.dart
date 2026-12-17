@@ -31,15 +31,21 @@ class _LibraryMemoryNavigationState
   @override
   Widget build(BuildContext context) {
     final scope = ref.watch(memoryCollectionProvider);
-    final active = widget.collection is LibraryOnThisDayCollection;
-    if (!active || scope == widget.collection) {
+    final current = widget.collection;
+    final active = current is LibraryOnThisDayCollection;
+    final updated = active && current.today == scope.today
+        ? scope.forYear(current.year)
+        : scope;
+    if (!active || updated == current) {
       _requested = null;
-    } else if (widget.enabled && scope != _requested) {
-      _requested = scope;
+    } else if (widget.enabled && updated != _requested) {
+      _requested = updated;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _requested != scope) return;
+        if (!mounted || _requested != updated || widget.collection != current) {
+          return;
+        }
         if (widget.enabled && scope == ref.read(memoryCollectionProvider)) {
-          widget.onSelect(scope);
+          widget.onSelect(updated);
         } else {
           _requested = null;
         }

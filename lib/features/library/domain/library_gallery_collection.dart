@@ -14,6 +14,7 @@ sealed class LibraryGalleryCollection {
   }) = LibrarySmartAlbumCollection;
   const factory LibraryGalleryCollection.onThisDay({
     required String today,
+    int? year,
     bool skipScreenshots,
     List<String> excludedRoots,
     List<String> hiddenAssets,
@@ -33,6 +34,7 @@ sealed class LibraryGalleryCollection {
       a.personId == b.personId && a.cursor == b.cursor,
     (LibraryOnThisDayCollection a, LibraryOnThisDayCollection b) =>
       a.today == b.today &&
+          a.year == b.year &&
           a.skipScreenshots == b.skipScreenshots &&
           _sameIds(a.excludedRoots, b.excludedRoots) &&
           _sameIds(a.hiddenAssets, b.hiddenAssets),
@@ -65,6 +67,7 @@ sealed class LibraryGalleryCollection {
     ),
     LibraryOnThisDayCollection(
       :final today,
+      :final year,
       :final skipScreenshots,
       :final excludedRoots,
       :final hiddenAssets,
@@ -72,6 +75,7 @@ sealed class LibraryGalleryCollection {
       Object.hash(
         runtimeType,
         today,
+        year,
         skipScreenshots,
         Object.hashAll(excludedRoots),
         Object.hashAll(hiddenAssets),
@@ -118,15 +122,27 @@ final class LibraryPersonCollection extends LibraryPeopleScope {
 final class LibraryOnThisDayCollection extends LibraryGalleryCollection {
   const LibraryOnThisDayCollection({
     required this.today,
+    this.year,
     this.skipScreenshots = true,
     this.excludedRoots = const [],
     this.hiddenAssets = const [],
   });
 
   final String today;
+  final int? year;
   final bool skipScreenshots;
   final List<String> excludedRoots;
   final List<String> hiddenAssets;
+
+  LibraryOnThisDayCollection forYear(int? value) => value == year
+      ? this
+      : LibraryOnThisDayCollection(
+          today: today,
+          year: value,
+          skipScreenshots: skipScreenshots,
+          excludedRoots: excludedRoots,
+          hiddenAssets: hiddenAssets,
+        );
 }
 
 bool _sameIds(List<String> a, List<String> b) {

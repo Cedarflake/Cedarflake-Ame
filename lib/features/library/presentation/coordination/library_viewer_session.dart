@@ -4,6 +4,7 @@ import "../../application/ports/library_catalog.dart";
 import "../../domain/library_gallery_group.dart";
 import "../../domain/library_models.dart";
 import "../../domain/library_state.dart";
+import "library_slideshow.dart";
 import "library_viewer_navigation_window.dart";
 import "library_viewer_source_state.dart";
 
@@ -16,11 +17,12 @@ typedef LibraryViewerNavigation = ({
 });
 
 class LibraryViewerSelection {
-  LibraryViewerSelection._(LibraryAsset asset)
+  LibraryViewerSelection._(LibraryAsset asset, {this.slideshow})
     : assetId = asset.assetId,
       galleryGroup = asset.galleryGroup,
       locationId = asset.locationId;
 
+  final LibraryPlaybackOptions? slideshow;
   final String assetId;
   final String locationId;
   final LibraryGalleryGroup? galleryGroup;
@@ -113,11 +115,15 @@ class LibraryViewerSession extends ChangeNotifier {
     );
   }
 
-  void open(LibraryAsset asset, {int? ordinal}) {
+  void open(
+    LibraryAsset asset, {
+    int? ordinal,
+    LibraryPlaybackOptions? slideshow,
+  }) {
     if (_isDisposed) {
       return;
     }
-    _selection = LibraryViewerSelection._(asset);
+    _selection = LibraryViewerSelection._(asset, slideshow: slideshow);
     final state = _readLibrary();
     final index = state.assets.indexWhere(
       (item) => item.galleryEntryId == asset.galleryEntryId,

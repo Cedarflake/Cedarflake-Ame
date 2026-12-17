@@ -322,8 +322,11 @@ Select the folder icon or name to toggle exclusion. The separate Explorer button
 folder without changing its exclusion or saving the draft.
 Hiding a memory leaves the photo in its folder and other collections.
 
-The normal date wall separates years. Start a slideshow from a photo, choose a 3, 5 or 10 second
-interval and optionally shuffle. Stop at the end of one pass or when leaving fullscreen playback.
+Show a dated highlight for each matching year, newest first. Load up to three photos per
+visible year. View all opens that day's full gallery for the selected year. Back returns to the
+highlights. Start a slideshow for a year or from a photo in that year's gallery, choose a 3, 5
+or 10 second interval and optionally shuffle. Keep playback within that day and year and stop
+at the end of one pass or when leaving fullscreen playback.
 
 ## Product value checkpoints
 

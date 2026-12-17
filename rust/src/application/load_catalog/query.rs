@@ -50,12 +50,14 @@ pub(crate) fn gallery_query_identity(query: &GalleryQuery) -> String {
         }
         GalleryCollection::OnThisDay {
             today,
+            year,
             skip_screenshots,
             excluded_roots,
             hidden_assets,
         } => {
             hasher.update(&[4, u8::from(*skip_screenshots)]);
             update_query_identity(&mut hasher, today);
+            hasher.update(&year.unwrap_or_default().to_le_bytes());
             for values in [excluded_roots, hidden_assets] {
                 hasher.update(&(values.len() as u64).to_le_bytes());
                 for id in values {

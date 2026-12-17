@@ -8,6 +8,7 @@ use crate::domain::{GalleryCollection, GalleryQuery, ScanError};
 pub(super) fn validate(query: &GalleryQuery) -> Result<(), ScanError> {
     let GalleryCollection::OnThisDay {
         today,
+        year,
         excluded_roots,
         hidden_assets,
         ..
@@ -16,6 +17,7 @@ pub(super) fn validate(query: &GalleryQuery) -> Result<(), ScanError> {
         return Ok(());
     };
     if !valid_date(today)
+        || year.is_some_and(|y| y == 0 || y >= today[..4].parse::<u16>().unwrap_or_default())
         || excluded_roots.len() > 1024
         || hidden_assets.len() > 16384
         || query.organization_queue.is_some()
@@ -39,6 +41,7 @@ pub(super) fn push_filter(
 ) {
     let GalleryCollection::OnThisDay {
         today,
+        year,
         skip_screenshots,
         excluded_roots,
         hidden_assets,
@@ -51,6 +54,10 @@ pub(super) fn push_filter(
         "substr({date}, 6, 5) = substr(?, 6, 5) AND substr({date}, 1, 4) < substr(?, 1, 4)"
     ));
     parameters.extend([Value::Text(today.clone()), Value::Text(today.clone())]);
+    if let Some(year) = year {
+        clauses.push(format!("substr({date}, 1, 4) = ?"));
+        parameters.push(Value::Text(format!("{year:04}")));
+    }
     for (column, ids) in [("root_id", excluded_roots), ("asset_id", hidden_assets)] {
         if !ids.is_empty() {
             clauses.push(format!(

@@ -461,6 +461,7 @@ sealed class GalleryCollection with _$GalleryCollection {
   }) = GalleryCollection_Person;
   const factory GalleryCollection.onThisDay({
     required String today,
+    int? year,
     required bool skipScreenshots,
     required List<String> excludedRoots,
     required List<String> hiddenAssets,

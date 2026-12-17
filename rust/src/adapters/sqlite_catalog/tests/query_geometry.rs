@@ -59,6 +59,7 @@ fn on_this_day_filters_before_timeline_and_duplicate_projection() {
     let mut query = GalleryQuery {
         collection: GalleryCollection::OnThisDay {
             today: "2028-02-29".to_owned(),
+            year: None,
             skip_screenshots: true,
             excluded_roots: vec!["root-b".into()],
             hidden_assets: vec!["asset-memory-hidden".into()],
@@ -72,6 +73,23 @@ fn on_this_day_filters_before_timeline_and_duplicate_projection() {
     assert_eq!(timeline.total_items, 2);
     assert_eq!(timeline.buckets[0].month_key.as_deref(), Some("2024-02"));
     assert_eq!(timeline.buckets[1].month_key.as_deref(), Some("2020-02"));
+    let mut selection = query.clone();
+    if let GalleryCollection::OnThisDay { year, .. } = &mut selection.collection {
+        *year = Some(2024);
+    }
+    let selected = catalog
+        .load_gallery_timeline(&selection, "only-2024")
+        .unwrap();
+    assert_eq!(selected.total_items, 1);
+    assert_eq!(selected.buckets[0].month_key.as_deref(), Some("2024-02"));
+    if let GalleryCollection::OnThisDay { year, .. } = &mut selection.collection {
+        *year = Some(2028);
+    }
+    assert!(
+        catalog
+            .load_gallery_timeline(&selection, "not-in-past")
+            .is_err()
+    );
     if let GalleryCollection::OnThisDay {
         skip_screenshots, ..
     } = &mut query.collection

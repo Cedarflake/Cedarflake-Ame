@@ -757,6 +757,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryEmpty => '今天没有可回顾的图片';
 
   @override
+  String memoryYearsAgo(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years 年前的今天',
+      two: '两年前的今天',
+      one: '一年前的今天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryLookBack => '回顾这一年';
+
+  @override
+  String get memoryViewYear => '查看全部';
+
+  @override
   String get slideshow => '幻灯片播放';
 
   @override

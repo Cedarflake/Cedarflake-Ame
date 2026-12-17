@@ -53,6 +53,8 @@ String libraryGalleryTitle(
       final place? => libraryPlaceLabel(strings, place.area),
       null => strings.placeTitle,
     },
+    LibraryOnThisDayCollection(:final today, year: final year?) =>
+      strings.memoryYearsAgo(DateTime.parse(today).year - year),
     LibraryOnThisDayCollection() => strings.onThisDay,
     LibraryPeopleCollection() => strings.peopleTitle,
     LibraryPersonCollection() => personName ?? strings.peopleTitle,

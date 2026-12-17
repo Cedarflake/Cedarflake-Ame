@@ -10219,11 +10219,13 @@ impl SseDecode for crate::domain::GalleryCollection {
             }
             5 => {
                 let mut var_today = <String>::sse_decode(deserializer);
+                let mut var_year = <Option<u16>>::sse_decode(deserializer);
                 let mut var_skipScreenshots = <bool>::sse_decode(deserializer);
                 let mut var_excludedRoots = <Vec<String>>::sse_decode(deserializer);
                 let mut var_hiddenAssets = <Vec<String>>::sse_decode(deserializer);
                 return crate::domain::GalleryCollection::OnThisDay {
                     today: var_today,
+                    year: var_year,
                     skip_screenshots: var_skipScreenshots,
                     excluded_roots: var_excludedRoots,
                     hidden_assets: var_hiddenAssets,
@@ -12318,6 +12320,17 @@ impl SseDecode for Option<crate::domain::SourceRevisionEvidence> {
             return Some(<crate::domain::SourceRevisionEvidence>::sse_decode(
                 deserializer,
             ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<u16> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<u16>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -17304,12 +17317,14 @@ impl flutter_rust_bridge::IntoDart for crate::domain::GalleryCollection {
             .into_dart(),
             crate::domain::GalleryCollection::OnThisDay {
                 today,
+                year,
                 skip_screenshots,
                 excluded_roots,
                 hidden_assets,
             } => [
                 5.into_dart(),
                 today.into_into_dart().into_dart(),
+                year.into_into_dart().into_dart(),
                 skip_screenshots.into_into_dart().into_dart(),
                 excluded_roots.into_into_dart().into_dart(),
                 hidden_assets.into_into_dart().into_dart(),
@@ -22979,12 +22994,14 @@ impl SseEncode for crate::domain::GalleryCollection {
             }
             crate::domain::GalleryCollection::OnThisDay {
                 today,
+                year,
                 skip_screenshots,
                 excluded_roots,
                 hidden_assets,
             } => {
                 <i32>::sse_encode(5, serializer);
                 <String>::sse_encode(today, serializer);
+                <Option<u16>>::sse_encode(year, serializer);
                 <bool>::sse_encode(skip_screenshots, serializer);
                 <Vec<String>>::sse_encode(excluded_roots, serializer);
                 <Vec<String>>::sse_encode(hidden_assets, serializer);
@@ -24661,6 +24678,16 @@ impl SseEncode for Option<crate::domain::SourceRevisionEvidence> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::domain::SourceRevisionEvidence>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<u16> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <u16>::sse_encode(value, serializer);
         }
     }
 }

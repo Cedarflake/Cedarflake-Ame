@@ -1527,6 +1527,24 @@ abstract class AppLocalizations {
   /// **'今天没有可回顾的图片'**
   String get memoryEmpty;
 
+  /// No description provided for @memoryYearsAgo.
+  ///
+  /// In zh, this message translates to:
+  /// **'{years, plural, =1 {一年前的今天} =2 {两年前的今天} other {{years} 年前的今天}}'**
+  String memoryYearsAgo(int years);
+
+  /// No description provided for @memoryLookBack.
+  ///
+  /// In zh, this message translates to:
+  /// **'回顾这一年'**
+  String get memoryLookBack;
+
+  /// No description provided for @memoryViewYear.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看全部'**
+  String get memoryViewYear;
+
   /// No description provided for @slideshow.
   ///
   /// In zh, this message translates to:

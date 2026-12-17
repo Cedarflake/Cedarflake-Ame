@@ -771,6 +771,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryEmpty => '過去のこの日の写真はありません';
 
   @override
+  String memoryYearsAgo(int years) {
+    return '$years 年前の今日';
+  }
+
+  @override
+  String get memoryLookBack => 'この年を振り返る';
+
+  @override
+  String get memoryViewYear => 'すべて表示';
+
+  @override
   String get slideshow => 'スライドショー';
 
   @override

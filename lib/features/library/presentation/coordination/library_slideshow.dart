@@ -5,6 +5,8 @@ import "../../domain/library_models.dart";
 import "../../domain/library_state.dart";
 import "../../domain/library_time_snapshot.dart";
 
+typedef LibraryPlaybackOptions = ({int seconds, bool shuffle});
+
 /// A coprime step visits each ordinal exactly once without loading the whole collection.
 class LibrarySlideshow {
   LibrarySlideshow({

@@ -71,10 +71,12 @@ import "../library_search_notifications.dart";
 import "../library_search_strings.dart";
 import "../library_synchronization_notifications.dart";
 import "../coordination/library_synchronization_refresh.dart";
+import "../coordination/library_slideshow.dart";
 import "../coordination/library_viewer_session.dart";
 import "../coordination/library_workspace_result_handoff.dart";
 import "../library_workbench_destinations.dart";
 import "../widgets/library_album_navigation.dart";
+import "../widgets/library_memory_album.dart";
 import "../widgets/library_memory_navigation.dart";
 import "../widgets/library_people_album.dart";
 import "../widgets/library_people_navigation.dart";
@@ -1090,14 +1092,8 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                 child: IgnorePointer(
                   ignoring: awaitingWorkspace,
                   child: LibraryGalleryHeader(
-                    leading:
-                        collection is LibraryPlacesCollection &&
-                            state.query.metadataFilter.place != null &&
-                            !_isSelecting
-                        ? BackButton(
-                            key: const Key("places-back"),
-                            onPressed: _showPlaces,
-                          )
+                    leading: !_isSelecting
+                        ? _albumBackButton(state.query)
                         : null,
                     hasPublishedResults:
                         state.catalogRevision != null && !emptyQuality,
@@ -1268,6 +1264,17 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                       query.metadataFilter.quality?.issue;
                   unawaited(_applyQuery(query, preserveGalleryPosition: same));
                 },
+              );
+            }
+            if (collection is LibraryOnThisDayCollection &&
+                collection.year == null &&
+                workspace == LibraryWorkspace.albums &&
+                !awaitingWorkspace) {
+              return LibraryMemoryAlbum(
+                state: state,
+                collection: collection,
+                failure: gallery.failure,
+                onOpen: _showMemories,
               );
             }
             if (collection is LibraryPeopleScope &&
@@ -1471,11 +1478,11 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   @override
   void closeReviewImage() => _closeViewer();
 
-  void _openAsset(LibraryAsset asset) {
+  void _openAsset(LibraryAsset asset, {LibraryPlaybackOptions? playback}) {
     if (_review.busy) return;
     _galleryScrollController.stopWheelMotion();
     _review.open(asset);
-    _viewer.open(asset);
+    _viewer.open(asset, slideshow: playback);
   }
 
   Future<void> _navigateViewer(LibraryViewerDirection direction) async {
@@ -1607,12 +1614,17 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     }
     if (!mounted || _viewer.assetId != asset.assetId) return;
     _closeViewer();
-    _showMemories(ref.read(memoryCollectionProvider));
+    final current = library.query.collection;
+    if (current is LibraryOnThisDayCollection) {
+      final year = _totalItems(library) > 1 ? current.year : null;
+      await _showMemories(ref.read(memoryCollectionProvider).forYear(year));
+    }
   }
 
   bool _hasAlbumPhotos(LibraryGalleryQuery query) => switch (query.collection) {
     LibraryAllCollection() || LibraryPeopleCollection() => false,
     LibraryPlacesCollection() => query.metadataFilter.place != null,
+    LibraryOnThisDayCollection(:final year) => year != null,
     _ => true,
   };
 
@@ -1644,18 +1656,67 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     unawaited(_applyQuery(next, preserveGalleryPosition: false));
   }
 
-  void _showMemories(LibraryOnThisDayCollection collection) {
-    if (!mounted || _destination != LibraryWorkspace.albums) return;
-    final state = library;
-    if (state.query.collection == collection || _viewer.assetId != null) return;
-    final continuing = state.query.collection is LibraryOnThisDayCollection;
+  Widget? _albumBackButton(LibraryGalleryQuery query) {
+    final back = _albumBackAction(query);
+    return back == null ? null : BackButton(onPressed: back);
+  }
+
+  VoidCallback? _albumBackAction(LibraryGalleryQuery query) =>
+      switch (query.collection) {
+        LibraryPlacesCollection() when query.metadataFilter.place != null =>
+          _showPlaces,
+        LibraryOnThisDayCollection(:final year) when year != null =>
+          () => unawaited(_showMemories(ref.read(memoryCollectionProvider))),
+        _ => null,
+      };
+
+  Future<void> _showMemories(
+    LibraryOnThisDayCollection collection, {
+    String? entryId,
+    LibraryPlaybackOptions? playback,
+  }) async {
+    if (!mounted ||
+        _destination != LibraryWorkspace.albums ||
+        _browseWorkspaces.pendingQuery != null ||
+        _viewer.assetId != null) {
+      return;
+    }
+    final current = library.query;
+    final previous = current.collection;
+    if (previous == collection ||
+        collection.forYear(null) != ref.read(memoryCollectionProvider)) {
+      return;
+    }
+    final continuing =
+        previous is LibraryOnThisDayCollection &&
+        previous.today == collection.today &&
+        previous.year == collection.year;
     final query = continuing
-        ? state.query.copyWith(collection: collection)
+        ? current.copyWith(collection: collection)
         : LibraryGalleryQuery(
             collection: collection,
-            duplicateMode: state.query.duplicateMode,
+            duplicateMode: current.duplicateMode,
           );
-    unawaited(_applyQuery(query, preserveGalleryPosition: continuing));
+    if (!continuing) _search.adopt(query);
+    final outcome = await _applyQuery(
+      query,
+      preserveGalleryPosition: continuing,
+    );
+    if (entryId == null && playback == null) return;
+    if (!mounted ||
+        outcome != LibraryQueryUpdateOutcome.applied ||
+        _destination != LibraryWorkspace.albums ||
+        _browseWorkspaces.pendingQuery != null ||
+        library.query.collection != collection ||
+        _viewer.assetId != null) {
+      return;
+    }
+    final asset = entryId == null
+        ? library.assets.firstOrNull
+        : library.assets
+              .where((photo) => photo.galleryEntryId == entryId)
+              .firstOrNull;
+    if (asset != null) _openAsset(asset, playback: playback);
   }
 
   void _changeGalleryFilter(LibraryGalleryQuery query) {
@@ -1975,11 +2036,12 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
       _clearSelection();
       return;
     }
-    if (_destination == LibraryWorkspace.albums &&
-        library.query.collection is LibraryPlacesCollection &&
-        library.query.metadataFilter.place != null) {
-      _showPlaces();
-      return;
+    if (_destination == LibraryWorkspace.albums) {
+      final back = _albumBackAction(library.query);
+      if (back != null) {
+        back();
+        return;
+      }
     }
     if (_destination != LibraryWorkspace.gallery) {
       unawaited(_browseWorkspaces.select(LibraryWorkspace.gallery));

@@ -807,6 +807,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryEmpty => 'No photos from this day in previous years';
 
   @override
+  String memoryYearsAgo(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years years ago today',
+      one: 'One year ago today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get memoryLookBack => 'Look back';
+
+  @override
+  String get memoryViewYear => 'View all';
+
+  @override
   String get slideshow => 'Slideshow';
 
   @override

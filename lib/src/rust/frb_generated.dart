@@ -9909,6 +9909,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int dco_decode_box_autoadd_u_16(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
   int dco_decode_box_autoadd_u_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -10966,9 +10972,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 5:
         return GalleryCollection_OnThisDay(
           today: dco_decode_String(raw[1]),
-          skipScreenshots: dco_decode_bool(raw[2]),
-          excludedRoots: dco_decode_list_String(raw[3]),
-          hiddenAssets: dco_decode_list_String(raw[4]),
+          year: dco_decode_opt_box_autoadd_u_16(raw[2]),
+          skipScreenshots: dco_decode_bool(raw[3]),
+          excludedRoots: dco_decode_list_String(raw[4]),
+          hiddenAssets: dco_decode_list_String(raw[5]),
         );
       default:
         throw Exception("unreachable");
@@ -12332,6 +12339,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return raw == null
         ? null
         : dco_decode_box_autoadd_source_revision_evidence(raw);
+  }
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_16(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_u_16(raw);
   }
 
   @protected
@@ -15361,6 +15374,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  int sse_decode_box_autoadd_u_16(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_u_16(deserializer));
+  }
+
+  @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_u_32(deserializer));
@@ -16631,11 +16650,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         );
       case 5:
         var var_today = sse_decode_String(deserializer);
+        var var_year = sse_decode_opt_box_autoadd_u_16(deserializer);
         var var_skipScreenshots = sse_decode_bool(deserializer);
         var var_excludedRoots = sse_decode_list_String(deserializer);
         var var_hiddenAssets = sse_decode_list_String(deserializer);
         return GalleryCollection_OnThisDay(
           today: var_today,
+          year: var_year,
           skipScreenshots: var_skipScreenshots,
           excludedRoots: var_excludedRoots,
           hiddenAssets: var_hiddenAssets,
@@ -18622,6 +18643,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_source_revision_evidence(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_16(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_u_16(deserializer));
     } else {
       return null;
     }
@@ -22067,6 +22099,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_u_16(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_16(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self, serializer);
@@ -23088,12 +23126,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_u_64(cursor, serializer);
       case GalleryCollection_OnThisDay(
         today: final today,
+        year: final year,
         skipScreenshots: final skipScreenshots,
         excludedRoots: final excludedRoots,
         hiddenAssets: final hiddenAssets,
       ):
         sse_encode_i_32(5, serializer);
         sse_encode_String(today, serializer);
+        sse_encode_opt_box_autoadd_u_16(year, serializer);
         sse_encode_bool(skipScreenshots, serializer);
         sse_encode_list_String(excludedRoots, serializer);
         sse_encode_list_String(hiddenAssets, serializer);
@@ -24834,6 +24874,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_source_revision_evidence(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_16(int? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_u_16(self, serializer);
     }
   }
 

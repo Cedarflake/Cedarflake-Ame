@@ -15,7 +15,13 @@ import "../../application/library_controller.dart";
 import "../coordination/library_slideshow.dart";
 import "../coordination/library_viewer_session.dart";
 
-typedef _Playback = ({int seconds, bool shuffle});
+Future<LibraryPlaybackOptions?> chooseMemoryPlayback(
+  BuildContext context, {
+  LibraryPlaybackOptions initial = (seconds: 5, shuffle: false),
+}) => showDialog<LibraryPlaybackOptions>(
+  context: context,
+  builder: (_) => _PlaybackOptions(initial: initial),
+);
 
 class LibraryMemoryControls extends ConsumerStatefulWidget {
   const LibraryMemoryControls({
@@ -35,12 +41,25 @@ class LibraryMemoryControls extends ConsumerStatefulWidget {
 }
 
 class _LibraryMemoryControlsState extends ConsumerState<LibraryMemoryControls> {
-  _Playback _options = (seconds: 5, shuffle: false);
+  LibraryPlaybackOptions _options = (seconds: 5, shuffle: false);
   LibrarySlideshow? _order;
   Timer? _advance;
   bool _hiding = false;
   AmeWindowFullscreen? _fullscreen;
   bool _enteredFullscreen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final selection = widget.session.selection;
+    final options = selection?.slideshow;
+    if (options == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && identical(selection, widget.session.selection)) {
+        unawaited(_play(options));
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -64,11 +83,18 @@ class _LibraryMemoryControlsState extends ConsumerState<LibraryMemoryControls> {
   }
 
   Future<void> _start() async {
-    final options = await showDialog<_Playback>(
-      context: context,
-      builder: (context) => _PlaybackOptions(initial: _options),
-    );
-    if (options == null || !mounted || widget.count < 2) return;
+    final selection = widget.session.selection;
+    final options = await chooseMemoryPlayback(context, initial: _options);
+    if (options == null ||
+        !mounted ||
+        !identical(selection, widget.session.selection)) {
+      return;
+    }
+    await _play(options);
+  }
+
+  Future<void> _play(LibraryPlaybackOptions options) async {
+    if (widget.count < 2) return;
     final session = widget.session;
     _options = options;
     final start = session.ordinal;
@@ -210,7 +236,7 @@ class _LibraryMemoryControlsState extends ConsumerState<LibraryMemoryControls> {
 
 class _PlaybackOptions extends StatefulWidget {
   const _PlaybackOptions({required this.initial});
-  final _Playback initial;
+  final LibraryPlaybackOptions initial;
   @override
   State<_PlaybackOptions> createState() => _PlaybackOptionsState();
 }

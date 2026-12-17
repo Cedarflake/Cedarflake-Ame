@@ -514,6 +514,8 @@ pub enum GalleryCollection {
     },
     OnThisDay {
         today: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        year: Option<u16>,
         skip_screenshots: bool,
         excluded_roots: Vec<String>,
         hidden_assets: Vec<String>,
