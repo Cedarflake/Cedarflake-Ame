@@ -71,7 +71,8 @@ class RenderLibraryGalleryHeaderRows extends RenderBox
 
     final titleHeight = title.size.height;
     final summaryHeight = summary.size.height;
-    final labelHeight = titleHeight + 4 + summaryHeight;
+    final labelHeight =
+        titleHeight + (summaryHeight == 0 ? 0 : 4 + summaryHeight);
     final collapsedHeight = math.max(
       70.0,
       math.max(labelHeight, primary.size.height),

@@ -1086,6 +1086,11 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                   collection is! LibraryAllCollection) &&
               state.catalogRevision != null,
           builder: (context, resultOpacity) {
+            final showingPeople =
+                collection is LibraryPeopleScope &&
+                people != null &&
+                workspace == LibraryWorkspace.albums &&
+                !awaitingWorkspace;
             final gallery = LibraryGalleryViewport(
               header: ExcludeFocus(
                 excluding: awaitingWorkspace,
@@ -1160,7 +1165,12 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                             query: state.query,
                             onChanged: _changeGalleryFilter,
                           ),
-                    galleryTitle: galleryTitle,
+                    galleryTitle: showingPeople && !_isSelecting
+                        ? context.l10n.peopleTitle
+                        : galleryTitle,
+                    headingLayout: showingPeople
+                        ? LibraryHeadingLayout.forPeople(state.query)
+                        : LibraryHeadingLayout.standard,
                     semanticSummary: state.query.semanticResults == null
                         ? null
                         : LibrarySearchStrings.coverage(
@@ -1275,14 +1285,12 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                 onOpen: _showMemories,
               );
             }
-            if (collection is LibraryPeopleScope &&
-                people != null &&
-                workspace == LibraryWorkspace.albums &&
-                !awaitingWorkspace) {
+            if (showingPeople) {
               return LibraryPeopleAlbum(
                 people: people,
                 collection: collection,
-                gallery: gallery,
+                header: gallery.header,
+                gallery: gallery.contentWithoutHeader,
                 failure: gallery.failure,
                 selecting: _isSelecting || _viewer.assetId != null,
                 onSelect: _showPeople,

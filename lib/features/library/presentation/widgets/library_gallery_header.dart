@@ -17,10 +17,27 @@ import "library_sidebar_content.dart";
 import "library_workbench_metrics.dart";
 import "library_file_history.dart";
 
+enum LibraryHeadingLayout {
+  standard,
+  compact,
+  titleOnly;
+
+  static LibraryHeadingLayout forPeople(LibraryGalleryQuery query) {
+    final filtered =
+        query.searchText.isNotEmpty ||
+        query.metadataFilter.isActive ||
+        query.rootId != null ||
+        query.semanticResults != null ||
+        query.hasGroupFilter;
+    return filtered ? compact : titleOnly;
+  }
+}
+
 class LibraryGalleryHeader extends StatelessWidget {
   const LibraryGalleryHeader({
     required this.galleryTitle,
     this.onBack,
+    this.headingLayout = LibraryHeadingLayout.standard,
     this.filter,
     this.selectionToolbar,
     this.reviewScope,
@@ -53,6 +70,7 @@ class LibraryGalleryHeader extends StatelessWidget {
 
   final String galleryTitle;
   final VoidCallback? onBack;
+  final LibraryHeadingLayout headingLayout;
   final Widget? filter;
   final Widget? selectionToolbar;
   final Widget? reviewScope;
@@ -113,19 +131,24 @@ class LibraryGalleryHeader extends StatelessWidget {
     } else if (isSelecting) {
       subtitle = galleryTitle;
     }
+    final compact = headingLayout != LibraryHeadingLayout.standard;
+    final includeSummary =
+        headingLayout != LibraryHeadingLayout.titleOnly ||
+        isSelecting ||
+        mergedItems != null && mergedItems != totalItems;
     return SizedBox(
       key: const Key("library-gallery-header"),
       width: double.infinity,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 104),
+        constraints: BoxConstraints(minHeight: compact ? 72 : 104),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            onBack == null
+            onBack == null && !compact
                 ? LibraryWorkbenchMetrics.galleryHeadingInset
                 : LibraryWorkbenchMetrics.photoWallInset,
-            18,
+            compact ? 2 : 18,
             20,
-            16,
+            compact ? 0 : 16,
           ),
           child: Builder(
             builder: (context) {
@@ -184,13 +207,18 @@ class LibraryGalleryHeader extends StatelessWidget {
                     );
               return LibraryGalleryHeaderActions(
                 title: titleBlock,
-                summary: Visibility(
-                  visible: hasPublishedResults,
-                  maintainSize: true,
-                  maintainAnimation: true,
-                  maintainState: true,
-                  child: FadeTransition(opacity: resultOpacity, child: summary),
-                ),
+                summary: !includeSummary
+                    ? const SizedBox.shrink()
+                    : Visibility(
+                        visible: hasPublishedResults,
+                        maintainSize: true,
+                        maintainAnimation: true,
+                        maintainState: true,
+                        child: FadeTransition(
+                          opacity: resultOpacity,
+                          child: summary,
+                        ),
+                      ),
                 primary: AmeContentResize(
                   alignment: AlignmentDirectional.centerEnd,
                   child: toolbar,

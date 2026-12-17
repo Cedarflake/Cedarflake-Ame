@@ -256,8 +256,9 @@ them are manual albums, rule albums and smart albums, in that order. Keep empty 
 Show a zero count and an empty row only when the first page confirms there are no entries.
 The manual `相册` heading keeps its `新建相册` action and the existing creation rules.
 
-People keeps a horizontally scrollable row of face crops, names and photo counts above the
-shared gallery. Open the first available person on first entry. Selecting an avatar changes
+The People album shows a horizontally scrollable row of avatars below the title and toolbar.
+Each avatar shows the person's name and photo count. The heading shows search and filter
+result counts. Open the first available person on first entry. Selecting an avatar changes
 the photos below it. Each avatar has a pencil in its lower right corner. Editing a name keeps
 the current photos in view. Leaving the name blank removes it.
 Person groups cannot be saved as rule albums.

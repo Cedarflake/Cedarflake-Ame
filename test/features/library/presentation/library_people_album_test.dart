@@ -45,6 +45,7 @@ void main() {
                     collection: scope,
                     failure: null,
                     selecting: false,
+                    header: const SizedBox.shrink(),
                     gallery: const SizedBox.expand(),
                     onSelect: (choice) => change(() {
                       opened.add(choice);

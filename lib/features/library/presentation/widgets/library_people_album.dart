@@ -23,6 +23,7 @@ class LibraryPeopleAlbum extends ConsumerStatefulWidget {
   const LibraryPeopleAlbum({
     required this.people,
     required this.collection,
+    required this.header,
     required this.gallery,
     required this.failure,
     required this.onSelect,
@@ -31,6 +32,7 @@ class LibraryPeopleAlbum extends ConsumerStatefulWidget {
   });
   final LibraryPeople people;
   final LibraryPeopleScope collection;
+  final Widget header;
   final Widget gallery;
   final Widget? failure;
   final ValueChanged<LibraryPersonCollection> onSelect;
@@ -226,10 +228,17 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Visibility(
+          visible: _selected != null,
+          maintainState: true,
+          maintainAnimation: true,
+          maintainSize: true,
+          child: widget.header,
+        ),
         if (hasRows)
           LibrarySidebarLeading(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: _strip(page),
             ),
           ),
