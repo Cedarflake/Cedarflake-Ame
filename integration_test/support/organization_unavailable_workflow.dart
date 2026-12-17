@@ -15,7 +15,8 @@ import "viewer_source_workflow.dart";
 
 Future<void> verifyOrganizationUnavailableWorkflow(WidgetTester tester) async {
   await expectLater(SourceReadBlock.acquire("README.md"), throwsArgumentError);
-  await _mode(tester, "整理模式");
+  await _tap(tester, "workbench-duplicates");
+  await _tap(tester, "organize-review");
   expect(find.byKey(const Key("library-review-toolbar")), findsOneWidget);
   expect(find.bySemanticsLabel("待整理 2"), findsOneWidget);
   final tile = find.byType(LibraryPhotoTile).hitTestable().first;
@@ -61,8 +62,10 @@ Future<void> verifyOrganizationUnavailableWorkflow(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key("viewer-back-button")));
   await tester.pumpAndSettle();
   expect(find.bySemanticsLabel("待整理 2"), findsOneWidget);
-  await _mode(tester, "退出整理");
+  await _tap(tester, "library-review-exit");
   expect(find.byKey(const Key("library-review-toolbar")), findsNothing);
+  await _tap(tester, "workbench-gallery");
+  expect(find.byType(LibraryPhotoTile).hitTestable(), findsWidgets);
   expect(tester.takeException(), isNull);
   debugPrint("AME_ORGANIZATION_UNAVAILABLE_WORKFLOW_PASSED");
 }
@@ -76,15 +79,8 @@ Future<void> _expectPending(LibraryOrganizationTarget target) async {
   expect(decision.favorite, isFalse);
 }
 
-Future<void> _mode(WidgetTester tester, String label) async {
-  await tester.tap(find.byKey(const Key("library-more-menu")));
-  await tester.pumpAndSettle();
-  await tester.tap(
-    find.descendant(
-      of: find.byWidgetPredicate((widget) => widget is PopupMenuItem<Object?>),
-      matching: find.text(label),
-    ),
-  );
+Future<void> _tap(WidgetTester tester, String key) async {
+  await tester.tap(find.byKey(Key(key)));
   await tester.pumpAndSettle();
 }
 
