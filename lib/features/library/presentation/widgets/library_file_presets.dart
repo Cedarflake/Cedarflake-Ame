@@ -172,6 +172,7 @@ class _FilePresetDialogState extends State<FilePresetDialog> {
   @override
   Widget build(BuildContext context) {
     final strings = context.l10n;
+    final colors = Theme.of(context).colorScheme;
     final entries = widget.templates.entries;
     final name = _name.text.trim();
     final replace = entries.containsKey(name);
@@ -179,6 +180,7 @@ class _FilePresetDialogState extends State<FilePresetDialog> {
     final remove = widget.remove;
     final valid =
         remove != null || (!full && LibraryFileTemplates.validName(name));
+    final canSubmit = valid && !_saving;
     return PopScope(
       canPop: !_saving,
       child: AmeDialog(
@@ -226,15 +228,21 @@ class _FilePresetDialogState extends State<FilePresetDialog> {
           ),
           FilledButton(
             key: const Key("file-preset-confirm"),
-            onPressed: _saving || !valid
-                ? null
-                : () => _submit(replaceName: replace ? name : null),
+            onPressed: canSubmit
+                ? () => _submit(replaceName: replace ? name : null)
+                : null,
             child: Text(
               remove != null
                   ? strings.deleteAction
                   : replace
                   ? strings.filePatternReplace
                   : strings.save,
+              // The fill switches immediately, ahead of the inherited text animation.
+              style: TextStyle(
+                color: canSubmit
+                    ? colors.onPrimary
+                    : colors.onSurface.withValues(alpha: 0.38),
+              ),
             ),
           ),
         ],
