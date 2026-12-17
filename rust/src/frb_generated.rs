@@ -13405,9 +13405,11 @@ impl SseDecode for crate::domain::photo_place::PhotoPlaceGroup {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_area = <crate::domain::photo_place::PhotoPlace>::sse_decode(deserializer);
         let mut var_files = <u64>::sse_decode(deserializer);
+        let mut var_cover = <crate::domain::AssetLocationView>::sse_decode(deserializer);
         return crate::domain::photo_place::PhotoPlaceGroup {
             area: var_area,
             files: var_files,
+            cover: var_cover,
         };
     }
 }
@@ -19890,6 +19892,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::photo_place::PhotoPlaceGro
         [
             self.area.into_into_dart().into_dart(),
             self.files.into_into_dart().into_dart(),
+            self.cover.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -25539,6 +25542,7 @@ impl SseEncode for crate::domain::photo_place::PhotoPlaceGroup {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <crate::domain::photo_place::PhotoPlace>::sse_encode(self.area, serializer);
         <u64>::sse_encode(self.files, serializer);
+        <crate::domain::AssetLocationView>::sse_encode(self.cover, serializer);
     }
 }
 

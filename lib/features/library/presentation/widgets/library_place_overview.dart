@@ -11,6 +11,7 @@ import "../../application/library_places.dart";
 import "../../domain/library_photo_index.dart";
 import "../../domain/library_place.dart";
 import "../library_place_strings.dart";
+import "library_album_cover.dart";
 import "library_photo_index_controls.dart";
 import "library_places_map.dart";
 import "library_workbench_metrics.dart";
@@ -113,11 +114,6 @@ class LibraryPlaceOverviewState extends State<LibraryPlaceOverview> {
       _offset = offset;
       _page = page;
       if (changingPage) _selected = null;
-      if (widget.onSelected != null && page.groups.isNotEmpty) {
-        // A restored album may refer to a place outside the first page.
-        _selected ??= page.groups.first.area;
-        widget.onSelected!((area: _selected!, cursor: cursor));
-      }
     } on Object {
       if (!mounted || request != _epoch) return;
       _failed = true;
@@ -235,6 +231,7 @@ class _PlacesPanel extends StatelessWidget {
       groups: groups,
       selection: selection,
       select: onSelect,
+      followSelection: height == null,
     );
     final list = Material(
       type: MaterialType.transparency,
@@ -242,8 +239,8 @@ class _PlacesPanel extends StatelessWidget {
         children: [
           Expanded(
             child: AmeScrollMotion(
+              key: ValueKey(groups.first.area.id),
               child: ListView.builder(
-                key: ValueKey(groups.first.area.id),
                 primary: true,
                 itemCount: groups.length,
                 itemBuilder: (context, i) {
@@ -255,11 +252,27 @@ class _PlacesPanel extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    leading: const Icon(Symbols.location_on_rounded, size: 20),
-                    trailing: Text(
-                      strings.fileCount(row.files),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                    leading: height == null
+                        ? const Icon(Symbols.location_on_rounded, size: 20)
+                        : ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: SizedBox.square(
+                              dimension: 44,
+                              child: LibraryAlbumCover(
+                                row.cover,
+                                fallback: Symbols.location_on_rounded,
+                              ),
+                            ),
+                          ),
+                    subtitle: height == null
+                        ? null
+                        : Text(strings.photoCount(row.files)),
+                    trailing: height != null
+                        ? null
+                        : Text(
+                            strings.fileCount(row.files),
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                     minLeadingWidth: 20,
                     horizontalTitleGap: 8,
@@ -307,7 +320,9 @@ class _PlacesPanel extends StatelessWidget {
         spacing: wide ? 16 : 12,
         children: [
           Expanded(
-            child: Center(child: AspectRatio(aspectRatio: 2, child: map)),
+            child: height == null
+                ? Center(child: AspectRatio(aspectRatio: 2, child: map))
+                : map,
           ),
           SizedBox(
             width: wide ? 262 : null,
@@ -315,7 +330,7 @@ class _PlacesPanel extends StatelessWidget {
                 ? null
                 : height == null
                 ? 200
-                : 104,
+                : height! * .42,
             child: list,
           ),
         ],

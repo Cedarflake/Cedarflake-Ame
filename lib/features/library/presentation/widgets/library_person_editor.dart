@@ -4,7 +4,7 @@ import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/library_people.dart";
 import "../../domain/library_people.dart";
-import "library_person_cover.dart";
+import "library_album_cover.dart";
 
 class LibraryPersonEditor extends StatefulWidget {
   const LibraryPersonEditor(this.people, this.person, {super.key});
@@ -57,7 +57,10 @@ class _LibraryPersonEditorState extends State<LibraryPersonEditor> {
             Row(
               spacing: 16,
               children: [
-                LibraryPersonCover(widget.person),
+                SizedBox.square(
+                  dimension: 44,
+                  child: LibraryAlbumCover.person(widget.person),
+                ),
                 Expanded(
                   child: TextField(
                     key: const Key("person-name"),

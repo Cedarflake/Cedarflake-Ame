@@ -14,12 +14,14 @@ class LibraryPlacesMap extends StatefulWidget {
     required this.groups,
     required this.selection,
     required this.select,
+    this.followSelection = true,
     super.key,
   });
 
   final List<LibraryPlaceGroup> groups;
   final LibraryPlace? selection;
   final ValueChanged<LibraryPlace> select;
+  final bool followSelection;
 
   @override
   State<LibraryPlacesMap> createState() => _LibraryPlacesMapState();
@@ -108,15 +110,14 @@ class _MapViewportState extends State<_MapViewport> {
       final point = _view.toScene(oldWidget.size.center(Offset.zero));
       _view.value = LibraryPlaceCamera.at(
         size,
-        Offset(
-          point.dx * size.width / oldWidget.size.width,
-          point.dy * size.height / oldWidget.size.height,
-        ),
+        LibraryPlaceCamera.resizeFocus(point, oldWidget.size, size),
         _view.value.getMaxScaleOnAxis(),
       );
     }
     final selection = widget.map.selection;
-    if (selection != null && selection.id != oldWidget.map.selection?.id) {
+    if (widget.map.followSelection &&
+        selection != null &&
+        selection.id != oldWidget.map.selection?.id) {
       final point = LibraryPlaceCamera.project(selection.center, size);
       final position = MatrixUtils.transformPoint(_view.value, point);
       if (!(Offset.zero & size).deflate(22).contains(position)) {

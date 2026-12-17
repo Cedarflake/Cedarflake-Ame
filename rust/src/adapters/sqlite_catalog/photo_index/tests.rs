@@ -219,9 +219,15 @@ fn photo_index_places_reject_stale_fixes_and_do_not_include_untagged_files() {
         .record_observation(kind.policy(false), "second", &c, Ok(&location))
         .unwrap()
         .unwrap();
-    assert_eq!(db.place_counts(cursor, 0).unwrap(), [(fix.area_id, 1)]);
-    assert_eq!(db.place_counts(next, 0).unwrap(), [(fix.area_id, 2)]);
-    assert!(db.place_counts(next, 1).unwrap().is_empty());
+    let first = db.place_summaries(cursor, 0).unwrap();
+    assert_eq!(first.len(), 1);
+    assert_eq!(first[0].area_id, fix.area_id);
+    assert_eq!(first[0].files, 1);
+    assert_eq!(first[0].cover.location_id, a.location_id);
+    let current = db.place_summaries(next, 0).unwrap();
+    assert_eq!(current.len(), 1);
+    assert_eq!(current[0].files, 2);
+    assert!(db.place_summaries(next, 1).unwrap().is_empty());
     let mut query = GalleryQuery::default();
     query.metadata_filter.place = Some(PlaceFilter {
         area: PhotoPlace {
@@ -249,9 +255,14 @@ fn photo_index_places_reject_stale_fixes_and_do_not_include_untagged_files() {
         None
     );
     assert!(ids(&mut db, &query).is_empty());
-    assert_eq!(db.place_counts(next, 0).unwrap(), [(fix.area_id, 1)]);
+    let remaining = db.place_summaries(next, 0).unwrap();
+    assert_eq!(remaining.len(), 1);
+    assert_eq!(remaining[0].files, 1);
+    assert_eq!(remaining[0].cover.location_id, c.location_id);
+    assert_eq!(remaining[0].cover.source_generation, c.source_generation);
+    assert!(db.place_summaries(cursor, 0).unwrap().is_empty());
     db.set_index_enabled(kind, false, true).unwrap();
-    assert!(db.place_counts(next, 0).unwrap().is_empty());
+    assert!(db.place_summaries(next, 0).unwrap().is_empty());
     assert_eq!(
         db.photo_coordinates("c", c.source_generation).unwrap(),
         None

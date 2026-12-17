@@ -1,4 +1,6 @@
+import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_foreground_reads.dart";
+import "package:cedarflake_ame/features/library/domain/library_state.dart";
 import "package:cedarflake_ame/features/library/application/library_photo_index_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_places.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_photo_index_service.dart";
@@ -10,9 +12,12 @@ import "package:cedarflake_ame/features/library/domain/library_photo_index.dart"
 import "package:cedarflake_ame/features/library/domain/library_place.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_places_dialog.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_place_geography.dart";
+import "package:cedarflake_ame/features/library/presentation/widgets/library_places_album.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 
+import "../../../support/duplicate_review_fixtures.dart";
 import "../../../support/localized_test_app.dart";
 
 void main() {
@@ -25,7 +30,11 @@ void main() {
         (latitudeE5: 3243000, longitudeE5: 10587001),
         (latitudeE5: 2654999, longitudeE5: 10173001),
       ].indexed)
-        (area: reader.area(i, center: center), files: 1),
+        (
+          area: reader.area(i, center: center),
+          files: 1,
+          cover: reviewAsset("$i"),
+        ),
     ];
     final view = LibraryPlaceCamera.fit(size, groups);
     expect(view.getMaxScaleOnAxis(), greaterThan(10));
@@ -139,6 +148,82 @@ void main() {
       }
     },
   );
+  testWidgets(
+    "opening a place preserves the map and restores its camera on return",
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1100, 700);
+      addTearDown(tester.view.reset);
+      final activity = LibraryForegroundReads();
+      final reader = _Reader();
+      final index = LibraryPhotoIndexController(
+        reader,
+        LibraryPhotoIndex.places,
+        activity,
+      );
+      final places = LibraryPlaces(index, reader);
+      const overview = LibraryGalleryQuery(
+        collection: LibraryPlacesCollection(),
+      );
+      var query = overview;
+      await tester.runAsync(LibraryPlaceGeography.load);
+      try {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [libraryControllerProvider.overrideWith(_Covers.new)],
+            child: LocalizedTestApp(
+              home: Scaffold(
+                body: StatefulBuilder(
+                  builder: (context, change) => LibraryPlacesAlbum(
+                    places: places,
+                    query: query,
+                    failure: null,
+                    gallery: BackButton(
+                      onPressed: () => change(() => query = overview),
+                    ),
+                    onChanged: (next) => change(() => query = next),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final map = find.byKey(const Key("places-map"));
+        final camera = tester
+            .widget<InteractiveViewer>(map)
+            .transformationController!;
+        final position = Matrix4.diagonal3Values(3, 3, 1)
+          ..setTranslationRaw(-60, -20, 0);
+        camera.value = position.clone();
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey("place-2")));
+        await tester.pumpAndSettle();
+        expect(query.metadataFilter.place, (area: reader.area(2), cursor: 8));
+        expect(map, findsNothing);
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<InteractiveViewer>(map).transformationController!.value,
+          position,
+        );
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await index.close();
+        index.dispose();
+        activity.dispose();
+      }
+    },
+  );
+}
+
+class _Covers extends LibraryController {
+  @override
+  LibraryState build() => const LibraryState();
+  @override
+  LibraryAsset resolvePreview(LibraryAsset asset) => asset;
+  @override
+  Stream<void> watchPreview(String locationId) => const Stream.empty();
 }
 
 class _Reader extends Fake
@@ -169,7 +254,8 @@ class _Reader extends Fake
     required int offset,
   }) async => (
     groups: [
-      for (final id in [1, 2]) (area: area(id), files: 1),
+      for (final id in [1, 2])
+        (area: area(id), files: 1, cover: reviewAsset("$id")),
     ],
     nextOffset: null,
   );

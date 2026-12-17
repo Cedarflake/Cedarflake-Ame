@@ -46,17 +46,18 @@ pub(crate) fn photo_places(
     offset: u32,
 ) -> Result<crate::domain::photo_place::PhotoPlacePage, ScanError> {
     use crate::domain::photo_place::{PAGE_SIZE, PhotoPlaceGroup, PhotoPlacePage};
-    let mut rows = store()?.place_counts(cursor, offset)?;
+    let mut rows = store()?.place_summaries(cursor, offset)?;
     let next_offset = (rows.len() > PAGE_SIZE as usize)
         .then(|| offset.checked_add(PAGE_SIZE))
         .flatten();
     rows.truncate(PAGE_SIZE as usize);
     let groups = rows
         .into_iter()
-        .map(|(id, files)| {
+        .map(|row| {
             Ok(PhotoPlaceGroup {
-                area: production::area(id)?,
-                files,
+                area: production::area(row.area_id)?,
+                files: row.files,
+                cover: row.cover,
             })
         })
         .collect::<Result<Vec<_>, ScanError>>()?;

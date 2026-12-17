@@ -1,5 +1,3 @@
-import "dart:math" as math;
-
 import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 
@@ -68,122 +66,112 @@ class LibraryPlacesAlbum extends StatelessWidget {
     selection: query.metadataFilter.place?.area,
     onSelected: _choose,
     builder: (context, overview) {
-      final strings = context.l10n;
-      final index = places.index;
-      final presentation = LibraryIndexPresentation(
-        index: index,
-        labels: overview.labels,
-        ready: overview.ready,
-      );
-      final actions = [...presentation.actions(context), ?overview.retry];
-      if (!overview.hasGroups) {
-        final title =
-            overview.error ??
-            (overview.missing ? strings.placeMissing : strings.placeTitle);
-        return LibrarySidebarContent(
-          alignment: Alignment.topCenter,
-          child: LibraryGalleryMessage(
-            icon: Symbols.location_on_rounded,
-            title: title,
-            action: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 16,
-              children: [
-                if (!overview.ready || overview.reading)
-                  const AmeCircularProgress()
-                else if (!overview.missing && overview.error == null)
-                  DefaultTextStyle.merge(
-                    textAlign: TextAlign.center,
-                    child: presentation.progress(context),
-                  ),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  children: actions,
-                ),
-              ],
-            ),
-          ),
-        );
-      }
-
-      final theme = Theme.of(context);
-      final showing =
-          query.metadataFilter.place?.area.id == overview.selectedId &&
-          overview.selectedId != null;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      final detail = query.metadataFilter.place != null;
+      return Stack(
+        fit: StackFit.expand,
         children: [
-          LibrarySidebarLeading(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                LibraryWorkbenchMetrics.galleryHeadingInset,
-                12,
-                18,
-                8,
-              ),
-              child: OverflowBar(
-                alignment: MainAxisAlignment.spaceBetween,
-                spacing: 12,
-                children: [
-                  Text(
-                    strings.placeTitle,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: ameFontWeightRegular,
-                    ),
-                  ),
-                  if (actions.isNotEmpty) Wrap(spacing: 8, children: actions),
-                ],
-              ),
-            ),
+          Visibility(
+            visible: !detail,
+            maintainState: true,
+            child: _map(context, overview),
           ),
-          if (overview.error case final error?)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: LibraryWorkbenchMetrics.galleryHeadingInset,
-              ),
-              child: Text(
-                error,
-                style: TextStyle(color: theme.colorScheme.error),
-              ),
-            ),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, space) {
-                final wide = space.maxWidth >= 608;
-                final preferred = wide
-                    ? math.min(
-                        (space.maxWidth - 326) / 2,
-                        space.maxHeight * .45,
-                      )
-                    : math.min(
-                        (space.maxWidth - 48) / 2 + 116,
-                        space.maxHeight * .56,
-                      );
-                final height = math.min(
-                  math.max(0.0, space.maxHeight - 190),
-                  math.max(wide ? 164.0 : 236.0, preferred),
-                );
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: overview.panel(wide: wide, height: height),
-                    ),
-                    Expanded(
-                      child: showing
-                          ? gallery
-                          : failure ??
-                                const Center(child: AmeCircularProgress()),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
+          if (detail) gallery,
         ],
       );
     },
   );
+
+  Widget _map(BuildContext context, LibraryPlaceOverviewState overview) {
+    final strings = context.l10n;
+    final index = places.index;
+    final presentation = LibraryIndexPresentation(
+      index: index,
+      labels: overview.labels,
+      ready: overview.ready,
+    );
+    final actions = [...presentation.actions(context), ?overview.retry];
+    if (!overview.hasGroups) {
+      final title =
+          overview.error ??
+          (overview.missing ? strings.placeMissing : strings.placeTitle);
+      return LibrarySidebarContent(
+        alignment: Alignment.topCenter,
+        child: LibraryGalleryMessage(
+          icon: Symbols.location_on_rounded,
+          title: title,
+          action: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 16,
+            children: [
+              if (!overview.ready || overview.reading)
+                const AmeCircularProgress()
+              else if (!overview.missing && overview.error == null)
+                DefaultTextStyle.merge(
+                  textAlign: TextAlign.center,
+                  child: presentation.progress(context),
+                ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                children: actions,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LibrarySidebarLeading(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              LibraryWorkbenchMetrics.galleryHeadingInset,
+              12,
+              18,
+              8,
+            ),
+            child: OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              spacing: 12,
+              children: [
+                Text(
+                  strings.placeTitle,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: ameFontWeightRegular,
+                  ),
+                ),
+                if (actions.isNotEmpty) Wrap(spacing: 8, children: actions),
+              ],
+            ),
+          ),
+        ),
+        if (overview.error case final error?)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: LibraryWorkbenchMetrics.galleryHeadingInset,
+            ),
+            child: Text(
+              error,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ),
+        ?failure,
+        Expanded(
+          key: const Key("places-overview"),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+            child: LayoutBuilder(
+              builder: (context, space) => overview.panel(
+                wide: space.maxWidth >= 560,
+                height: space.maxHeight,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

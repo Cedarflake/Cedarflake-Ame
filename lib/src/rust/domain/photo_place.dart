@@ -3,7 +3,9 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
+import '../domain.dart';
 import '../frb_generated.dart';
+import 'media_metadata.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 class PhotoCoordinates {
@@ -62,11 +64,16 @@ class PhotoPlace {
 class PhotoPlaceGroup {
   final PhotoPlace area;
   final BigInt files;
+  final AssetLocationView cover;
 
-  const PhotoPlaceGroup({required this.area, required this.files});
+  const PhotoPlaceGroup({
+    required this.area,
+    required this.files,
+    required this.cover,
+  });
 
   @override
-  int get hashCode => area.hashCode ^ files.hashCode;
+  int get hashCode => area.hashCode ^ files.hashCode ^ cover.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -74,7 +81,8 @@ class PhotoPlaceGroup {
       other is PhotoPlaceGroup &&
           runtimeType == other.runtimeType &&
           area == other.area &&
-          files == other.files;
+          files == other.files &&
+          cover == other.cover;
 }
 
 class PhotoPlacePage {

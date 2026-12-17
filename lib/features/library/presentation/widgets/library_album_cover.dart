@@ -12,16 +12,27 @@ import "../library_preview_images.dart";
 import "library_image_reveal.dart";
 import "library_photo_tile.dart" show libraryPreviewDecodeWidth;
 
-class LibraryPersonCover extends ConsumerStatefulWidget {
-  const LibraryPersonCover(this.person, {super.key});
-  final LibraryPerson person;
+class LibraryAlbumCover extends ConsumerStatefulWidget {
+  const LibraryAlbumCover(
+    this.asset, {
+    this.fallback = Symbols.image_rounded,
+    super.key,
+  }) : person = null;
+
+  LibraryAlbumCover.person(LibraryPerson group, {super.key})
+    : asset = group.cover,
+      person = group,
+      fallback = Symbols.person_rounded;
+
+  final LibraryAsset asset;
+  final LibraryPerson? person;
+  final IconData fallback;
 
   @override
-  ConsumerState<LibraryPersonCover> createState() => _CoverState();
+  ConsumerState<LibraryAlbumCover> createState() => _CoverState();
 }
 
-class _CoverState extends ConsumerState<LibraryPersonCover> {
-  static const _size = 44.0;
+class _CoverState extends ConsumerState<LibraryAlbumCover> {
   late final _controller = ref.read(libraryControllerProvider.notifier);
   late Stream<void> _updates;
 
@@ -32,18 +43,15 @@ class _CoverState extends ConsumerState<LibraryPersonCover> {
   }
 
   @override
-  void didUpdateWidget(LibraryPersonCover oldWidget) {
+  void didUpdateWidget(LibraryAlbumCover oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!libraryPreviewSourcesAreCompatible(
-      widget.person.cover,
-      oldWidget.person.cover,
-    )) {
+    if (!libraryPreviewSourcesAreCompatible(widget.asset, oldWidget.asset)) {
       _watch();
     }
   }
 
   void _watch() {
-    final source = widget.person.cover;
+    final source = widget.asset;
     _updates = _controller.watchPreview(source.locationId);
     final asset = _controller.resolvePreview(source);
     if (asset.previewStatus == LibraryPreviewStatus.pending) {
@@ -53,27 +61,26 @@ class _CoverState extends ConsumerState<LibraryPersonCover> {
 
   @override
   Widget build(BuildContext context) {
-    return ExcludeSemantics(
-      child: ClipOval(
-        child: SizedBox.square(
-          dimension: _size,
-          child: ColoredBox(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            child: StreamBuilder<void>(
-              stream: _updates,
-              builder: (context, _) => _crop(
-                context,
-                _controller.resolvePreview(widget.person.cover),
-              ),
-            ),
+    final photo = ColoredBox(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      child: LayoutBuilder(
+        builder: (context, bounds) => StreamBuilder<void>(
+          stream: _updates,
+          builder: (context, _) => _crop(
+            context,
+            _controller.resolvePreview(widget.asset),
+            bounds.biggest,
           ),
         ),
       ),
     );
+    return ExcludeSemantics(
+      child: widget.person == null ? photo : ClipOval(child: photo),
+    );
   }
 
-  Widget _crop(BuildContext context, LibraryAsset asset) {
-    const icon = Icon(Symbols.person_rounded, size: 22);
+  Widget _crop(BuildContext context, LibraryAsset asset, Size size) {
+    final icon = Center(child: Icon(widget.fallback, size: 22));
     final w = asset.width.toDouble();
     final h = asset.height.toDouble();
     if (asset.previewStatus != LibraryPreviewStatus.ready ||
@@ -82,7 +89,25 @@ class _CoverState extends ConsumerState<LibraryPersonCover> {
         h < 1) {
       return icon;
     }
-    final rect = widget.person.bounds;
+    final rect = widget.person?.bounds;
+    if (rect == null) {
+      final edge = libraryPreviewDecodeWidth(
+        math.max(size.width / w, size.height / h) * math.max(w, h),
+        MediaQuery.devicePixelRatioOf(context),
+      );
+      return LibraryImageReveal(
+        image: ResizeImage.resizeIfNeeded(
+          w >= h ? edge : null,
+          h > w ? edge : null,
+          ref.read(libraryPreviewImagesProvider)(asset.previewPath),
+        ),
+        revealIdentity: LibraryPreviewSourceIdentity.fromAsset(asset),
+        fit: BoxFit.cover,
+        frameBuilder: (context, child, frame, synchronous) =>
+            frame == null ? icon : child,
+        errorBuilder: (context, error, trace) => icon,
+      );
+    }
     final centerX = (rect.left + rect.right) * w / 2;
     final centerY = (rect.top + rect.bottom) * h / 2;
     final face = math.max(
@@ -90,7 +115,7 @@ class _CoverState extends ConsumerState<LibraryPersonCover> {
       h * (rect.bottom - rect.top),
     );
     final side = (face * 1.5).clamp(1.0, math.min(w, h));
-    final scale = _size / side;
+    final scale = size.shortestSide / side;
     final edge = libraryPreviewDecodeWidth(
       math.max(w, h) * scale,
       MediaQuery.devicePixelRatioOf(context),

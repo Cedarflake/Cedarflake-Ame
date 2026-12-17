@@ -13137,11 +13137,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PhotoPlaceGroup dco_decode_photo_place_group(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
     return PhotoPlaceGroup(
       area: dco_decode_photo_place(arr[0]),
       files: dco_decode_u_64(arr[1]),
+      cover: dco_decode_asset_location_view(arr[2]),
     );
   }
 
@@ -19585,7 +19586,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_area = sse_decode_photo_place(deserializer);
     var var_files = sse_decode_u_64(deserializer);
-    return PhotoPlaceGroup(area: var_area, files: var_files);
+    var var_cover = sse_decode_asset_location_view(deserializer);
+    return PhotoPlaceGroup(area: var_area, files: var_files, cover: var_cover);
   }
 
   @protected
@@ -25582,6 +25584,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_photo_place(self.area, serializer);
     sse_encode_u_64(self.files, serializer);
+    sse_encode_asset_location_view(self.cover, serializer);
   }
 
   @protected

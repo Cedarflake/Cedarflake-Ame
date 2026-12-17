@@ -947,17 +947,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                       places != null &&
                           !awaitingWorkspace &&
                           LibraryBrowseAdmission(state).canBrowse
-                      ? () {
-                          if (collection is LibraryPlacesCollection) return;
-                          final next = LibraryGalleryQuery(
-                            collection: const LibraryPlacesCollection(),
-                            duplicateMode: state.query.duplicateMode,
-                          );
-                          _search.adopt(next);
-                          unawaited(
-                            _applyQuery(next, preserveGalleryPosition: false),
-                          );
-                        }
+                      ? _showPlaces
                       : null,
                 ),
             ],
@@ -1099,6 +1089,15 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                 child: IgnorePointer(
                   ignoring: awaitingWorkspace,
                   child: LibraryGalleryHeader(
+                    leading:
+                        collection is LibraryPlacesCollection &&
+                            state.query.metadataFilter.place != null &&
+                            !_isSelecting
+                        ? BackButton(
+                            key: const Key("places-back"),
+                            onPressed: _showPlaces,
+                          )
+                        : null,
                     hasPublishedResults:
                         state.catalogRevision != null && !emptyQuality,
                     resultOpacity: resultOpacity,
@@ -1603,6 +1602,20 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     _ => true,
   };
 
+  void _showPlaces() {
+    final current = library.query;
+    if (current.collection is LibraryPlacesCollection &&
+        current.metadataFilter.place == null) {
+      return;
+    }
+    final next = LibraryGalleryQuery(
+      collection: const LibraryPlacesCollection(),
+      duplicateMode: current.duplicateMode,
+    );
+    _search.adopt(next);
+    unawaited(_applyQuery(next, preserveGalleryPosition: false));
+  }
+
   void _showMemories(LibraryOnThisDayCollection collection) {
     if (!mounted || _destination != LibraryWorkspace.albums) return;
     final state = library;
@@ -1932,6 +1945,12 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     }
     if (_isSelecting) {
       _clearSelection();
+      return;
+    }
+    if (_destination == LibraryWorkspace.albums &&
+        library.query.collection is LibraryPlacesCollection &&
+        library.query.metadataFilter.place != null) {
+      _showPlaces();
       return;
     }
     if (_destination != LibraryWorkspace.gallery) {

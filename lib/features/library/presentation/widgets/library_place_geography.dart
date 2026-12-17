@@ -3,6 +3,8 @@ import "dart:convert";
 import "package:flutter/services.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../coordination/library_place_camera.dart";
+
 /// Natural Earth polygon rings and polylines use integer millidegrees.
 class LibraryPlaceGeography {
   const LibraryPlaceGeography(this.land, this.rivers, this.lakes);
@@ -54,7 +56,9 @@ class LibraryPlaceMapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
-    canvas.scale(size.width, size.height);
+    final world = LibraryPlaceCamera.world(size);
+    canvas.translate(world.left, world.top);
+    canvas.scale(world.width, world.height);
     final ground = colors.surfaceContainerLowest;
     canvas.drawPath(geography.land, Paint()..color = ground);
     canvas.drawPath(

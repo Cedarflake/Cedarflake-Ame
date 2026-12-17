@@ -8,10 +8,31 @@ import "../../domain/library_place.dart";
 abstract final class LibraryPlaceCamera {
   static const maxScale = 96.0;
 
-  static Offset project(LibraryCoordinates point, Size size) => Offset(
-    (point.longitudeE5 + 18000000) / 36000000 * size.width,
-    (9000000 - point.latitudeE5) / 18000000 * size.height,
-  );
+  // Preserve the equirectangular aspect ratio in a resizable desktop pane.
+  static Rect world(Size size) {
+    final width = math.min(size.width, size.height * 2);
+    return Rect.fromCenter(
+      center: size.center(Offset.zero),
+      width: width,
+      height: width / 2,
+    );
+  }
+
+  static Offset project(LibraryCoordinates point, Size size) {
+    final bounds = world(size);
+    return bounds.topLeft +
+        Offset(
+          (point.longitudeE5 + 18000000) / 36000000 * bounds.width,
+          (9000000 - point.latitudeE5) / 18000000 * bounds.height,
+        );
+  }
+
+  static Offset resizeFocus(Offset point, Size from, Size to) {
+    final before = world(from);
+    final after = world(to);
+    return after.center +
+        (point - before.center) * (after.width / before.width);
+  }
 
   static Matrix4 at(Size size, Offset focus, double scale, {double lift = 0}) {
     final z = scale.clamp(1.0, maxScale);

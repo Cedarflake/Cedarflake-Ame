@@ -2,6 +2,7 @@ import "../../../../src/rust/api/photo_index.dart" as native;
 import "../../../../src/rust/domain/photo_place.dart" as model;
 import "../../application/ports/library_place_reader.dart";
 import "../../domain/library_place.dart";
+import "library_asset_mapping.dart";
 
 LibraryCoordinates _point(model.PhotoCoordinates point) =>
     (latitudeE5: point.latitudeE5, longitudeE5: point.longitudeE5);
@@ -46,7 +47,11 @@ class RustLibraryPlaces implements LibraryPlaceReader {
     return (
       groups: [
         for (final item in data.groups)
-          (area: mapRustPlace(item.area), files: item.files.toInt()),
+          (
+            area: mapRustPlace(item.area),
+            files: item.files.toInt(),
+            cover: mapRustLibraryAsset(item.cover),
+          ),
       ],
       nextOffset: data.nextOffset,
     );

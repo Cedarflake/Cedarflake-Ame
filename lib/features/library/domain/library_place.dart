@@ -1,3 +1,5 @@
+import "library_asset.dart";
+
 typedef LibraryCoordinates = ({int latitudeE5, int longitudeE5});
 
 typedef LibraryPlace = ({
@@ -9,5 +11,9 @@ typedef LibraryPlace = ({
 });
 
 typedef LibraryPlaceFilter = ({LibraryPlace area, int cursor});
-typedef LibraryPlaceGroup = ({LibraryPlace area, int files});
+typedef LibraryPlaceGroup = ({
+  LibraryPlace area,
+  int files,
+  LibraryAsset cover,
+});
 typedef LibraryPlacePage = ({List<LibraryPlaceGroup> groups, int? nextOffset});

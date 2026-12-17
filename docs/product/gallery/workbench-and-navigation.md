@@ -260,8 +260,10 @@ Opening People shows available groups with photo counts. Selecting one opens
 the group in the shared gallery. The pencil edits a name and leaving the name blank removes it.
 Person groups cannot be saved as rule albums.
 
-Places uses the full content pane. Show the offline map, a list of nearby locations and the
-photo wall for the selected location. The gallery filter and this album share one location index.
+Places opens on an offline map beside a paged list of locations, cover photos and counts.
+Only choosing a pin or row opens the full photo wall. Back, Escape or selecting Places again
+returns to the same map position, zoom and list position. The gallery filter uses the same index
+and keeps its own selection dialog.
 Keep the selected area when refining the wall and drop it on leaving Places for another album.
 A saved rule retains the area and reopens with current matches.
 The brand mark is larger than its wordmark and its visible left edge aligns with the navigation

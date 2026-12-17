@@ -13,7 +13,7 @@ import "../../application/library_people.dart";
 import "../../domain/library_gallery_collection.dart";
 import "../../domain/library_people.dart";
 import "../../domain/library_photo_index.dart";
-import "library_person_cover.dart";
+import "library_album_cover.dart";
 import "library_person_editor.dart";
 import "library_photo_index_controls.dart";
 import "library_workbench_metrics.dart";
@@ -249,7 +249,10 @@ class _PeopleDialogState extends ConsumerState<_PeopleDialog> {
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 8,
                         ),
-                        leading: LibraryPersonCover(person),
+                        leading: SizedBox.square(
+                          dimension: 44,
+                          child: LibraryAlbumCover.person(person),
+                        ),
                         title: Text(
                           person.name.isEmpty
                               ? strings.personUnnamed

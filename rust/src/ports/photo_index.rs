@@ -7,6 +7,12 @@ use std::sync::atomic::AtomicBool;
 
 use crate::domain::photo_people::{PhotoPeoplePage, Reference};
 
+pub(crate) struct PlaceSummary {
+    pub area_id: u32,
+    pub files: u64,
+    pub cover: AssetLocationView,
+}
+
 pub(crate) trait PeopleStore {
     fn references(&self, features: &[f32]) -> Result<Vec<Reference>, ScanError>;
     fn people(&self, cursor: u64, offset: u32) -> Result<PhotoPeoplePage, ScanError>;
@@ -41,7 +47,7 @@ pub(crate) trait PhotoIndexStore: PeopleStore {
         observation: Result<&PhotoObservation, &str>,
     ) -> Result<Option<u64>, ScanError>;
     fn photo_text(&self, location: &str, generation: u64) -> Result<Option<PhotoText>, ScanError>;
-    fn place_counts(&self, cursor: u64, offset: u32) -> Result<Vec<(u32, u64)>, ScanError>;
+    fn place_summaries(&self, cursor: u64, offset: u32) -> Result<Vec<PlaceSummary>, ScanError>;
     fn photo_coordinates(
         &self,
         location: &str,

@@ -7,7 +7,7 @@ use crate::domain::photo_index::{
 };
 use crate::domain::photo_quality::{PhotoQualityCounts, QualityIssue};
 use crate::domain::{AssetLocationView, ScanError};
-use crate::ports::photo_index::PhotoIndexStore;
+use crate::ports::photo_index::{PhotoIndexStore, PlaceSummary};
 use crate::ports::{CatalogRepository, IncrementalCatalogRepository};
 use rusqlite::{OptionalExtension, params};
 
@@ -246,38 +246,57 @@ impl PhotoIndexStore for SqliteCatalog {
         Ok(Some(PhotoText { lines, issue }))
     }
 
-    fn place_counts(&self, cursor: u64, offset: u32) -> Result<Vec<(u32, u64)>, ScanError> {
-        let kind = PhotoIndexKind::Places;
+    fn place_summaries(&self, cursor: u64, offset: u32) -> Result<Vec<PlaceSummary>, ScanError> {
+        use super::gallery::ASSET_COLUMNS;
+        use crate::domain::photo_place::PAGE_SIZE;
+
+        // Resolve the cover in this statement so counts and thumbnails share one
+        // snapshot. Only the current page needs full location rows.
         let mut statement = self
             .connection
-            .prepare_cached(
-                "SELECT p.search_text, COUNT(*)
-             FROM photo_observations p
-             JOIN asset_locations a ON a.location_id=p.location_id
-                AND a.source_generation=p.source_generation AND a.asset_id=p.asset_id
-             JOIN library_roots r ON r.active_scan_id=a.scan_id AND r.id=a.root_id
-             WHERE p.kind='places' AND p.pipeline=?1 AND p.id<=?2 AND p.search_text<>''
-             GROUP BY p.search_text ORDER BY COUNT(*) DESC,p.search_text
-             LIMIT ?3 OFFSET ?4",
-            )
+            .prepare_cached(&format!(
+                "WITH page AS (
+                    SELECT p.search_text AS area, COUNT(*) AS files,
+                           COALESCE(MIN(a.rowid) FILTER (WHERE a.preview_status <> 'failed'),
+                                    MIN(a.rowid)) AS cover
+                    FROM photo_observations p
+                    JOIN asset_locations a ON a.location_id = p.location_id
+                        AND a.source_generation = p.source_generation AND a.asset_id = p.asset_id
+                    JOIN library_roots r ON r.active_scan_id = a.scan_id AND r.id = a.root_id
+                    WHERE p.kind = 'places' AND p.pipeline = ?1 AND p.id <= ?2 AND p.search_text <> ''
+                    GROUP BY p.search_text
+                    ORDER BY files DESC, area
+                    LIMIT ?3 OFFSET ?4
+                )
+                SELECT {ASSET_COLUMNS}, page.area, page.files
+                FROM page JOIN asset_locations locations ON locations.rowid = page.cover
+                ORDER BY page.files DESC, page.area"
+            ))
             .map_err(database_error)?;
         let rows = statement
             .query_map(
                 params![
-                    kind.pipeline(),
+                    PhotoIndexKind::Places.pipeline(),
                     sqlite_integer(cursor, "place cursor")?,
-                    crate::domain::photo_place::PAGE_SIZE + 1,
+                    PAGE_SIZE + 1,
                     offset
                 ],
-                |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)),
+                |row| {
+                    Ok((
+                        row.get::<_, String>("area")?,
+                        row.get::<_, i64>("files")?,
+                        super::read_stored_asset(row)?,
+                    ))
+                },
             )
             .map_err(database_error)?;
         rows.map(|row| {
-            let (key, count) = row.map_err(database_error)?;
-            Ok((
-                key.parse().map_err(|_| invalid())?,
-                super::sqlite_unsigned(count, "place count")?,
-            ))
+            let (key, count, cover) = row.map_err(database_error)?;
+            Ok(PlaceSummary {
+                area_id: key.parse().map_err(|_| invalid())?,
+                files: super::sqlite_unsigned(count, "place count")?,
+                cover: super::stored_asset_view(cover)?,
+            })
         })
         .collect()
     }

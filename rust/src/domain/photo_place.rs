@@ -54,6 +54,7 @@ pub(crate) struct LocatedPhoto {
 pub struct PhotoPlaceGroup {
     pub area: PhotoPlace,
     pub files: u64,
+    pub cover: crate::domain::AssetLocationView,
 }
 
 pub struct PhotoPlacePage {
