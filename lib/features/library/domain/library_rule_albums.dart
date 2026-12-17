@@ -41,7 +41,7 @@ class LibraryRuleCriteria {
   }) {
     final source = query.collection.source;
     if (source is LibraryOnThisDayCollection ||
-        source is LibraryPersonCollection ||
+        source is LibraryPeopleScope ||
         query.organizationQueue != null ||
         query.newSinceAdmission != null ||
         query.semanticResults != null && description == null) {

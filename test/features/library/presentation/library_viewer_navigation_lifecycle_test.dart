@@ -52,7 +52,7 @@ void main() {
       LibraryAlbumCollection() => "album",
       LibrarySmartAlbumCollection() => "smart album",
       LibraryPlacesCollection() => "places",
-      LibraryPersonCollection() => "people",
+      LibraryPeopleScope() => "people",
       LibraryOnThisDayCollection() => "memories",
       LibraryRuleCollection() => "rule album",
     };

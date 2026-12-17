@@ -27,6 +27,7 @@ sealed class LibraryGalleryCollection {
           a.description == b.description,
     (LibraryAllCollection(), LibraryAllCollection()) => true,
     (LibraryFavoritesCollection(), LibraryFavoritesCollection()) => true,
+    (LibraryPeopleCollection(), LibraryPeopleCollection()) => true,
     (LibraryPlacesCollection(), LibraryPlacesCollection()) => true,
     (LibraryPersonCollection a, LibraryPersonCollection b) =>
       a.personId == b.personId && a.cursor == b.cursor,
@@ -55,7 +56,8 @@ sealed class LibraryGalleryCollection {
   int get hashCode => switch (this) {
     LibraryAllCollection() => runtimeType.hashCode,
     LibraryFavoritesCollection() => runtimeType.hashCode,
-    LibraryPlacesCollection() => runtimeType.hashCode,
+    LibraryPlacesCollection() ||
+    LibraryPeopleCollection() => runtimeType.hashCode,
     LibraryPersonCollection(:final personId, :final cursor) => Object.hash(
       runtimeType,
       personId,
@@ -98,7 +100,15 @@ final class LibraryPlacesCollection extends LibraryGalleryCollection {
   LibraryGalleryCollection get source => const LibraryAllCollection();
 }
 
-final class LibraryPersonCollection extends LibraryGalleryCollection {
+sealed class LibraryPeopleScope extends LibraryGalleryCollection {
+  const LibraryPeopleScope();
+}
+
+final class LibraryPeopleCollection extends LibraryPeopleScope {
+  const LibraryPeopleCollection();
+}
+
+final class LibraryPersonCollection extends LibraryPeopleScope {
   const LibraryPersonCollection({required this.personId, required this.cursor});
 
   final int personId;

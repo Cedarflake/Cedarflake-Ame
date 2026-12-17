@@ -6,7 +6,6 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/library_people.dart";
 import "../../domain/library_gallery_collection.dart";
 import "library_collection_navigation.dart";
-import "library_people_dialog.dart";
 
 class LibraryPeopleNavigation extends ConsumerWidget {
   const LibraryPeopleNavigation({
@@ -18,23 +17,17 @@ class LibraryPeopleNavigation extends ConsumerWidget {
 
   final LibraryGalleryCollection collection;
   final bool enabled;
-  final ValueChanged<LibraryPersonCollection> onSelect;
+  final VoidCallback onSelect;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final people = ref.watch(libraryPeopleProvider);
     return LibraryCollectionTile(
       tileKey: const Key("library-sidebar-people"),
-      selected: collection is LibraryPersonCollection,
+      selected: collection is LibraryPeopleScope,
       label: context.l10n.peopleTitle,
       icon: Symbols.people_rounded,
-      onTap: enabled && people != null
-          ? () async {
-              final choice = await showLibraryPeople(context, people);
-              if (!context.mounted || choice == null) return;
-              onSelect(choice);
-            }
-          : null,
+      onTap: enabled && people != null ? onSelect : null,
     );
   }
 }

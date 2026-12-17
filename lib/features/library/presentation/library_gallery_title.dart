@@ -54,6 +54,7 @@ String libraryGalleryTitle(
       null => strings.placeTitle,
     },
     LibraryOnThisDayCollection() => strings.onThisDay,
+    LibraryPeopleCollection() => strings.peopleTitle,
     LibraryPersonCollection() => personName ?? strings.peopleTitle,
     LibraryAlbumCollection() => albumName ?? strings.albums,
     LibrarySmartAlbumCollection() => categoryName ?? strings.smartAlbums,

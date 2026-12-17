@@ -7,7 +7,8 @@ rust.GalleryCollection mapLibraryCollection(LibraryGalleryCollection value) =>
     switch (value) {
       LibraryRuleCollection(:final source) => mapLibraryCollection(source),
       LibraryAllCollection() ||
-      LibraryPlacesCollection() => const rust.GalleryCollection.library_(),
+      LibraryPlacesCollection() ||
+      LibraryPeopleCollection() => const rust.GalleryCollection.library_(),
       LibraryFavoritesCollection() => const rust.GalleryCollection.favorites(),
       LibraryPersonCollection(:final personId, :final cursor) =>
         rust.GalleryCollection.person(

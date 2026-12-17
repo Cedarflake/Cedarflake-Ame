@@ -76,6 +76,7 @@ import "../coordination/library_workspace_result_handoff.dart";
 import "../library_workbench_destinations.dart";
 import "../widgets/library_album_navigation.dart";
 import "../widgets/library_memory_navigation.dart";
+import "../widgets/library_people_album.dart";
 import "../widgets/library_people_navigation.dart";
 import "../widgets/library_places_album.dart";
 import "../widgets/library_rule_navigation.dart";
@@ -529,7 +530,10 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
         if (library.query.collection is LibraryPersonCollection) {
           unawaited(
             _applyQuery(
-              LibraryGalleryQuery(duplicateMode: library.query.duplicateMode),
+              LibraryGalleryQuery(
+                collection: const LibraryPeopleCollection(),
+                duplicateMode: library.query.duplicateMode,
+              ),
               preserveGalleryPosition: false,
             ),
           );
@@ -835,6 +839,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
     final selection = _selection;
     final quality = ref.watch(libraryQualityIndexProvider);
     final places = ref.watch(libraryPlacesProvider);
+    final people = ref.watch(libraryPeopleProvider);
     final folderController = ref.read(libraryFolderControllerProvider.notifier);
     final collection = state.query.collection;
     final favorites = LibraryCollectionNavigation(
@@ -930,15 +935,11 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                   enabled:
                       !awaitingWorkspace &&
                       LibraryBrowseAdmission(state).canBrowse,
-                  onSelect: (person) => unawaited(
-                    _applyQuery(
-                      LibraryGalleryQuery(
-                        collection: person,
-                        duplicateMode: state.query.duplicateMode,
-                      ),
-                      preserveGalleryPosition: false,
-                    ),
-                  ),
+                  onSelect: () {
+                    if (collection is! LibraryPeopleScope) {
+                      _showPeople(const LibraryPeopleCollection());
+                    }
+                  },
                 ),
               if (workspace == LibraryWorkspace.albums)
                 LibraryPlacesNavigation(
@@ -1269,6 +1270,19 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                 },
               );
             }
+            if (collection is LibraryPeopleScope &&
+                people != null &&
+                workspace == LibraryWorkspace.albums &&
+                !awaitingWorkspace) {
+              return LibraryPeopleAlbum(
+                people: people,
+                collection: collection,
+                gallery: gallery,
+                failure: gallery.failure,
+                selecting: _isSelecting || _viewer.assetId != null,
+                onSelect: _showPeople,
+              );
+            }
             if (collection is! LibraryPlacesCollection ||
                 places == null ||
                 workspace != LibraryWorkspace.albums ||
@@ -1597,10 +1611,24 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   }
 
   bool _hasAlbumPhotos(LibraryGalleryQuery query) => switch (query.collection) {
-    LibraryAllCollection() => false,
+    LibraryAllCollection() || LibraryPeopleCollection() => false,
     LibraryPlacesCollection() => query.metadataFilter.place != null,
     _ => true,
   };
+
+  void _showPeople(LibraryPeopleScope collection) {
+    if (_destination != LibraryWorkspace.albums ||
+        _browseWorkspaces.pendingQuery != null ||
+        collection == library.query.collection) {
+      return;
+    }
+    final next = LibraryGalleryQuery(
+      collection: collection,
+      duplicateMode: library.query.duplicateMode,
+    );
+    _search.adopt(next);
+    unawaited(_applyQuery(next, preserveGalleryPosition: false));
+  }
 
   void _showPlaces() {
     final current = library.query;

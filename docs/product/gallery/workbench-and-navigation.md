@@ -256,8 +256,9 @@ them are manual albums, rule albums and smart albums, in that order. Keep empty 
 Show a zero count and an empty row only when the first page confirms there are no entries.
 The manual `相册` heading keeps its `新建相册` action and the existing creation rules.
 
-Opening People shows available groups with photo counts. Selecting one opens
-the group in the shared gallery. The pencil edits a name and leaving the name blank removes it.
+People keeps a horizontally scrollable row of face crops, names and photo counts above the
+shared gallery. Open the first available person on first entry. Selecting an avatar changes
+the photos below it. The pencil edits the selected name and leaving the name blank removes it.
 Person groups cannot be saved as rule albums.
 
 Places opens on an offline map beside a paged list of locations, cover photos and counts.

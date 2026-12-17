@@ -1,6 +1,5 @@
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_foreground_reads.dart";
-import "package:cedarflake_ame/features/library/domain/library_state.dart";
 import "package:cedarflake_ame/features/library/application/library_photo_index_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_places.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_photo_index_service.dart";
@@ -19,6 +18,7 @@ import "package:flutter_test/flutter_test.dart";
 
 import "../../../support/duplicate_review_fixtures.dart";
 import "../../../support/localized_test_app.dart";
+import "../support/album_cover_fixture.dart";
 
 void main() {
   test("a local camera fits nearby pins while keeping room for controls", () {
@@ -170,7 +170,9 @@ void main() {
       try {
         await tester.pumpWidget(
           ProviderScope(
-            overrides: [libraryControllerProvider.overrideWith(_Covers.new)],
+            overrides: [
+              libraryControllerProvider.overrideWith(AlbumCoverFixture.new),
+            ],
             child: LocalizedTestApp(
               home: Scaffold(
                 body: StatefulBuilder(
@@ -215,15 +217,6 @@ void main() {
       }
     },
   );
-}
-
-class _Covers extends LibraryController {
-  @override
-  LibraryState build() => const LibraryState();
-  @override
-  LibraryAsset resolvePreview(LibraryAsset asset) => asset;
-  @override
-  Stream<void> watchPreview(String locationId) => const Stream.empty();
 }
 
 class _Reader extends Fake
