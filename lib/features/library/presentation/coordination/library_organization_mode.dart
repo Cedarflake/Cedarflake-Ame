@@ -10,6 +10,7 @@ import "../../application/library_organization_publication.dart";
 import "../../domain/library_models.dart";
 import "../../domain/library_organization.dart";
 import "../../domain/library_review.dart";
+import "../../domain/library_rule_albums.dart";
 import "../../domain/library_state.dart";
 import "gallery_selection.dart";
 import "library_organization_transition.dart";
@@ -87,8 +88,6 @@ class LibraryOrganizationMode extends ChangeNotifier
       surface.library.query.organizationQueue ??
       LibraryOrganizationQueue.pending;
 
-  Future<void> toggle() => isActive ? exit() : enter();
-
   void adjustOrdinary(
     LibraryGalleryQuery Function(LibraryGalleryQuery) update,
   ) {
@@ -99,14 +98,17 @@ class LibraryOrganizationMode extends ChangeNotifier
   Future<bool> retireAlbum(String albumId) async {
     if (_disposed) return false;
     final collection = LibraryGalleryCollection.album(albumId);
-    LibraryGalleryQuery withoutAlbum(LibraryGalleryQuery query) =>
-        query.copyWith(
-          collection: const LibraryGalleryCollection.library(),
-          rootId: null,
-          folderRelativePath: null,
-        );
+    LibraryGalleryQuery withoutAlbum(LibraryGalleryQuery query) {
+      final next = query.copyWith(
+        collection: const LibraryGalleryCollection.library(),
+        rootId: null,
+        folderRelativePath: null,
+      );
+      return LibraryRuleCriteria.scopeAfterLeaving(query, next) ?? next;
+    }
+
     final saved = _ordinary;
-    if (saved != null && saved.query.collection == collection) {
+    if (saved != null && saved.query.collection.source == collection) {
       _ordinary = LibraryReviewBrowseState(
         query: withoutAlbum(saved.query),
         selection: saved.selection.clear(),
@@ -114,13 +116,13 @@ class LibraryOrganizationMode extends ChangeNotifier
       );
     }
     final current = surface.library.query;
-    if (current.collection != collection) return true;
+    if (current.collection.source != collection) return true;
     final query = withoutAlbum(current);
     final applied = await (isActive
         ? changeQuery(query)
         : surface.showReviewQuery(query));
     return !_disposed &&
-        (applied || surface.library.query.collection != collection);
+        (applied || surface.library.query.collection.source != collection);
   }
 
   Future<void> enter() => _run((intent) async {

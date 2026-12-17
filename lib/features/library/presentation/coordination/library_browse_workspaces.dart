@@ -255,14 +255,11 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
             position: saved.browse.position,
           );
       if (_disposed) return;
-      if (!restored) {
-        _failed = (destination: destination, query: saved.browse.query);
-        return;
-      }
       if (destination != LibraryWorkspace.quality &&
           !identical(_saved[source], saved)) {
-        final collection = saved.browse.query.collection;
-        if (collection is LibraryAlbumCollection) {
+        final collection = saved.browse.query.collection.source;
+        if (collection is LibraryAlbumCollection &&
+            !_saved.containsKey(source)) {
           final retired = await review.retireAlbum(collection.albumId);
           if (_disposed) return;
           if (retired) {
@@ -274,6 +271,10 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
             _failed = (destination: destination, query: requestedQuery);
           }
         }
+        return;
+      }
+      if (!restored) {
+        _failed = (destination: destination, query: saved.browse.query);
         return;
       }
       if (saved.ordinary case final ordinary?) {
@@ -360,11 +361,19 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
 
   @override
   Future<bool> retireAlbum(String albumId) async {
+    final source = LibraryGalleryCollection.album(albumId);
     _saved.removeWhere(
       (_, saved) =>
-          saved.browse.query.collection ==
-          LibraryGalleryCollection.album(albumId),
+          saved.browse.query.collection.source == source ||
+          saved.ordinary?.query.collection.source == source,
     );
+    final failed = _failed;
+    if (failed != null && failed.query.collection.source == source) {
+      _failed = null;
+      if (!_disposed && _selected == failed.destination) {
+        await select(failed.destination);
+      }
+    }
     return !_disposed && await review.retireAlbum(albumId);
   }
 

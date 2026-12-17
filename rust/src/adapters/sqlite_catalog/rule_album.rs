@@ -149,7 +149,9 @@ impl RuleAlbums for SqliteCatalog {
             .optional()
             .map_err(database_error)?
             .ok_or_else(stale)?;
-        decode(&text, super::sqlite_unsigned(cursor, "observation cursor")?)
+        let criteria = decode(&text, super::sqlite_unsigned(cursor, "observation cursor")?)?;
+        gallery::organization::validate_collection(&self.connection, &criteria.query)?;
+        Ok(criteria)
     }
 
     fn save(
@@ -162,6 +164,7 @@ impl RuleAlbums for SqliteCatalog {
         let key = name.to_lowercase();
         let previous = previous.map(stored_key).transpose()?;
         let tx = self.begin_user_interactive_write()?;
+        gallery::organization::validate_collection(&tx, &criteria.query)?;
         let taken: bool = tx
             .query_row(
                 "SELECT EXISTS(SELECT 1 FROM rule_albums WHERE name_key=?1 AND id<>?2)",
@@ -221,6 +224,36 @@ mod tests {
         organization::tests::fixture, tests::publish_gallery_fixture,
     };
     use crate::ports::CatalogRepository;
+
+    #[test]
+    fn retired_source_keeps_its_rule_removable_but_never_broadens_the_query() {
+        use crate::ports::organization::OrganizationRepository;
+        let (_dir, mut catalog) = fixture();
+        let album = catalog
+            .create_organization_album("create", 0, "Trip", Default::default())
+            .unwrap();
+        let criteria = RuleAlbumCriteria {
+            query: GalleryQuery {
+                collection: GalleryCollection::Album {
+                    album_id: album.album_id.clone(),
+                },
+                ..Default::default()
+            },
+            description: None,
+        };
+        let rule = catalog.save(None, "Travel", &criteria).unwrap();
+        assert_eq!(catalog.resolve(&rule.key).unwrap(), criteria);
+        catalog
+            .delete_organization_album(
+                "remove",
+                album.operation.organization_revision,
+                &album.album_id,
+            )
+            .unwrap();
+        assert!(catalog.resolve(&rule.key).is_err());
+        assert!(catalog.save(None, "Stale", &criteria).is_err());
+        catalog.remove(&rule.key).unwrap();
+    }
 
     #[test]
     fn rule_album_requeries_the_same_scope_and_protects_newer_edits() {

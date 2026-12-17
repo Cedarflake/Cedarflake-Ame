@@ -489,24 +489,72 @@ void main() {
     },
   );
 
+  void wrapAlbum() {
+    surface.library = surface.library.copyWith(
+      query: surface.library.query.copyWith(
+        collection: LibraryRuleCollection(
+          (id: BigInt.one, revision: BigInt.one, name: "Spring"),
+          surface.library.query.collection,
+          null,
+        ),
+        searchText: "blossom",
+      ),
+    );
+  }
+
   test(
-    "retiring an album invalidates saved and in-flight restoration",
+    "leaving a rule whose source was removed also drops its filters",
     () async {
       await visitAlbum();
-      await navigation.select(LibraryWorkspace.gallery);
-      final pending = Completer<bool>();
-      surface.publishing = () => pending.future;
-      final switching = navigation.select(LibraryWorkspace.albums);
-      await navigation.retireAlbum("a");
-      pending.complete(true);
-      await switching;
-      expect(visible, LibraryWorkspace.albums);
+      wrapAlbum();
+      final active = surface.library.query;
+      await navigation.retireAlbum("other");
+      expect(surface.library.query, active);
+      expect(await navigation.retireAlbum("a"), isTrue);
       expect(surface.library.query.collection, isA<LibraryAllCollection>());
-      expect(navigation.pendingQuery, isNull);
+      expect(surface.library.query.searchText, isEmpty);
+    },
+  );
+
+  test(
+    "a failed restoration stops offering a retired rule for retry",
+    () async {
+      await visitAlbum();
+      wrapAlbum();
+      final retired = surface.library.query;
+      await navigation.select(LibraryWorkspace.gallery);
+      surface.publishing = () async => false;
       await navigation.select(LibraryWorkspace.albums);
+      expect(navigation.pendingQuery, retired);
+      surface.publishing = null;
+      await navigation.retireAlbum("a");
+      expect(await navigation.retry(retired), isFalse);
+      expect(navigation.pendingQuery, isNull);
       expect(surface.library.query.collection, isA<LibraryAllCollection>());
     },
   );
+
+  for (final wrapped in [false, true]) {
+    test(
+      "retiring an album invalidates saved and in-flight restoration, rule=$wrapped",
+      () async {
+        await visitAlbum();
+        if (wrapped) wrapAlbum();
+        await navigation.select(LibraryWorkspace.gallery);
+        final pending = Completer<bool>();
+        surface.publishing = () => pending.future;
+        final switching = navigation.select(LibraryWorkspace.albums);
+        await navigation.retireAlbum("a");
+        pending.complete(true);
+        await switching;
+        expect(visible, LibraryWorkspace.albums);
+        expect(surface.library.query.collection, isA<LibraryAllCollection>());
+        expect(navigation.pendingQuery, isNull);
+        await navigation.select(LibraryWorkspace.albums);
+        expect(surface.library.query.collection, isA<LibraryAllCollection>());
+      },
+    );
+  }
 
   test("disposal retires pending destination publication", () async {
     await visitAlbum();
