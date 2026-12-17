@@ -136,10 +136,10 @@ if ($masked.Length -ne $rustLiteral.Length -or $masked -match 'literal|comment')
 }
 Get-AmeBridgeClosingDelimiter $masked ($masked.IndexOf('{')) '{' '}' | Out-Null
 $contracts = @(Get-AmeAsyncBridgeContracts)
-if ($contracts.Count -ne 42 -or
+if ($contracts.Count -ne 44 -or
     @($contracts | Where-Object Module -eq "similar_images").Count -ne 1 -or
     @($contracts | Where-Object Module -eq "similar_image_review").Count -ne 7 -or
-    @($contracts | Where-Object Module -eq "viewer_source").Count -ne 6 -or
+    @($contracts | Where-Object Module -eq "viewer_source").Count -ne 8 -or
     @($contracts | Where-Object Module -eq "classification").Count -ne 4 -or
     @($contracts | Where-Object Module -eq "classification_settings").Count -ne 4 -or
     @($contracts | Where-Object Module -eq "classification_installation").Count -ne 2 -or
@@ -148,6 +148,15 @@ if ($contracts.Count -ne 42 -or
     @($contracts | Where-Object Module -eq "classification_progress").Count -ne 0 -or
     @($contracts | Where-Object Module -eq "classification_retry").Count -ne 1) {
     throw "The complete asynchronous bridge contract roster changed unexpectedly"
+}
+foreach ($method in @("recognize_library", "recognize_external")) {
+    $recognition = @($contracts | Where-Object {
+        $_.Module -eq "viewer_source" -and $_.RustName -eq $method -and
+        $_.Owner -eq "ViewerTextRecognition" -and $_.ReturnType -eq "PhotoText"
+    })
+    if ($recognition.Count -ne 1) {
+        throw "Viewer text recognition must retain its asynchronous $method contract"
+    }
 }
 $handoffContracts = @($contracts | Where-Object {
     $_.Module -eq "classification" -and $_.RustName -eq "run" -and
