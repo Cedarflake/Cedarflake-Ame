@@ -148,6 +148,8 @@ class _AnalysisResultRowState extends State<AnalysisResultRow> {
     if (accepted != true ||
         !mounted ||
         !identical(_control, tool.control) ||
+        !_control.checked ||
+        (tool.isDownloading?.call() ?? false) ||
         _clearing) {
       return;
     }
@@ -220,7 +222,12 @@ class _AnalysisResultRowState extends State<AnalysisResultRow> {
               if (stored || _clearing)
                 FilledButton.tonal(
                   key: Key("erase-${tool.id}"),
-                  onPressed: busy ? null : _clear,
+                  onPressed:
+                      busy ||
+                          !_control.checked ||
+                          (tool.isDownloading?.call() ?? false)
+                      ? null
+                      : _clear,
                   child: Text(strings.analysisClear),
                 ),
             ],

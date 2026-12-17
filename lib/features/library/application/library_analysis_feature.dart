@@ -81,7 +81,11 @@ class LibraryAnalysisFeatureControl extends ChangeNotifier
       final snapshot = await _inventory();
       if (_disposed || generation != _generation) return;
       _status = LibraryIndexProgress(
-        automatic ? LibraryIndexStage.finished : LibraryIndexStage.off,
+        _failedSetup
+            ? LibraryIndexStage.failed
+            : automatic
+            ? LibraryIndexStage.finished
+            : LibraryIndexStage.off,
         hasRecords: snapshot.hasRecords,
         completed: snapshot.count,
       );
@@ -107,7 +111,7 @@ class LibraryAnalysisFeatureControl extends ChangeNotifier
   );
   Future<void> _change(LibraryAnalysisChange change) async {
     if (_disposed || _changing || (_transfer?.busy ?? false)) return;
-    if (_failedSetup) {
+    if (_failedSetup && change == LibraryAnalysisChange.enable) {
       await _setup();
       return;
     }

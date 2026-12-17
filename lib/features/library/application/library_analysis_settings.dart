@@ -102,88 +102,97 @@ class LibraryAnalysisSettings extends ChangeNotifier {
   }
 
   Future<void> download(LibraryAnalysisFeature kind) {
-    if (!kind.usesModel || !needsModel || _closed || !installation.canStart) {
+    if (!kind.usesModel || _closed || !installation.canStart) {
       return Future.value();
     }
-    final activate = activateLibraryModel(_configuration);
     return installation.start(
-      (commit) => activate(() async {
-        await commit();
-        // On the first portable setup, activate only the switch the user chose.
+      activateLibraryModel(_configuration),
+      target: kind,
+      beforePrepare: () => _queue(() async {
+        _installed ??=
+            (await _configuration.loadNavigation()).installationSelected;
+        if (_installed == true) return;
+        // Recovery reads the persisted switches before resuming a portable download.
+        // Publish the choice before native preparation can create a resumable intent.
         final other = kind == LibraryAnalysisFeature.smart
             ? LibraryAnalysisFeature.search
             : LibraryAnalysisFeature.smart;
-        await _service.change(other, LibraryAnalysisChange.disable);
-        _enabled.remove(other);
-        await _service.change(kind, LibraryAnalysisChange.enable);
-        _enabled.add(kind);
+        await _lifecycle.changeConfiguration(() async {
+          await _service.change(other, LibraryAnalysisChange.disable);
+          _enabled.remove(other);
+          await _service.change(kind, LibraryAnalysisChange.enable);
+          _enabled.add(kind);
+        });
       }),
-      target: kind,
     );
+  }
+
+  Future<void> _queue(Future<void> Function() change) {
+    final next = _tail.then((_) {
+      if (_closed) throw StateError("Analysis settings are closed");
+      return change();
+    });
+    _tail = next.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return next;
   }
 
   Future<void> _update(
     LibraryAnalysisFeature kind,
     LibraryAnalysisChange change,
-  ) {
-    final next = _tail.then((_) async {
-      if (_closed) return;
-      final enabled = change == LibraryAnalysisChange.enable;
-      var previous = _enabled.contains(kind);
-      bool saved = false;
-      Future<void> save() async {
-        try {
-          await _service.change(kind, change);
-        } on Object {
-          // The search index has separate storage. Its clear can fail after
-          // the catalog has already stopped automatic publication.
-          if (kind == LibraryAnalysisFeature.search &&
-              change == LibraryAnalysisChange.clear) {
-            previous = (await _service.load()).contains(kind);
-          }
-          rethrow;
-        }
-        saved = true;
-      }
-
+  ) => _queue(() async {
+    final enabled = change == LibraryAnalysisChange.enable;
+    var previous = _enabled.contains(kind);
+    bool saved = false;
+    Future<void> save() async {
       try {
-        switch (kind) {
-          case LibraryAnalysisFeature.exact:
-            _exact.setPaused(true);
-            await _exact.analysis.stop();
-            await _exact.analysis.whenStopped;
-            await save();
-          case LibraryAnalysisFeature.similar:
-            _similar.setAutomatic(false);
-            await _similar.analysis.stop();
-            await _similar.analysis.whenStopped;
-            await save();
-          case LibraryAnalysisFeature.smart:
-          case LibraryAnalysisFeature.search:
-            await _lifecycle.changeConfiguration(save);
+        await _service.change(kind, change);
+      } on Object {
+        // The search index has separate storage. Its clear can fail after
+        // the catalog has already stopped automatic publication.
+        if (kind == LibraryAnalysisFeature.search &&
+            change == LibraryAnalysisChange.clear) {
+          previous = (await _service.load()).contains(kind);
         }
-      } finally {
-        final active = saved ? enabled : previous;
-        if (active) {
-          _enabled.add(kind);
-        } else {
-          _enabled.remove(kind);
-        }
-        if (kind == LibraryAnalysisFeature.exact) {
-          _exact.setPaused(!active);
-          if (active) _exact.requestNow();
-        } else if (kind == LibraryAnalysisFeature.similar) {
-          _similar.setAutomatic(active);
-        }
-        if (saved && !_closed) {
-          event = (feature: kind, change: change, sequence: ++_sequence);
-          notifyListeners();
-        }
+        rethrow;
       }
-    });
-    _tail = next.then<void>((_) {}, onError: (Object _, StackTrace _) {});
-    return next;
-  }
+      saved = true;
+    }
+
+    try {
+      switch (kind) {
+        case LibraryAnalysisFeature.exact:
+          _exact.setPaused(true);
+          await _exact.analysis.stop();
+          await _exact.analysis.whenStopped;
+          await save();
+        case LibraryAnalysisFeature.similar:
+          _similar.setAutomatic(false);
+          await _similar.analysis.stop();
+          await _similar.analysis.whenStopped;
+          await save();
+        case LibraryAnalysisFeature.smart:
+        case LibraryAnalysisFeature.search:
+          await _lifecycle.changeConfiguration(save);
+      }
+    } finally {
+      final active = saved ? enabled : previous;
+      if (active) {
+        _enabled.add(kind);
+      } else {
+        _enabled.remove(kind);
+      }
+      if (kind == LibraryAnalysisFeature.exact) {
+        _exact.setPaused(!active);
+        if (active) _exact.requestNow();
+      } else if (kind == LibraryAnalysisFeature.similar) {
+        _similar.setAutomatic(active);
+      }
+      if (saved && !_closed) {
+        event = (feature: kind, change: change, sequence: ++_sequence);
+        notifyListeners();
+      }
+    }
+  });
 
   Future<void> close() async {
     if (_closed) return;

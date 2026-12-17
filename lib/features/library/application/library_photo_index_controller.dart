@@ -39,7 +39,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
   bool _changed = false;
   bool _install = false;
   bool _download = false;
-  bool _checkingPackage = false;
+  Object? _packageCheck;
   bool get downloading =>
       _download && (_install || status.stage == LibraryIndexStage.stopping);
 
@@ -47,29 +47,29 @@ class LibraryPhotoIndexController extends ChangeNotifier
     required VoidCallback showDownload,
     bool retry = false,
   }) async {
-    if (_closed || _checkingPackage) return;
+    if (_closed || _packageCheck != null) return;
     if (downloading) {
       showDownload();
       return;
     }
     if (_install || _job != null) return;
-    _checkingPackage = true;
+    final check = _packageCheck = Object();
     try {
       final missing =
           !bundled &&
           (kind == LibraryPhotoIndex.text ||
               kind == LibraryPhotoIndex.people) &&
           await _service.needsDownload(kind);
-      if (_closed || _install || _job != null) return;
+      if (_packageCheck != check || _install || _job != null) return;
       if (missing) {
         showDownload();
         return;
       }
       await enable(retry: retry);
     } on Object {
-      if (!_closed) _publish(status.at(LibraryIndexStage.failed));
+      if (_packageCheck == check) _publish(status.at(LibraryIndexStage.failed));
     } finally {
-      _checkingPackage = false;
+      if (_packageCheck == check) _packageCheck = null;
     }
   }
 
@@ -136,35 +136,40 @@ class LibraryPhotoIndexController extends ChangeNotifier
   });
 
   @override
-  Future<void> enable({bool retry = false, bool download = false}) =>
-      _serial(() async {
-        if (_job != null) return;
-        _timer?.cancel();
-        _download = download && !bundled;
-        _install = true;
-        _retry = retry;
-        _checked = true;
-        _publish(status.at(LibraryIndexStage.preparing));
-        await _start();
-      });
+  Future<void> enable({bool retry = false, bool download = false}) {
+    _packageCheck = null;
+    return _serial(() async {
+      if (_job != null) return;
+      _timer?.cancel();
+      _download = download && !bundled;
+      _install = true;
+      _retry = retry;
+      _checked = true;
+      _publish(status.at(LibraryIndexStage.preparing));
+      await _start();
+    });
+  }
 
   @override
-  Future<void> disable({bool clear = false}) => _serial(() async {
-    _timer?.cancel();
-    _timer = null;
-    _install = false;
-    _retry = false;
-    _priority = null;
-    _publish(status.at(LibraryIndexStage.stopping));
-    await _retire();
-    await _service.disable(kind, clear: clear);
-    _enabled = false;
-    if (clear) _erased++;
-    final value = clear
-        ? const LibraryIndexProgress(LibraryIndexStage.off)
-        : await _service.counts(kind);
-    _publish(value.at(LibraryIndexStage.off));
-  });
+  Future<void> disable({bool clear = false}) {
+    _packageCheck = null;
+    return _serial(() async {
+      _timer?.cancel();
+      _timer = null;
+      _install = false;
+      _retry = false;
+      _priority = null;
+      _publish(status.at(LibraryIndexStage.stopping));
+      await _retire();
+      await _service.disable(kind, clear: clear);
+      _enabled = false;
+      if (clear) _erased++;
+      final value = clear
+          ? const LibraryIndexProgress(LibraryIndexStage.off)
+          : await _service.counts(kind);
+      _publish(value.at(LibraryIndexStage.off));
+    });
+  }
 
   Future<void> prioritize(String location) => _serial(() async {
     final job = _job;
@@ -296,6 +301,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
   Future<void> close() {
     if (_closed) return _tail;
     _closed = true;
+    _packageCheck = null;
     _cooldown?.cancel();
     _timer?.cancel();
     return _tail = _tail.whenComplete(_retire);

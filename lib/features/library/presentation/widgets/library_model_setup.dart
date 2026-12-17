@@ -19,7 +19,7 @@ Future<void> showLibraryModelSetup(
   if (configuration == null || installation == null) return;
   final settings = ref.read(libraryAnalysisSettingsProvider);
   final target = retry ? installation.target : LibraryAnalysisFeature.smart;
-  if (settings != null && target != null && settings.needsModel) {
+  if (settings != null && target != null) {
     await showClassificationDownload(
       context,
       installation,

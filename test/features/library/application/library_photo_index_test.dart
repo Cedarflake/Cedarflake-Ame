@@ -14,6 +14,31 @@ import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 
 void main() {
+  for (final kind in [LibraryPhotoIndex.people, LibraryPhotoIndex.text]) {
+    test("clearing $kind supersedes a pending package check", () async {
+      final foreground = LibraryForegroundReads();
+      final pending = Completer<bool>();
+      final service = _Service()..packageCheck = pending.future;
+      final index = LibraryPhotoIndexController(service, kind, foreground);
+      addTearDown(() async {
+        await index.close();
+        index.dispose();
+        foreground.dispose();
+      });
+      await index.inspect();
+      var prompts = 0;
+      final enabling = index.requestEnable(showDownload: () => prompts++);
+      await index.disable(clear: true);
+      pending.complete(kind == LibraryPhotoIndex.text);
+      await enabling;
+      expect(service.cleared, isTrue);
+      expect(service.starts, isEmpty);
+      expect(prompts, 0);
+      expect(index.automatic, isFalse);
+      expect(index.status.stage, LibraryIndexStage.off);
+    });
+  }
+
   testWidgets(
     "a drag copies one character, reverse ranges and whole rows independently",
     (tester) async {
@@ -365,6 +390,7 @@ LibraryAsset _photo(int generation) => LibraryAsset(
 class _Service implements LibraryPhotoIndexService {
   bool installed = false;
   bool missing = false;
+  Future<bool>? packageCheck;
   final downloads = <bool>[];
   bool cleared = false;
   final starts = <bool>[];
@@ -385,7 +411,8 @@ class _Service implements LibraryPhotoIndexService {
   Future<LibraryIndexProgress> counts(LibraryPhotoIndex kind) async =>
       const LibraryIndexProgress(LibraryIndexStage.off);
   @override
-  Future<bool> needsDownload(LibraryPhotoIndex kind) async => missing;
+  Future<bool> needsDownload(LibraryPhotoIndex kind) =>
+      packageCheck ?? Future.value(missing);
   @override
   Future<LibraryIndexJob> start(
     LibraryPhotoIndex kind, {
