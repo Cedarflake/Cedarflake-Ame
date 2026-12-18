@@ -3467,9 +3467,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get organizationMode => '整理モード';
 
   @override
-  String get exitOrganization => '整理モードを終了';
-
-  @override
   String get noPendingPhotos => '未整理の写真はありません';
 
   @override
@@ -3479,7 +3476,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noOrganizationNeededPhotos => '「整理不要」の写真はありません';
 
   @override
-  String get organizationEmptyHint => '「その他」メニューで整理対象を切り替えるか、整理モードを終了してください。';
+  String get organizationEmptyHint => '整理対象を切り替えるか、サイドバーから別のページを開いてください。';
 
   @override
   String get noCategoryPhotos => 'このカテゴリにはまだ写真がありません';

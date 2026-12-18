@@ -31,6 +31,9 @@ take precedence over older navigation completions.
 The Albums landing is selected immediately, including while navigation admission is pending.
 Temporary query restoration suspends search input without changing its available appearance.
 Published counts, photos and the timeline leave and enter together using the shared effects motion.
+The Albums landing, On this day, People, Places and Quality destinations use the same full-page
+fade-through, including memory-year, person, place and quality-issue changes. Their outgoing content
+stays visible until its exit finishes, and empty states participate in the same transition.
 The outgoing result is released after its exit, even if the new query is still pending; only the
 latest publication enters. A background refresh of the same visible result does not replay this
 transition. Reduced motion and a hidden workspace release the departing presentation immediately.
@@ -108,10 +111,18 @@ authorizes source mutation.
 
 Group `重复图片`, `相似图片` and `已忽略` under `图片去重` in the contextual sidebar.
 Below them, `整理工具` offers quality checks, organization mode and file history. Quality checks
-open a separate Organize destination. Keep the sidebar selected while reviewing files by
+open a separate Organize destination. The file history entry in this sidebar opens its own Organize
+destination: keep the Organize rail and contextual sidebar selected, show file-operation records
+and result reports in the content area, and use the shared workspace transition when entering or
+leaving. Its title row holds the records/report selector with Open Recycle Bin and the latest/earlier
+controls; there is no bottom action row on this page. Empty record and report states center in the
+full content area. The gallery More menu and file-operation feedback keep opening the file-history
+bottom tray.
+Keep the sidebar selected while reviewing files by
 possible blur, underexposure, overexposure or low resolution. Each count covers individual
 files across the library. An image can match several issues. Reuse the gallery wall, selection,
 file actions and preview. The gallery's own quality filter stays within its active scope.
+Empty quality results center in the full content area independently of the title and category row.
 Visiting the quality page retains the gallery filters and the organization queue.
 Keep this sidebar while inspecting members or reviewing the queue. Use the shared hamburger
 and visibility preference at every width. Put the

@@ -1,3 +1,4 @@
+import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../../app/presentation/ame_dialog.dart";
@@ -12,6 +13,7 @@ typedef LibraryIndexLabels = ({
   String intro,
   String prepare,
   String start,
+  IconData startIcon,
   String stopping,
   String Function(int, int) progress,
 });
@@ -21,6 +23,7 @@ LibraryIndexLabels qualityLabels(AppLocalizations strings) => (
   intro: strings.qualityIntro,
   prepare: strings.qualityCheck,
   start: strings.qualityStart,
+  startIcon: Symbols.center_focus_strong_rounded,
   stopping: strings.qualityPause,
   progress: strings.qualityProgress,
 );
@@ -163,16 +166,18 @@ class LibraryIndexPresentation {
     final missing = !index.enabled && p.cursor == 0;
     return [
       if (idle && missing && !hasRetainedData)
-        FilledButton.tonal(
+        FilledButton.icon(
           key: Key("enable-${labels.id}"),
           onPressed: () => requestPhotoIndex(context, index),
-          child: Text(labels.start),
+          icon: Icon(labels.startIcon),
+          label: Text(labels.start),
         ),
       if (failed)
-        FilledButton.tonal(
+        FilledButton.icon(
           key: Key("retry-${labels.id}"),
           onPressed: () => requestPhotoIndex(context, index, retry: true),
-          child: Text(strings.retry),
+          icon: const Icon(Symbols.refresh_rounded),
+          label: Text(strings.retry),
         ),
     ];
   }

@@ -127,6 +127,7 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
             : strings.peopleIntro,
         prepare: strings.peoplePreparing,
         start: strings.peopleStart,
+        startIcon: Symbols.people_rounded,
         stopping: strings.peopleStopping,
         progress: strings.qualityProgress,
       ),

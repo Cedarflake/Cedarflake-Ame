@@ -1654,11 +1654,10 @@
     }
   },
   "organizationMode": "整理模式",
-  "exitOrganization": "退出整理",
   "noPendingPhotos": "没有待整理图片",
   "noDeferredPhotos": "没有稍后整理的图片",
   "noOrganizationNeededPhotos": "没有标为「无需整理」的图片",
-  "organizationEmptyHint": "可以切换整理队列，或在更多菜单中退出整理模式。",
+  "organizationEmptyHint": "可以切换整理队列，或从侧栏前往其他页面。",
   "noCategoryPhotos": "还没有这个分类的图片",
   "categoryEmptyHint": "可以切换分类或返回图库。",
   "noAlbumPhotos": "这个相册里还没有图片",

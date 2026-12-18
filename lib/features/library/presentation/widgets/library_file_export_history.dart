@@ -24,7 +24,7 @@ class _ExportHistoryState extends ConsumerState<LibraryFileExportHistory> {
   List<LibraryFileExport> _items = const [];
   BigInt? _before;
   bool _loading = true;
-  String? _error;
+  ({String message, BigInt? before})? _error;
 
   @override
   void initState() {
@@ -49,7 +49,12 @@ class _ExportHistoryState extends ConsumerState<LibraryFileExportHistory> {
       }
     } on Object {
       if (mounted) {
-        setState(() => _error = context.l10n.reportHistoryUnavailable);
+        setState(() {
+          _error = (
+            message: context.l10n.reportHistoryUnavailable,
+            before: before,
+          );
+        });
       }
     } finally {
       if (mounted) {
@@ -78,9 +83,9 @@ class _ExportHistoryState extends ConsumerState<LibraryFileExportHistory> {
             isLoading: _loading && _items.isEmpty,
             semanticsLabel: context.l10n.loadingReport,
             child: switch ((_items.isEmpty, _error, _loading)) {
-              (true, final String error, _) => AmeDialogReadFailure(
-                message: error,
-                onRetry: () => _load(_before),
+              (true, final error?, _) => AmeDialogReadFailure(
+                message: error.message,
+                onRetry: () => _load(error.before),
               ),
               (true, null, false) => Center(
                 child: Text(context.l10n.noExportHistory),
@@ -145,7 +150,10 @@ class _ExportHistoryState extends ConsumerState<LibraryFileExportHistory> {
           ),
         ),
         if (_error case final error? when _items.isNotEmpty)
-          AmeDialogReadFailure(message: error, onRetry: () => _load(_before)),
+          AmeDialogReadFailure(
+            message: error.message,
+            onRetry: () => _load(error.before),
+          ),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [

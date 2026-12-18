@@ -136,7 +136,7 @@ class _LibraryWorkbenchState extends ConsumerState<LibraryWorkbench> {
             ),
         ];
         final panels = LibrarySidebarTransition(
-          workspace: workspace.isBrowsing
+          workspace: workspace.showsWorkbenchPanels
               ? workspace
               : LibraryWorkspace.gallery,
           expanded: expanded,
@@ -167,8 +167,9 @@ class _LibraryWorkbenchState extends ConsumerState<LibraryWorkbench> {
               _retainedWorkspace(
                 workspace: LibraryWorkspace.gallery,
                 visible:
-                    workspace != LibraryWorkspace.albums ||
-                    widget.albumLanding == null,
+                    workspace.showsWorkbenchPanels &&
+                    (workspace != LibraryWorkspace.albums ||
+                        widget.albumLanding == null),
                 child: widget.galleryBuilder(context),
               ),
               if (workspace == LibraryWorkspace.albums &&
@@ -204,7 +205,7 @@ class _LibraryWorkbenchState extends ConsumerState<LibraryWorkbench> {
               children: [
                 _retainedWorkspace(
                   workspace: LibraryWorkspace.gallery,
-                  visible: workspace.isBrowsing,
+                  visible: workspace.showsWorkbenchPanels,
                   child: panels,
                 ),
                 ...destinations,

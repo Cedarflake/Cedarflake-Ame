@@ -35,7 +35,7 @@ class _FileHistoryState extends ConsumerState<_FileHistory> {
   List<LibraryFileRecord> _items = const [];
   BigInt? _before;
   bool _loading = true;
-  String? _error;
+  ({String message, BigInt? before})? _error;
   bool _showExports = false;
 
   @override
@@ -60,7 +60,14 @@ class _FileHistoryState extends ConsumerState<_FileHistory> {
         });
       }
     } on Object {
-      if (mounted) setState(() => _error = context.l10n.fileHistoryUnavailable);
+      if (mounted) {
+        setState(() {
+          _error = (
+            message: context.l10n.fileHistoryUnavailable,
+            before: before,
+          );
+        });
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -117,6 +124,7 @@ class _FileHistoryState extends ConsumerState<_FileHistory> {
   @override
   Widget build(BuildContext context) {
     final busy = ref.watch(libraryFileActionsProvider).busy;
+    final readError = _error;
     return SizedBox(
       width: 760,
       height: MediaQuery.sizeOf(context).height * .68,
@@ -170,9 +178,9 @@ class _FileHistoryState extends ConsumerState<_FileHistory> {
                 semanticsLabel: context.l10n.loadingFileRecords,
                 child: switch ((_showExports, _items.isEmpty && !_loading)) {
                   (true, _) => const LibraryFileExportHistory(),
-                  (false, true) when _error != null => AmeDialogReadFailure(
-                    message: _error!,
-                    onRetry: () => _load(_before),
+                  (false, true) when readError != null => AmeDialogReadFailure(
+                    message: readError.message,
+                    onRetry: () => _load(readError.before),
                   ),
                   (false, true) => Center(
                     child: Text(context.l10n.noFileOperations),
@@ -269,8 +277,8 @@ class _FileHistoryState extends ConsumerState<_FileHistory> {
             if (_error case final error?
                 when !_showExports && _items.isNotEmpty)
               AmeDialogReadFailure(
-                message: error,
-                onRetry: () => _load(_before),
+                message: error.message,
+                onRetry: () => _load(error.before),
               ),
             const SizedBox(height: 12),
             if (!_showExports)

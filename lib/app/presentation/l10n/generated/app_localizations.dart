@@ -6159,12 +6159,6 @@ abstract class AppLocalizations {
   /// **'整理模式'**
   String get organizationMode;
 
-  /// No description provided for @exitOrganization.
-  ///
-  /// In zh, this message translates to:
-  /// **'退出整理'**
-  String get exitOrganization;
-
   /// No description provided for @noPendingPhotos.
   ///
   /// In zh, this message translates to:
@@ -6186,7 +6180,7 @@ abstract class AppLocalizations {
   /// No description provided for @organizationEmptyHint.
   ///
   /// In zh, this message translates to:
-  /// **'可以切换整理队列，或在更多菜单中退出整理模式。'**
+  /// **'可以切换整理队列，或从侧栏前往其他页面。'**
   String get organizationEmptyHint;
 
   /// No description provided for @noCategoryPhotos.

@@ -29,7 +29,7 @@ void main() {
                                 height: 40,
                                 child: TextButton(
                                   onPressed: () => presses++,
-                                  child: const Text("退出整理"),
+                                  child: const Text("继续整理"),
                                 ),
                               )
                             : null,
@@ -58,7 +58,7 @@ void main() {
         }
         await tester.pumpAndSettle();
         expect(galleryTop(), 84);
-        await tester.tap(find.text("退出整理"));
+        await tester.tap(find.text("继续整理"));
         expect(presses, 1);
         reviewing.value = false;
         await tester.pump();
