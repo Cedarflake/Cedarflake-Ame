@@ -160,7 +160,7 @@ void main() {
   );
 
   testWidgets(
-    "Organize connects queues, coherent counts, deferred removal and mode exit",
+    "Organize connects queues, coherent counts, deferred removal and page navigation",
     (tester) async {
       tester.view.physicalSize = const Size(1280, 800);
       tester.view.devicePixelRatio = 1;
@@ -203,11 +203,24 @@ void main() {
       expect(find.byKey(const Key("library-review-toolbar")), findsOneWidget);
       expect(find.byKey(const Key("library-position-rail")), findsOneWidget);
       expect(find.byKey(const Key("library-review-resume")), findsNothing);
+      final scope = find.byKey(const Key("review-scope"));
       final reviewToolbar = find.byKey(const Key("library-review-toolbar"));
       final browsingToolbar = find.byKey(const Key("library-browsing-toolbar"));
       expect(
         tester.getRect(reviewToolbar).top,
         greaterThan(tester.getRect(browsingToolbar).bottom),
+      );
+      expect(
+        tester.getRect(scope).top,
+        greaterThan(tester.getRect(browsingToolbar).bottom),
+      );
+      expect(
+        tester.getRect(scope).right,
+        lessThan(tester.getRect(reviewToolbar).left),
+      );
+      expect(
+        tester.getRect(scope).center.dy,
+        closeTo(tester.getRect(reviewToolbar).center.dy, .5),
       );
       expect(
         tester.getRect(reviewToolbar).right,
@@ -257,7 +270,23 @@ void main() {
       expect(action.action, LibraryProgressAction.restore);
       expect(batches.selections.single.allMatching, isTrue);
       expect(review.checkpoints, isEmpty);
-      await _more(tester, "退出整理");
+      await tester.tap(find.byKey(const Key("library-more-menu")));
+      await tester.pumpAndSettle();
+      expect(find.text("退出整理"), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (widget) => widget is PopupMenuItem<Object?>,
+          ),
+          matching: find.text("文件操作记录"),
+        ),
+        findsOneWidget,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("library-review-exit")), findsNothing);
+      await tester.tap(find.byKey(const ValueKey("duplicate-view-exact")));
+      await tester.pumpAndSettle();
       expect(
         container.read(libraryWorkbenchControllerProvider),
         LibraryWorkspace.duplicates,

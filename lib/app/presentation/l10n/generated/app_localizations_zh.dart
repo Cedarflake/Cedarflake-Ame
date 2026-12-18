@@ -3413,9 +3413,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get organizationMode => '整理模式';
 
   @override
-  String get exitOrganization => '退出整理';
-
-  @override
   String get noPendingPhotos => '没有待整理图片';
 
   @override
@@ -3425,7 +3422,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noOrganizationNeededPhotos => '没有标为「无需整理」的图片';
 
   @override
-  String get organizationEmptyHint => '可以切换整理队列，或在更多菜单中退出整理模式。';
+  String get organizationEmptyHint => '可以切换整理队列，或从侧栏前往其他页面。';
 
   @override
   String get noCategoryPhotos => '还没有这个分类的图片';

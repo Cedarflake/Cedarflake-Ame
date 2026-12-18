@@ -7,7 +7,6 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/library_photo_index_controller.dart";
 import "../../application/library_workbench_controller.dart";
 import "../coordination/library_browse_workspaces.dart";
-import "library_file_history.dart";
 
 class LibraryOrganizeTools {
   const LibraryOrganizeTools({
@@ -44,10 +43,10 @@ class LibraryOrganizeTools {
       ),
       (
         key: "history",
-        selected: false,
+        selected: navigation.selected == LibraryWorkspace.fileHistory,
         label: strings.fileOperationHistory,
         icon: Symbols.history_rounded,
-        run: () => unawaited(showLibraryFileHistory(context)),
+        run: () => unawaited(navigation.select(LibraryWorkspace.fileHistory)),
       ),
     ];
   }

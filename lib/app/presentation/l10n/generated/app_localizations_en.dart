@@ -3760,9 +3760,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get organizationMode => 'Organization mode';
 
   @override
-  String get exitOrganization => 'Exit organization mode';
-
-  @override
   String get noPendingPhotos => 'No photos to organize';
 
   @override
@@ -3774,7 +3771,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get organizationEmptyHint =>
-      'Switch queues or leave organization mode from the More menu.';
+      'Switch queues or choose another page from the sidebar.';
 
   @override
   String get noCategoryPhotos => 'No photos in this category yet';

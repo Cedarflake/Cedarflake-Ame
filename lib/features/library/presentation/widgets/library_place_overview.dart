@@ -96,9 +96,8 @@ class LibraryPlaceOverviewState extends State<LibraryPlaceOverview> {
       intro: strings.placeIntro,
       prepare: strings.placePreparing,
       start: strings.placeStart,
-
+      startIcon: Symbols.location_on_rounded,
       stopping: strings.placeStopping,
-
       progress: strings.qualityProgress,
     );
   }

@@ -15,7 +15,6 @@ import "../gallery_view_options.dart";
 import "library_gallery_header_actions.dart";
 import "library_sidebar_content.dart";
 import "library_workbench_metrics.dart";
-import "library_file_history.dart";
 
 enum LibraryHeadingLayout {
   standard,
@@ -46,7 +45,7 @@ class LibraryGalleryHeader extends StatelessWidget {
     this.semanticSummary,
     this.semanticNotice,
     this.isReviewing = false,
-    this.onExitReview,
+    this.onFileHistory,
     required this.totalItems,
     this.hasPublishedResults = true,
     this.resultOpacity = const AlwaysStoppedAnimation(1),
@@ -79,7 +78,7 @@ class LibraryGalleryHeader extends StatelessWidget {
   final String? semanticSummary;
   final String? semanticNotice;
   final bool isReviewing;
-  final VoidCallback? onExitReview;
+  final VoidCallback? onFileHistory;
   final int totalItems;
   final bool hasPublishedResults;
   final Animation<double> resultOpacity;
@@ -163,7 +162,6 @@ class LibraryGalleryHeader extends StatelessWidget {
                       fontWeight: ameFontWeightRegular,
                     ),
                   ),
-                  ?reviewScope,
                 ],
               );
               final summary = LibrarySidebarLeading(
@@ -193,7 +191,7 @@ class LibraryGalleryHeader extends StatelessWidget {
                       filter: filter,
                       relevanceOrder: semanticSummary != null,
                       isReviewing: isReviewing,
-                      onExitReview: onExitReview,
+                      onFileHistory: onFileHistory,
                       layoutShape: layoutShape,
                       thumbnailSize: thumbnailSize,
                       sortKey: sortKey,
@@ -205,6 +203,16 @@ class LibraryGalleryHeader extends StatelessWidget {
                       onSortKeyChanged: onSortKeyChanged,
                       onSortDirectionChanged: onSortDirectionChanged,
                     );
+              final reviewControls = switch ((reviewScope, reviewToolbar)) {
+                (null, null) => null,
+                (final scope?, null) => scope,
+                (null, final toolbar?) => toolbar,
+                (final scope?, final toolbar?) => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [scope, const SizedBox(width: 4), toolbar],
+                ),
+              };
               return LibraryGalleryHeaderActions(
                 title: titleBlock,
                 summary: !includeSummary
@@ -223,7 +231,7 @@ class LibraryGalleryHeader extends StatelessWidget {
                   alignment: AlignmentDirectional.centerEnd,
                   child: toolbar,
                 ),
-                secondary: reviewToolbar,
+                secondary: reviewControls,
               );
             },
           ),
@@ -239,7 +247,7 @@ class _BrowsingToolbar extends StatelessWidget {
     this.filter,
     required this.relevanceOrder,
     required this.isReviewing,
-    this.onExitReview,
+    this.onFileHistory,
     required this.layoutShape,
     required this.thumbnailSize,
     required this.sortKey,
@@ -256,7 +264,7 @@ class _BrowsingToolbar extends StatelessWidget {
   final VoidCallback? onBack;
   final bool relevanceOrder;
   final bool isReviewing;
-  final VoidCallback? onExitReview;
+  final VoidCallback? onFileHistory;
   final GalleryLayoutShape layoutShape;
   final GalleryThumbnailSize thumbnailSize;
   final LibraryGallerySortKey sortKey;
@@ -302,10 +310,7 @@ class _BrowsingToolbar extends StatelessWidget {
           onShapeChanged: onLayoutShapeChanged,
           onSizeChanged: onThumbnailSizeChanged,
         ),
-        _MoreMenu(
-          onSelectAll: onSelectAll,
-          onExitReview: isReviewing ? onExitReview : null,
-        ),
+        _MoreMenu(onSelectAll: onSelectAll, onFileHistory: onFileHistory),
       ],
     );
   }
@@ -534,20 +539,15 @@ class _LayoutMenu extends StatelessWidget {
 }
 
 class _MoreMenu extends StatelessWidget {
-  const _MoreMenu({required this.onSelectAll, this.onExitReview});
+  const _MoreMenu({required this.onSelectAll, this.onFileHistory});
 
   final VoidCallback? onSelectAll;
-  final VoidCallback? onExitReview;
+  final VoidCallback? onFileHistory;
 
   @override
   Widget build(BuildContext context) {
-    final reviewLabel = context.l10n.exitOrganization;
     return AmePopupMenuButton<_MoreMenuAction>(
-      labels: [
-        context.l10n.selectAll,
-        context.l10n.fileOperationHistory,
-        if (onExitReview != null) reviewLabel,
-      ],
+      labels: [context.l10n.selectAll, context.l10n.fileOperationHistory],
       shortcuts: const ["Ctrl+A"],
       viewportRightMargin: AmeMenuMetrics.viewportPadding,
       items: [
@@ -562,28 +562,19 @@ class _MoreMenu extends StatelessWidget {
         ),
         PopupMenuItem(
           value: _MoreMenuAction.fileHistory,
+          enabled: onFileHistory != null,
           child: AmeMenuItemContent(
             icon: Symbols.history_rounded,
             label: context.l10n.fileOperationHistory,
           ),
         ),
-        if (onExitReview != null)
-          PopupMenuItem(
-            value: _MoreMenuAction.exitReview,
-            child: AmeMenuItemContent(
-              icon: Symbols.close_rounded,
-              label: reviewLabel,
-            ),
-          ),
       ],
       onSelected: (action) {
         switch (action) {
           case _MoreMenuAction.selectAll:
             onSelectAll?.call();
-          case _MoreMenuAction.exitReview:
-            onExitReview?.call();
           case _MoreMenuAction.fileHistory:
-            showLibraryFileHistory(context);
+            onFileHistory?.call();
         }
       },
       builder: (context, openMenu) => AmeTooltip(
@@ -610,4 +601,4 @@ enum _SortMenuAction {
 
 enum _LayoutMenuAction { equalHeight, square, small, medium, large }
 
-enum _MoreMenuAction { selectAll, exitReview, fileHistory }
+enum _MoreMenuAction { selectAll, fileHistory }

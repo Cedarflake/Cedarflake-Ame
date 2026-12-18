@@ -16,23 +16,25 @@ the default album icon until changed.
 Open `整理模式` from `整理` → `整理工具`. The Organize rail item remains selected while the
 existing gallery and viewer show the review queue. First entry uses the Library's current source,
 folder and descendant policy. Keep the Organize sidebar in place with `整理模式` selected.
-Use `整理模式` as the title and show the current scope beside it. Its dropdown selects
-all images, a source or a subfolder. Hover or use the right arrow to open a submenu of child folders while the parent menu stays visible. Group destinations remain accessible during review.
+Use `整理模式` as the title. Group destinations remain accessible during review.
 
-A return to Library or Albums shows ordinary browsing. Reopening organization mode resumes its
-queue, scope, selection and position. `退出整理` in the toolbar and More ends the visit and
-returns to the previous Organize group list.
+A return to Library, Albums, another Organize destination or Settings shows that destination's
+ordinary content. Reopening organization mode resumes its queue, scope, selection and position.
+No separate exit command appears in the toolbar or More menu.
 
 The existing count row contains the total, `已整理`, `待整理`, and `无需整理` counts on one line. During
 organization, the upper-right operation area has two right-aligned rows. The first retains browsing
-or selection actions. The second contains one mode dropdown showing the current queue's icon, name
-and dropdown chevron, followed by `退出整理` and `继续整理`. The trigger's visible label omits counts;
-its tooltip and accessible name retain the queue name and count. Its menu offers `待整理`, `稍后整理`, and `无需整理`,
-marks the current choice and omits queue counts. Exit and continuation use a close
-icon and forward arrow with their text labels. Use compact shared button spacing and horizontal
-padding in this row, with four pixels between the action rows. Both rows remain available during
-selection and use the header's horizontal scrolling at constrained desktop widths or enlarged text scales. Counts
-also retain a single horizontally scrollable line when enlarged text exceeds their available width.
+or selection actions. The second contains the folder-scope selector showing the current scope, then
+one mode dropdown showing the current queue's icon, name and dropdown chevron, followed by
+`继续整理` when resumable. The folder-scope dropdown selects all images, a source or a subfolder.
+Hover or use the right arrow to open a submenu of child folders while the parent menu stays visible.
+The queue trigger's visible label omits counts; its tooltip and accessible name retain the queue name
+and count. Its menu offers `待整理`, `稍后整理`, and `无需整理`, marks the current choice and omits
+queue counts. Continuation uses a forward arrow with its text label. Use compact shared button
+spacing and horizontal padding in this row, with four pixels between the action rows. Both rows
+remain available during selection and use the header's horizontal scrolling at constrained desktop
+widths or enlarged text scales. Counts also retain a single horizontally scrollable line when
+enlarged text exceeds their available width.
 
 Reuse the existing popup menu's small dot selection marker and icon/text-button styles. At desktop
 widths with side-by-side information and actions, align the title with the first action row and
@@ -57,11 +59,11 @@ A new-arrival range includes the displayed rows containing its images, even when
 also contains earlier images. Keep a visible range stroke at small scales, and prefer its label
 when it collides with the earlier-range label; annotation positions and scroll targets stay exact.
 
-Mode entry, queue changes and exit retain published content while the replacement query loads.
+Mode entry and queue changes retain published content while the replacement query loads.
 An existing empty result does not flash a loading page or an hourglass. Pending work disables repeated
-queue and continuation commands; `退出整理` remains available and supersedes the pending navigation.
-Query and mode waits show the shared top loading
-line after 250 milliseconds; shorter waits stay quiet. Direct scrolling and positioning keep their
+queue and continuation commands; navigation remains available and leaves after the current mode
+change settles. Query and mode waits show the shared top loading line after 250 milliseconds;
+shorter waits stay quiet. Direct scrolling and positioning keep their
 immediate feedback, and an initial catalog load without a published result retains its loading state.
 
 Hide `继续整理` and any saved-position marker before organization has begun or when no resumable

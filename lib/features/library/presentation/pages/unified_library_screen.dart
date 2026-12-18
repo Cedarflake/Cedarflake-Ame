@@ -121,6 +121,7 @@ import "../widgets/library_virtual_gallery_geometry.dart";
 import "../widgets/library_workbench.dart";
 import "../widgets/library_workspace_result_transition.dart";
 import "library_duplicates_page.dart";
+import "library_file_history_page.dart";
 
 class UnifiedLibraryScreen extends ConsumerStatefulWidget {
   const UnifiedLibraryScreen({super.key});
@@ -732,6 +733,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                   onNotificationAcknowledged: (notification) => unawaited(
                     _searchNotifications.acknowledge(notification, _search),
                   ),
+                  onViewFileHistory: _openFileHistory,
                 ),
             ],
           ),
@@ -1050,11 +1052,19 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
           destination: workspace,
           handoff: _resultHandoff,
           hasResults:
-              workspace.isBrowsing &&
-              (workspace != LibraryWorkspace.albums ||
-                  collection is! LibraryAllCollection) &&
-              state.catalogRevision != null,
+              workspace == LibraryWorkspace.fileHistory ||
+              (workspace.isBrowsing &&
+                  (workspace != LibraryWorkspace.albums ||
+                      collection is! LibraryAllCollection) &&
+                  state.catalogRevision != null),
           builder: (context, resultOpacity) {
+            if (workspace == LibraryWorkspace.fileHistory) {
+              return FadeTransition(
+                key: const Key("library-file-history-page-transition"),
+                opacity: resultOpacity,
+                child: const LibraryFileHistoryPage(),
+              );
+            }
             final showingPeople =
                 collection is LibraryPeopleScope &&
                 people != null &&
@@ -1089,13 +1099,12 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                         ? LibraryReviewToolbar(
                             mode: _review,
                             counts: state.organizationCounts,
-                            onExit: _browseWorkspaces.exitReview,
                           )
                         : null,
                     reviewCounts: _review.isActive && !awaitingWorkspace
                         ? state.organizationCounts
                         : null,
-                    onExitReview: _browseWorkspaces.exitReview,
+                    onFileHistory: _openFileHistory,
                     selectionToolbar: state.catalogRevision == null
                         ? null
                         : LibrarySelectionActions(
@@ -1504,6 +1513,10 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
 
   Future<void> _selectWorkspace(LibraryWorkspace workspace) =>
       _browseWorkspaces.select(workspace);
+
+  void _openFileHistory() {
+    unawaited(_browseWorkspaces.select(LibraryWorkspace.fileHistory));
+  }
 
   Future<void> _prepareWorkspaceNavigation(LibraryWorkspace workspace) async {
     if (_browseWorkspaces.keepsBrowseForSettings(workspace)) {

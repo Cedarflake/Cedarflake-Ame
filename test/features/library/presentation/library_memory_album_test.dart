@@ -14,6 +14,55 @@ import "../../../support/localized_test_app.dart";
 import "../support/album_cover_fixture.dart";
 
 void main() {
+  testWidgets("empty memory message centers in the full content area", (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(900, 700);
+    addTearDown(tester.view.reset);
+    const scope = LibraryOnThisDayCollection(today: "2026-12-17");
+    final state = LibraryState(
+      catalogRevision: BigInt.one,
+      queryId: "today",
+      query: const LibraryGalleryQuery(collection: scope),
+      assets: const [],
+      timeline: LibraryTimeline(
+        revision: BigInt.one,
+        queryId: "today",
+        totalItems: 0,
+        buckets: const [],
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        child: LocalizedTestApp(
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                key: const Key("memory-host"),
+                width: 600,
+                height: 600,
+                child: LibraryMemoryAlbum(
+                  state: state,
+                  collection: scope,
+                  onOpen: (_, {entryId, playback}) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final host = tester.getRect(find.byKey(const Key("memory-host")));
+    final message = tester.getRect(
+      find.byKey(const Key("library-memory-empty")),
+    );
+    expect(message.center, host.center);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     "years use bounded cover reads and dispatch the selected year for viewing and playback",
     (tester) async {

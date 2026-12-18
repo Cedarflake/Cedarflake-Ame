@@ -28,7 +28,7 @@ import "package:cedarflake_ame/features/library/domain/library_organization_batc
 import "package:cedarflake_ame/features/library/domain/library_similar_review.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_file_action_dialog.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_delete_file_action.dart";
-import "package:cedarflake_ame/features/library/presentation/widgets/library_file_history.dart";
+import "package:cedarflake_ame/features/library/presentation/pages/library_file_history_page.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_photo_context_menu.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_duplicate_workspace.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_duplicate_cleanup_action.dart";
@@ -1036,18 +1036,10 @@ void main() {
         ProviderScope(
           overrides: [libraryFileOperationsProvider.overrideWithValue(backend)],
           child: LocalizedTestApp(
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => TextButton(
-                  onPressed: () => showLibraryFileHistory(context),
-                  child: const Text("打开记录"),
-                ),
-              ),
-            ),
+            home: const Scaffold(body: LibraryFileHistoryPage()),
           ),
         ),
       );
-      await tester.tap(find.text("打开记录"));
       await tester.pumpAndSettle();
       expect(find.text("暂时无法读取文件操作记录，请重试。"), findsOneWidget);
       expect(find.text("暂无文件操作记录"), findsNothing);

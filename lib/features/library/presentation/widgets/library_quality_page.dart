@@ -262,7 +262,11 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
               mainAxisSize: MainAxisSize.min,
               spacing: 12,
               children: [
-                if (!failed) presenter.progress(context),
+                if (!failed)
+                  DefaultTextStyle.merge(
+                    textAlign: TextAlign.center,
+                    child: presenter.progress(context),
+                  ),
                 ...presenter.actions(context),
               ],
             )

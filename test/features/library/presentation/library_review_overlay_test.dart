@@ -64,13 +64,10 @@ void main() {
           of: find.byKey(const Key("library-review-toolbar")),
           matching: find.byType(Text),
         ),
-        findsNWidgets(2),
+        findsOneWidget,
       );
+      expect(find.byKey(const Key("library-review-exit")), findsNothing);
       await tester.tapAt(Offset(gallery.left + 32, gallery.bottom - 32));
-      expect(imageTaps, 1);
-      await tester.tap(find.byKey(const Key("library-review-exit")));
-      await tester.pumpAndSettle();
-      expect(mode.isActive, isFalse);
       expect(imageTaps, 1);
       expect(tester.takeException(), isNull);
     },
