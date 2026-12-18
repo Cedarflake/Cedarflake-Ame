@@ -742,7 +742,6 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                   onNotificationAcknowledged: (notification) => unawaited(
                     _searchNotifications.acknowledge(notification, _search),
                   ),
-                  onViewFileHistory: _openFileHistory,
                 ),
             ],
           ),
@@ -1138,7 +1137,6 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                     reviewCounts: _review.isActive && !awaitingWorkspace
                         ? state.organizationCounts
                         : null,
-                    onFileHistory: _openFileHistory,
                     selectionToolbar: state.catalogRevision == null
                         ? null
                         : LibrarySelectionActions(
@@ -1562,10 +1560,6 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
 
   Future<void> _selectWorkspace(LibraryWorkspace workspace) =>
       _browseWorkspaces.select(workspace);
-
-  void _openFileHistory() {
-    unawaited(_browseWorkspaces.select(LibraryWorkspace.fileHistory));
-  }
 
   Future<void> _prepareWorkspaceNavigation(LibraryWorkspace workspace) async {
     if (_browseWorkspaces.keepsBrowseForSettings(workspace)) {

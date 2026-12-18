@@ -10,11 +10,13 @@ import "package:cedarflake_ame/features/library/application/ports/library_file_o
 import "package:cedarflake_ame/features/library/domain/library_file_operations.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_organization.dart";
+import "package:cedarflake_ame/features/library/presentation/widgets/library_file_feedback.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../support/application_test_bindings.dart";
+import "../../../support/localized_test_app.dart";
 import "../support/library_organization_fixture.dart";
 import "../support/library_review_fixture.dart";
 import "support/library_screen_fixture.dart";
@@ -92,9 +94,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets("gallery More menu opens the same file history page", (
-    tester,
-  ) async {
+  testWidgets("gallery More menu opens the file history tray", (tester) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -114,10 +114,44 @@ void main() {
 
     expect(
       fixture.container.read(libraryWorkbenchControllerProvider),
-      LibraryWorkspace.fileHistory,
+      LibraryWorkspace.gallery,
     );
-    expect(find.byKey(const Key("library-file-history-page")), findsOneWidget);
-    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byKey(const Key("library-file-history-page")), findsNothing);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.textContaining("sample.png"), findsOneWidget);
+    expect(fixture.backend.historyReads, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets("file operation feedback opens the history tray", (tester) async {
+    final backend = _HistoryBackend();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [libraryFileOperationsProvider.overrideWithValue(backend)],
+        child: LocalizedTestApp(
+          home: Scaffold(
+            body: LibraryFileFeedback(
+              activity: const LibraryFileActivity(
+                action: LibraryFileAction.rename,
+                progress: LibraryFileProgress(
+                  phase: LibraryFileTaskPhase.finished,
+                  total: 1,
+                  processed: 1,
+                  published: 1,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("查看记录"));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.textContaining("sample.png"), findsOneWidget);
+    expect(backend.historyReads, 1);
     expect(tester.takeException(), isNull);
   });
 }

@@ -22,14 +22,12 @@ class LibraryBottomFeedback extends ConsumerWidget {
     required this.onRetryPrimary,
     required this.onNotificationAction,
     this.onNotificationAcknowledged,
-    this.onViewFileHistory,
     super.key,
   });
 
   final Future<void> Function() onRetryPrimary;
   final ValueChanged<AmeNotificationEntry> onNotificationAction;
   final ValueChanged<AmeNotificationEntry>? onNotificationAcknowledged;
-  final VoidCallback? onViewFileHistory;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,10 +40,7 @@ class LibraryBottomFeedback extends ConsumerWidget {
     final files = ref.watch(libraryFileActionsProvider);
     Widget? feedback = files.progress == null
         ? ref.read(libraryRecordFeedbackProvider)(context, ref)
-        : LibraryFileFeedback(
-            activity: files,
-            onViewHistory: onViewFileHistory,
-          );
+        : LibraryFileFeedback(activity: files);
     final selection = ref.watch(librarySelectionActivityProvider);
     if (feedback == null && selection != null) {
       feedback = LibrarySelectionProgress(

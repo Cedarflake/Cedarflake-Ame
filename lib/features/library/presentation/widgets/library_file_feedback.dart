@@ -9,6 +9,7 @@ import "../../../../app/presentation/ame_feedback_card.dart";
 import "../../application/library_file_operations.dart";
 import "../../domain/library_file_operations.dart";
 import "../library_file_strings.dart";
+import "library_file_history.dart";
 import "library_path_text.dart";
 import "library_viewer_notice.dart";
 
@@ -16,12 +17,10 @@ class LibraryFileFeedback extends ConsumerWidget {
   const LibraryFileFeedback({
     required this.activity,
     this.viewer = false,
-    this.onViewHistory,
     super.key,
   });
   final LibraryFileActivity activity;
   final bool viewer;
-  final VoidCallback? onViewHistory;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,7 +86,7 @@ class LibraryFileFeedback extends ConsumerWidget {
       actions: [
         AmeFeedbackAction(
           label: context.l10n.viewHistory,
-          onPressed: onViewHistory,
+          onPressed: () => showLibraryFileHistory(context),
         ),
         if (activity.busy)
           AmeFeedbackAction(

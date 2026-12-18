@@ -12,6 +12,7 @@ import "../../../../app/presentation/ame_typography.dart";
 import "../../domain/library_gallery_group.dart";
 import "../../domain/library_models.dart";
 import "../gallery_view_options.dart";
+import "library_file_history.dart";
 import "library_gallery_header_actions.dart";
 import "library_sidebar_content.dart";
 import "library_workbench_metrics.dart";
@@ -45,7 +46,6 @@ class LibraryGalleryHeader extends StatelessWidget {
     this.semanticSummary,
     this.semanticNotice,
     this.isReviewing = false,
-    this.onFileHistory,
     required this.totalItems,
     this.hasPublishedResults = true,
     this.resultOpacity = const AlwaysStoppedAnimation(1),
@@ -78,7 +78,6 @@ class LibraryGalleryHeader extends StatelessWidget {
   final String? semanticSummary;
   final String? semanticNotice;
   final bool isReviewing;
-  final VoidCallback? onFileHistory;
   final int totalItems;
   final bool hasPublishedResults;
   final Animation<double> resultOpacity;
@@ -191,7 +190,6 @@ class LibraryGalleryHeader extends StatelessWidget {
                       filter: filter,
                       relevanceOrder: semanticSummary != null,
                       isReviewing: isReviewing,
-                      onFileHistory: onFileHistory,
                       layoutShape: layoutShape,
                       thumbnailSize: thumbnailSize,
                       sortKey: sortKey,
@@ -247,7 +245,6 @@ class _BrowsingToolbar extends StatelessWidget {
     this.filter,
     required this.relevanceOrder,
     required this.isReviewing,
-    this.onFileHistory,
     required this.layoutShape,
     required this.thumbnailSize,
     required this.sortKey,
@@ -264,7 +261,6 @@ class _BrowsingToolbar extends StatelessWidget {
   final VoidCallback? onBack;
   final bool relevanceOrder;
   final bool isReviewing;
-  final VoidCallback? onFileHistory;
   final GalleryLayoutShape layoutShape;
   final GalleryThumbnailSize thumbnailSize;
   final LibraryGallerySortKey sortKey;
@@ -310,7 +306,7 @@ class _BrowsingToolbar extends StatelessWidget {
           onShapeChanged: onLayoutShapeChanged,
           onSizeChanged: onThumbnailSizeChanged,
         ),
-        _MoreMenu(onSelectAll: onSelectAll, onFileHistory: onFileHistory),
+        _MoreMenu(onSelectAll: onSelectAll),
       ],
     );
   }
@@ -539,10 +535,9 @@ class _LayoutMenu extends StatelessWidget {
 }
 
 class _MoreMenu extends StatelessWidget {
-  const _MoreMenu({required this.onSelectAll, this.onFileHistory});
+  const _MoreMenu({required this.onSelectAll});
 
   final VoidCallback? onSelectAll;
-  final VoidCallback? onFileHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -562,7 +557,6 @@ class _MoreMenu extends StatelessWidget {
         ),
         PopupMenuItem(
           value: _MoreMenuAction.fileHistory,
-          enabled: onFileHistory != null,
           child: AmeMenuItemContent(
             icon: Symbols.history_rounded,
             label: context.l10n.fileOperationHistory,
@@ -574,7 +568,7 @@ class _MoreMenu extends StatelessWidget {
           case _MoreMenuAction.selectAll:
             onSelectAll?.call();
           case _MoreMenuAction.fileHistory:
-            onFileHistory?.call();
+            showLibraryFileHistory(context);
         }
       },
       builder: (context, openMenu) => AmeTooltip(

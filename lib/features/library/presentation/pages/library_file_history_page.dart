@@ -17,7 +17,7 @@ import "../../application/library_file_operations.dart";
 import "../../domain/library_file_operations.dart";
 import "../library_file_strings.dart";
 import "../widgets/library_file_action_dialog.dart";
-import "../widgets/library_file_export_history.dart";
+import "../widgets/library_file_export_list.dart";
 import "../widgets/library_gallery_message.dart";
 import "../widgets/library_path_text.dart";
 import "../widgets/library_sidebar_content.dart";
@@ -329,7 +329,7 @@ class _LibraryFileHistoryPageState
                                 _showExports,
                                 _items.isEmpty && !_loading,
                               )) {
-                                (true, _) => LibraryFileExportHistory(
+                                (true, _) => LibraryFileExportList(
                                   items: _exports,
                                   loading: _exportLoading,
                                   error: _exportError,

@@ -111,13 +111,13 @@ authorizes source mutation.
 
 Group `重复图片`, `相似图片` and `已忽略` under `图片去重` in the contextual sidebar.
 Below them, `整理工具` offers quality checks, organization mode and file history. Quality checks
-open a separate Organize destination. File history opens its own Organize destination: keep the
-Organize rail and contextual sidebar selected, show file-operation records and result reports in
-the content area, and use the shared workspace transition when entering or leaving.
-Its title row holds the records/report selector with Open Recycle Bin and the latest/earlier
-controls; there is no bottom action row. Empty record and report states center in the full content
-area.
-The More menu and file-operation feedback open this same destination instead of a bottom tray.
+open a separate Organize destination. The file history entry in this sidebar opens its own Organize
+destination: keep the Organize rail and contextual sidebar selected, show file-operation records
+and result reports in the content area, and use the shared workspace transition when entering or
+leaving. Its title row holds the records/report selector with Open Recycle Bin and the latest/earlier
+controls; there is no bottom action row on this page. Empty record and report states center in the
+full content area. The gallery More menu and file-operation feedback keep opening the file-history
+bottom tray.
 Keep the sidebar selected while reviewing files by
 possible blur, underexposure, overexposure or low resolution. Each count covers individual
 files across the library. An image can match several issues. Reuse the gallery wall, selection,
