@@ -1,8 +1,11 @@
+import "package:cedarflake_ame/app/presentation/ame_dialog.dart";
+import "package:cedarflake_ame/app/presentation/ame_localizations.dart";
 import "package:cedarflake_ame/features/library/application/library_file_operations.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_file_operations.dart";
 import "package:cedarflake_ame/features/library/domain/library_file_operations.dart";
 import "package:cedarflake_ame/features/library/domain/library_organization.dart";
 import "package:cedarflake_ame/features/library/presentation/pages/library_file_history_page.dart";
+import "package:cedarflake_ame/features/library/presentation/widgets/library_file_history.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
@@ -137,21 +140,90 @@ void main() {
     expect(backend.exportReads, 3);
     expect(tester.takeException(), isNull);
   });
+
+  for (final tray in [false, true]) {
+    for (final reports in [false, true]) {
+      final surface = tray ? "tray" : "page";
+      final kind = reports ? "reports" : "records";
+      testWidgets("$surface retries the failed $kind page", (tester) async {
+        final backend = _backend(
+          records: [
+            for (var id = 1; id <= 40; id++) _record(id, "item-$id.png"),
+          ],
+          exports: [for (var id = 1; id <= 40; id++) _export(id)],
+        );
+        final cursor = BigInt.from(40);
+        if (reports) {
+          backend.failedExportCursor = cursor;
+        } else {
+          backend.failedHistoryCursor = cursor;
+        }
+        await _pumpPage(tester, backend, tray: tray);
+
+        final l10n = tester.element(find.byType(Scaffold).first).l10n;
+        if (reports) {
+          await tester.tap(
+            tray
+                ? find.text(l10n.fileRecords)
+                : find.byKey(const Key("library-file-history-mode")),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.text("结果清单"));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(
+          tray
+              ? find.text(l10n.earlierRecords)
+              : find.byKey(const Key("library-file-history-earlier")),
+        );
+        await tester.pumpAndSettle();
+        final failure = find.byType(AmeDialogReadFailure);
+        expect(failure, findsOneWidget);
+        await tester.tap(
+          find.descendant(of: failure, matching: find.text(l10n.retry)),
+        );
+        await tester.pumpAndSettle();
+
+        final reads = reports ? backend.exportBefores : backend.historyBefores;
+        expect(reads, [null, cursor, cursor]);
+        expect(failure, findsNothing);
+        expect(find.byType(ListTile), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 }
 
-Future<void> _pumpPage(WidgetTester tester, _Backend backend) async {
+Future<void> _pumpPage(
+  WidgetTester tester,
+  _Backend backend, {
+  bool tray = false,
+}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(900, 640);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [libraryFileOperationsProvider.overrideWithValue(backend)],
-      child: const LocalizedTestApp(
-        home: Scaffold(body: LibraryFileHistoryPage()),
+      child: LocalizedTestApp(
+        home: tray
+            ? Scaffold(
+                body: Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () => showLibraryFileHistory(context),
+                    child: const Text("Open tray"),
+                  ),
+                ),
+              )
+            : const Scaffold(body: LibraryFileHistoryPage()),
       ),
     ),
   );
   await tester.pumpAndSettle();
+  if (tray) {
+    await tester.tap(find.text("Open tray"));
+    await tester.pumpAndSettle();
+  }
 }
 
 LibraryFileRecord _record(int id, String name) => LibraryFileRecord(
@@ -192,13 +264,24 @@ class _Backend implements LibraryFileOperations {
   final List<LibraryFileRecord> records;
   final List<LibraryFileExport> exportItems;
   final List<BigInt?> exportBefores = [];
+  final List<BigInt?> historyBefores = [];
+  BigInt? failedHistoryCursor;
+  BigInt? failedExportCursor;
   int exportReads = 0;
 
   @override
   Future<List<LibraryFileRecord>> history({
     BigInt? before,
     int limit = 40,
-  }) async => records;
+  }) async {
+    historyBefores.add(before);
+    if (before != null && before == failedHistoryCursor) {
+      failedHistoryCursor = null;
+      throw StateError("history unavailable");
+    }
+    if (before == null || records.isEmpty) return records;
+    return [records.first];
+  }
 
   @override
   Future<List<LibraryFileExport>> exports({
@@ -207,6 +290,10 @@ class _Backend implements LibraryFileOperations {
   }) async {
     exportReads += 1;
     exportBefores.add(before);
+    if (before != null && before == failedExportCursor) {
+      failedExportCursor = null;
+      throw StateError("reports unavailable");
+    }
     if (before == null) return exportItems;
     return exportItems.isEmpty ? const [] : [exportItems.first];
   }

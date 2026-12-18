@@ -34,12 +34,12 @@ class _LibraryFileHistoryPageState
   List<LibraryFileRecord> _items = const [];
   BigInt? _before;
   bool _loading = true;
-  String? _error;
+  ({String message, BigInt? before})? _error;
   bool _showExports = false;
   List<LibraryFileExport> _exports = const [];
   BigInt? _exportBefore;
   bool _exportLoading = false;
-  String? _exportError;
+  ({String message, BigInt? before})? _exportError;
   bool _exportsLoaded = false;
 
   @override
@@ -64,7 +64,14 @@ class _LibraryFileHistoryPageState
         });
       }
     } on Object {
-      if (mounted) setState(() => _error = context.l10n.fileHistoryUnavailable);
+      if (mounted) {
+        setState(() {
+          _error = (
+            message: context.l10n.fileHistoryUnavailable,
+            before: before,
+          );
+        });
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -88,7 +95,12 @@ class _LibraryFileHistoryPageState
       }
     } on Object {
       if (mounted) {
-        setState(() => _exportError = context.l10n.reportHistoryUnavailable);
+        setState(() {
+          _exportError = (
+            message: context.l10n.reportHistoryUnavailable,
+            before: before,
+          );
+        });
       }
     } finally {
       if (mounted) setState(() => _exportLoading = false);
@@ -172,6 +184,8 @@ class _LibraryFileHistoryPageState
 
   @override
   Widget build(BuildContext context) {
+    final readError = _error;
+    final reportError = _exportError;
     final busy = ref.watch(libraryFileActionsProvider).busy;
     final recordsEmpty =
         !_showExports && !_loading && _error == null && _items.isEmpty;
@@ -332,15 +346,15 @@ class _LibraryFileHistoryPageState
                                 (true, _) => LibraryFileExportList(
                                   items: _exports,
                                   loading: _exportLoading,
-                                  error: _exportError,
-                                  onRetry: () => _loadExports(_exportBefore),
+                                  error: reportError?.message,
+                                  onRetry: () => _loadExports(reportError!.before),
                                   onWrite: (item) =>
                                       unawaited(_writeExport(item)),
                                 ),
-                                (false, true) when _error != null =>
+                                (false, true) when readError != null =>
                                   AmeDialogReadFailure(
-                                    message: _error!,
-                                    onRetry: () => _load(_before),
+                                    message: readError.message,
+                                    onRetry: () => _load(readError.before),
                                   ),
                                 (false, true) => const SizedBox.shrink(),
                                 (false, false) => AmeScrollMotion(
@@ -464,8 +478,8 @@ class _LibraryFileHistoryPageState
                     if (_error case final error?
                         when !_showExports && _items.isNotEmpty)
                       AmeDialogReadFailure(
-                        message: error,
-                        onRetry: () => _load(_before),
+                        message: error.message,
+                        onRetry: () => _load(error.before),
                       ),
                   ],
                 ),
