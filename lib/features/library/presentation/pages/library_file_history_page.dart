@@ -186,6 +186,7 @@ class _LibraryFileHistoryPageState
   Widget build(BuildContext context) {
     final readError = _error;
     final reportError = _exportError;
+    final failedBefore = reportError?.before;
     final busy = ref.watch(libraryFileActionsProvider).busy;
     final recordsEmpty =
         !_showExports && !_loading && _error == null && _items.isEmpty;
@@ -347,7 +348,7 @@ class _LibraryFileHistoryPageState
                                   items: _exports,
                                   loading: _exportLoading,
                                   error: reportError?.message,
-                                  onRetry: () => _loadExports(reportError!.before),
+                                  onRetry: () => _loadExports(failedBefore),
                                   onWrite: (item) =>
                                       unawaited(_writeExport(item)),
                                 ),
