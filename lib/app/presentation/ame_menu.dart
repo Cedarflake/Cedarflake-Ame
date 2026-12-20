@@ -21,6 +21,7 @@ class AmePopupMenuButton<T> extends StatefulWidget {
     required this.builder,
     this.shortcuts = const [],
     this.menuWidth,
+    this.header,
     this.maximumHeight,
     this.hasContentIcon = true,
     this.leadingIconWidth = 0,
@@ -39,6 +40,7 @@ class AmePopupMenuButton<T> extends StatefulWidget {
   final ValueChanged<T> onSelected;
   final AmePopupMenuButtonBuilder builder;
   final double? menuWidth;
+  final PreferredSizeWidget? header;
   final double? maximumHeight;
   final bool hasContentIcon;
   final double leadingIconWidth;
@@ -86,7 +88,8 @@ class _AmePopupMenuButtonState<T> extends State<AmePopupMenuButton<T>> {
       anchorContext: anchorContext,
       menuWidth: menuWidth,
       menuHeight: widget.items.fold<double>(
-        AmeMenuMetrics.menuPadding.vertical,
+        AmeMenuMetrics.menuPadding.vertical +
+            (widget.header?.preferredSize.height ?? 0),
         (height, item) => height + item.height,
       ),
       verticalGap: widget.verticalGap,
@@ -133,6 +136,7 @@ class _AmePopupMenuButtonState<T> extends State<AmePopupMenuButton<T>> {
         labels: widget.labels,
         shortcuts: widget.shortcuts,
         items: widget.items,
+        header: widget.header,
         menuWidth: menuWidth,
         hasContentIcon: widget.hasContentIcon,
         maximumHeight: above == null
@@ -162,6 +166,7 @@ Future<T?> showAmePopupMenu<T>({
   Iterable<String> shortcuts = const [],
   required List<PopupMenuEntry<T>> items,
   double? menuWidth,
+  PreferredSizeWidget? header,
   double? maximumHeight,
   bool hasContentIcon = true,
   double leadingIconWidth = 0,
@@ -185,6 +190,7 @@ Future<T?> showAmePopupMenu<T>({
       openAboveAnchor: AmePopupMenuSurface.maybeOf(context) != null,
       initialValue: initialValue,
       items: items,
+      header: header,
       capturedThemes: InheritedTheme.capture(
         from: context,
         to: navigator.context,

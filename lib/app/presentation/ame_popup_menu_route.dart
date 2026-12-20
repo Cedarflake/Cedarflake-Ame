@@ -10,6 +10,7 @@ class AmePopupMenuRoute<T> extends PopupRoute<T> {
     required this.maximumHeight,
     required this.openAboveAnchor,
     required this.items,
+    this.header,
     required this.initialValue,
     required this.capturedThemes,
     required this.barrierLabel,
@@ -24,6 +25,7 @@ class AmePopupMenuRoute<T> extends PopupRoute<T> {
   final double? maximumHeight;
   final bool openAboveAnchor;
   final List<PopupMenuEntry<T>> items;
+  final Widget? header;
   final T? initialValue;
   final CapturedThemes capturedThemes;
   final bool reduceMotion;
@@ -65,6 +67,7 @@ class AmePopupMenuRoute<T> extends PopupRoute<T> {
       maximumHeight: maximumHeight,
       openAboveAnchor: openAboveAnchor,
       items: items,
+      header: header,
       initialValue: initialValue,
       animation: animation,
       reduceMotion: reduceMotion,

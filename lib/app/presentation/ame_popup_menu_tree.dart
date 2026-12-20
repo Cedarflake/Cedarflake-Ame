@@ -15,6 +15,7 @@ class AmePopupMenuTree<T> extends StatefulWidget {
     required this.maximumHeight,
     required this.openAboveAnchor,
     required this.items,
+    this.header,
     required this.initialValue,
     required this.animation,
     required this.reduceMotion,
@@ -26,6 +27,7 @@ class AmePopupMenuTree<T> extends StatefulWidget {
   final double? maximumHeight;
   final bool openAboveAnchor;
   final List<PopupMenuEntry<T>> items;
+  final Widget? header;
   final T? initialValue;
   final Animation<double> animation;
   final bool reduceMotion;
@@ -337,6 +339,7 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
                 openAboveAnchor: widget.openAboveAnchor,
                 animation: level.animation,
                 itemCount: level.items.length,
+                header: level.depth == 0 ? widget.header : null,
                 child: CallbackShortcuts(
                   bindings: {
                     const SingleActivator(LogicalKeyboardKey.arrowDown): () =>

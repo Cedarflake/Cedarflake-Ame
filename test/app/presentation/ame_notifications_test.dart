@@ -45,7 +45,7 @@ void main() {
   });
 
   testWidgets(
-    "long notification history scrolls to the oldest entry and opens it",
+    "notification history keeps its heading visible while reaching the oldest entry",
     (tester) async {
       final notifications = [
         for (var index = 0; index < 18; index += 1)
@@ -77,6 +77,8 @@ void main() {
       await tester.tap(find.byKey(const Key("notification-history-button")));
       await tester.pumpAndSettle();
 
+      final heading = find.text(testChinese.notifications);
+      final headingBefore = tester.getRect(heading);
       final firstItem = find.byKey(
         Key("notification-history-item-${notifications.first.id}"),
       );
@@ -88,7 +90,9 @@ void main() {
 
       await tester.ensureVisible(lastItem);
       await tester.pumpAndSettle();
+      expect(firstItem.hitTestable(), findsNothing);
       expect(lastItem.hitTestable(), findsOneWidget);
+      expect(tester.getRect(heading), headingBefore);
       await tester.tap(lastItem);
       await tester.pumpAndSettle();
       expect(selected, notifications.last);

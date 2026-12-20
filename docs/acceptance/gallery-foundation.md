@@ -97,6 +97,14 @@ opening system UI. Client verification additionally opens the same image in its 
 application and invokes the Windows application picker. These shell actions read the original
 file; clipboard rotation retains its separate viewer behavior.
 
+## Notification scrolling
+
+On Windows, scrolling 35 notifications by 1,995 logical pixels kept the heading at y=86.
+Opening the oldest entry and scrolling its 50-line detail kept the title at y=48 and the close
+action at y=630.8. Both body regions accepted wheel input. The regression checks compare positions
+before and after scrolling, without requiring a specific coordinate. The menu also kept its heading
+visible at 382 × 272 with 200% text in English, Simplified Chinese and Japanese.
+
 ## Preview and geometry regression contract
 
 R2b owns two deliberately separate lifecycles:

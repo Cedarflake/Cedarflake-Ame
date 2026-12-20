@@ -108,7 +108,7 @@ void main() {
   });
 
   testWidgets(
-    "the current admitted action is delivered once and closes details",
+    "scrolling long details retains the heading and delivers the current action once",
     (tester) async {
       final container = ProviderContainer(
         overrides: applicationTestOverrides(),
@@ -117,13 +117,23 @@ void main() {
       final controller = container.read(
         ameNotificationControllerProvider.notifier,
       );
-      controller.publish(_draft("核对未完成"));
+      controller.publish(
+        _draft("核对未完成", detail: List.filled(36, "文件夹更新失败").join("\n")),
+      );
       final observed = container
           .read(ameNotificationControllerProvider)
           .history
           .single;
       final actions = <AmeNotificationEntry>[];
       await _open(tester, container, observed, actions.add);
+      final heading = find.text(testChinese.notificationDetails);
+      final end = find.text(testChinese.occurredAt);
+      final before = tester.getRect(heading);
+      expect(end.hitTestable(), findsNothing);
+      await tester.ensureVisible(end);
+      await tester.pumpAndSettle();
+      expect(end.hitTestable(), findsOneWidget);
+      expect(tester.getRect(heading), before);
       await tester.tap(find.text("更新图库"));
       await tester.pumpAndSettle();
       expect(actions, [observed]);

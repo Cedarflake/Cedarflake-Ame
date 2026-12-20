@@ -32,18 +32,6 @@ class AmeNotificationHistoryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final onSurface = Theme.of(context).colorScheme.onSurface;
     final menuItems = <PopupMenuEntry<AmeNotificationEntry>>[
-      PopupMenuItem<AmeNotificationEntry>(
-        enabled: false,
-        padding: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: Text(
-            context.l10n.notifications,
-            style: TextStyle(color: onSurface, fontWeight: FontWeight.w600),
-          ),
-        ),
-      ),
-      const PopupMenuDivider(height: 1),
       if (state.history.isEmpty)
         PopupMenuItem<AmeNotificationEntry>(
           enabled: false,
@@ -67,6 +55,7 @@ class AmeNotificationHistoryButton extends StatelessWidget {
     return AmePopupMenuButton<AmeNotificationEntry>(
       labels: [context.l10n.notifications],
       items: menuItems,
+      header: const _NotificationHistoryHeader(),
       menuWidth: _notificationMenuWidth,
       maximumHeight: _notificationMenuMaximumHeight,
       verticalGap: 6,
@@ -139,6 +128,46 @@ class AmeNotificationSurface extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _NotificationHistoryHeader extends StatelessWidget
+    implements PreferredSizeWidget {
+  const _NotificationHistoryHeader();
+
+  @override
+  Size get preferredSize => const Size.fromHeight(
+    AmeMenuMetrics.itemHeight + AmeMenuMetrics.dividerHeight,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          header: true,
+          child: Container(
+            alignment: AlignmentDirectional.centerStart,
+            constraints: const BoxConstraints(
+              minHeight: AmeMenuMetrics.itemHeight,
+            ),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Text(
+              context.l10n.notifications,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+        const Divider(height: AmeMenuMetrics.dividerHeight),
+      ],
     );
   }
 }

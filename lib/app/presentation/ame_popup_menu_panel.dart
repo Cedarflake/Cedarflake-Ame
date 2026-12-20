@@ -16,6 +16,7 @@ class AmePopupMenuPanel extends StatelessWidget {
     required this.openAboveAnchor,
     required this.animation,
     required this.itemCount,
+    this.header,
     required this.child,
     super.key,
   }) : assert(width >= 0),
@@ -32,6 +33,7 @@ class AmePopupMenuPanel extends StatelessWidget {
   final bool openAboveAnchor;
   final Animation<double> animation;
   final int itemCount;
+  final Widget? header;
   final Widget child;
 
   @override
@@ -40,14 +42,29 @@ class AmePopupMenuPanel extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final direction = Directionality.of(context);
     final safePadding = MediaQuery.paddingOf(context);
+    final padding = (theme.menuPadding ?? AmeMenuMetrics.menuPadding).resolve(
+      direction,
+    );
+    final heading = header;
     Widget scroll = SingleChildScrollView(
-      padding: theme.menuPadding ?? AmeMenuMetrics.menuPadding,
+      padding: heading == null ? padding : padding.copyWith(top: 0),
       child: child,
     );
     if (context.dependOnInheritedWidgetOfExactType<AmeScrollMotionTheme>() !=
         null) {
       scroll = AmeScrollMotion(child: scroll);
     }
+
+    final content = heading == null
+        ? scroll
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(padding: padding.copyWith(bottom: 0), child: heading),
+              Flexible(child: scroll),
+            ],
+          );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -119,7 +136,7 @@ class AmePopupMenuPanel extends StatelessWidget {
             child: Semantics(
               role: SemanticsRole.menu,
               explicitChildNodes: true,
-              child: scroll,
+              child: content,
             ),
           ),
           builder: (context, content) {

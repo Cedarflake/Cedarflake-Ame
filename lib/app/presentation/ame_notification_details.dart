@@ -48,59 +48,55 @@ class _AmeNotificationDetails extends ConsumerWidget {
     final isHistorical = retained == null || notification.isResolvedCondition;
     return AmeDialog(
       title: context.l10n.notificationDetails,
-      content: AmeDialogBody(
-        children: [
-          if (notification.severity == AmeNotificationSeverity.error)
-            AmeDialogError(notification.title.resolve(context.l10n))
-          else
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                Text(
-                  notification.title.resolve(context.l10n),
-                  style: Theme.of(context).textTheme.titleMedium,
+      scrollable: false,
+      content: SingleChildScrollView(
+        child: AmeDialogBody(
+          children: [
+            if (notification.severity == AmeNotificationSeverity.error)
+              AmeDialogError(notification.title.resolve(context.l10n))
+            else
+              Text(
+                notification.title.resolve(context.l10n),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            if (notification.message.resolve(context.l10n).isNotEmpty)
+              Text(notification.message.resolve(context.l10n)),
+            if (notification.detail case final detail?)
+              Text(detail.resolve(context.l10n)),
+            if (notification.elapsedStartedAt case final startedAt?
+                when !isHistorical) ...[
+              Text(
+                context.l10n.elapsedTime(
+                  formatAmeNotificationElapsed(
+                    context.l10n,
+                    DateTime.now().difference(startedAt),
+                  ),
                 ),
-              ],
-            ),
-          if (notification.message.resolve(context.l10n).isNotEmpty)
-            Text(notification.message.resolve(context.l10n)),
-          if (notification.detail case final detail?)
-            Text(detail.resolve(context.l10n)),
-          if (notification.elapsedStartedAt case final startedAt?
-              when !isHistorical) ...[
-            Text(
-              context.l10n.elapsedTime(
-                formatAmeNotificationElapsed(
+              ),
+            ],
+            if (notification.sourcePath case final sourcePath?) ...[
+              AmeDialogField(
+                label: context.l10n.sourceDirectory,
+                child: SelectableText(sourcePath),
+              ),
+            ],
+            if (notification.technicalCode case final technicalCode?) ...[
+              AmeDialogField(
+                label: context.l10n.technicalCode,
+                child: SelectableText(technicalCode),
+              ),
+            ],
+            AmeDialogField(
+              label: context.l10n.occurredAt,
+              child: Text(
+                formatAmeNotificationOccurredAt(
                   context.l10n,
-                  DateTime.now().difference(startedAt),
+                  notification.occurredAt,
                 ),
               ),
             ),
           ],
-          if (notification.sourcePath case final sourcePath?) ...[
-            AmeDialogField(
-              label: context.l10n.sourceDirectory,
-              child: SelectableText(sourcePath),
-            ),
-          ],
-          if (notification.technicalCode case final technicalCode?) ...[
-            AmeDialogField(
-              label: context.l10n.technicalCode,
-              child: SelectableText(technicalCode),
-            ),
-          ],
-          AmeDialogField(
-            label: context.l10n.occurredAt,
-            child: Text(
-              formatAmeNotificationOccurredAt(
-                context.l10n,
-                notification.occurredAt,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
       actions: [
         TextButton(
