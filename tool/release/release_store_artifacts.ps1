@@ -8,12 +8,8 @@ function Assert-AmeStoreArtifactProducer {
     param([object]$Run, [object]$Artifact, [string]$Repository,
         [ValidateSet('Candidate', 'Msix')][string]$Kind, [string]$Tag,
         [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64')
-    $workflows = @('.github/workflows/release_store_windows.yml')
-    if ($Kind -ceq 'Candidate') {
-        $workflows = @('.github/workflows/release_candidate_windows.yml')
-    } elseif ($Architecture -ceq 'arm64') {
-        $workflows += '.github/workflows/release_candidate_windows.yml'
-    }
+    $workflows = @('.github/workflows/release_candidate_windows.yml', '.github/workflows/release_maintenance_windows.yml')
+    if ($Kind -ceq 'Msix') { $workflows += '.github/workflows/release_store_windows.yml' }
     if ($Run.repository.full_name -cne $Repository -or $Run.head_repository.full_name -cne $Repository -or
         $Run.path -cnotin $workflows -or $Run.event -cne 'workflow_dispatch' -or
         $Run.head_branch -cne 'main' -or $Run.status -cne 'completed' -or $Run.conclusion -cne 'success' -or
@@ -22,7 +18,7 @@ function Assert-AmeStoreArtifactProducer {
     $architectureSuffix = if ($Architecture -ceq 'arm64') { '-arm64' } else { '' }
     $name = if ($Kind -ceq 'Candidate') {
         '^Cedarflake-Ame-' + [regex]::Escape($Tag) + $architectureSuffix + '-unsigned-' + $Run.id + '-[1-9][0-9]*$'
-    } else { '^store-msix' + $architectureSuffix + '-' + $Run.id + '-[1-9][0-9]*$' }
+    } else { '^store-msix' + $architectureSuffix + '(?:-submit)?-' + $Run.id + '-[1-9][0-9]*$' }
     if ($Artifact.name -cnotmatch $name) { throw 'Store artifact is not the requested candidate or package' }
 }
 

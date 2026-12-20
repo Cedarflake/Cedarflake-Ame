@@ -120,8 +120,9 @@ immutable unsigned candidate from a successful main release run and preserves it
 application build and Store version in the package receipt. Tagged application metadata, rather
 than the current tooling checkout's version, determines the package version and pinned models.
 Candidate, package artifact and receipt admission must agree on the explicitly selected architecture.
-The native ARM64 package job may supply its separately retained MSIX and receipt directly after a
-successful main release run. Branch-only validation artifacts cannot enter Store submission.
+Both native package jobs can supply their retained MSIX and receipt directly after a successful
+main release run. Automatic submission requires an explicit Store target and both submission
+artifacts from the triggering attempt. Branch-only validation artifacts cannot enter Store submission.
 
 Use Microsoft's documented submission REST API with Entra client credentials in the existing
 protected release environment. This avoids the CLI's replacement of an existing pending draft.

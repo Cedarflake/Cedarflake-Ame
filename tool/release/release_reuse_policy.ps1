@@ -11,10 +11,11 @@ function Get-AmeReleaseReuseStage {
         # main-branch files are not inputs to current packaging or publication.
         if ($path -cmatch '^(docs/|lib/|rust/|test/|integration_test/|assets/|[^/]+\.md$|pubspec\.(yaml|lock)$)' -or
             $path -cin @('.github/workflows/release_candidate_windows.yml',
+                '.github/workflows/release_maintenance_windows.yml',
                 '.github/workflows/release_publish_windows.yml', '.github/workflows/release_verify_published.yml',
                 '.github/workflows/release_tooling_checks.yml', '.github/workflows/quality_ci.yml',
                 'tool/quality/quality_ci_policy.ps1', 'tool/quality_select_ci.ps1', 'tool/quality_test_ci_policy.ps1') -or
-            $path -cmatch '^tool/(?:release/(?:tests/)?)?release_(reuse_[^/]+|prepare_reuse|validate_reuse|test_reuse(?:_native)?|test_tooling|test_windows_publication[^/]*)\.ps1$') {
+            $path -cmatch '^tool/(?:release/(?:tests/)?)?release_(reuse_[^/]+|dispatch|test_dispatch|prepare_reuse|validate_reuse|test_reuse(?:_native)?|test_tooling|test_windows_publication[^/]*)\.ps1$') {
             continue
         }
         if ($path -ceq '.github/workflows/release_package_windows.yml' -or
@@ -35,9 +36,9 @@ function Test-AmeReleaseToolingPath {
     if ($Path -cmatch '^tool/(?:release/(?:tests/)?)?release_(store_[^/]+|prepare_store|submit_store|retrieve_store|test_store(?:_[^/]+)?|msix_[^/]+|test_msix_payload)\.ps1$' -or
         $Path -cmatch '^docs/releases/store/v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?/(?:release\.json|[a-z]{2,3}(?:-[a-z0-9]{2,8})*\.txt)$' -or
         $Path -ceq '.github/workflows/release_store_windows.yml') { return $true }
-    return $Path -cmatch '^tool/(?:release/(?:tests/)?)?release_(reuse_[^/]+|prepare_reuse|validate_reuse|test_reuse(?:_native)?|test_tooling|package_[^/]+|installer_[^/]+|prepare_installer_[^/]+|prepare_update_[^/]+|update_[^/]+|portable_[^/]+|verify_portable_[^/]+|test_portable_[^/]+|test_update_[^/]+|test_windows_publication[^/]*)\.ps1$' -or
+    return $Path -cmatch '^tool/(?:release/(?:tests/)?)?release_(reuse_[^/]+|dispatch|test_dispatch|prepare_reuse|validate_reuse|test_reuse(?:_native)?|test_tooling|package_[^/]+|installer_[^/]+|prepare_installer_[^/]+|prepare_update_[^/]+|update_[^/]+|portable_[^/]+|verify_portable_[^/]+|test_portable_[^/]+|test_update_[^/]+|test_windows_publication[^/]*)\.ps1$' -or
         $Path -cmatch '^tool/patches/velopack-[^/]+\.patch$' -or
-        $Path -cmatch '^\.github/workflows/release_(candidate_windows|package_windows|publish_windows|verify_published|tooling_checks)\.yml$' -or
+        $Path -cmatch '^\.github/workflows/release_(candidate_windows|maintenance_windows|package_windows|publish_windows|verify_published|tooling_checks)\.yml$' -or
         $Path -cin @('tool/release/release_classification_models.ps1', 'tool/release_prepare_classification_models.ps1',
             'tool/release_test_classification_models.ps1', '.github/workflows/quality_ci.yml', 'tool/quality/quality_ci_policy.ps1',
             'tool/quality_select_ci.ps1', 'tool/quality_test_ci_policy.ps1')
@@ -47,7 +48,7 @@ function Test-AmeReusableReleaseRun {
     param([object]$Run, [string]$Repository)
 
     return $Run.event -ceq 'workflow_dispatch' -and $Run.head_branch -ceq 'main' -and
-        $Run.path -ceq '.github/workflows/release_candidate_windows.yml' -and
+        $Run.path -cin @('.github/workflows/release_candidate_windows.yml', '.github/workflows/release_maintenance_windows.yml') -and
         $Run.repository.full_name -ceq $Repository -and $Run.head_repository.full_name -ceq $Repository -and
         $Run.status -ceq 'completed' -and $Run.head_sha -cmatch '^[0-9a-f]{40}$' -and
         [string]$Run.id -cmatch '^[1-9][0-9]*$'

@@ -1,0 +1,42 @@
+name: Release / Windows maintenance
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Operation
+        required: true
+        default: validate
+        type: choice
+        options:
+          - validate
+          - build
+          - build-x64
+          - build-arm64
+          - github
+          - github-x64
+          - github-arm64
+          - validate-signed-x64
+          - build-signed-x64
+          - github-signed-x64
+      release_tag:
+        description: Existing tag (blank uses the project version)
+        type: string
+      reuse_run:
+        description: Previous run ID or none (blank selects automatically)
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Maintenance
+    permissions:
+      actions: read
+      contents: write
+    uses: ./.github/workflows/release_candidate_windows.yml
+    with:
+      target: ${{ inputs.target }}
+      release_tag: ${{ inputs.release_tag }}
+      reuse_run: ${{ inputs.reuse_run }}

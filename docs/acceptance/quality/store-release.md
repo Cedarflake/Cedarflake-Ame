@@ -6,20 +6,10 @@ verification. MSI and portable release publication continue through the existing
 
 ## Prepare and publish the first Store version
 
-After an unsigned main `Release / Candidate Windows` run succeeds, dispatch
-`release_store_windows.yml` from `main` with `operation: prepare`, the exact release tag, that run ID
-and its immutable `Cedarflake-Ame-<tag>-unsigned-<run>-<attempt>` artifact ID for x64, or
-`Cedarflake-Ame-<tag>-arm64-unsigned-<run>-<attempt>` for ARM64. Select the matching `architecture`
-input; it defaults to x64. The workflow verifies
-producer provenance and payload before generating the unsigned MSIX. Keep its `store-msix` artifact
-and `msix-package.json`; submission and retrieval use those same immutable bytes and receipt.
-ARM64 preparation uses a native Windows ARM64 host and names its output artifact
-`store-msix-arm64-<run>-<attempt>`; x64 retains `store-msix-<run>-<attempt>`. Prepare both from the
-same tag to retain the same application and Store version. Each package uses the same reserved Store
-product; separate MSIX files are sufficient.
-The successful main candidate workflow also retains `store-msix-arm64-<run>-<attempt>` after native
-ARM64 package validation. That immutable artifact can be submitted directly without a second
-preparation run. Artifacts from branch validation runs are not admitted for Store submission.
+Run **Release / Windows** on `main` with `build`. Keep each unsigned MSIX and its
+`msix-package.json` receipt. To prepare one missing package from a successful unsigned
+candidate, choose `prepare-x64` or `prepare-arm64` in **Release / Microsoft Store** and enter
+the Windows run ID. The workflow resolves the exact candidate and tag for that architecture.
 
 Complete the first publication in Partner Center, including listings and age ratings. Upload the
 selected MSIX packages and add `Ame package SHA-256: <sha256 from msix-package.json>` as a separate
@@ -39,12 +29,15 @@ role. Configure these secrets in the existing protected `windows-production-sign
 The Store identity's MSA application ID is not a substitute for this Entra application. Credentials
 are supplied through the environment; never place them in workflow inputs, receipts or source files.
 
-Dispatch `Release / Microsoft Store` with `operation: submit` and the admitted package run
-and `store-msix` artifact IDs. For a release containing both architectures, select `architecture: all`:
-`artifact_run` and `artifact_id` identify the x64 MSIX, while `companion_artifact_run` and
-`companion_artifact_id` identify the ARM64 MSIX. Both artifacts must pass their producer and release-tag
-checks and contain the same source commit, release tag, application build, Store version and reserved
-Store identity. Preparation remains a separate single-architecture operation.
+Choose `store` or `github-and-store` in **Release / Windows**. After that run succeeds,
+**Release / Microsoft Store** matches both submission packages to the triggering run and
+attempt. It checks the main workflow, source commit, release tag, application build, Store
+version and reserved Store identity. Build-only runs never request submission.
+
+To submit retained packages manually, select `submit` and enter their Windows run ID.
+For two separate producers, enter the x64 and ARM64 run IDs in that order, separated by a
+comma. Select `submit-x64` or `submit-arm64` for a single package. Missing or ambiguous
+artifacts stop the operation.
 
 Before submitting, prepare `docs/releases/store/<releaseTag>/release.json` and its localized UTF-8
 plain-text files. The manifest's `releaseTag` must match the admitted MSIX receipt; its `languages`
@@ -62,8 +55,7 @@ a draft. Missing files, invalid UTF-8, empty or overlong text, an unmatched vers
 language stop before draft creation. It creates one draft, uploads both packages in one ZIP and
 commits once for publication after certification. It replaces only the selected architectures and
 each existing `baseListing.releaseNotes`, preserving other listing fields, images, pricing and
-unrelated package data. Selecting `x64` or `arm64` without companion inputs retains the
-single-package entrypoint. An existing pending submission stops the operation and produces
+unrelated package data. An existing pending submission stops the operation and produces
 `store-submission-conflict.json` with its ID, status, package metadata and last-published ID. The
 diagnostic reads only that pending submission; it does not change, adopt or delete it. Private notes,
 listing content and upload credentials are excluded from the retained record and job log.
@@ -80,7 +72,7 @@ The `store-submission` artifact records the exact ID even if upload or commit fa
 submissions retain an aggregate `store-submission.json` and compatible single-package
 `store-submission-x64.json` and `store-submission-arm64.json` receipts. Certification notes retain each
 package's digest marker plus a batch digest binding all inputs. Resume the same candidate with that
-`submission_id` and both original artifact inputs; a single package cannot resume a dual-package
+`submission_id` and the original package run ID or IDs; a single package cannot resume a dual-package
 submission. Release notes have a separate certification-note digest binding their release tag,
 listing languages and normalized text. Submit retries verify this binding and the actual listing
 text, including an already committed or published submission; they never replace it with edited
@@ -88,9 +80,9 @@ local text. The text is checked after PUT and before and after upload, before co
 original versioned text for recovery. An already committed submission is queried without another
 upload or commit.
 If creation succeeds but the package-binding update fails, inspect the recorded draft before recovery;
-it is not automatically deleted or adopted. Use `operation: status` with the
-same package artifact and submission ID for a read-only status query. Status accepts either both
-inputs or one architecture's artifact; it never changes a submission or reads local release notes.
+it is not automatically deleted or adopted. Use `status`, `status-x64` or `status-arm64` with the
+same package run ID or IDs and submission ID for a read-only query. Status never changes a
+submission or reads local release notes.
 Use Status for historical submissions without a release-notes binding. `PendingPublication` is not
 `Published`; certification errors remain visible in Partner Center.
 

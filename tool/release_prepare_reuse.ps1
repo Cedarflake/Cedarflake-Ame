@@ -6,6 +6,7 @@ param(
     [ValidateSet('unsigned', 'signed')][string]$SigningMode = 'unsigned',
     [string]$ExpectedPublisher = '',
     [string]$PreviousRun = 'auto',
+    [switch]$RequireCandidate,
     [string]$Directory = 'build/release-reuse',
     [string]$GitHubOutput
 )
@@ -38,7 +39,7 @@ if (-not $directoryPath.StartsWith($buildPrefix, [StringComparison]::OrdinalIgno
 [void][IO.Directory]::CreateDirectory($directoryPath)
 $selection = Find-AmeReleaseReuse -Repository $Repository -Tag $Tag -SourceCommit $sourceCommit `
     -WorkflowCommit $WorkflowCommit -SigningMode $SigningMode -ExpectedPublisher $ExpectedPublisher `
-    -PreviousRun $PreviousRun -Directory $directoryPath
+    -PreviousRun $PreviousRun -Directory $directoryPath -RequireCandidate:$RequireCandidate
 $mode = if ($null -eq $selection) { 'fresh' } else { $selection.mode }
 $plan = [ordered]@{
     repository = $Repository; tag = $Tag; sourceCommit = $sourceCommit; workflowCommit = $WorkflowCommit

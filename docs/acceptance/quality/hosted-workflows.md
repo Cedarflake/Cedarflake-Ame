@@ -13,8 +13,11 @@ The hosted Windows gate is implemented once in
 - `quality_ci.yml` selects quick or full checks for pushes to `main`, pull requests and merge queues;
   its nightly schedule runs full checks and synthetic workloads. Manual dispatch selects full or
   extended checks. The scope and fallback policy is owned by [ADR 0026](../../architecture/0026-hosted-synthetic-and-unsigned-build-gates.md#decision);
-- `release_candidate_windows.yml` is manually dispatched from `main` for one existing
-  strict-SemVer tag, then publishes the verified MSI, portable ZIP and update assets;
+- `release_candidate_windows.yml` builds one existing strict-SemVer tag from `main`. The
+  [selected target](release.md#release-gate) controls GitHub publication and Store submission.
+  `release_maintenance_windows.yml` calls the same gates for maintenance operations;
+- `release_store_windows.yml` admits a successful Windows run for an explicitly requested
+  [Store submission](store-release.md#subsequent-submissions) or handles manual recovery;
 - `release_verify_published.yml` downloads the published packages and update metadata, checks their
   identities and hashes, and independently verifies the portable archive.
 

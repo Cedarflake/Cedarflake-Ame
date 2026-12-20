@@ -9,6 +9,7 @@ function Assert-AmeNativeReuseInputs {
     # Application sources and all native build/verification dependencies stay unchanged.
     $packagingOnly = @(
         '.github/workflows/release_candidate_windows.yml',
+        '.github/workflows/release_maintenance_windows.yml',
         '.github/workflows/release_package_windows.yml',
         'tool/release_package_portable_windows.ps1',
         'tool/release_package_installer_windows.ps1',
@@ -35,7 +36,7 @@ function Select-AmeNativeReuseCandidate {
         $RunId -cnotmatch '^[1-9][0-9]*$' -or [string]$Run.id -cne $RunId -or
         $Run.repository.full_name -cne $Repository -or $Run.head_repository.full_name -cne $Repository -or
         $Run.head_branch -cne $Branch -or $Run.event -cne 'workflow_dispatch' -or
-        $Run.path -cne '.github/workflows/release_candidate_windows.yml' -or
+        $Run.path -cnotin @('.github/workflows/release_candidate_windows.yml', '.github/workflows/release_maintenance_windows.yml') -or
         $Run.status -cne 'completed' -or $Run.conclusion -cnotin @('success', 'failure') -or
         $Run.head_sha -cnotmatch '^[0-9a-f]{40}$') {
         throw 'ARM64 build-only reuse requires a completed same-repository, same-branch native source'
@@ -56,7 +57,9 @@ function Select-AmeNativeReuseCandidate {
             throw 'ARM64 candidate artifact identity is ambiguous'
         }
         $jobs = @(Read-AmeReleaseApiPages "repos/$Repository/actions/runs/$RunId/attempts/$($candidate.attempt)/jobs" 'jobs')
-        $native = @($jobs | Where-Object name -CEQ 'ARM64 Candidate Gate / Native ARM64 build and runtime')
+        $jobName = 'ARM64 Candidate Gate / Native ARM64 build and runtime'
+        if ($Run.path -ceq '.github/workflows/release_maintenance_windows.yml') { $jobName = "Maintenance / $jobName" }
+        $native = @($jobs | Where-Object name -CEQ $jobName)
         if ($native.Count -eq 1 -and $native[0].status -ceq 'completed' -and
             $native[0].conclusion -ceq 'success' -and $native[0].head_sha -ceq $Run.head_sha -and
             [string]$native[0].run_id -ceq $RunId -and $native[0].run_attempt -eq $candidate.attempt) {

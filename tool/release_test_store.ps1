@@ -113,6 +113,7 @@ foreach ($case in @(
     @{ Kind = 'Candidate'; Architecture = 'arm64'; Workflow = 'release_candidate_windows'; Name = 'Cedarflake-Ame-v0.1.0-beta.1-arm64-unsigned-123-1' },
     @{ Kind = 'Msix'; Architecture = 'x64'; Workflow = 'release_store_windows'; Name = 'store-msix-123-1' },
     @{ Kind = 'Msix'; Architecture = 'arm64'; Workflow = 'release_store_windows'; Name = 'store-msix-arm64-123-1' },
+    @{ Kind = 'Msix'; Architecture = 'x64'; Workflow = 'release_candidate_windows'; Name = 'store-msix-123-1' },
     @{ Kind = 'Msix'; Architecture = 'arm64'; Workflow = 'release_candidate_windows'; Name = 'store-msix-arm64-123-1' }
 )) {
     $run.path = ".github/workflows/$($case.Workflow).yml"
@@ -135,7 +136,9 @@ foreach ($case in @(
 }
 $run.path = '.github/workflows/release_candidate_windows.yml'
 $artifact.name = 'store-msix-123-1'
-Assert-StoreRejected { Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' Msix } 'an x64 MSIX outside Store preparation'
+$run.status = 'in_progress'
+Assert-StoreRejected { Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' Msix } 'an unfinished release'
+$run.status = 'completed'
 
 $asset = [pscustomobject]@{ name = 'ame.msix'; state = 'uploaded'; digest = 'sha256:' + ('a' * 64) }
 if ((Get-AmeStoreAssetDisposition @() 'ame.msix' ('a' * 64)) -cne 'upload' -or
