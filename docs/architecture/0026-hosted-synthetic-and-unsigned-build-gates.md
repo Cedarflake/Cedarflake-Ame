@@ -31,7 +31,10 @@ the parsed dependency graph, not a maintained filename-to-test roster; changed r
 selects all Flutter tests. Native, domain/application,
 persistence, lifecycle, dependency, build, workflow
 and unknown paths run every Daily component plus the credential-free Windows Release build.
-Missing change-range evidence selects the full run. The nightly run adds all five synthetic
+A tagged main push that changes only the application version and its release notes uses the
+[release tooling gate](../acceptance/quality/hosted-workflows.md#hosted-workflow-lifecycle) to avoid
+repeating the candidate build and regression suite. Dependency and build configuration edits keep
+full coverage. Missing change-range evidence selects the full run. The nightly run adds all five synthetic
 workloads; manual dispatch offers full or extended checks. Release candidates require full
 regression and all five workloads at the candidate's immutable source commit.
 Changes to the synthetic workflow or its execution harness also select extended checks, so artifact

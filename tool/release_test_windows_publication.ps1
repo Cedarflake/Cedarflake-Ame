@@ -128,7 +128,7 @@ function Read-FixtureNotes([object[]]$Arguments) {
 
 $savedEnvironment = @{}
 foreach ($name in @('AME_ARCHITECTURE', 'AME_ARCHIVE_NAME', 'AME_ARCHIVE_SHA256', 'AME_INSTALLER_NAME', 'AME_INSTALLER_SHA256',
-        'AME_UPDATE_MANIFEST_SHA256', 'AME_RELEASE_TAG', 'AME_SOURCE_COMMIT', 'AME_NOTES_COMMIT', 'GITHUB_REPOSITORY', 'GH_TOKEN')) {
+        'AME_UPDATE_MANIFEST_SHA256', 'AME_RELEASE_TAG', 'AME_SOURCE_COMMIT', 'AME_NOTES_COMMIT', 'AME_PUBLISH_RELEASE', 'GITHUB_REPOSITORY', 'GH_TOKEN')) {
     $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name)
 }
 try {
@@ -174,10 +174,11 @@ try {
             foreach ($scenario in @('new', 'existing', 'draft', 'paginated-releases', 'duplicate-releases',
                     'missing-msi', 'failed-upload', 'conflicting-msi',
                     'missing-digest', 'lookup-failure', 'paginated', 'missing-notes', 'empty-notes',
-                    'wrong-version-notes', 'missing-local-msi')) {
+                    'wrong-version-notes', 'attach-new', 'attach-draft', 'attach-msi', 'missing-local-msi')) {
+                $env:AME_PUBLISH_RELEASE = if ($scenario.StartsWith('attach-')) { 'false' } else { 'true' }
                 $state = @{
-                    Exists = $scenario -notin @('new', 'failed-upload', 'missing-local-msi')
-                    Draft = ($scenario -in @('draft', 'paginated-releases', 'duplicate-releases'))
+                    Exists = $scenario -notin @('new', 'failed-upload', 'attach-new', 'missing-local-msi')
+                    Draft = ($scenario -in @('draft', 'attach-draft', 'paginated-releases', 'duplicate-releases'))
                     FailMsi = ($scenario -ceq 'failed-upload')
                     PaginatedReleases = ($scenario -ceq 'paginated-releases')
                     DuplicateRelease = ($scenario -ceq 'duplicate-releases')
@@ -196,7 +197,7 @@ try {
                 }
                 if ($state.Exists) {
                     foreach ($artifact in $script:fixtureArtifacts) {
-                        if ($scenario -ceq 'missing-msi' -and $artifact.Name.EndsWith('.msi')) { continue }
+                        if ($scenario -cin @('missing-msi', 'attach-msi') -and $artifact.Name.EndsWith('.msi')) { continue }
                         $digest = 'sha256:' + $artifact.Sha256
                         if ($artifact.Name.EndsWith('.msi')) {
                             if ($scenario -ceq 'conflicting-msi') { $digest = 'sha256:' + ('b' * 64) }
@@ -208,13 +209,23 @@ try {
                 $script:publicationState = $state
                 $failure = $null
                 if ($scenario -ceq 'missing-local-msi') { Remove-Item -LiteralPath (Join-Path $directory $env:AME_INSTALLER_NAME) }
-                try { & $admission; & $readNotes; & $publish } catch { $failure = $_.Exception.Message }
+                try {
+                    & $admission
+                    if ($env:AME_PUBLISH_RELEASE -ceq 'true') { & $readNotes }
+                    & $publish
+                } catch { $failure = $_.Exception.Message }
                 switch ($scenario) {
+                    'attach-msi' {
+                        if ($failure -or $state.Writes.Count -ne 1 -or $state.Body -cne 'Previous release notes' -or
+                            $state.Assets.Count -ne $script:fixtureArtifacts.Count) {
+                            throw "Attaching a package must leave the published release intact: $failure"
+                        }
+                    }
                     'failed-upload' {
                         if ($null -eq $failure -or -not $state.Draft -or $state.Writes -ccontains 'publish') { throw 'A partial upload exposed a public release' }
                     }
                     { $_ -in @('duplicate-releases', 'conflicting-msi', 'missing-digest', 'lookup-failure', 'missing-local-msi',
-                            'missing-notes', 'empty-notes', 'wrong-version-notes') } {
+                            'missing-notes', 'empty-notes', 'wrong-version-notes', 'attach-new', 'attach-draft') } {
                         if ($null -eq $failure -or $state.Writes.Count -ne 0) { throw "Unsafe publication was not rejected before mutation: $scenario" }
                     }
                     default {

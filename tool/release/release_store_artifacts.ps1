@@ -6,31 +6,28 @@ Set-StrictMode -Version Latest
 
 function Assert-AmeStoreArtifactProducer {
     param([object]$Run, [object]$Artifact, [string]$Repository,
-        [ValidateSet('Candidate', 'Msix')][string]$Kind, [string]$Tag,
         [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64')
-    $workflows = @('.github/workflows/release_candidate_windows.yml', '.github/workflows/release_maintenance_windows.yml')
-    if ($Kind -ceq 'Msix') { $workflows += '.github/workflows/release_store_windows.yml' }
+    $workflows = @('.github/workflows/release_candidate_windows.yml',
+        '.github/workflows/release_maintenance_windows.yml', '.github/workflows/release_store_windows.yml')
     if ($Run.repository.full_name -cne $Repository -or $Run.head_repository.full_name -cne $Repository -or
         $Run.path -cnotin $workflows -or $Run.event -cne 'workflow_dispatch' -or
         $Run.head_branch -cne 'main' -or $Run.status -cne 'completed' -or $Run.conclusion -cne 'success' -or
         $Run.head_sha -cnotmatch '^[0-9a-f]{40}$') { throw 'Store input must come from a successful main release workflow' }
     Assert-AmeReleaseArtifact $Artifact $Run
     $architectureSuffix = if ($Architecture -ceq 'arm64') { '-arm64' } else { '' }
-    $name = if ($Kind -ceq 'Candidate') {
-        '^Cedarflake-Ame-' + [regex]::Escape($Tag) + $architectureSuffix + '-unsigned-' + $Run.id + '-[1-9][0-9]*$'
-    } else { '^store-msix' + $architectureSuffix + '(?:-submit)?-' + $Run.id + '-[1-9][0-9]*$' }
-    if ($Artifact.name -cnotmatch $name) { throw 'Store artifact is not the requested candidate or package' }
+    $name = '^store-msix' + $architectureSuffix + '(?:-submit)?-' + $Run.id + '-[1-9][0-9]*$'
+    if ($Artifact.name -cnotmatch $name) { throw 'Store artifact is not the requested MSIX package' }
 }
 
 function Receive-AmeStoreArtifact {
     param([string]$Repository, [string]$RunId, [string]$ArtifactId,
-        [ValidateSet('Candidate', 'Msix')][string]$Kind, [string]$Tag, [string]$Directory,
+        [string]$Directory,
         [ValidateSet('x64', 'arm64')][string]$Architecture = 'x64')
     if ($Repository -cne 'Cedarflake/Cedarflake-Ame' -or $RunId -cnotmatch '^[1-9][0-9]*$' -or
         $ArtifactId -cnotmatch '^[1-9][0-9]*$') { throw 'Store artifact request identity is invalid' }
     $run = Read-AmeReleaseApi "repos/$Repository/actions/runs/$RunId"
     $artifact = Read-AmeReleaseApi "repos/$Repository/actions/artifacts/$ArtifactId"
-    Assert-AmeStoreArtifactProducer $run $artifact $Repository $Kind $Tag -Architecture $Architecture
+    Assert-AmeStoreArtifactProducer $run $artifact $Repository -Architecture $Architecture
     $destination = Assert-AmeAcceptanceScratchPath $Directory
     $build = Join-Path (Get-AmeRepositoryRoot) 'build'
     if (-not $destination.StartsWith($build + '\', [StringComparison]::OrdinalIgnoreCase)) {

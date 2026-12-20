@@ -10,10 +10,8 @@ on:
         type: choice
         options:
           - validate
-          - build
           - build-x64
           - build-arm64
-          - github
           - github-x64
           - github-arm64
           - validate-signed-x64

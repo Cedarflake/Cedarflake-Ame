@@ -32,17 +32,6 @@ on:
       update_manifest_sha256:
         default: ""
         type: string
-  workflow_dispatch:
-    inputs:
-      release_tag:
-        description: Published tag
-        required: true
-        type: string
-      architecture:
-        description: Packages to verify
-        default: all
-        type: choice
-        options: [all, x64, arm64]
 
 permissions:
   contents: read
@@ -53,21 +42,15 @@ concurrency:
 
 jobs:
   release_windows:
-    name: Windows Published ZIP and MSI (${{ matrix.architecture }})
-    strategy:
-      fail-fast: false
-      matrix:
-        architecture: >-
-          ${{ fromJSON(inputs.architecture == 'all' && '["x64","arm64"]' ||
-                      format('[{0}]', toJSON(inputs.architecture || 'x64'))) }}
-    runs-on: ${{ matrix.architecture == 'arm64' && 'windows-11-arm' || 'windows-2025' }}
+    name: Windows Published ZIP and MSI (${{ inputs.architecture || 'x64' }})
+    runs-on: ${{ inputs.architecture == 'arm64' && 'windows-11-arm' || 'windows-2025' }}
     timeout-minutes: 15
     permissions:
       contents: read
     env:
-      AME_ARCHITECTURE: ${{ matrix.architecture }}
+      AME_ARCHITECTURE: ${{ inputs.architecture || 'x64' }}
       AME_EXPECTED_PUBLISHER: ${{ inputs.expected_broker_publisher || vars.AME_WINDOWS_EXPECTED_PUBLISHER }}
-      AME_RELEASE_SIGNING_MODE: ${{ inputs.release_signing_mode || (matrix.architecture == 'x64' && vars.AME_WINDOWS_RELEASE_SIGNING_MODE) || 'unsigned' }}
+      AME_RELEASE_SIGNING_MODE: ${{ inputs.release_signing_mode || (inputs.architecture != 'arm64' && vars.AME_WINDOWS_RELEASE_SIGNING_MODE) || 'unsigned' }}
       AME_RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
       AME_ARCHIVE_SHA256: ${{ inputs.archive_sha256 }}
       AME_INSTALLER_SHA256: ${{ inputs.installer_sha256 }}

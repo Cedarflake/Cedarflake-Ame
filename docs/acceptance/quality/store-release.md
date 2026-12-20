@@ -7,9 +7,8 @@ verification. MSI and portable release publication continue through the existing
 ## Prepare and publish the first Store version
 
 Run **Release / Windows** on `main` with `build`. Keep each unsigned MSIX and its
-`msix-package.json` receipt. To prepare one missing package from a successful unsigned
-candidate, choose `prepare-x64` or `prepare-arm64` in **Release / Microsoft Store** and enter
-the Windows run ID. The workflow resolves the exact candidate and tag for that architecture.
+`msix-package.json` receipt. For a missing package, choose `build-x64` or `build-arm64` in
+**Release / Windows maintenance**. Store submission always uses the retained MSIX files.
 
 Complete the first publication in Partner Center, including listings and age ratings. Upload the
 selected MSIX packages and add `Ame package SHA-256: <sha256 from msix-package.json>` as a separate
@@ -29,7 +28,7 @@ role. Configure these secrets in the existing protected `windows-production-sign
 The Store identity's MSA application ID is not a substitute for this Entra application. Credentials
 are supplied through the environment; never place them in workflow inputs, receipts or source files.
 
-Choose `store` or `github-and-store` in **Release / Windows**. After that run succeeds,
+Choose `github-and-store` in **Release / Windows**. After that run succeeds,
 **Release / Microsoft Store** matches both submission packages to the triggering run and
 attempt. It checks the main workflow, source commit, release tag, application build, Store
 version and reserved Store identity. Build-only runs never request submission.

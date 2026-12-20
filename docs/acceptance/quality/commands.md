@@ -370,7 +370,7 @@ Hosted workflow ownership is:
 - `release_maintenance_windows.yml` for validation, older tags, explicit reuse, signing and
   single-architecture repairs;
 - `release_store_windows.yml` for [Store submission and recovery](store-release.md#subsequent-submissions);
-- `release_verify_published.yml` for checking a published tag, both architectures by default.
+- `release_verify_published.yml` for automatic verification of published packages.
 
 The gate sections above own environment requirements, complete procedures, and acceptance boundaries.
 

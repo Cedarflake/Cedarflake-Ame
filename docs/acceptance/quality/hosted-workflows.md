@@ -96,6 +96,11 @@ wall-clock latency at the cost of additional hosted runner minutes. Release cand
 ordered by immutable artifacts because build, protected signing, credential-free verification, and
 publication form distinct trust boundaries.
 
+When a main push changes only the application versions in all three manifests and the matching
+GitHub and Store notes, the push runs release tooling checks if its exact commit has the matching
+version tag. The release workflow runs the full regression suite and builds the packages once.
+Missing tag evidence, dependency changes and additional source changes retain full push checks.
+
 Release Daily reuses the same eight component jobs after candidate construction, checking out the
 candidate's manifest-bound source commit. It runs alongside the independent candidate runtime checks
 and all five synthetic workloads; packaging waits for these to succeed. Candidate verifiers do not

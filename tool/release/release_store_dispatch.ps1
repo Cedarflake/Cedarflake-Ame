@@ -4,32 +4,19 @@ Set-StrictMode -Version Latest
 
 function Select-AmeStoreArtifact {
     param([object]$Run, [object[]]$Artifacts, [string]$Repository,
-        [ValidateSet('Candidate', 'Msix')][string]$Kind,
         [ValidateSet('x64', 'arm64')][string]$Architecture,
         [switch]$Automatic)
 
+    $name = if ($Architecture -ceq 'arm64') { 'store-msix-arm64' } else { 'store-msix' }
     $suffix = "-$($Run.id)-$($Run.run_attempt)"
-    $selected = @(foreach ($artifact in $Artifacts) {
-        if (-not $artifact.name.EndsWith($suffix, [StringComparison]::Ordinal)) { continue }
-        $base = $artifact.name.Substring(0, $artifact.name.Length - $suffix.Length)
-        $tag = ''
-        if ($Kind -ceq 'Candidate') {
-            $arm = $base.EndsWith('-arm64-unsigned', [StringComparison]::Ordinal)
-            if ($arm -ne ($Architecture -ceq 'arm64')) { continue }
-            $ending = if ($arm) { '-arm64-unsigned' } else { '-unsigned' }
-            if ($base -cnotmatch "^Cedarflake-Ame-(v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)$ending$") { continue }
-            $tag = $Matches[1]
-        } else {
-            $name = if ($Architecture -ceq 'arm64') { 'store-msix-arm64' } else { 'store-msix' }
-            if ($base -cne "$name-submit" -and ($Automatic -or $base -cne $name)) { continue }
-        }
-        Assert-AmeStoreArtifactProducer $Run $artifact $Repository $Kind $tag -Architecture $Architecture
-        [pscustomobject]@{ RunId = [string]$Run.id; ArtifactId = [string]$artifact.id; Tag = $tag; Architecture = $Architecture }
+    $selected = @($Artifacts | Where-Object {
+        $_.name -ceq "$name-submit$suffix" -or (-not $Automatic -and $_.name -ceq "$name$suffix")
     })
     if ($selected.Count -ne 1) {
-        throw "Expected one $Architecture $Kind from run $($Run.id), attempt $($Run.run_attempt)"
+        throw "Expected one $Architecture MSIX from run $($Run.id), attempt $($Run.run_attempt)"
     }
-    return $selected[0]
+    Assert-AmeStoreArtifactProducer $Run $selected[0] $Repository -Architecture $Architecture
+    return [pscustomobject]@{ RunId = [string]$Run.id; ArtifactId = [string]$selected[0].id; Architecture = $Architecture }
 }
 
 function Resolve-AmeStoreInputs {
@@ -38,18 +25,16 @@ function Resolve-AmeStoreInputs {
 
     if ($Repository -cne 'Cedarflake/Cedarflake-Ame' -or
         $PackageRun -cnotmatch '\A[1-9][0-9]*(?:, *[1-9][0-9]*)?\z' -or
-        $Operation -cnotmatch '\A(prepare|submit|status)(?:-(x64|arm64))?\z') {
+        $Operation -cnotmatch '\A(submit|status)(?:-(x64|arm64))?\z') {
         throw 'Expected a Store operation and a package run ID'
     }
     $action = $Matches[1]
     $architecture = if ($Matches.ContainsKey(2)) { $Matches[2] } else { 'all' }
     $runs = $PackageRun -split ', *'
-    $kind = if ($action -ceq 'prepare') { 'Candidate' } else { 'Msix' }
     if (($architecture -cne 'all' -and $runs.Count -ne 1) -or
-        ($action -ceq 'prepare' -and ($architecture -ceq 'all' -or $SubmissionId)) -or
         ($action -ceq 'status' -and -not $SubmissionId) -or
         ($SubmissionId -and $SubmissionId -cnotmatch '\A[1-9][0-9]*\z')) {
-        throw 'Prepare one architecture at a time and provide a numeric submission ID only for status or resume'
+        throw 'Check the package run IDs and provide a numeric submission ID for status or resume'
     }
     if ($Automatic -and ($Operation -cne 'submit' -or $SubmissionId -or $runs.Count -ne 1 -or
         $TriggerCommit -cnotmatch '\A[0-9a-f]{40}\z' -or $TriggerAttempt -cnotmatch '\A[1-9][0-9]*\z')) {
@@ -68,14 +53,14 @@ function Resolve-AmeStoreInputs {
                 throw 'Invalid Store producer run or attempt'
             }
             if ($Automatic -and ($run.path -cne '.github/workflows/release_candidate_windows.yml' -or
-                $run.display_title -cnotin @('Windows / github-and-store', 'Windows / store') -or
+                $run.display_title -cne 'Windows / github-and-store' -or
                 $run.head_sha -cne $TriggerCommit -or [string]$run.run_attempt -cne $TriggerAttempt)) {
                 throw 'Windows release does not match the requested Store submission'
             }
             $artifacts = @(Read-AmeReleaseApiPages "$endpoint/$id/artifacts" 'artifacts')
         }
         $packages[$arch] = Select-AmeStoreArtifact -Run $run -Artifacts $artifacts -Repository $Repository `
-            -Kind $kind -Architecture $arch -Automatic:$Automatic
+            -Architecture $arch -Automatic:$Automatic
     }
     return [pscustomobject]@{ Action = $action; Architecture = $architecture; Packages = $packages }
 }

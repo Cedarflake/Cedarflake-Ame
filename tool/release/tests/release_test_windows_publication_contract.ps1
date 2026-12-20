@@ -76,6 +76,7 @@ Require-Text $publishCall @(
 ) @('secrets:', 'steps:')
 Require-Text $publishJob @(
     'contents: write', 'Download immutable ZIP and MSI', "github.ref == 'refs/heads/main'",
+    "github.event.inputs.target == 'github-and-store' && inputs.architecture == 'x64'",
     'AME_NOTES_COMMIT: ${{ inputs.trusted_workflow_commit }}',
     'Read versioned release notes', '--notes-file',
     'Publication requires ZIP, MSI, update package and metadata',
@@ -113,13 +114,13 @@ Require-Text $verifyCall @(
     'installer_sha256: ${{ needs.package_windows.outputs.installer_sha256 || needs.release_prepare.outputs.installer_sha256 }}'
 ) @('contents: write', 'runs-on:', 'steps:', 'secrets:', 'actions: write', 'GH_TOKEN')
 Require-Text $published @(
-    'release:', 'workflow_call:', 'workflow_dispatch:',
+    'release:', 'workflow_call:',
     'AME_RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}',
     'AME_EXPECTED_PUBLISHER: ${{ inputs.expected_broker_publisher || vars.AME_WINDOWS_EXPECTED_PUBLISHER }}',
     '--pattern $artifactName', '--pattern $installerName', 'Assert-AmePublishedPackages',
     '-ExpectedArchiveSha256 $env:AME_ARCHIVE_SHA256', '-ExpectedInstallerSha256 $env:AME_INSTALLER_SHA256',
     'release_verify_portable_signatures.ps1'
-) @('contents: write')
+) @('contents: write', 'workflow_dispatch:')
 $submission = Get-AmeWorkflowJobBlock (Read-Workflow 'release_store_windows.yml') 'submission'
 Require-Text $submission @(
     'environment: windows-production-signing', "github.ref == 'refs/heads/main'",
