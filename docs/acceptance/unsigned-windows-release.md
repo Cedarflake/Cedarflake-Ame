@@ -492,6 +492,26 @@ job passed on the same commit with a 739-second build.
 | `CedarflakeAme-0.1.0-beta.6-arm64-full.nupkg` | `402655ad4d2365144d85e52e1520a65b2b43dec46256210ae4debffefa19da07` |
 | `CedarflakeAme-0.1.0-beta.6-full.nupkg` | `7a5038db1d3cb2cf25df39707ec8b0e99070c3c7cdbface02d7459d49b7c10c7` |
 
+## Beta 8 release qualification — 2026-12-20
+
+[Windows run 50607143758](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/50607143758)
+published [Beta 8](https://github.com/Cedarflake/Cedarflake-Ame/releases/tag/v0.1.0-beta.8)
+from `339c6f313a8e9cf9d13dc5cd346e4c4c1a6da8f7`. The release body matches the
+[versioned notes](../releases/v0.1.0-beta.8.md) after line-ending normalization.
+The runtime, regression and synthetic checks passed. Both architectures passed published
+download verification. The same run produced the [Store packages](store-msix.md#beta-8-store-submission--2026-12-20).
+
+| Published asset | SHA-256 |
+| --- | --- |
+| `ame-update-windows-arm64.json` | `88b450ed55102abd840c9817c6905fc61cbb5ccd065eef4fca1fdfcc4005dbf6` |
+| `ame-update-windows-x64.json` | `0f31c0b8c7e8e78bcba0ca73f8b6fa4b0173d629795820715e446f6645d4fd69` |
+| `Cedarflake-Ame-v0.1.0-beta.8-windows-arm64-portable.zip` | `53e4f9c56c6bc4255577619f29f81c99cd04003ede67cb168543d306f1b6293d` |
+| `Cedarflake-Ame-v0.1.0-beta.8-windows-arm64.msi` | `ae3dc5c81e64ff22bf873fef368a3a58b7061180e4e9ad8e8e06d8c23362d51e` |
+| `Cedarflake-Ame-v0.1.0-beta.8-windows-x64-portable.zip` | `e838e0cff3d201061d70640f43f81cd0008c9bf226fd8286369e87bf57f222f5` |
+| `Cedarflake-Ame-v0.1.0-beta.8-windows-x64.msi` | `d243d072b07e6ff77650c82cf2f8485a96f9228e6b2b054024b5ff2dd832a137` |
+| `CedarflakeAme-0.1.0-beta.8-arm64-full.nupkg` | `f4fe8794674ab68f9c067bf5860eef05bb515c7460de8145be5306383e4a2472` |
+| `CedarflakeAme-0.1.0-beta.8-full.nupkg` | `1b2b7a0cf97d753db3e9d5b426db43d489275c69087671a8518df9a5e2230cfe` |
+
 ## ARM64 release qualification — 2026-11-29
 
 The ARM64 distribution change retains immutable Beta 1 source
