@@ -1086,7 +1086,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoTextWaiting.
   ///
   /// In zh, this message translates to:
-  /// **'等待电脑空闲后继续'**
+  /// **'空闲时自动继续分析'**
   String get photoTextWaiting;
 
   /// No description provided for @photoTextFailure.
@@ -6768,7 +6768,7 @@ abstract class AppLocalizations {
   /// No description provided for @archiveUnreadable.
   ///
   /// In zh, this message translates to:
-  /// **'无法读取这份备份，请确认文件在本机可用。'**
+  /// **'请先下载完整的备份文件，再重试。'**
   String get archiveUnreadable;
 
   /// No description provided for @archiveIoFailed.

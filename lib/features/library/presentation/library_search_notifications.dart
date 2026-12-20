@@ -25,7 +25,7 @@ class LibrarySearchNotifications {
             : AmeLabel.searchUnavailable,
         message: LibrarySearchStrings.failure(error),
         severity: AmeNotificationSeverity.error,
-        detail: AmeRawMessage(error.toString()),
+        technicalCode: error.toString(),
         dedupeKey: _key,
         actionId: retryAction,
         actionContext: "${++_generation}",
@@ -37,16 +37,26 @@ class LibrarySearchNotifications {
     );
   }
 
+  bool _isCurrent(AmeNotificationEntry notification, LibrarySearch search) =>
+      _failure != null &&
+      identical(_failure, search.error) &&
+      notification.dedupeKey == _key &&
+      notifications.admitAction(notification) != null;
+
+  Future<void> retry(
+    AmeNotificationEntry notification,
+    LibrarySearch search,
+  ) async {
+    if (_isCurrent(notification, search)) await search.retry();
+  }
+
   Future<void> acknowledge(
     AmeNotificationEntry notification,
     LibrarySearch search,
   ) async {
     final failure = _failure;
-    if (failure == null ||
-        notification.dedupeKey != _key ||
-        notifications.admitAction(notification) == null) {
-      return;
+    if (failure != null && _isCurrent(notification, search)) {
+      await search.dismissFailure(failure);
     }
-    await search.dismissFailure(failure);
   }
 }

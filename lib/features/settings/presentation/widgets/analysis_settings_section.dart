@@ -95,7 +95,7 @@ class _AnalysisSettingsSectionState
               title: AmeLabel.analysisDeviceFailed,
               message: AmeLabel.analysisDeviceRetry,
               dedupeKey: _failureKey,
-              detail: AmeRawMessage(error.toString()),
+              technicalCode: error.toString(),
               severity: AmeNotificationSeverity.error,
               isPersistent: true,
             ),

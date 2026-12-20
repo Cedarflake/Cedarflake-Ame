@@ -532,7 +532,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get photoTextWaiting => '等待电脑空闲后继续';
+  String get photoTextWaiting => '空闲时自动继续分析';
 
   @override
   String get photoTextFailure => '文字识别已中断，请重试。';
@@ -3781,7 +3781,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archiveAlreadyRunning => '上一项备份操作尚未结束，请稍后重试。';
 
   @override
-  String get archiveUnreadable => '无法读取这份备份，请确认文件在本机可用。';
+  String get archiveUnreadable => '请先下载完整的备份文件，再重试。';
 
   @override
   String get archiveIoFailed => '无法读写备份文件，请检查所选文件和保存位置后重试。';

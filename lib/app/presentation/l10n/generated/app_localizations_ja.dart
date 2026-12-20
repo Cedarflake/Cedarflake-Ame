@@ -542,7 +542,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get photoTextWaiting => 'PC が空き次第再開します';
+  String get photoTextWaiting => '負荷が下がると解析を自動で再開します';
 
   @override
   String get photoTextFailure => '文字認識が中断されました。もう一度お試しください。';
@@ -3836,7 +3836,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get archiveAlreadyRunning => '別のバックアップ操作を実行中です。しばらくしてからもう一度お試しください。';
 
   @override
-  String get archiveUnreadable => 'バックアップを読み込めませんでした。このデバイスでファイルを開けるか確認してください。';
+  String get archiveUnreadable => 'バックアップファイルのダウンロードが完了してから、もう一度お試しください。';
 
   @override
   String get archiveIoFailed =>

@@ -388,7 +388,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   void _handleNotificationAction(AmeNotificationEntry notification) {
     if (handleApplicationNotificationAction(context, ref, notification)) return;
     if (notification.actionId == LibrarySearchNotifications.retryAction) {
-      unawaited(_search.retry());
+      unawaited(_searchNotifications.retry(notification, _search));
       return;
     }
     if (handleLibraryModelInstallationNotification(
@@ -2363,7 +2363,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
           _ => AmeLabel.operationFailedDetails,
         },
         severity: AmeNotificationSeverity.error,
-        detail: AmeRawMessage(error.toString()),
+        technicalCode: error.toString(),
         isPersistent: true,
       ),
     );

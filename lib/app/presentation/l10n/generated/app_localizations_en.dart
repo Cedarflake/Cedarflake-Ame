@@ -570,7 +570,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get photoTextWaiting => 'Waiting for the computer to be idle';
+  String get photoTextWaiting => 'Analysis will resume automatically when idle';
 
   @override
   String get photoTextFailure => 'Text recognition stopped. Try again.';
@@ -4175,7 +4175,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archiveUnreadable =>
-      'Couldn\'t read this backup. Check that the file is available on this device.';
+      'Download the full backup file, then try again.';
 
   @override
   String get archiveIoFailed =>
