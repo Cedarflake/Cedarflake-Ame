@@ -7,12 +7,19 @@ execution safeguards; the roadmap owns current delivery order and acceptance sta
 
 ## Release gate
 
-The default GitHub release channel is **unsigned**. Manually run
-`.github/workflows/release_candidate_windows.yml` from `main` with an existing strict
-`v<semantic-version>` tag, choose `release_signing_mode: unsigned`, and leave
-`expected_broker_publisher` empty. No certificate, PFX secret or signing Environment is required.
+Run **Release / Windows** on `main`. It reads the version from `pubspec.yaml`, drops the build
+suffix, checks Rust's version and resolves the existing `v<semantic-version>` tag. It builds x64
+and ARM64 together. Choose one target.
 
-Before dispatch, commit `docs/releases/<tag>.md` to `main`, following the
+| Target | Result |
+| --- | --- |
+| `build` (default) | Verify packages and retain both MSIX files without publishing. |
+| `github` | Publish the MSI, portable ZIP and update assets to GitHub. |
+| `store` | Submit both MSIX files to Microsoft Store. |
+| `github-and-store` | Publish and verify GitHub assets, then submit both MSIX files. |
+
+For Store targets, prepare the [localized Store notes](store-release.md#subsequent-submissions).
+For GitHub targets, commit `docs/releases/<tag>.md` to `main`, following the
 [release-note guide](../../releases/README.md). The publisher reads that version's Markdown from the
 dispatch's immutable workflow commit and uses it as the GitHub Release body. Missing or empty notes
 stop publication; reruns synchronize the body while preserving verified attachments.
@@ -58,10 +65,16 @@ A supplemental installer uses the same verified candidate source and payload, ac
 checks and a retained receipt; it must preserve existing assets and the version tag. Candidate
 runtime results remain reusable for identical bytes.
 
-An optional `signed` channel remains available. It requires an exact
-`expected_broker_publisher`, the protected `windows-production-signing` Environment, an
-authorized reviewer and production PFX secrets. Its original Authenticode admission and signed
-candidate verification stay mandatory **only for that channel**. The local signed gate remains:
+Use **Release / Windows maintenance** to validate reuse without building (`validate`), select an
+older tag, build one architecture, or add missing assets with `github-x64` or `github-arm64`.
+Leave the run ID blank for automatic x64 reuse, enter `none` for fresh gates or specify a producer
+run. Only `build-arm64` can reuse a native run from the same branch. Branches other than `main`
+support validation and `build-arm64` only.
+
+Signed x64 operations require an exact `AME_WINDOWS_EXPECTED_PUBLISHER` repository variable,
+the protected `windows-production-signing` environment, an authorized reviewer and production
+PFX secrets. Authenticode admission and signed candidate verification apply only to this channel.
+Run the local signed gate with the following command.
 
 ```powershell
 ./tool/release_verify_candidate.ps1 `
@@ -89,7 +102,8 @@ Compare the published Release body with `docs/releases/<tag>.md` at the immutabl
 allowing line-ending normalization. Record the comparison and final asset identities in
 [release acceptance](../unsigned-windows-release.md) before closing publication.
 
-External `release: published` verification defaults to unsigned and can be configured for signed
+Manual verification checks both architectures by default. Select one for a single-architecture tag.
+External and manual x64 verification default to unsigned and can be configured for signed
 artifacts through `AME_WINDOWS_RELEASE_SIGNING_MODE=signed` and
 `AME_WINDOWS_EXPECTED_PUBLISHER`. The optional signing Environment and publisher variable do
 not block unsigned publication.

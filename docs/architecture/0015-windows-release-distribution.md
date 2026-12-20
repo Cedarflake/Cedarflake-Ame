@@ -107,7 +107,7 @@ the selected architecture, release identity, exact length and SHA-256. The defau
 builds both architectures and requires both package gates before publication. Publication runs
 sequentially against one release and preserves all existing matching assets. An architecture-specific
 request may add missing packages to an already published tag without replacing its existing assets.
-`build_only` permits credential-free ARM64 branch qualification without publishing or signing authority;
+`build-arm64` permits credential-free ARM64 branch qualification without publishing or signing authority;
 the existing x64 candidate gates remain restricted to `main`.
 
 Archive
@@ -131,7 +131,7 @@ Microsoft's license and are not relicensed under Ame's Apache license. App-local
 the portable package self-contained and avoids changes to other applications' runtime installation.
 Runtime security servicing requires a new Ame package from the updated supported toolchain.
 
-Publication is manually dispatched only from `main`; the ARM64 `build_only` branch path cannot
+Publication is manually dispatched only from `main`; the `build-arm64` branch path cannot
 publish, and a tag push never obtains publication or signing credentials. The default `unsigned` channel verifies the
 manifest-bound source and binaries without a PFX or expected publisher. Optional `signed` release
 uses the `windows-production-signing` Environment, which must require a reviewer and restrict

@@ -33,8 +33,11 @@ Require-Text $prepareJob @(
     'contents: read', 'actions: read', 'persist-credentials: false',
     'ref: ${{ github.workflow_sha }}', 'release_prepare_reuse.ps1', 'release_validate_reuse.ps1'
 ) @('contents: write', 'secrets:', 'gh release ', 'AME_SIGNING_PFX')
-foreach ($call in @($candidateCall, $packageCall, $publishCall)) {
-    Require-Text $call @('!inputs.validate_only') @()
+foreach ($call in @($candidateCall, $packageCall, (Get-AmeWorkflowJobBlock $entry 'native_arm64'))) {
+    Require-Text $call @("needs.release_prepare.outputs.build == 'true'") @()
+}
+foreach ($call in @($packageCall, (Get-AmeWorkflowJobBlock $entry 'package_arm64'))) {
+    Require-Text $call @('store_mode: ${{ needs.release_prepare.outputs.store_mode }}') @()
 }
 
 Require-Text $packageCall @(
@@ -91,11 +94,11 @@ if ([regex]::Matches($entry, '(?m)^\s+contents: write\s*$').Count -ne 2 -or
 }
 $armPublisher = Get-AmeWorkflowJobBlock $entry 'publish_arm64'
 Require-Text $armPublisher @(
-    'contents: write', '!inputs.build_only', '!inputs.validate_only', "github.ref == 'refs/heads/main'",
+    'contents: write', "needs.release_prepare.outputs.publish_github == 'true'", "github.ref == 'refs/heads/main'",
     "needs.package_arm64.result == 'success'", "needs.publish_windows.result == 'success'",
     'uses: ./.github/workflows/release_publish_windows.yml', 'architecture: arm64'
 ) @('steps:', 'secrets:')
-Require-Text $publishCall @('!inputs.build_only', "needs.package_arm64.result == 'success'") @()
+Require-Text $publishCall @("needs.release_prepare.outputs.publish_github == 'true'", "needs.package_arm64.result == 'success'") @()
 Require-Text (Read-Workflow 'release_native_arm64.yml') @(
     'runs-on: windows-11-arm', 'contents: read', 'persist-credentials: false',
     'quality_windows_preview.ps1', 'release_stage_native_candidate.ps1',
@@ -104,8 +107,8 @@ Require-Text (Read-Workflow 'release_native_arm64.yml') @(
 Require-Text $verifyCall @(
     '- publish_windows', '- package_windows', 'contents: read',
     'uses: ./.github/workflows/release_verify_published.yml',
-    'release_tag: ${{ inputs.release_tag }}',
-    'expected_broker_publisher: ${{ inputs.expected_broker_publisher }}',
+    'release_tag: ${{ needs.release_prepare.outputs.release_tag }}',
+    'expected_broker_publisher: ${{ needs.release_prepare.outputs.publisher }}',
     'archive_sha256: ${{ needs.package_windows.outputs.archive_sha256 || needs.release_prepare.outputs.archive_sha256 }}',
     'installer_sha256: ${{ needs.package_windows.outputs.installer_sha256 || needs.release_prepare.outputs.installer_sha256 }}'
 ) @('contents: write', 'runs-on:', 'steps:', 'secrets:', 'actions: write', 'GH_TOKEN')
@@ -117,5 +120,13 @@ Require-Text $published @(
     '-ExpectedArchiveSha256 $env:AME_ARCHIVE_SHA256', '-ExpectedInstallerSha256 $env:AME_INSTALLER_SHA256',
     'release_verify_portable_signatures.ps1'
 ) @('contents: write')
+$submission = Get-AmeWorkflowJobBlock (Read-Workflow 'release_store_windows.yml') 'submission'
+Require-Text $submission @(
+    'environment: windows-production-signing', "github.ref == 'refs/heads/main'",
+    "github.event.workflow_run.conclusion == 'success'", 'github.event.workflow_run.head_repository.full_name == github.repository',
+    "github.event.workflow_run.event == 'workflow_dispatch'", "github.event.workflow_run.head_branch == 'main'",
+    'ref: ${{ github.workflow_sha }}', 'Resolve-AmeStoreInputs', 'Assert-AmeStoreReleaseTag', 'Receive-AmeStoreArtifact'
+) @('contents: write', 'actions: write', 'secrets: inherit')
+& (Join-Path $PSScriptRoot 'release_test_dispatch.ps1')
 & (Join-Path $PSScriptRoot '../../release_test_reuse.ps1')
 Write-Host 'Windows package and publication workflow contracts passed'

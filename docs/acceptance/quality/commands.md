@@ -366,14 +366,11 @@ Hosted workflow ownership is:
   workload evidence in nightly/release runs and build evidence in full runs, without publication
   or signing authority;
 - `.github/workflows/release_tooling_checks.yml` for admitted release-tooling-only changes;
-- `.github/workflows/release_candidate_windows.yml` for manual version-tag releases with both ZIP
-  and MSI. `reuse_run=auto` searches recent eligible runs; a run ID selects one explicitly and
-  `none` forces fresh gates. `validate_only=true` permits read-only branch validation and skips
-  building, packaging and publication. `architectures=all` builds x64 and ARM64; selecting one
-  architecture permits adding its missing assets. `build_only=true` runs the selected candidate and
-  package checks without publication; branch qualification supports `architectures=arm64`, while
-  x64 candidate gates require `main`. The default publishing path requires `main`;
-- `.github/workflows/release_verify_published.yml` for post-publication attachment verification.
+- `release_candidate_windows.yml` for [dual-architecture Windows builds and releases](release.md#release-gate);
+- `release_maintenance_windows.yml` for validation, older tags, explicit reuse, signing and
+  single-architecture repairs;
+- `release_store_windows.yml` for [Store submission and recovery](store-release.md#subsequent-submissions);
+- `release_verify_published.yml` for checking a published tag, both architectures by default.
 
 The gate sections above own environment requirements, complete procedures, and acceptance boundaries.
 

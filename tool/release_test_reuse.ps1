@@ -80,6 +80,16 @@ $request = @{
     SigningMode = 'unsigned'; ExpectedPublisher = ''; PreviousRun = 'auto'; Directory = 'unused'
 }
 if ((Find-AmeReleaseReuse @request).mode -cne 'packages') { throw 'A publication-only change failed to reuse verified packages' }
+if ((Find-AmeReleaseReuse @request -RequireCandidate).mode -cne 'candidate') {
+    throw 'Store preparation must receive the verified candidate even when ZIP and MSI are available'
+}
+$run.path = '.github/workflows/release_maintenance_windows.yml'
+if ($null -ne (Find-AmeReleaseReuse @request)) { throw 'Maintenance run accepted an unqualified job name' }
+$directJobs = $script:jobs
+$script:jobs = @($directJobs | ForEach-Object { @{ name = "Maintenance / $($_.name)"; conclusion = $_.conclusion } })
+if ((Find-AmeReleaseReuse @request).mode -cne 'packages') { throw 'Verified maintenance packages were lost' }
+$script:jobs = $directJobs
+$run.path = '.github/workflows/release_candidate_windows.yml'
 $script:changes = @('tool/release_package_installer_windows.ps1')
 if ((Find-AmeReleaseReuse @request).mode -cne 'candidate') { throw 'Packaging changes must retain the verified application' }
 $script:changes = @('tool/quality_unsigned_windows.ps1')

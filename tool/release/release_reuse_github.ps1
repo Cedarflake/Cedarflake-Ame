@@ -93,7 +93,8 @@ function Expand-AmeReleaseReuseArtifact {
 
 function Find-AmeReleaseReuse {
     param([string]$Repository, [string]$Tag, [string]$SourceCommit, [string]$WorkflowCommit,
-        [string]$SigningMode, [string]$ExpectedPublisher, [string]$PreviousRun, [string]$Directory)
+        [string]$SigningMode, [string]$ExpectedPublisher, [string]$PreviousRun, [string]$Directory,
+        [switch]$RequireCandidate)
 
     if ($PreviousRun -ceq 'none') { return $null }
     $endpoint = "repos/$Repository/actions"
@@ -115,7 +116,8 @@ function Find-AmeReleaseReuse {
         foreach ($artifact in $artifacts) {
             if ($artifact.expired) { continue }
             $kind = $null
-            if ($stage -ceq 'packages' -and $artifact.name -cmatch "^Cedarflake-Ame-$tagPattern-windows-$SourceCommit-$($run.id)-([1-9][0-9]*)$") {
+            if (-not $RequireCandidate -and $stage -ceq 'packages' -and
+                $artifact.name -cmatch "^Cedarflake-Ame-$tagPattern-windows-$SourceCommit-$($run.id)-([1-9][0-9]*)$") {
                 $kind = 'packages'
             } elseif ($null -eq $candidate -and $artifact.name -cmatch "^Cedarflake-Ame-$tagPattern-$SigningMode-$($run.id)-([1-9][0-9]*)$") {
                 $kind = 'candidate'
@@ -127,6 +129,10 @@ function Find-AmeReleaseReuse {
                 $jobsByAttempt[$attempt] = @(Read-AmeReleaseApiPages "$endpoint/runs/$($run.id)/attempts/$attempt/jobs" 'jobs')
             }
             $passed = @($jobsByAttempt[$attempt] | Where-Object conclusion -CEQ 'success' | ForEach-Object name)
+            if ($run.path -ceq '.github/workflows/release_maintenance_windows.yml') {
+                $passed = @($passed | Where-Object { $_ -cmatch '^Maintenance / ' } |
+                    ForEach-Object { $_ -creplace '^Maintenance / ', '' })
+            }
             if ($kind -ceq 'packages') {
                 if ($passed -cnotcontains 'Windows Packages / Windows ZIP and MSI Packages') { continue }
                 $receipts = @($artifacts | Where-Object { $_.name -ceq "$($artifact.name)-receipt" -and -not $_.expired })

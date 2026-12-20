@@ -49,6 +49,13 @@ $request = @{
     Run = $nativeFixture.Run; Artifacts = @($nativeFixture.Artifact); Repository = 'fixture/ame'
     Branch = 'codex/native'; RunId = '42'; Tag = 'v0.1.0-beta.1'; BuildOnly = $true
 }
+$nativeFixture.Run.path = '.github/workflows/release_maintenance_windows.yml'
+Assert-NativeReuseRejected { Select-AmeNativeReuseCandidate @request } 'an unrelated native job'
+$nativeJob = $nativeFixture.Job.name
+$nativeFixture.Job.name = "Maintenance / $nativeJob"
+if ((Select-AmeNativeReuseCandidate @request).artifactId -ne 101) { throw 'Native maintenance candidate was lost' }
+$nativeFixture.Run.path = '.github/workflows/release_candidate_windows.yml'
+$nativeFixture.Job.name = $nativeJob
 $selected = Select-AmeNativeReuseCandidate @request
 if ($selected.artifactId -ne 101 -or $selected.runId -cne '42' -or $selected.attempt -ne 1 -or
     $selected.digest -cne $nativeFixture.Artifact.digest) {

@@ -1,55 +1,30 @@
-name: Release / Candidate Windows
+name: Release / Windows
+run-name: Windows / ${{ inputs.target }}
 
 on:
   workflow_dispatch:
     inputs:
-      architectures:
-        description: Architectures to build and publish
+      target:
+        description: Release target (build saves packages without publishing)
         required: true
-        default: all
+        default: build
         type: choice
-        options: [all, x64, arm64]
-      build_only:
-        description: Build and verify packages without publishing
-        default: false
-        type: boolean
-      release_tag:
-        description: Existing v-prefixed tag to verify and publish
+        options: [build, github, github-and-store, store]
+  workflow_call:
+    inputs:
+      target:
         required: true
         type: string
-      release_signing_mode:
-        description: Distribution channel
-        required: true
-        default: unsigned
-        type: choice
-        options:
-          - unsigned
-          - signed
-      expected_broker_publisher:
-        description: Authenticode publisher (required only for signed releases)
-        required: false
-        default: ""
+      release_tag:
         type: string
       reuse_run:
-        description: Reuse verified artifacts (auto, none, or a previous main release run ID)
-        required: true
-        default: auto
         type: string
-      arm64_reuse_run:
-        description: Build-only ARM64 candidate from one previous run on this branch, or none
-        required: true
-        default: none
-        type: string
-      validate_only:
-        description: Check artifact selection and bytes without building or publishing
-        default: false
-        type: boolean
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-candidate-${{ inputs.release_tag }}-${{ (inputs.validate_only || inputs.build_only) && github.ref || 'publish' }}
+  group: release-candidate-${{ (startsWith(inputs.target, 'build') || startsWith(inputs.target, 'validate')) && github.ref || 'publish' }}
   cancel-in-progress: false
 
 jobs:
@@ -67,16 +42,11 @@ jobs:
         shell: pwsh
         env:
           AME_EVENT_NAME: ${{ github.event_name }}
-          AME_EXPECTED_PUBLISHER: ${{ inputs.expected_broker_publisher }}
-          AME_RELEASE_SIGNING_MODE: ${{ inputs.release_signing_mode }}
+          AME_TARGET: ${{ inputs.target }}
           AME_HEAD_COMMIT: ${{ github.sha }}
           AME_REF: ${{ github.ref }}
           AME_RELEASE_TAG: ${{ inputs.release_tag }}
           AME_WORKFLOW_COMMIT: ${{ github.workflow_sha }}
-          AME_VALIDATE_ONLY: ${{ inputs.validate_only }}
-          AME_BUILD_ONLY: ${{ inputs.build_only }}
-          AME_ARCHITECTURES: ${{ inputs.architectures }}
-          AME_ARM64_REUSE_RUN: ${{ inputs.arm64_reuse_run }}
         run: |
           $ErrorActionPreference = "Stop"
           $preReleaseIdentifier = (
@@ -90,7 +60,8 @@ jobs:
           )
           if (
             $env:AME_EVENT_NAME -cne "workflow_dispatch" -or
-            ($env:AME_REF -cne "refs/heads/main" -and $env:AME_VALIDATE_ONLY -cne 'true' -and $env:AME_BUILD_ONLY -cne 'true')
+            ($env:AME_REF -cne "refs/heads/main" -and
+             $env:AME_TARGET -cnotin @('validate', 'validate-signed-x64', 'build-arm64'))
           ) {
             throw "Release publication must be dispatched from main"
           }
@@ -101,36 +72,8 @@ jobs:
           ) {
             throw "Release workflow identity is not one immutable main commit"
           }
-          if ($env:AME_RELEASE_TAG -cnotmatch $tagPattern) {
+          if ($env:AME_RELEASE_TAG -and ($env:AME_RELEASE_TAG -match '[\r\n]' -or $env:AME_RELEASE_TAG -cnotmatch $tagPattern)) {
             throw "Release request requires one strict v-prefixed semantic-version tag"
-          }
-          if ($env:AME_RELEASE_SIGNING_MODE -cnotin @("unsigned", "signed")) {
-            throw "Unsupported Windows release signing mode"
-          }
-          if ($env:AME_ARCHITECTURES -cnotin @('all', 'x64', 'arm64')) { throw 'Unsupported release architectures' }
-          if ($env:AME_ARM64_REUSE_RUN -cne 'none' -and
-              ($env:AME_ARM64_REUSE_RUN -cnotmatch '^[1-9][0-9]*$' -or $env:AME_BUILD_ONLY -cne 'true' -or
-               $env:AME_VALIDATE_ONLY -ceq 'true' -or $env:AME_ARCHITECTURES -ceq 'x64')) {
-            throw 'ARM64 candidate reuse requires a build-only ARM64 request and one previous run ID'
-          }
-          if ($env:AME_REF -cne 'refs/heads/main' -and $env:AME_BUILD_ONLY -ceq 'true' -and
-              $env:AME_ARCHITECTURES -cne 'arm64') {
-            throw 'Branch build-only qualification supports ARM64; x64 candidate gates require main'
-          }
-          if ($env:AME_RELEASE_SIGNING_MODE -ceq 'signed' -and $env:AME_ARCHITECTURES -cne 'x64') {
-            throw 'Protected signing is currently qualified only for x64; ARM64 uses unsigned distribution'
-          }
-          if (
-            $env:AME_RELEASE_SIGNING_MODE -ceq "signed" -and
-            [string]::IsNullOrWhiteSpace($env:AME_EXPECTED_PUBLISHER)
-          ) {
-            throw "Signed release request requires the Authenticode publisher"
-          }
-          if (
-            $env:AME_RELEASE_SIGNING_MODE -ceq "unsigned" -and
-            -not [string]::IsNullOrWhiteSpace($env:AME_EXPECTED_PUBLISHER)
-          ) {
-            throw "Unsigned release request must not specify a signing publisher"
           }
           "trusted_workflow_commit=$env:AME_WORKFLOW_COMMIT" >> $env:GITHUB_OUTPUT
 
@@ -143,6 +86,14 @@ jobs:
       contents: read
       actions: read
     outputs:
+      release_tag: ${{ steps.request.outputs.release_tag }}
+      architectures: ${{ steps.request.outputs.architectures }}
+      build: ${{ steps.request.outputs.build }}
+      publish_github: ${{ steps.request.outputs.publish_github }}
+      store_mode: ${{ steps.request.outputs.store_mode }}
+      signing_mode: ${{ steps.request.outputs.signing_mode }}
+      publisher: ${{ steps.request.outputs.publisher }}
+      arm64_reuse_run: ${{ steps.request.outputs.arm64_reuse_run }}
       mode: ${{ steps.reuse.outputs.mode }}
       source_commit: ${{ steps.reuse.outputs.source_commit }}
       reuse_run: ${{ steps.reuse.outputs.reuse_run }}
@@ -162,20 +113,40 @@ jobs:
           persist-credentials: false
           ref: ${{ github.workflow_sha }}
 
+      - name: Resolve version and release operations
+        id: request
+        shell: pwsh
+        env:
+          AME_TARGET: ${{ inputs.target }}
+          AME_TAG: ${{ inputs.release_tag }}
+          AME_REUSE_RUN: ${{ inputs.reuse_run }}
+          AME_PUBLISHER: ${{ vars.AME_WINDOWS_EXPECTED_PUBLISHER }}
+        run: |
+          . ./tool/release/release_dispatch.ps1
+          $request = Get-AmeReleaseRequest -Target $env:AME_TARGET -Ref $env:GITHUB_REF `
+            -Publisher $env:AME_PUBLISHER -ReuseRun $env:AME_REUSE_RUN
+          $request.release_tag = Resolve-AmeReleaseTag -Tag $env:AME_TAG
+          foreach ($entry in $request.GetEnumerator()) {
+            "$($entry.Key)=$($entry.Value)" >> $env:GITHUB_OUTPUT
+          }
+          Write-Host "Windows $($request.release_tag) / $($request.architectures) / $env:AME_TARGET"
+
       - name: Select reusable release artifacts
         id: reuse
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          AME_RELEASE_TAG: ${{ inputs.release_tag }}
+          AME_RELEASE_TAG: ${{ steps.request.outputs.release_tag }}
           AME_WORKFLOW_COMMIT: ${{ github.workflow_sha }}
-          AME_SIGNING_MODE: ${{ inputs.release_signing_mode }}
-          AME_PUBLISHER: ${{ inputs.expected_broker_publisher }}
-          AME_REUSE_RUN: ${{ inputs.reuse_run }}
+          AME_SIGNING_MODE: ${{ steps.request.outputs.signing_mode }}
+          AME_PUBLISHER: ${{ steps.request.outputs.publisher }}
+          AME_REUSE_RUN: ${{ steps.request.outputs.reuse_run }}
+          AME_STORE_MODE: ${{ steps.request.outputs.store_mode }}
         run: |
           ./tool/release_prepare_reuse.ps1 -Repository $env:GITHUB_REPOSITORY `
             -Tag $env:AME_RELEASE_TAG -WorkflowCommit $env:AME_WORKFLOW_COMMIT `
             -SigningMode $env:AME_SIGNING_MODE -ExpectedPublisher $env:AME_PUBLISHER `
+            -RequireCandidate:($env:AME_STORE_MODE -ne 'none') `
             -PreviousRun $env:AME_REUSE_RUN -GitHubOutput $env:GITHUB_OUTPUT
 
       - name: Validate reused artifact bytes
@@ -191,15 +162,17 @@ jobs:
   release_windows:
     name: Windows Candidate Gate
     needs: [release_request, release_prepare]
-    if: ${{ !inputs.validate_only && inputs.architectures != 'arm64' && needs.release_prepare.outputs.mode == 'fresh' }}
+    if: >-
+      needs.release_prepare.outputs.build == 'true' && needs.release_prepare.outputs.architectures != 'arm64' &&
+      needs.release_prepare.outputs.mode == 'fresh'
     permissions:
       contents: read
     uses: ./.github/workflows/quality_gate_windows.yml
     with:
       gate_mode: release
-      release_tag: ${{ inputs.release_tag }}
-      expected_broker_publisher: ${{ inputs.expected_broker_publisher }}
-      release_signing_mode: ${{ inputs.release_signing_mode }}
+      release_tag: ${{ needs.release_prepare.outputs.release_tag }}
+      expected_broker_publisher: ${{ needs.release_prepare.outputs.publisher }}
+      release_signing_mode: ${{ needs.release_prepare.outputs.signing_mode }}
       trusted_workflow_commit: ${{ needs.release_request.outputs.trusted_workflow_commit }}
 
   package_windows:
@@ -209,7 +182,8 @@ jobs:
       - release_prepare
       - release_windows
     if: >-
-      ${{ !cancelled() && !inputs.validate_only && inputs.architectures != 'arm64' && needs.release_prepare.result == 'success' &&
+      ${{ !cancelled() && needs.release_prepare.outputs.build == 'true' && needs.release_prepare.result == 'success' &&
+          needs.release_prepare.outputs.architectures != 'arm64' &&
           (needs.release_prepare.outputs.mode == 'candidate' ||
            (needs.release_prepare.outputs.mode == 'fresh' && needs.release_windows.result == 'success')) }}
     permissions:
@@ -217,15 +191,16 @@ jobs:
       actions: read
     uses: ./.github/workflows/release_package_windows.yml
     with:
-      release_tag: ${{ inputs.release_tag }}
+      store_mode: ${{ needs.release_prepare.outputs.store_mode }}
+      release_tag: ${{ needs.release_prepare.outputs.release_tag }}
       source_commit: ${{ needs.release_prepare.outputs.source_commit }}
       trusted_workflow_commit: ${{ needs.release_request.outputs.trusted_workflow_commit }}
       verified_bundle_artifact: ${{ needs.release_windows.outputs.verified_bundle_artifact || needs.release_prepare.outputs.reuse_artifact }}
       bundle_run: ${{ needs.release_prepare.outputs.reuse_run }}
       bundle_artifact_id: ${{ needs.release_prepare.outputs.reuse_artifact_id }}
       manifest_sha256: ${{ needs.release_prepare.outputs.manifest_sha256 }}
-      release_signing_mode: ${{ inputs.release_signing_mode }}
-      expected_broker_publisher: ${{ inputs.expected_broker_publisher }}
+      release_signing_mode: ${{ needs.release_prepare.outputs.signing_mode }}
+      expected_broker_publisher: ${{ needs.release_prepare.outputs.publisher }}
 
   publish_windows:
     name: Publish Windows Packages
@@ -236,16 +211,16 @@ jobs:
       - package_windows
       - package_arm64
     if: >-
-      ${{ !cancelled() && !inputs.validate_only && !inputs.build_only && inputs.architectures != 'arm64' && github.ref == 'refs/heads/main' &&
-          needs.release_prepare.result == 'success' &&
-          (inputs.architectures == 'x64' || needs.package_arm64.result == 'success') &&
+      ${{ !cancelled() && needs.release_prepare.outputs.publish_github == 'true' && github.ref == 'refs/heads/main' &&
+          needs.release_prepare.result == 'success' && needs.release_prepare.outputs.architectures != 'arm64' &&
+          (needs.release_prepare.outputs.architectures == 'x64' || needs.package_arm64.result == 'success') &&
           (needs.release_prepare.outputs.mode == 'packages' || needs.package_windows.result == 'success') }}
     permissions:
       contents: write
       actions: read
     uses: ./.github/workflows/release_publish_windows.yml
     with:
-      release_tag: ${{ inputs.release_tag }}
+      release_tag: ${{ needs.release_prepare.outputs.release_tag }}
       source_commit: ${{ needs.release_prepare.outputs.source_commit }}
       trusted_workflow_commit: ${{ needs.release_request.outputs.trusted_workflow_commit }}
       package_artifact: ${{ needs.package_windows.outputs.package_artifact || needs.release_prepare.outputs.reuse_artifact }}
@@ -260,7 +235,9 @@ jobs:
   reuse_arm64:
     name: Admit build-only ARM64 candidate
     needs: [release_request, release_prepare]
-    if: ${{ inputs.build_only && !inputs.validate_only && inputs.architectures != 'x64' && inputs.arm64_reuse_run != 'none' }}
+    if: >-
+      needs.release_prepare.outputs.build == 'true' && needs.release_prepare.outputs.publish_github == 'false' &&
+      needs.release_prepare.outputs.architectures == 'arm64' && needs.release_prepare.outputs.arm64_reuse_run != 'none'
     runs-on: windows-2025
     timeout-minutes: 10
     permissions:
@@ -282,8 +259,8 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          AME_REUSE_RUN: ${{ inputs.arm64_reuse_run }}
-          AME_TAG: ${{ inputs.release_tag }}
+          AME_REUSE_RUN: ${{ needs.release_prepare.outputs.arm64_reuse_run }}
+          AME_TAG: ${{ needs.release_prepare.outputs.release_tag }}
           AME_SOURCE: ${{ needs.release_prepare.outputs.source_commit }}
           AME_TOOLING: ${{ needs.release_request.outputs.trusted_workflow_commit }}
         run: |
@@ -296,14 +273,14 @@ jobs:
     name: ARM64 Candidate Gate
     needs: [release_request, release_prepare, reuse_arm64]
     if: >-
-      ${{ !cancelled() && !inputs.validate_only && inputs.architectures != 'x64' &&
+      ${{ !cancelled() && needs.release_prepare.outputs.build == 'true' && needs.release_prepare.outputs.architectures != 'x64' &&
           needs.release_request.result == 'success' && needs.release_prepare.result == 'success' &&
           needs.reuse_arm64.result == 'skipped' }}
     permissions:
       contents: read
     uses: ./.github/workflows/release_native_arm64.yml
     with:
-      release_tag: ${{ inputs.release_tag }}
+      release_tag: ${{ needs.release_prepare.outputs.release_tag }}
       source_commit: ${{ needs.release_prepare.outputs.source_commit }}
       trusted_workflow_commit: ${{ needs.release_request.outputs.trusted_workflow_commit }}
 
@@ -312,15 +289,16 @@ jobs:
     needs: [release_request, release_prepare, native_arm64, reuse_arm64]
     if: >-
       ${{ !cancelled() && needs.release_request.result == 'success' && needs.release_prepare.result == 'success' &&
-          (needs.native_arm64.result == 'success' || (inputs.build_only && needs.reuse_arm64.result == 'success')) }}
+          (needs.native_arm64.result == 'success' || (needs.release_prepare.outputs.publish_github == 'false' && needs.reuse_arm64.result == 'success')) }}
     permissions:
       contents: read
       actions: read
     uses: ./.github/workflows/release_package_windows.yml
     with:
+      store_mode: ${{ needs.release_prepare.outputs.store_mode }}
       architecture: arm64
       cmake_generator: ${{ needs.native_arm64.outputs.cmake_generator }}
-      release_tag: ${{ inputs.release_tag }}
+      release_tag: ${{ needs.release_prepare.outputs.release_tag }}
       source_commit: ${{ needs.release_prepare.outputs.source_commit }}
       trusted_workflow_commit: ${{ needs.release_request.outputs.trusted_workflow_commit }}
       verified_bundle_artifact: ${{ needs.reuse_arm64.outputs.verified_bundle_artifact || needs.native_arm64.outputs.verified_bundle_artifact }}
@@ -333,16 +311,16 @@ jobs:
     name: Publish ARM64 Packages
     needs: [release_request, release_prepare, package_arm64, publish_windows]
     if: >-
-      ${{ !cancelled() && !inputs.validate_only && !inputs.build_only && github.ref == 'refs/heads/main' &&
+      ${{ !cancelled() && needs.release_prepare.outputs.publish_github == 'true' && github.ref == 'refs/heads/main' &&
           needs.package_arm64.result == 'success' &&
-          (inputs.architectures == 'arm64' || needs.publish_windows.result == 'success') }}
+          (needs.release_prepare.outputs.architectures == 'arm64' || needs.publish_windows.result == 'success') }}
     permissions:
       contents: write
       actions: read
     uses: ./.github/workflows/release_publish_windows.yml
     with:
       architecture: arm64
-      release_tag: ${{ inputs.release_tag }}
+      release_tag: ${{ needs.release_prepare.outputs.release_tag }}
       source_commit: ${{ needs.release_prepare.outputs.source_commit }}
       trusted_workflow_commit: ${{ needs.release_request.outputs.trusted_workflow_commit }}
       package_artifact: ${{ needs.package_arm64.outputs.package_artifact }}
@@ -354,14 +332,14 @@ jobs:
 
   verify_published_arm64:
     name: Published ARM64 Verification
-    needs: [package_arm64, publish_arm64]
+    needs: [release_prepare, package_arm64, publish_arm64]
     if: ${{ !cancelled() && needs.publish_arm64.result == 'success' }}
     permissions:
       contents: read
     uses: ./.github/workflows/release_verify_published.yml
     with:
       architecture: arm64
-      release_tag: ${{ inputs.release_tag }}
+      release_tag: ${{ needs.release_prepare.outputs.release_tag }}
       release_signing_mode: unsigned
       archive_sha256: ${{ needs.package_arm64.outputs.archive_sha256 }}
       installer_sha256: ${{ needs.package_arm64.outputs.installer_sha256 }}
@@ -379,9 +357,9 @@ jobs:
       contents: read
     uses: ./.github/workflows/release_verify_published.yml
     with:
-      release_tag: ${{ inputs.release_tag }}
-      expected_broker_publisher: ${{ inputs.expected_broker_publisher }}
-      release_signing_mode: ${{ inputs.release_signing_mode }}
+      release_tag: ${{ needs.release_prepare.outputs.release_tag }}
+      expected_broker_publisher: ${{ needs.release_prepare.outputs.publisher }}
+      release_signing_mode: ${{ needs.release_prepare.outputs.signing_mode }}
       archive_sha256: ${{ needs.package_windows.outputs.archive_sha256 || needs.release_prepare.outputs.archive_sha256 }}
       installer_sha256: ${{ needs.package_windows.outputs.installer_sha256 || needs.release_prepare.outputs.installer_sha256 }}
       update_manifest_sha256: ${{ needs.package_windows.outputs.update_manifest_sha256 || needs.release_prepare.outputs.update_manifest_sha256 }}
