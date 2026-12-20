@@ -51,6 +51,11 @@ Carry relevant notices into localized Store notes in plain text, following the
 
 ## Publication
 
+Publish each new version to GitHub Releases and Microsoft Store together. Prepare the GitHub
+notes and [localized Store notes](../acceptance/quality/store-release.md#subsequent-submissions)
+for the same tag. Select `github-and-store` in **Release / Windows**. Track GitHub publication
+and Store submission separately so a retry can target just the channel that needs it.
+
 Commit the notes to `main` before dispatching the release workflow. The publisher reads the
 matching file from that dispatch's immutable workflow commit and uses its contents as the release
 body. Missing, empty or invalid notes stop publication. Rerunning publication synchronizes the
@@ -58,6 +63,7 @@ body while retaining already verified package attachments. There is no generated
 
 ## Versions
 
+- [v0.1.0-beta.8](v0.1.0-beta.8.md)
 - [v0.1.0-beta.7](v0.1.0-beta.7.md)
 - [v0.1.0-beta.6](v0.1.0-beta.6.md)
 - [v0.1.0-beta.5](v0.1.0-beta.5.md)

@@ -1,0 +1,15 @@
+Added
+• Open File operation history from Organize to browse file records and operation reports by page, or open the Recycle Bin.
+
+Changed
+• New installations enable all eight analysis features by default, including Places and Photo quality. Updates keep saved preferences.
+• Feature pages focus on what each feature does. When a model is needed, the confirmation dialog shows the download size.
+• Technical details for search and update errors are available in notification details.
+
+Improved
+• Smoother transitions with less flicker across Albums, On this day, People, Places and Photo quality.
+
+Fixed
+• Retrying a failed page of file records or operation reports now reloads that page.
+• Loading indicators and retry buttons could disappear during page transitions.
+• Actions in an old search notification could interfere with a later search.
