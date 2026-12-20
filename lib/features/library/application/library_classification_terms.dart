@@ -1,5 +1,3 @@
-import "dart:math";
-
 import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
@@ -39,14 +37,6 @@ final libraryClassificationTermsProvider =
             .changed(),
       );
     });
-
-String newClassificationTermOperationId() {
-  final random = Random.secure();
-  return List.generate(
-    16,
-    (_) => random.nextInt(256).toRadixString(16).padLeft(2, "0"),
-  ).join();
-}
 
 class LibraryClassificationTerms {
   LibraryClassificationTerms(

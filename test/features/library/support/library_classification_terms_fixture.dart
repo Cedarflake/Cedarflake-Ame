@@ -67,8 +67,8 @@ class ClassificationTermsFixture implements LibraryClassificationTermsService {
   int retired = 0;
   int changes = 0;
   int loads = 0;
-  int saves = 0;
-  int resets = 0;
+  final saveOperations = <({String id, String label})>[];
+  final resetOperations = <String>[];
   List<String> lastResetIds = [];
   LibraryClassificationCategory? lastExpected;
   Completer<void>? saveGate;
@@ -106,7 +106,7 @@ class ClassificationTermsFixture implements LibraryClassificationTermsService {
     required LibraryClassificationCategory? expected,
     required LibraryClassificationCategory replacement,
   }) async {
-    saves++;
+    saveOperations.add((id: operationId, label: replacement.label));
     lastExpected = expected;
     await saveGate?.future;
     if (reject) {
@@ -156,7 +156,7 @@ class ClassificationTermsFixture implements LibraryClassificationTermsService {
     required String operationId,
     required List<LibraryClassificationCategory> expected,
   }) async {
-    resets++;
+    resetOperations.add(operationId);
     lastResetIds = expected.map((category) => category.id).toList();
     await saveGate?.future;
     if (reject) {

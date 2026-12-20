@@ -4,6 +4,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/library_classification_terms.dart";
+import "../../application/library_identifiers.dart";
 import "../../domain/library_classification_review.dart";
 import "../../domain/library_classification_term.dart";
 
@@ -19,7 +20,7 @@ class LibraryClassificationTermsResetDialog extends ConsumerStatefulWidget {
 
 class _LibraryClassificationTermsResetDialogState
     extends ConsumerState<LibraryClassificationTermsResetDialog> {
-  final _operationId = newClassificationTermOperationId();
+  final _operationId = newLibraryOperationId();
   bool _saving = false;
   String? _errorCode;
 

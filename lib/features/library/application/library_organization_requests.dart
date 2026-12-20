@@ -1,24 +1,15 @@
-import "dart:math";
-
 import "../../../app/messages/ame_message.dart";
 import "../domain/library_organization.dart";
-import "ports/library_organization.dart";
+import "library_identifiers.dart";
 import "library_organization_publication.dart";
-
-String newOrganizationOperationId() {
-  final random = Random.secure();
-  return List.generate(
-    16,
-    (_) => random.nextInt(256).toRadixString(16).padLeft(2, "0"),
-  ).join();
-}
+import "ports/library_organization.dart";
 
 enum LibraryOrganizationErrorSurface { notice, form }
 
 abstract class LibraryOrganizationRequest {
   LibraryOrganizationRequest();
-  final String feedbackId = newOrganizationOperationId();
-  String id = newOrganizationOperationId();
+  final String feedbackId = newLibraryOperationId();
+  String id = newLibraryOperationId();
   bool _cancelled = false;
   bool get isCancelled => _cancelled;
   AmeMessage get successMessage;
@@ -36,7 +27,7 @@ abstract class LibraryOrganizationRequest {
     }
   }
 
-  void refreshAuthority() => id = newOrganizationOperationId();
+  void refreshAuthority() => id = newLibraryOperationId();
 }
 
 class LibraryFavoriteRequest extends LibraryOrganizationRequest {

@@ -6,8 +6,8 @@ import "../domain/library_file_operations.dart";
 import "library_file_publication.dart";
 import "library_file_selection.dart";
 import "library_file_start.dart";
+import "library_identifiers.dart";
 import "library_organization_publication.dart";
-import "library_organization_requests.dart";
 import "ports/library_file_operations.dart";
 
 final libraryFileOperationsProvider = Provider<LibraryFileOperations>((ref) {
@@ -69,7 +69,7 @@ class LibraryFileActions extends Notifier<LibraryFileActivity> {
       ),
     );
     final running = _run(
-      () => selection.execute(newOrganizationOperationId(), command),
+      () => selection.execute(newLibraryOperationId(), command),
     );
     _running = running;
     return running;

@@ -37,6 +37,11 @@ the requested page and Back restored the previous one. A manual 2× map zoom sur
 resize. In the controller regression, 13 overlapping inspections used one count query.
 A catalog change and clearing results each required a fresh read.
 
+With a controlled settings service on Windows x64, retrying a rejected Smart Album edit or
+bulk reset reused the original operation ID. Editing the name in the same dialog sent the
+revised name with a new operation ID. Reopening and editing a custom term preserved its
+category ID across saves.
+
 ## On this day
 
 A Windows x64 Debug run with production sync and an isolated catalog imported three images from

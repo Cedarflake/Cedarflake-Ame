@@ -1,6 +1,5 @@
-import "dart:math";
-
 import "../domain/library_classification_configuration.dart";
+import "library_identifiers.dart";
 import "ports/library_classification.dart";
 import "ports/library_classification_configuration.dart";
 
@@ -30,13 +29,8 @@ class LibraryAutomaticClassification implements LibraryClassification {
         final categories = observed.categories.isEmpty
             ? await _configuration.initialCategories()
             : observed.categories;
-        final random = Random.secure();
-        final operationId = List.generate(
-          16,
-          (_) => random.nextInt(256).toRadixString(16).padLeft(2, "0"),
-        ).join();
         await _configuration.save(
-          operationId: operationId,
+          operationId: newLibraryOperationId(),
           observed: observed,
           categories: categories,
           action: LibraryClassificationConfigurationAction.enable,

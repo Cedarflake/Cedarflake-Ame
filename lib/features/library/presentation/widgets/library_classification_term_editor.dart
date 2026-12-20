@@ -6,6 +6,7 @@ import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../application/library_classification_terms.dart";
+import "../../application/library_identifiers.dart";
 import "../../domain/library_classification_configuration.dart";
 import "../../domain/library_classification_review.dart";
 import "../../domain/library_classification_term.dart";
@@ -30,10 +31,8 @@ class _LibraryClassificationTermEditorState
   late final _descriptions = (widget.original?.category.descriptions ?? [""])
       .map((text) => TextEditingController(text: text))
       .toList();
-  late final _id =
-      widget.original?.category.id ??
-      "custom-${newClassificationTermOperationId()}";
-  String _operationId = newClassificationTermOperationId();
+  late final _id = widget.original?.category.id ?? newCustomCategoryId();
+  String _operationId = newLibraryOperationId();
   String? _initialName;
   String? _errorCode;
   bool _saving = false;
@@ -51,7 +50,7 @@ class _LibraryClassificationTermEditorState
   }
 
   void _changed() {
-    _operationId = newClassificationTermOperationId();
+    _operationId = newLibraryOperationId();
     if (_errorCode != null) setState(() => _errorCode = null);
   }
 

@@ -112,7 +112,7 @@ void main() {
       Navigator.of(tester.element(editor)).pop();
       await tester.pumpAndSettle();
       expect(fixture.terms.single.category.icon, isNull);
-      expect(fixture.saves, 0);
+      expect(fixture.saveOperations, isEmpty);
 
       await click(tester, "classification-term-photo");
       await click(tester, "classification-term-choose-icon");
@@ -164,7 +164,9 @@ void main() {
       await click(tester, "album-icon-pets");
       await click(tester, "classification-term-save");
       final created = fixture.terms.last;
+      final creation = fixture.saveOperations.single.id;
       expect(created.category.id, startsWith("custom-"));
+      expect(created.category.id, isNot("custom-$creation"));
       expect(created.category.icon, LibraryAlbumIcon.pets);
       expect(fixture.retired, 1);
       await click(tester, "classification-term-${created.category.id}");
@@ -173,6 +175,8 @@ void main() {
         "a cat on a sofa",
       );
       await click(tester, "classification-term-save");
+      expect(fixture.terms.last.category.id, created.category.id);
+      expect(fixture.saveOperations.last.id, isNot(creation));
       expect(fixture.terms.last.category.descriptions, ["a cat on a sofa"]);
       await click(tester, "classification-term-photo");
       await tester.enterText(
@@ -223,7 +227,7 @@ void main() {
             .text,
         starterCategory.descriptions.single,
       );
-      expect(fixture.saves, 0);
+      expect(fixture.saveOperations, isEmpty);
       expect(fixture.changes, 0);
       expect(fixture.retired, 0);
       await click(tester, "classification-term-save");
@@ -323,7 +327,7 @@ void main() {
       await click(tester, "classification-terms-more");
       await click(tester, "classification-terms-reset-all");
       await click(tester, "classification-terms-reset-cancel");
-      expect(fixture.resets, 0);
+      expect(fixture.resetOperations, isEmpty);
       await click(tester, "classification-terms-more");
       await click(tester, "classification-terms-reset-all");
       await click(tester, "classification-terms-reset-confirm");
@@ -378,7 +382,7 @@ void main() {
       await Navigator.of(tester.element(dialog)).maybePop();
       await tester.pump();
       expect(dialog, findsOneWidget);
-      expect(fixture.resets, 1);
+      final operation = fixture.resetOperations.single;
       fixture.saveGate!.complete();
       await tester.pumpAndSettle();
       expect(fixture.terms, before);
@@ -388,7 +392,7 @@ void main() {
       await click(tester, "classification-terms-reset-confirm");
       expect(dialog, findsNothing);
       expect(fixture.changes, 1);
-      expect(fixture.resets, 2);
+      expect(fixture.resetOperations, [operation, operation]);
     },
   );
 
@@ -408,7 +412,7 @@ void main() {
         operationId: "no-op",
         originals: fixture.terms,
       );
-      expect(fixture.resets, 1);
+      expect(fixture.resetOperations, hasLength(1));
       expect(fixture.changes, 1);
       expect(fixture.retired, 0);
     },
@@ -453,6 +457,19 @@ void main() {
             .text,
         "My pictures",
       );
+      final operation = fixture.saveOperations.single;
+      await click(tester, "classification-term-save");
+      expect(fixture.saveOperations, [operation, operation]);
+      await click(tester, "classification-term-name");
+      await tester.enterText(
+        find.byKey(const Key("classification-term-name")),
+        "Revised draft",
+      );
+      await click(tester, "classification-term-save");
+      expect(fixture.saveOperations, hasLength(3));
+      final revised = fixture.saveOperations.last;
+      expect(revised.label, "Revised draft");
+      expect(revised.id, isNot(operation.id));
       const newer = LibraryClassificationCategory(
         id: "photo",
         label: "Newest",
@@ -479,7 +496,6 @@ void main() {
         "Newest",
       );
       expect(fixture.loads, 2);
-      expect(fixture.saves, 1);
       expect(fixture.changes, 0);
       fixture.reject = false;
       await tester.enterText(
@@ -487,6 +503,7 @@ void main() {
         "Updated pictures",
       );
       await click(tester, "classification-term-save");
+      expect(fixture.saveOperations.last.id, isNot(revised.id));
       expect(fixture.lastExpected, same(newer));
       expect(fixture.terms.single.category.label, "Updated pictures");
       expect(fixture.changes, 1);
