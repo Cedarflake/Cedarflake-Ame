@@ -27,19 +27,18 @@ class LibraryIndexPages<T extends Object> extends ChangeNotifier {
   final VoidCallback? onClear;
   final _history = <int>[];
   int _erased;
-  int _request = 0;
+  _IndexRead? _pending;
+  _IndexRead? _failed;
   int _inspected = 0;
   bool _disposed = false;
 
   bool _ready = false;
-  bool _reading = false;
-  bool _failed = false;
   int _cursor = 0;
   int _offset = 0;
   T? _page;
   bool get ready => _ready;
-  bool get reading => _reading;
-  bool get failed => _failed;
+  bool get reading => _pending != null;
+  bool get failed => _failed != null;
   int get cursor => _cursor;
   int get offset => _offset;
   T? get page => _page;
@@ -55,18 +54,17 @@ class LibraryIndexPages<T extends Object> extends ChangeNotifier {
   void _changed() {
     if (!_ready || _disposed) return;
     if (_erased != index.erased) {
-      _request++;
+      _pending = _failed = null;
       _erased = index.erased;
       _history.clear();
       _inspected = _cursor = _offset = 0;
-      _reading = _failed = false;
       _page = null;
       onClear?.call();
       notifyListeners();
       return;
     }
     final progress = index.status;
-    if (!_failed && !_reading && _offset == 0 && _shouldRefresh(progress)) {
+    if (!failed && !reading && _offset == 0 && _shouldRefresh(progress)) {
       unawaited(_read(progress.cursor, 0));
     } else {
       notifyListeners();
@@ -83,30 +81,41 @@ class LibraryIndexPages<T extends Object> extends ChangeNotifier {
         progress.completed - _inspected >= 24;
   }
 
-  Future<void> reload() =>
-      _read(_cursor == 0 ? index.status.cursor : _cursor, _offset);
-  Future<void> next(int nextOffset) => _read(_cursor, nextOffset);
+  // An edit makes a snapshot taken before it obsolete, even at the same cursor.
+  Future<void> reload() {
+    final cutoff =
+        _pending?.cursor ?? (_cursor == 0 ? index.status.cursor : _cursor);
+    return _read(cutoff, _offset);
+  }
+
+  Future<void> retry() {
+    final request = _failed;
+    if (request == null) return Future.value();
+    return _read(request.cursor, request.offset);
+  }
+
+  Future<void> next(int nextOffset) =>
+      reading ? Future.value() : _read(_cursor, nextOffset);
   Future<void> previous() =>
-      hasPrevious ? _read(_cursor, _history.last) : Future.value();
+      !reading && hasPrevious ? _read(_cursor, _history.last) : Future.value();
 
   Future<void> _read(int cutoff, int nextOffset) async {
-    if (_disposed || _reading) return;
-    final request = ++_request;
+    if (_disposed) return;
+    final request = _pending = _IndexRead(cutoff, nextOffset);
     _inspected = index.status.completed;
-    _reading = true;
-    _failed = false;
+    _failed = null;
     notifyListeners();
     final T result;
     try {
       result = await load(cursor: cutoff, offset: nextOffset);
     } on Object {
-      if (request != _request) return;
-      _reading = false;
-      _failed = true;
+      if (request != _pending) return;
+      _pending = null;
+      _failed = request;
       notifyListeners();
       return;
     }
-    if (request != _request) return;
+    if (request != _pending) return;
     final previous = _page;
     final moved = _offset != nextOffset;
     if (nextOffset == 0) {
@@ -119,7 +128,7 @@ class LibraryIndexPages<T extends Object> extends ChangeNotifier {
     _cursor = cutoff;
     _offset = nextOffset;
     _page = result;
-    _reading = false;
+    _pending = null;
     onPage?.call(previous, result, moved);
     _changed();
   }
@@ -127,8 +136,15 @@ class LibraryIndexPages<T extends Object> extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _request++;
+    _pending = _failed = null;
     index.removeListener(_changed);
     super.dispose();
   }
+}
+
+class _IndexRead {
+  _IndexRead(this.cursor, this.offset);
+
+  final int cursor;
+  final int offset;
 }

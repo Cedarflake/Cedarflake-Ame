@@ -139,7 +139,7 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
       ...presentation.actions(context),
       if (_pages.failed)
         TextButton.icon(
-          onPressed: () => _pages.reload(),
+          onPressed: _pages.retry,
           icon: const Icon(Symbols.refresh_rounded),
           label: Text(strings.retry),
         ),

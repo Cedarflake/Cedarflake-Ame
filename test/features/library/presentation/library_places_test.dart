@@ -13,6 +13,7 @@ import "package:cedarflake_ame/features/library/presentation/widgets/library_pla
 import "package:cedarflake_ame/features/library/presentation/widgets/library_place_geography.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_places_album.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 
@@ -119,10 +120,10 @@ void main() {
         await tester.tap(find.byKey(const ValueKey("pin-2")));
         await tester.pumpAndSettle();
         final viewer = find.byKey(const Key("places-map"));
-        final transform = tester
-            .widget<InteractiveViewer>(viewer)
-            .transformationController!;
-        transform.value = Matrix4.diagonal3Values(2, 2, 1);
+        await tester.tap(find.byIcon(Symbols.public_rounded));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Symbols.add_rounded));
+        await tester.pumpAndSettle();
         await tester.binding.setSurfaceSize(const Size(840, 720));
         await tester.pump();
         expect(

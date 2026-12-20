@@ -50,6 +50,83 @@ void main() {
       expect(pages.hasPrevious, isFalse);
     },
   );
+  test(
+    "retry keeps the failed group offset and only commits successful moves",
+    () async {
+      final activity = LibraryForegroundReads();
+      final index = LibraryPhotoIndexController(
+        _Service(),
+        LibraryPhotoIndex.people,
+        activity,
+      );
+      final loaded = Completer<void>();
+      var reject = true;
+      final pages = LibraryIndexPages<int>(
+        index: index,
+        waitForCursor: false,
+        load: ({required cursor, required offset}) async {
+          if (offset == 32 && reject) throw StateError("unavailable");
+          return offset;
+        },
+        onPage: (_, _, _) {
+          if (!loaded.isCompleted) loaded.complete();
+        },
+      );
+      addTearDown(() async {
+        pages.dispose();
+        await index.close();
+        index.dispose();
+        activity.dispose();
+      });
+      await loaded.future;
+      await pages.next(32);
+      expect(pages.failed, isTrue);
+      expect(pages.page, 0);
+      expect(pages.hasPrevious, isFalse);
+      reject = false;
+      await pages.retry();
+      expect(pages.page, 32);
+      expect(pages.failed, isFalse);
+      expect(pages.hasPrevious, isTrue);
+      await pages.previous();
+      expect(pages.page, 0);
+      expect(pages.hasPrevious, isFalse);
+    },
+  );
+
+  test(
+    "rapid index inspections share a read until the catalog or settings change",
+    () async {
+      final foreground = LibraryForegroundReads();
+      final service = _CountingService();
+      final index = LibraryPhotoIndexController(
+        service,
+        LibraryPhotoIndex.places,
+        foreground,
+      );
+      addTearDown(() async {
+        await index.close();
+        index.dispose();
+        foreground.dispose();
+      });
+
+      final reading = index.inspect();
+      await service.countStarted.future;
+      final visits = List.generate(12, (_) => index.inspect());
+      index.catalogChanged();
+      final fresh = index.inspect();
+      final clear = index.disable(clear: true);
+      final afterClear = index.inspect();
+      service.countGate.complete();
+      await Future.wait([reading, ...visits, fresh, clear, afterClear]);
+      expect(service.countsAfterClear, [false, false, true]);
+      expect(index.status.cursor, 0);
+      expect(index.erased, 1);
+      await index.inspect();
+      expect(service.countsAfterClear, hasLength(4));
+    },
+  );
+
   for (final kind in [LibraryPhotoIndex.people, LibraryPhotoIndex.text]) {
     test("clearing $kind supersedes a pending package check", () async {
       final foreground = LibraryForegroundReads();
@@ -463,6 +540,20 @@ class _Service implements LibraryPhotoIndexService {
 
   @override
   Future<LibraryPhotoText?> text(String location, BigInt generation) => next;
+}
+
+class _CountingService extends _Service {
+  final countStarted = Completer<void>();
+  final countGate = Completer<void>();
+  final countsAfterClear = <bool>[];
+
+  @override
+  Future<LibraryIndexProgress> counts(LibraryPhotoIndex kind) async {
+    countsAfterClear.add(cleared);
+    if (!countStarted.isCompleted) countStarted.complete();
+    await countGate.future;
+    return LibraryIndexProgress(LibraryIndexStage.off, cursor: cleared ? 0 : 7);
+  }
 }
 
 class _Job implements LibraryIndexJob {

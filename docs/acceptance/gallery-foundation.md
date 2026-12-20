@@ -24,6 +24,14 @@ viewer in Windows Sandbox. The transition test also repaints the viewer in the f
 that removes its card. The viewer fades out in that case and still zooms back to a
 visible card when one is available.
 
+## Album navigation and refresh
+
+A Windows x64 run with controlled reads delayed the People list across a rename. The saved
+name remained visible when the older read completed. Retrying a failed Places page opened
+the requested page and Back restored the previous one. A manual 2× map zoom survived a
+resize. In the controller regression, 13 overlapping inspections used one count query.
+A catalog change and clearing results each required a fresh read.
+
 ## On this day
 
 A Windows x64 Debug run with production sync and an isolated catalog imported three images from

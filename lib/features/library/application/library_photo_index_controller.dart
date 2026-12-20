@@ -27,14 +27,14 @@ class LibraryPhotoIndexController extends ChangeNotifier
   );
   @override
   LibraryIndexProgress get status => _status;
-  Future<void> _tail = Future.value();
+  late final _operations = _IndexOperations(_execute);
   Timer? _timer;
   Timer? _cooldown;
   String? _priority;
   bool _enabled = false;
   bool _bundled = false;
   bool _checked = false;
-  bool _closed = false;
+  bool get _closed => _operations.closed;
   bool _suspended = false;
   bool _changed = false;
   bool _install = false;
@@ -91,23 +91,19 @@ class LibraryPhotoIndexController extends ChangeNotifier
     notifyListeners();
   }
 
-  // Never overlap a new native job with the previous writer's cancellation.
-  Future<void> _serial(Future<void> Function() work) {
-    return _tail = _tail.then((_) async {
-      if (_closed) return;
+  Future<void> _execute(_IndexWork work) async {
+    try {
       try {
-        try {
-          await work();
-        } on Object {
-          await _retire();
-          rethrow;
-        }
+        await work();
       } on Object {
-        _checked = true;
-        _install = false;
-        _publish(status.at(LibraryIndexStage.failed));
+        await _retire();
+        rethrow;
       }
-    });
+    } on Object {
+      _checked = true;
+      _install = false;
+      _publish(status.at(LibraryIndexStage.failed));
+    }
   }
 
   Future<void> _loadConfiguration() async {
@@ -117,7 +113,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
     _checked = true;
   }
 
-  Future<void> restore() => _serial(() async {
+  Future<void> restore() => _operations.run(() async {
     if (_checked) return;
     await _loadConfiguration();
     _publish(status);
@@ -125,7 +121,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
   });
 
   @override
-  Future<void> inspect() => _serial(() async {
+  Future<void> inspect() => _operations.inspect(() async {
     if (_job != null || _install) return;
     await _loadConfiguration();
     final value = await _service.counts(kind);
@@ -138,7 +134,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
   @override
   Future<void> enable({bool retry = false, bool download = false}) {
     _packageCheck = null;
-    return _serial(() async {
+    return _operations.run(() async {
       if (_job != null) return;
       _timer?.cancel();
       _download = download && !bundled;
@@ -153,7 +149,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
   @override
   Future<void> disable({bool clear = false}) {
     _packageCheck = null;
-    return _serial(() async {
+    return _operations.run(() async {
       _timer?.cancel();
       _timer = null;
       _install = false;
@@ -171,7 +167,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
     });
   }
 
-  Future<void> prioritize(String location) => _serial(() async {
+  Future<void> prioritize(String location) => _operations.run(() async {
     final job = _job;
     if (job != null) {
       await job.prioritize(location);
@@ -187,6 +183,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
       _service.text(location, generation);
 
   void catalogChanged() {
+    _operations.invalidateInspection();
     if (_closed || !_requested || status.stage == LibraryIndexStage.failed) {
       return;
     }
@@ -217,7 +214,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
     _timer?.cancel();
     _timer = null;
     unawaited(
-      _serial(() async {
+      _operations.run(() async {
         if (!_requested) return;
         await _retire();
         _publish(status.at(LibraryIndexStage.waiting));
@@ -231,7 +228,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
     _timer?.cancel();
     _timer = Timer(delay, () {
       _timer = null;
-      unawaited(_serial(_start));
+      unawaited(_operations.run(_start));
     });
   }
 
@@ -275,7 +272,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
       _publish(progress);
       _timer = Timer(
         const Duration(milliseconds: 400),
-        () => unawaited(_serial(() => _read(job))),
+        () => unawaited(_operations.run(() => _read(job))),
       );
       return;
     }
@@ -299,11 +296,50 @@ class LibraryPhotoIndexController extends ChangeNotifier
   }
 
   Future<void> close() {
-    if (_closed) return _tail;
-    _closed = true;
     _packageCheck = null;
     _cooldown?.cancel();
     _timer?.cancel();
-    return _tail = _tail.whenComplete(_retire);
+    return _operations.close(_retire);
+  }
+}
+
+typedef _IndexWork = Future<void> Function();
+
+/// Keep writer retirement ordered and share only adjacent reads of the same catalog.
+class _IndexOperations {
+  _IndexOperations(this._execute);
+
+  final Future<void> Function(_IndexWork) _execute;
+  Future<void> _tail = Future.value();
+  Future<void>? _inspection;
+  bool _closed = false;
+
+  bool get closed => _closed;
+
+  void invalidateInspection() => _inspection = null;
+
+  Future<void> inspect(_IndexWork work) {
+    final pending = _inspection;
+    if (pending != null) return pending;
+    final read = run(work);
+    _inspection = read;
+    return read.whenComplete(() {
+      if (identical(_inspection, read)) _inspection = null;
+    });
+  }
+
+  Future<void> run(_IndexWork work) {
+    if (_closed) return _tail;
+    invalidateInspection();
+    return _tail = _tail.then((_) async {
+      if (!_closed) await _execute(work);
+    });
+  }
+
+  Future<void> close(_IndexWork retire) {
+    if (_closed) return _tail;
+    _closed = true;
+    invalidateInspection();
+    return _tail = _tail.whenComplete(retire);
   }
 }
