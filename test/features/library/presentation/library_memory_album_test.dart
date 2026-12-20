@@ -14,54 +14,56 @@ import "../../../support/localized_test_app.dart";
 import "../support/album_cover_fixture.dart";
 
 void main() {
-  testWidgets("empty memory message centers in the full content area", (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(900, 700);
-    addTearDown(tester.view.reset);
-    const scope = LibraryOnThisDayCollection(today: "2026-12-17");
-    final state = LibraryState(
-      catalogRevision: BigInt.one,
-      queryId: "today",
-      query: const LibraryGalleryQuery(collection: scope),
-      assets: const [],
-      timeline: LibraryTimeline(
-        revision: BigInt.one,
+  testWidgets(
+    "memory waits for the timeline and distinguishes errors from no photos",
+    (tester) async {
+      const scope = LibraryOnThisDayCollection(today: "2026-12-17");
+      final state = LibraryState(
+        catalogRevision: BigInt.one,
         queryId: "today",
-        totalItems: 0,
-        buckets: const [],
-      ),
-    );
-    await tester.pumpWidget(
-      ProviderScope(
-        child: LocalizedTestApp(
-          home: Scaffold(
-            body: Align(
-              alignment: Alignment.topLeft,
-              child: SizedBox(
-                key: const Key("memory-host"),
-                width: 600,
-                height: 600,
-                child: LibraryMemoryAlbum(
-                  state: state,
+        query: const LibraryGalleryQuery(collection: scope),
+        assets: const [],
+      );
+      final empty = find.byKey(const Key("library-memory-empty"));
+      const failure = Text("temporary read failure");
+      Future<void> show(LibraryState value, {Widget? error}) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            child: LocalizedTestApp(
+              home: Scaffold(
+                body: LibraryMemoryAlbum(
+                  state: value,
                   collection: scope,
-                  onOpen: (_, {entryId, playback}) {},
+                  failure: error,
+                  onOpen: (_, {entryId, playback}) => fail("no year to open"),
                 ),
               ),
             ),
           ),
+        );
+        await tester.pump();
+      }
+
+      await show(state.copyWith(isLoadingTimeline: true));
+      expect(empty, findsNothing);
+      await show(state, error: failure);
+      expect(find.byWidget(failure), findsOneWidget);
+      expect(empty, findsNothing);
+      await show(
+        state.copyWith(
+          timeline: LibraryTimeline(
+            revision: BigInt.one,
+            queryId: "today",
+            totalItems: 0,
+            buckets: const [],
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final host = tester.getRect(find.byKey(const Key("memory-host")));
-    final message = tester.getRect(
-      find.byKey(const Key("library-memory-empty")),
-    );
-    expect(message.center, host.center);
-    expect(tester.takeException(), isNull);
-  });
+      );
+      await tester.pumpAndSettle();
+      expect(find.byWidget(failure), findsNothing);
+      expect(empty, findsOneWidget);
+    },
+  );
 
   testWidgets(
     "years use bounded cover reads and dispatch the selected year for viewing and playback",

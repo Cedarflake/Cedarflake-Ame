@@ -47,12 +47,9 @@ void main() {
     expect(find.byKey(const ValueKey(smart)), findsOneWidget);
     expect(opacity.value, 1);
     expect(
-      libraryWorkspacePresentation(
+      changesWorkspacePage(
         LibraryWorkspace.albums,
         const LibraryGalleryQuery(collection: smart),
-      ),
-      libraryWorkspacePresentation(
-        LibraryWorkspace.albums,
         const LibraryGalleryQuery(
           collection: LibraryGalleryCollection.smartAlbum(
             categoryId: "outdoors",
@@ -60,6 +57,7 @@ void main() {
           ),
         ),
       ),
+      isFalse,
     );
   });
 

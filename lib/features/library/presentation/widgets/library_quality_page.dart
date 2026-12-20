@@ -149,6 +149,7 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
       ready: _ready,
     );
     final pending =
+        gallery.failure == null &&
         gallery.isEmpty &&
         (!_ready ||
             gallery.isLoading ||
@@ -174,7 +175,7 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
       isEmpty: gallery.isEmpty,
       hasPublishedResults: gallery.hasPublishedResults,
       isLoading: gallery.isLoading || pending,
-      showContentIndicator: pending && gallery.failure == null,
+      showContentIndicator: pending,
       body: body,
     );
   }

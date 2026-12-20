@@ -1,4 +1,4 @@
-import "dart:math" as math;
+import "dart:async";
 
 import "package:cedarflake_ame/app/ame_app.dart";
 import "package:cedarflake_ame/features/library/application/library_catalog.dart";
@@ -18,6 +18,7 @@ import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_people.dart";
 import "package:cedarflake_ame/features/library/domain/library_photo_index.dart";
 import "package:cedarflake_ame/features/library/domain/library_place.dart";
+import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_loading_region.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_place_geography.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -30,22 +31,61 @@ import "../support/library_review_fixture.dart";
 import "support/library_screen_fixture.dart";
 
 void main() {
+  testWidgets("quality shows the failed query and lets the user retry", (
+    tester,
+  ) async {
+    final firstRead = Completer<void>();
+    final fixture = _fixture(firstQualityRead: firstRead);
+    await _mount(tester, fixture);
+    await tester.tap(find.byKey(const Key("workbench-duplicates")));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key("organize-quality")));
+    await tester.pump();
+    for (var frame = 0; frame < 50; frame++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final quality = find.byKey(const Key("quality-page-transition"));
+    final feedback = find.descendant(
+      of: quality,
+      matching: find.byType(LibraryGalleryLoadingRegion),
+    );
+    expect(tester.widget<FadeTransition>(quality).opacity.value, 1);
+    expect(
+      tester.widget<LibraryGalleryLoadingRegion>(feedback).isLoading,
+      isTrue,
+    );
+    firstRead.completeError(StateError("quality unavailable"));
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 30),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 3),
+    );
+    final retry = find.byKey(const Key("library-query-retry"));
+    expect(tester.widget<FadeTransition>(quality).opacity.value, 1);
+    expect(
+      tester.widget<LibraryGalleryLoadingRegion>(feedback).isLoading,
+      isFalse,
+    );
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(retry, findsNothing);
+    expect(tester.widget<FadeTransition>(quality).opacity.value, 1);
+    expect(
+      fixture.container
+          .read(libraryControllerProvider)
+          .query
+          .metadataFilter
+          .quality,
+      isNotNull,
+    );
+  });
+
   testWidgets("albums, memories, people, places and quality fade through", (
     tester,
   ) async {
     await tester.runAsync(LibraryPlaceGeography.load);
-    tester.view.physicalSize = const Size(1280, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
     final fixture = _fixture();
-    addTearDown(fixture.dispose);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: fixture.container,
-        child: const AmeApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _mount(tester, fixture);
 
     await _tapAndExpectFade(
       tester,
@@ -148,6 +188,20 @@ void main() {
   });
 }
 
+Future<void> _mount(WidgetTester tester, _Fixture fixture) async {
+  tester.view.physicalSize = const Size(1280, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  addTearDown(fixture.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: fixture.container,
+      child: const AmeApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> _tapAndExpectFade(
   WidgetTester tester,
   Finder target,
@@ -169,14 +223,15 @@ Future<void> _tapAndExpectFade(
     }
   }
   expect(
-    opacities.reduce(math.min),
-    lessThan(0.02),
-    reason: "$label should fade out and in: $opacities",
+    reachedBottom,
+    isTrue,
+    reason: "$label should start hidden: $opacities",
   );
+  final entry = opacities.skipWhile((value) => value >= 0.02);
   expect(
-    opacities.reduce(math.max),
-    greaterThanOrEqualTo(0.999),
-    reason: "$label should settle visible: $opacities",
+    entry.any((value) => value >= 0.02 && value < 0.999),
+    isTrue,
+    reason: "$label should fade in: $opacities",
   );
   await tester.pumpAndSettle();
   expect(
@@ -212,7 +267,7 @@ Future<void> _tapAndExpectExitFade(
 
 typedef _Fixture = ({ProviderContainer container, void Function() dispose});
 
-_Fixture _fixture() {
+_Fixture _fixture({Completer<void>? firstQualityRead}) {
   final state = populatedScreenState(totalItems: 1);
   final catalog = _MonthCatalog(
     LibrarySnapshot(
@@ -222,7 +277,7 @@ _Fixture _fixture() {
       roots: state.roots,
       assets: state.assets,
     ),
-  );
+  )..firstQualityRead = firstQualityRead;
   final activity = LibraryForegroundReads();
   final qualityIndex = LibraryPhotoIndexController(
     _QualityService(),
@@ -274,6 +329,27 @@ _Fixture _fixture() {
 
 class _MonthCatalog extends RecordingQueryCatalog {
   _MonthCatalog(super.snapshot);
+  Completer<void>? firstQualityRead;
+
+  @override
+  Future<LibrarySnapshot> load({
+    required int maxItems,
+    required LibraryGalleryQuery query,
+    LibraryCatalogCursor? after,
+    LibraryCatalogCursor? before,
+  }) async {
+    if (query.metadataFilter.quality != null && firstQualityRead != null) {
+      final pending = firstQualityRead!;
+      firstQualityRead = null;
+      await pending.future;
+    }
+    return super.load(
+      maxItems: maxItems,
+      query: query,
+      after: after,
+      before: before,
+    );
+  }
 
   @override
   Future<LibraryTimeline> loadTimeline(LibraryGalleryQuery query) async =>

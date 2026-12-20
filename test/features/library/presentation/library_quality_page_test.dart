@@ -11,21 +11,30 @@ import "package:material_ui/material_ui.dart";
 import "../../../support/localized_test_app.dart";
 
 void main() {
-  testWidgets("empty quality state starts centered in the full content area", (
-    tester,
-  ) async {
-    await _pumpPage(tester, _service());
-    _expectCentered(tester);
-    expect(find.byKey(const Key("enable-quality")), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    "quality starts without a model and can retry after a failed start",
+    (tester) async {
+      final service = _Service(
+        const LibraryIndexProgress(LibraryIndexStage.off),
+      );
+      await _pumpPage(tester, service);
+      await tester.tap(find.byKey(const Key("enable-quality")));
+      await tester.pumpAndSettle();
+      expect(service.requests, [(enable: true, download: false, retry: false)]);
+      await tester.tap(find.byKey(const Key("retry-quality")));
+      await tester.pumpAndSettle();
+      expect(service.requests, [
+        (enable: true, download: false, retry: false),
+        (enable: true, download: false, retry: true),
+      ]);
+    },
+  );
 
-  testWidgets("quality categories keep an empty result centered in the page", (
-    tester,
-  ) async {
-    await _pumpPage(
-      tester,
-      _service(
+  testWidgets(
+    "retained results can switch issues without starting a new check",
+    (tester) async {
+      final changes = <LibraryGalleryQuery>[];
+      final service = _Service(
         const LibraryIndexProgress(
           LibraryIndexStage.finished,
           completed: 2,
@@ -37,39 +46,34 @@ void main() {
             LibraryQualityIssue.underexposed: 1,
           },
         ),
-      ),
-      query: const LibraryGalleryQuery(
-        metadataFilter: LibraryMetadataFilter(
-          quality: (issue: LibraryQualityIssue.softFocus, cursor: 1),
+      );
+      await _pumpPage(
+        tester,
+        service,
+        onChanged: changes.add,
+        query: const LibraryGalleryQuery(
+          metadataFilter: LibraryMetadataFilter(
+            quality: (issue: LibraryQualityIssue.softFocus, cursor: 1),
+          ),
         ),
-      ),
-    );
-    expect(
-      find.byKey(const ValueKey("quality-page-softFocus")),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(const ValueKey("quality-page-underexposed")),
-      findsOneWidget,
-    );
-    _expectCentered(tester);
-    expect(tester.takeException(), isNull);
-  });
-}
-
-void _expectCentered(WidgetTester tester) {
-  final page = tester.getRect(find.byKey(const Key("quality-page")));
-  final message = tester.getRect(
-    find.byKey(const Key("library-quality-message")),
+      );
+      expect(find.byKey(const Key("enable-quality")), findsNothing);
+      await tester.tap(find.byKey(const ValueKey("quality-page-underexposed")));
+      await tester.pump();
+      expect(changes.single.metadataFilter.quality, (
+        issue: LibraryQualityIssue.underexposed,
+        cursor: 1,
+      ));
+      expect(service.requests, isEmpty);
+    },
   );
-  expect(message.center.dx, moreOrLessEquals(page.center.dx, epsilon: 0.5));
-  expect(message.center.dy, moreOrLessEquals(page.center.dy, epsilon: 0.5));
 }
 
 Future<void> _pumpPage(
   WidgetTester tester,
   _Service service, {
   LibraryGalleryQuery query = const LibraryGalleryQuery(),
+  ValueChanged<LibraryGalleryQuery>? onChanged,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(900, 640);
@@ -100,7 +104,7 @@ Future<void> _pumpPage(
           query: query,
           revision: BigInt.one,
           locked: false,
-          onChanged: (_) {},
+          onChanged: onChanged ?? (_) {},
         ),
       ),
     ),
@@ -110,16 +114,22 @@ Future<void> _pumpPage(
   await tester.pump();
 }
 
-_Service _service([
-  LibraryIndexProgress progress = const LibraryIndexProgress(
-    LibraryIndexStage.off,
-  ),
-]) => _Service(progress);
-
 class _Service extends Fake implements LibraryPhotoIndexService {
   _Service(this.progress);
 
   final LibraryIndexProgress progress;
+  final requests = <({bool enable, bool download, bool retry})>[];
+
+  @override
+  Future<LibraryIndexJob> start(
+    LibraryPhotoIndex kind, {
+    required bool enable,
+    bool download = false,
+    required bool retry,
+  }) async {
+    requests.add((enable: enable, download: download, retry: retry));
+    throw StateError("failed to start");
+  }
 
   @override
   Future<LibraryIndexConfiguration> configuration(

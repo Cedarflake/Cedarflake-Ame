@@ -534,12 +534,9 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
           _browseWorkspaces.pendingQuery != null) {
         return;
       }
-      final workspace = _destination;
-      if (libraryWorkspacePresentation(workspace, previous) ==
-          libraryWorkspacePresentation(workspace, next)) {
-        return;
+      if (changesWorkspacePage(_destination, previous, next)) {
+        _resultHandoff.begin();
       }
-      _resultHandoff.begin();
     });
     ref.listen<int>(
       libraryControllerProvider.select(
@@ -1056,12 +1053,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
         child: LibraryWorkspaceResultTransition(
           destination: workspace,
           handoff: _resultHandoff,
-          hasResults:
-              workspace == LibraryWorkspace.fileHistory ||
-              (workspace.isBrowsing &&
-                  ((workspace == LibraryWorkspace.albums &&
-                          collection is LibraryAllCollection) ||
-                      state.catalogRevision != null)),
+          hasResults: hasWorkspacePresentation(workspace, state),
           builder: (context, resultOpacity) {
             if (workspace == LibraryWorkspace.fileHistory) {
               return FadeTransition(
