@@ -3290,7 +3290,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reportPending => 'レポートはまだ作成されていません';
 
   @override
-  String get noReportNeeded => '報告する問題はありません';
+  String get noReportNeeded => 'すべて予定どおりに処理されたため、レポートは不要です';
 
   @override
   String get reportWriteFailedStatus => 'レポートを書き込めませんでした。ファイル操作の結果は保持されています。';

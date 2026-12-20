@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:cedarflake_ame/app/presentation/ame_dialog.dart";
 import "package:cedarflake_ame/app/presentation/ame_localizations.dart";
 import "package:cedarflake_ame/features/library/application/library_file_operations.dart";
@@ -13,185 +15,127 @@ import "package:material_ui/material_ui.dart";
 import "../../../support/localized_test_app.dart";
 
 void main() {
-  testWidgets("file history actions share the top row and no footer remains", (
-    tester,
-  ) async {
-    await _pumpPage(tester, _backend(records: [_record(1, "sample.png")]));
+  final mode = find.byKey(const Key("library-file-history-mode"));
+  final earlier = find.byKey(const Key("library-file-history-earlier"));
+  final latest = find.byKey(const Key("library-file-history-latest"));
 
-    final title = tester.getRect(
-      find.byKey(const Key("library-file-history-title")),
-    );
-    final actions = find.byKey(const Key("library-file-history-actions"));
-    expect(actions, findsOneWidget);
-    for (final key in const [
-      "library-file-history-recycle-bin",
-      "library-file-history-latest",
-      "library-file-history-earlier",
-      "library-file-history-mode",
-    ]) {
-      final action = find.descendant(
-        of: actions,
-        matching: find.byKey(Key(key)),
-      );
-      expect(action, findsOneWidget, reason: key);
-      final rect = tester.getRect(action);
-      expect(
-        (rect.center.dy - title.center.dy).abs(),
-        lessThan(8),
-        reason: key,
-      );
-      expect(rect.left, greaterThan(title.right), reason: key);
-    }
-    final list = tester.getRect(find.byType(ListTile).first);
-    for (final key in const [
-      "library-file-history-recycle-bin",
-      "library-file-history-latest",
-      "library-file-history-earlier",
-      "library-file-history-mode",
-    ]) {
-      final rect = tester.getRect(find.byKey(Key(key)));
-      expect(rect.bottom, lessThanOrEqualTo(list.top), reason: key);
-    }
-    expect(find.textContaining("重命名 · sample.png"), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets("empty file history and report views center in the full page", (
-    tester,
-  ) async {
-    final backend = _backend();
-    await _pumpPage(tester, backend);
-    final page = tester.getRect(
-      find.byKey(const Key("library-file-history-page")),
-    );
-    final empty = tester.getRect(
-      find.byKey(const Key("library-file-history-empty")),
-    );
-    expect(empty.center.dx, moreOrLessEquals(page.center.dx, epsilon: 0.5));
-    expect(empty.center.dy, moreOrLessEquals(page.center.dy, epsilon: 0.5));
-
-    await tester.tap(find.byKey(const Key("library-file-history-mode")));
+  Future<void> switchTo(WidgetTester tester, String label) async {
+    await tester.tap(mode);
     await tester.pumpAndSettle();
-    await tester.tap(find.text("结果清单"));
+    await tester.tap(find.text(label));
     await tester.pumpAndSettle();
-    expect(backend.exportReads, 1);
-    final exportEmpty = tester.getRect(
-      find.byKey(const Key("library-file-export-empty")),
-    );
-    expect(
-      exportEmpty.center.dx,
-      moreOrLessEquals(page.center.dx, epsilon: 0.5),
-    );
-    expect(
-      exportEmpty.center.dy,
-      moreOrLessEquals(page.center.dy, epsilon: 0.5),
-    );
-    final actions = find.byKey(const Key("library-file-history-actions"));
-    expect(
-      find.descendant(
-        of: actions,
-        matching: find.byKey(const Key("library-file-history-recycle-bin")),
-      ),
-      findsNothing,
-    );
-    expect(
-      find.descendant(
-        of: actions,
-        matching: find.byKey(const Key("library-file-history-latest")),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: actions,
-        matching: find.byKey(const Key("library-file-history-earlier")),
-      ),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets("report pagination stays reachable from the top row", (
-    tester,
-  ) async {
-    final backend = _backend(
-      exports: [for (var index = 0; index < 40; index += 1) _export(index + 1)],
-    );
-    await _pumpPage(tester, backend);
-    await tester.tap(find.byKey(const Key("library-file-history-mode")));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text("结果清单"));
-    await tester.pumpAndSettle();
-
-    TextButton button(String key) =>
-        tester.widget<TextButton>(find.byKey(Key(key)));
-
-    expect(button("library-file-history-latest").onPressed, isNull);
-    expect(button("library-file-history-earlier").onPressed, isNotNull);
-    await tester.tap(find.byKey(const Key("library-file-history-earlier")));
-    await tester.pumpAndSettle();
-    expect(backend.exportBefores, [null, BigInt.from(40)]);
-    expect(backend.exportReads, 2);
-    expect(button("library-file-history-latest").onPressed, isNotNull);
-    expect(button("library-file-history-earlier").onPressed, isNull);
-    await tester.tap(find.byKey(const Key("library-file-history-latest")));
-    await tester.pumpAndSettle();
-    expect(backend.exportBefores, [null, BigInt.from(40), null]);
-    expect(backend.exportReads, 3);
-    expect(tester.takeException(), isNull);
-  });
+  }
 
   for (final tray in [false, true]) {
-    for (final reports in [false, true]) {
-      final surface = tray ? "tray" : "page";
-      final kind = reports ? "reports" : "records";
-      testWidgets("$surface retries the failed $kind page", (tester) async {
+    final surface = tray ? "tray" : "page";
+    testWidgets(
+      "$surface keeps the report page and stops at an exact page boundary",
+      (tester) async {
         final backend = _backend(
           records: [
-            for (var id = 1; id <= 40; id++) _record(id, "item-$id.png"),
+            for (var id = 40; id >= 1; id--) _record(id, "item-$id.png"),
           ],
-          exports: [for (var id = 1; id <= 40; id++) _export(id)],
+          exports: [for (var id = 80; id >= 1; id--) _export(id)],
         );
-        final cursor = BigInt.from(40);
-        if (reports) {
-          backend.failedExportCursor = cursor;
-        } else {
-          backend.failedHistoryCursor = cursor;
-        }
         await _pumpPage(tester, backend, tray: tray);
+        final strings = tester.element(find.byType(Scaffold).first).l10n;
+        expect(backend.exportBefores, isEmpty);
+        expect(tester.widget<TextButton>(earlier).onPressed, isNull);
+        await switchTo(tester, strings.operationReport);
+        expect(tester.widget<TextButton>(latest).onPressed, isNull);
+        final newest = find.textContaining("Export80").hitTestable();
+        await tester.drag(find.byType(ListView), const Offset(0, -450));
+        await tester.pumpAndSettle();
+        expect(newest, findsNothing);
+        await tester.tap(earlier);
+        await tester.pumpAndSettle();
+        expect(find.textContaining("Export40"), findsOneWidget);
+        expect(tester.widget<TextButton>(earlier).onPressed, isNull);
+        await switchTo(tester, strings.fileRecords);
+        expect(find.textContaining("item-40.png"), findsOneWidget);
+        await switchTo(tester, strings.operationReport);
+        expect(find.textContaining("Export40"), findsOneWidget);
+        expect(backend.exportBefores, [null, BigInt.from(41)]);
+        await tester.tap(latest);
+        await tester.pumpAndSettle();
+        expect(newest, findsOneWidget);
+        expect(backend.exportBefores, [null, BigInt.from(41), null]);
+      },
+    );
 
-        final l10n = tester.element(find.byType(Scaffold).first).l10n;
-        if (reports) {
+    for (final reports in [false, true]) {
+      final kind = reports ? "reports" : "records";
+      testWidgets(
+        "$surface retains results and retries the requested $kind page",
+        (tester) async {
+          final backend = _backend(
+            records: [
+              for (var id = 41; id >= 1; id--) _record(id, "item-$id.png"),
+            ],
+            exports: [for (var id = 41; id >= 1; id--) _export(id)],
+          );
+          final cursor = BigInt.two;
+          if (reports) {
+            backend.failedExportCursor = cursor;
+          } else {
+            backend.failedHistoryCursor = cursor;
+          }
+          await _pumpPage(tester, backend, tray: tray);
+          final strings = tester.element(find.byType(Scaffold).first).l10n;
+          if (reports) await switchTo(tester, strings.operationReport);
+          await tester.tap(earlier);
+          await tester.pumpAndSettle();
+          final failure = find.byType(AmeDialogReadFailure);
+          expect(failure, findsOneWidget);
+          expect(
+            find.textContaining(reports ? "Export41" : "item-41.png"),
+            findsOneWidget,
+          );
           await tester.tap(
-            tray
-                ? find.text(l10n.fileRecords)
-                : find.byKey(const Key("library-file-history-mode")),
+            find.descendant(of: failure, matching: find.text(strings.retry)),
           );
           await tester.pumpAndSettle();
-          await tester.tap(find.text("结果清单"));
-          await tester.pumpAndSettle();
-        }
-        await tester.tap(
-          tray
-              ? find.text(l10n.earlierRecords)
-              : find.byKey(const Key("library-file-history-earlier")),
-        );
-        await tester.pumpAndSettle();
-        final failure = find.byType(AmeDialogReadFailure);
-        expect(failure, findsOneWidget);
-        await tester.tap(
-          find.descendant(of: failure, matching: find.text(l10n.retry)),
-        );
-        await tester.pumpAndSettle();
 
-        final reads = reports ? backend.exportBefores : backend.historyBefores;
-        expect(reads, [null, cursor, cursor]);
-        expect(failure, findsNothing);
-        expect(find.byType(ListTile), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      });
+          final reads = reports
+              ? backend.exportBefores
+              : backend.historyBefores;
+          expect(reads, [null, cursor, cursor]);
+          expect(failure, findsNothing);
+          expect(find.byType(ListTile), findsOneWidget);
+          expect(
+            find.textContaining(reports ? "Export1" : "item-1.png"),
+            findsOneWidget,
+          );
+          expect(tester.widget<TextButton>(earlier).onPressed, isNull);
+        },
+      );
     }
   }
+
+  testWidgets(
+    "a finished report supersedes an older read without changing the requested page",
+    (tester) async {
+      final backend = _backend(
+        exports: [for (var i = 41; i >= 1; i--) _export(i)],
+      );
+      final pending = Completer<List<LibraryFileExport>>();
+      await _pumpPage(tester, backend);
+      final strings = tester.element(find.byType(Scaffold).first).l10n;
+      await switchTo(tester, strings.operationReport);
+      backend.pending = pending;
+      await tester.tap(earlier);
+      await tester.pump();
+      await tester.tap(find.text(strings.createReport).first);
+      await tester.pumpAndSettle();
+      expect(backend.reportRequests, ["batch-41"]);
+      expect(backend.exportBefores, [null, BigInt.two, BigInt.two]);
+      expect(find.textContaining("Export1"), findsOneWidget);
+      pending.completeError(StateError("retired read"));
+      await tester.pumpAndSettle();
+      expect(find.byType(AmeDialogReadFailure), findsNothing);
+      expect(find.textContaining("Export1"), findsOneWidget);
+    },
+  );
 }
 
 Future<void> _pumpPage(
@@ -230,7 +174,7 @@ LibraryFileRecord _record(int id, String name) => LibraryFileRecord(
   id: BigInt.from(id),
   action: LibraryFileAction.rename,
   source: "C:\\Pictures\\$name",
-  destination: "C:\\Pictures\\renamed-$name",
+  destination: "C:\\Pictures\\renamed-$id.png",
   phase: LibraryFileRecordPhase.published,
   updatedAt: DateTime(2026, 12, 18),
   canContinueMove: false,
@@ -267,7 +211,8 @@ class _Backend implements LibraryFileOperations {
   final List<BigInt?> historyBefores = [];
   BigInt? failedHistoryCursor;
   BigInt? failedExportCursor;
-  int exportReads = 0;
+  final reportRequests = <String>[];
+  Completer<List<LibraryFileExport>>? pending;
 
   @override
   Future<List<LibraryFileRecord>> history({
@@ -279,8 +224,10 @@ class _Backend implements LibraryFileOperations {
       failedHistoryCursor = null;
       throw StateError("history unavailable");
     }
-    if (before == null || records.isEmpty) return records;
-    return [records.first];
+    return records
+        .where((e) => before == null || e.id < before)
+        .take(limit)
+        .toList();
   }
 
   @override
@@ -288,14 +235,18 @@ class _Backend implements LibraryFileOperations {
     BigInt? before,
     int limit = 40,
   }) async {
-    exportReads += 1;
     exportBefores.add(before);
     if (before != null && before == failedExportCursor) {
       failedExportCursor = null;
       throw StateError("reports unavailable");
     }
-    if (before == null) return exportItems;
-    return exportItems.isEmpty ? const [] : [exportItems.first];
+    final next = pending;
+    pending = null;
+    if (next != null) return next.future;
+    return exportItems
+        .where((e) => before == null || e.id < before)
+        .take(limit)
+        .toList();
   }
 
   @override
@@ -310,9 +261,21 @@ class _Backend implements LibraryFileOperations {
   }) => throw UnimplementedError();
 
   @override
-  Future<LibraryFileTask> writeReport(String batchId) =>
-      throw UnimplementedError();
+  Future<LibraryFileTask> writeReport(String batchId) async {
+    reportRequests.add(batchId);
+    return _ReportTask();
+  }
 
   @override
   Future<void> openRecycleBin() async {}
+}
+
+class _ReportTask implements LibraryFileTask {
+  @override
+  Future<LibraryFileProgress> progress() async =>
+      const LibraryFileProgress(phase: LibraryFileTaskPhase.finished);
+  @override
+  Future<void> cancel() async {}
+  @override
+  Future<void> close() async {}
 }

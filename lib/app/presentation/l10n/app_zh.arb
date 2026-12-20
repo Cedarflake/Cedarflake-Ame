@@ -1532,7 +1532,7 @@
   "loadingReport": "正在读取结果清单",
   "noExportHistory": "暂无导出记录",
   "reportPending": "清单尚未生成",
-  "noReportNeeded": "没有特殊结果，无需清单",
+  "noReportNeeded": "文件已按计划处理，无需生成清单",
   "reportWriteFailedStatus": "清单写入失败，文件操作结果已保留",
   "createReport": "生成清单",
   "regenerate": "重新生成",

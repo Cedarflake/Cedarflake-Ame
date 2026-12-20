@@ -5946,7 +5946,7 @@ abstract class AppLocalizations {
   /// No description provided for @noReportNeeded.
   ///
   /// In zh, this message translates to:
-  /// **'没有特殊结果，无需清单'**
+  /// **'文件已按计划处理，无需生成清单'**
   String get noReportNeeded;
 
   /// No description provided for @reportWriteFailedStatus.

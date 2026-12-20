@@ -1,326 +1,306 @@
-import "dart:async";
-
-import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_symbols_icons/symbols.dart";
+import "package:material_ui/material_ui.dart";
 
-import "../../../../app/presentation/ame_localizations.dart";
-import "../../../../app/presentation/ame_progress.dart";
-import "../../../../app/presentation/ame_dialog.dart";
-import "../../../../app/presentation/ame_dialog_diagnostic.dart";
-import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../../../app/presentation/ame_choice.dart";
+import "../../../../app/presentation/ame_dialog.dart";
+import "../../../../app/presentation/ame_localizations.dart";
+import "../../../../app/presentation/ame_overlay_semantics.dart";
+import "../../../../app/presentation/ame_progress.dart";
+import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../../../app/presentation/ame_transient_feedback.dart";
 import "../../../../app/presentation/ame_tray.dart";
+import "../../application/library_file_history_window.dart";
 import "../../application/library_file_operations.dart";
 import "../../domain/library_file_operations.dart";
-import "../library_file_strings.dart";
-import "library_file_action_dialog.dart";
-import "library_file_export_history.dart";
-import "library_path_text.dart";
+import "library_file_history_tiles.dart";
 
 Future<void> showLibraryFileHistory(BuildContext context) => showAmeTray<void>(
   context: context,
   enableDrag: true,
-  builder: (_) => const _FileHistory(),
+  builder: (_) => const LibraryFileHistory(builder: _tray),
 );
 
-class _FileHistory extends ConsumerStatefulWidget {
-  const _FileHistory();
+Widget _tray(BuildContext context, LibraryHistoryParts parts) => SizedBox(
+  width: 760,
+  height: MediaQuery.sizeOf(context).height * .68,
+  child: Padding(
+    padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 12,
+              children: [
+                Flexible(
+                  child: Text(
+                    context.l10n.fileOperationHistory,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                ),
+                parts.progress,
+              ],
+            ),
+            parts.selector,
+          ],
+        ),
+        Expanded(child: parts.body ?? Center(child: Text(parts.emptyMessage))),
+        OverflowBar(
+          alignment: parts.reports
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.spaceBetween,
+          overflowAlignment: OverflowBarAlignment.end,
+          spacing: 8,
+          overflowSpacing: 4,
+          children: [
+            ?parts.recycleBin,
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 4,
+              children: parts.navigation,
+            ),
+          ],
+        ),
+      ],
+    ),
+  ),
+);
+
+typedef LibraryHistoryParts = ({
+  bool reports,
+  Widget progress,
+  Widget selector,
+  Widget? recycleBin,
+  List<Widget> navigation,
+  Widget? body,
+  String emptyMessage,
+});
+
+/// The workspace and the tray arrange the same commands in different places.
+class LibraryFileHistory extends ConsumerStatefulWidget {
+  const LibraryFileHistory({required this.builder, super.key});
+
+  final Widget Function(BuildContext, LibraryHistoryParts) builder;
+
   @override
-  ConsumerState<_FileHistory> createState() => _FileHistoryState();
+  ConsumerState<LibraryFileHistory> createState() => _FileHistoryState();
 }
 
-class _FileHistoryState extends ConsumerState<_FileHistory> {
-  List<LibraryFileRecord> _items = const [];
-  BigInt? _before;
-  bool _loading = true;
-  ({String message, BigInt? before})? _error;
-  bool _showExports = false;
+class _FileHistoryState extends ConsumerState<LibraryFileHistory> {
+  late final LibraryFileHistoryWindow<LibraryFileRecord> _records;
+  late final LibraryFileHistoryWindow<LibraryFileExport> _reports;
+  final _scrollPositions =
+      <bool, ({BigInt? before, PageStorageBucket bucket})>{};
+  bool _showReports = false;
 
   @override
   void initState() {
     super.initState();
-    unawaited(_load());
+    final files = ref.read(libraryFileOperationsProvider);
+    _records = LibraryFileHistoryWindow<LibraryFileRecord>(
+      files.history,
+      (item) => item.id,
+    )..open();
+    _reports = LibraryFileHistoryWindow<LibraryFileExport>(
+      files.exports,
+      (item) => item.id,
+    );
   }
 
-  Future<void> _load([BigInt? before]) async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  @override
+  void dispose() {
+    _records.dispose();
+    _reports.dispose();
+    super.dispose();
+  }
+
+  void _select(bool? reports) {
+    if (reports == null || reports == _showReports) return;
+    if (reports) _reports.open();
+    setState(() => _showReports = reports);
+  }
+
+  void _fileActivity(LibraryFileActivity? previous, LibraryFileActivity next) {
+    if (previous?.busy != true || next.busy) return;
+    switch (next.purpose) {
+      case LibraryFileActivityPurpose.action:
+        _records.refresh(latest: !_records.loading);
+        if (next.progress?.export != null) _reports.refresh();
+      case LibraryFileActivityPurpose.recovery:
+        _records.refresh();
+      case LibraryFileActivityPurpose.report:
+        _reports.refresh();
+    }
+  }
+
+  Future<void> _openRecycleBin() async {
     try {
-      final items = await ref
-          .read(libraryFileOperationsProvider)
-          .history(before: before);
-      if (mounted) {
-        setState(() {
-          _items = items;
-          _before = before;
-        });
-      }
+      await ref.read(libraryFileOperationsProvider).openRecycleBin();
     } on Object {
       if (mounted) {
-        setState(() {
-          _error = (
-            message: context.l10n.fileHistoryUnavailable,
-            before: before,
-          );
-        });
+        showAmeTransientFeedback(
+          context,
+          message: context.l10n.recycleBinOpenFailed,
+          severity: AmeNotificationSeverity.error,
+        );
       }
-    } finally {
-      if (mounted) setState(() => _loading = false);
     }
-  }
-
-  Future<void> _recover(
-    LibraryFileRecord item, {
-    bool continueMove = false,
-  }) async {
-    if (continueMove) {
-      final accepted = await showDialog<bool>(
-        context: context,
-        builder: (context) => AmeDialog(
-          title: context.l10n.confirmContinueMove,
-          content: AmeDialogItem(
-            icon: Symbols.drive_file_move_rounded,
-            title: item.source.split(RegExp(r"[\\/]")).last,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(context.l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(context.l10n.continueMove),
-            ),
-          ],
-        ),
-      );
-      if (accepted != true || !mounted) return;
-    }
-    await ref.read(libraryFileActionsProvider.notifier).recover([
-      item.id,
-    ], continueMove: continueMove);
-    if (mounted) await _load(_before);
-  }
-
-  Future<void> _retry(LibraryFileRecord item) async {
-    final submitted = await showLibraryFileAction(
-      context: context,
-      ref: ref,
-      selection: LibraryFilesAtLocations([item.target]),
-      action: item.action == LibraryFileAction.deletePermanently
-          ? LibraryFileAction.recycle
-          : item.action,
-      initialName: item.source.split(RegExp(r"[\\/]")).last,
-    );
-    if (submitted == null) return;
-    await submitted.completion;
-    if (mounted) await _load();
   }
 
   @override
   Widget build(BuildContext context) {
-    final busy = ref.watch(libraryFileActionsProvider).busy;
-    final readError = _error;
-    return SizedBox(
-      width: 760,
-      height: MediaQuery.sizeOf(context).height * .68,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          context.l10n.fileOperationHistory,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      AmeLoadingProgress(
-                        active: _loading && !_showExports && _items.isNotEmpty,
-                        size: 24,
-                        semanticsLabel: context.l10n.updatingFileRecords,
-                      ),
-                    ],
-                  ),
-                ),
-                AmeChoice<bool>.menu(
-                  value: _showExports,
-                  entries: [
-                    AmeChoiceEntry(
-                      value: false,
-                      label: context.l10n.fileRecords,
-                    ),
-                    AmeChoiceEntry(
-                      value: true,
-                      label: context.l10n.operationReport,
-                    ),
-                  ],
-                  onSelected: (value) {
-                    if (value != null) setState(() => _showExports = value);
-                  },
-                ),
+    ref.listen(libraryFileActionsProvider, _fileActivity);
+    final busy = ref.watch(
+      libraryFileActionsProvider.select((value) => value.busy),
+    );
+    final page = _showReports ? _reports : _records;
+    final strings = context.l10n;
+    return ListenableBuilder(
+      listenable: page,
+      builder: (context, _) => LayoutBuilder(
+        builder: (context, constraints) {
+          final hasRows = page.items.isNotEmpty;
+          final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+          final compact = constraints.maxWidth < 560 * scale;
+          return widget.builder(context, (
+            reports: _showReports,
+            progress: AmeLoadingProgress(
+              active: page.loading && hasRows,
+              size: 24,
+              semanticsLabel: _showReports
+                  ? strings.updatingReport
+                  : strings.updatingFileRecords,
+            ),
+            selector: AmeChoice<bool>.menu(
+              key: const Key("library-file-history-mode"),
+              value: _showReports,
+              entries: [
+                AmeChoiceEntry(value: false, label: strings.fileRecords),
+                AmeChoiceEntry(value: true, label: strings.operationReport),
               ],
+              onSelected: _select,
             ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: AmeLoadingContent(
-                isLoading: _loading && !_showExports && _items.isEmpty,
-                semanticsLabel: context.l10n.loadingFileRecords,
-                child: switch ((_showExports, _items.isEmpty && !_loading)) {
-                  (true, _) => const LibraryFileExportHistory(),
-                  (false, true) when readError != null => AmeDialogReadFailure(
-                    message: readError.message,
-                    onRetry: () => _load(readError.before),
-                  ),
-                  (false, true) => Center(
-                    child: Text(context.l10n.noFileOperations),
-                  ),
-                  (false, false) => AmeScrollMotion(
-                    child: ListView.builder(
-                      itemCount: _items.length,
-                      itemBuilder: (context, index) {
-                        final item = _items[index];
-                        final status = item.failure == null
-                            ? LibraryFileStrings.phase(context.l10n, item.phase)
-                            : LibraryFileStrings.failure(
-                                context.l10n,
-                                item.failure,
-                                action: item.action,
-                              );
-                        return ListTile(
-                          onTap: item.detail == null
-                              ? null
-                              : () => showDialog<void>(
-                                  context: context,
-                                  builder: (context) => AmeDialog(
-                                    title: context.l10n.fileOperationDetails,
-                                    content: AmeDialogDiagnostic(
-                                      detail: item.detail!,
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(context),
-                                        child: Text(context.l10n.acknowledge),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 6,
-                          ),
-                          leading: const Icon(Symbols.draft_rounded),
-                          title: Text(
-                            "${LibraryFileStrings.action(context.l10n, item.action)} · ${item.source.split(RegExp(r"[\\/]")).last}",
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(status),
-                              Text(
-                                displayLibraryPath(
-                                  item.destination ?? item.source,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (item.canRetry)
-                                TextButton(
-                                  onPressed: busy ? null : () => _retry(item),
-                                  child: Text(context.l10n.retry),
-                                ),
-                              if (item.canContinueMove)
-                                TextButton(
-                                  onPressed: busy
-                                      ? null
-                                      : () =>
-                                            _recover(item, continueMove: true),
-                                  child: Text(context.l10n.continueMove),
-                                )
-                              else if ({
-                                LibraryFileRecordPhase.prepared,
-                                LibraryFileRecordPhase.nameOccupied,
-                                LibraryFileRecordPhase.executing,
-                                LibraryFileRecordPhase.removingSource,
-                                LibraryFileRecordPhase.nativeCompleted,
-                                LibraryFileRecordPhase.uncertain,
-                              }.contains(item.phase))
-                                TextButton(
-                                  onPressed: busy ? null : () => _recover(item),
-                                  child: Text(context.l10n.checkResults),
-                                ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                },
-              ),
-            ),
-            if (_error case final error?
-                when !_showExports && _items.isNotEmpty)
-              AmeDialogReadFailure(
-                message: error.message,
-                onRetry: () => _load(error.before),
-              ),
-            const SizedBox(height: 12),
-            if (!_showExports)
-              Row(
-                children: [
-                  TextButton.icon(
-                    onPressed: () async {
-                      try {
-                        await ref
-                            .read(libraryFileOperationsProvider)
-                            .openRecycleBin();
-                      } on Object {
-                        if (context.mounted) {
-                          showAmeTransientFeedback(
-                            context,
-                            message: context.l10n.recycleBinOpenFailed,
-                            severity: AmeNotificationSeverity.error,
-                          );
-                        }
-                      }
-                    },
+            recycleBin: _showReports
+                ? null
+                : TextButton.icon(
+                    key: const Key("library-file-history-recycle-bin"),
+                    onPressed: _openRecycleBin,
                     icon: const Icon(Symbols.recycling_rounded),
-                    label: Text(context.l10n.openRecycleBin),
+                    label: Text(strings.openRecycleBin),
                   ),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: _loading || _before == null
-                        ? null
-                        : () => _load(),
-                    child: Text(context.l10n.latestRecords),
-                  ),
-                  TextButton(
-                    onPressed: _loading || _items.length < 40
-                        ? null
-                        : () => _load(_items.last.id),
-                    child: Text(context.l10n.earlierRecords),
-                  ),
-                ],
+            navigation: [
+              _pageButton(
+                key: const Key("library-file-history-latest"),
+                onPressed: page.canGoLatest ? page.latest : null,
+                label: strings.latestRecords,
+                icon: Symbols.first_page_rounded,
+                compact: compact,
               ),
-          ],
-        ),
+              _pageButton(
+                key: const Key("library-file-history-earlier"),
+                onPressed: page.canGoEarlier ? page.earlier : null,
+                label: strings.earlierRecords,
+                icon: Symbols.chevron_right_rounded,
+                compact: compact,
+              ),
+            ],
+            emptyMessage: _showReports
+                ? strings.noExportHistory
+                : strings.noFileOperations,
+            body: _showReports
+                ? _body(
+                    context,
+                    _reports,
+                    (item) => LibraryFileExportTile(item: item, busy: busy),
+                  )
+                : _body(
+                    context,
+                    _records,
+                    (item) => LibraryFileRecordTile(item: item, busy: busy),
+                  ),
+          ));
+        },
       ),
+    );
+  }
+
+  Widget _pageButton({
+    required Key key,
+    required VoidCallback? onPressed,
+    required String label,
+    required IconData icon,
+    required bool compact,
+  }) => compact
+      ? AmeTooltip(
+          message: label,
+          child: IconButton(
+            key: key,
+            onPressed: onPressed,
+            icon: Icon(icon, semanticLabel: label),
+          ),
+        )
+      : TextButton(key: key, onPressed: onPressed, child: Text(label));
+
+  // Switching lists restores the current page. Paging starts at the first row.
+  PageStorageBucket _scrollBucket(BigInt? before) {
+    final saved = _scrollPositions[_showReports];
+    if (saved != null && saved.before == before) return saved.bucket;
+    final bucket = PageStorageBucket();
+    _scrollPositions[_showReports] = (before: before, bucket: bucket);
+    return bucket;
+  }
+
+  Widget? _body<T>(
+    BuildContext context,
+    LibraryFileHistoryWindow<T> page,
+    Widget Function(T) tile,
+  ) {
+    final strings = context.l10n;
+    final failure = page.failed
+        ? AmeDialogReadFailure(
+            message: _showReports
+                ? strings.reportHistoryUnavailable
+                : strings.fileHistoryUnavailable,
+            onRetry: page.retry,
+          )
+        : null;
+    if (page.items.isEmpty) {
+      if (!page.loading) return failure;
+      return Center(
+        child: AmeLoadingProgress(
+          semanticsLabel: _showReports
+              ? strings.loadingReport
+              : strings.loadingFileRecords,
+        ),
+      );
+    }
+    final rows = page.items;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: PageStorage(
+            bucket: _scrollBucket(page.before),
+            child: AmeScrollMotion(
+              child: ListView.builder(
+                key: PageStorageKey((_showReports, page.before)),
+                itemCount: rows.length,
+                itemBuilder: (context, index) => tile(rows[index]),
+              ),
+            ),
+          ),
+        ),
+        ?failure,
+      ],
     );
   }
 }

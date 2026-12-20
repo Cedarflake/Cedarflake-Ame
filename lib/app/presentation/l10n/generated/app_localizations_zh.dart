@@ -3239,7 +3239,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportPending => '清单尚未生成';
 
   @override
-  String get noReportNeeded => '没有特殊结果，无需清单';
+  String get noReportNeeded => '文件已按计划处理，无需生成清单';
 
   @override
   String get reportWriteFailedStatus => '清单写入失败，文件操作结果已保留';

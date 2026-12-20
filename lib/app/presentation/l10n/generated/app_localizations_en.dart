@@ -3558,7 +3558,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportPending => 'Report hasn\'t been created';
 
   @override
-  String get noReportNeeded => 'No exceptions to report';
+  String get noReportNeeded =>
+      'All files processed as planned. No report needed.';
 
   @override
   String get reportWriteFailedStatus =>

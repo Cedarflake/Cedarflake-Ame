@@ -1956,7 +1956,9 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
       _closeViewer();
       return;
     }
-    if (_isSelecting) {
+    if (_destination.isBrowsing &&
+        _browseWorkspaces.pendingQuery == null &&
+        _isSelecting) {
       _clearSelection();
       return;
     }

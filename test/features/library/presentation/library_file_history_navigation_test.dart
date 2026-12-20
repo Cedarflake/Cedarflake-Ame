@@ -1,4 +1,5 @@
 import "package:cedarflake_ame/app/ame_app.dart";
+import "package:cedarflake_ame/app/presentation/ame_localizations.dart";
 import "package:cedarflake_ame/features/library/application/library_catalog.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_file_operations.dart";
@@ -11,6 +12,7 @@ import "package:cedarflake_ame/features/library/domain/library_file_operations.d
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_organization.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_file_feedback.dart";
+import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
@@ -37,6 +39,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final strings = tester
+        .element(find.byKey(const Key("library-more-menu")))
+        .l10n;
+    await tester.tap(find.byKey(const Key("library-more-menu")));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(strings.selectAll));
+    await tester.pumpAndSettle();
+    final selecting = find.byKey(const Key("library-cancel-selection"));
+    expect(selecting, findsOneWidget);
     await tester.tap(find.byKey(const Key("workbench-duplicates")));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key("library-file-history-page")), findsNothing);
@@ -81,9 +92,14 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
     expect(tester.widget<FadeTransition>(transition).opacity.value, 1);
 
-    await tester.tap(find.byKey(const Key("workbench-gallery")));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
+    expect(
+      fixture.container.read(libraryWorkbenchControllerProvider),
+      LibraryWorkspace.gallery,
+    );
     expect(find.byKey(const Key("library-file-history-page")), findsNothing);
+    expect(selecting, findsNothing);
 
     await tester.tap(find.byKey(const Key("workbench-duplicates")));
     await tester.pumpAndSettle();

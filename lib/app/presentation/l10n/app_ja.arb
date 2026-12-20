@@ -981,7 +981,7 @@
   "loadingReport": "レポートを読み込み中",
   "noExportHistory": "エクスポート履歴はまだありません",
   "reportPending": "レポートはまだ作成されていません",
-  "noReportNeeded": "報告する問題はありません",
+  "noReportNeeded": "すべて予定どおりに処理されたため、レポートは不要です",
   "reportWriteFailedStatus": "レポートを書き込めませんでした。ファイル操作の結果は保持されています。",
   "createReport": "レポートを作成",
   "regenerate": "再作成",

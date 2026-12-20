@@ -981,7 +981,7 @@
   "loadingReport": "Loading report",
   "noExportHistory": "No exports yet",
   "reportPending": "Report hasn't been created",
-  "noReportNeeded": "No exceptions to report",
+  "noReportNeeded": "All files processed as planned. No report needed.",
   "reportWriteFailedStatus": "Couldn't write the report. File operation results were kept.",
   "createReport": "Create report",
   "regenerate": "Generate again",
