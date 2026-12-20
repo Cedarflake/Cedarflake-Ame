@@ -321,22 +321,22 @@ abstract class AppLocalizations {
   /// **'人物相册'**
   String get peopleTitle;
 
-  /// No description provided for @peopleLocalIntro.
-  ///
-  /// In zh, this message translates to:
-  /// **'Ame 会在本机按人脸为照片分组。你可以为人物添加名字。照片和人脸特征只保存在本机。'**
-  String get peopleLocalIntro;
-
   /// No description provided for @peopleIntro.
   ///
   /// In zh, this message translates to:
-  /// **'首次启用需下载约 10 MB 的模型。Ame 会在本机按人脸为照片分组，不会上传照片和人脸特征。你可以为人物添加名字。'**
+  /// **'按人脸将照片分组，可为人物命名。'**
   String get peopleIntro;
+
+  /// No description provided for @peopleModelDownloadDetail.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型约 10 MB，用于检测人脸并按人物分组。'**
+  String get peopleModelDownloadDetail;
 
   /// No description provided for @peopleSettings.
   ///
   /// In zh, this message translates to:
-  /// **'将同一个人的照片归为一组。照片和人脸特征只保存在本机'**
+  /// **'识别人脸，将同一个人的照片归为一组'**
   String get peopleSettings;
 
   /// No description provided for @peoplePreparing.
@@ -372,7 +372,7 @@ abstract class AppLocalizations {
   /// No description provided for @peopleClearBody.
   ///
   /// In zh, this message translates to:
-  /// **'将关闭人物相册，移除本机保存的人脸特征、分组和名字。照片和其他相册会保留。'**
+  /// **'将关闭人物相册，清除人脸特征、人物分组和姓名。照片和其他相册会保留。'**
   String get peopleClearBody;
 
   /// No description provided for @peopleFailure.
@@ -390,7 +390,7 @@ abstract class AppLocalizations {
   /// No description provided for @peopleMissing.
   ///
   /// In zh, this message translates to:
-  /// **'还没有找到可以分组的人脸。'**
+  /// **'还没有找到可分组的人脸'**
   String get peopleMissing;
 
   /// No description provided for @personUnnamed.
@@ -450,7 +450,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeIntro.
   ///
   /// In zh, this message translates to:
-  /// **'在本机读取照片中的 GPS 坐标，按拍摄地点整理。地图和地名可离线使用。'**
+  /// **'按照片中的 GPS 坐标分组，在离线地图上查看拍摄地点。'**
   String get placeIntro;
 
   /// No description provided for @placeNear.
@@ -552,7 +552,7 @@ abstract class AppLocalizations {
   /// No description provided for @qualityIntro.
   ///
   /// In zh, this message translates to:
-  /// **'在本机检查清晰度、曝光和分辨率，按问题查看照片。'**
+  /// **'检查清晰度、曝光和分辨率，按问题查看照片。'**
   String get qualityIntro;
 
   /// No description provided for @qualitySoft.
@@ -726,7 +726,7 @@ abstract class AppLocalizations {
   /// No description provided for @ruleNoSearch.
   ///
   /// In zh, this message translates to:
-  /// **'此相册需要先启用画面内容搜索。'**
+  /// **'按图片描述筛选需要启用内容搜索。'**
   String get ruleNoSearch;
 
   /// No description provided for @manageAnalysisResults.
@@ -858,7 +858,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchModelDetail.
   ///
   /// In zh, this message translates to:
-  /// **'下载约 504 MB 的模型，在本机按描述或图片搜索。智能相册也使用这套模型，只需下载一次。'**
+  /// **'模型约 504 MB，用于按描述搜索和以图搜图，与智能相册共用。'**
   String get searchModelDetail;
 
   /// No description provided for @viewModelProgress.
@@ -936,7 +936,7 @@ abstract class AppLocalizations {
   /// No description provided for @clearSmartImpact.
   ///
   /// In zh, this message translates to:
-  /// **'将停止后台分类。词条、图标和你手动调整的分类会保留。'**
+  /// **'将停止后台分类。词条、图标和手动调整的分类会保留。'**
   String get clearSmartImpact;
 
   /// No description provided for @clearContentImpact.
@@ -972,7 +972,7 @@ abstract class AppLocalizations {
   /// No description provided for @qualityNone.
   ///
   /// In zh, this message translates to:
-  /// **'没有符合此条件的图片'**
+  /// **'没有符合筛选条件的图片'**
   String get qualityNone;
 
   /// No description provided for @qualitySkipped.
@@ -1002,7 +1002,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoTextSettingsHelp.
   ///
   /// In zh, this message translates to:
-  /// **'在本机识别图片中的文字，方便搜索和复制'**
+  /// **'识别图片中的文字，方便搜索和复制'**
   String get photoTextSettingsHelp;
 
   /// No description provided for @photoTextTitle.
@@ -1017,11 +1017,11 @@ abstract class AppLocalizations {
   /// **'提取文字'**
   String get photoTextAction;
 
-  /// No description provided for @photoTextLocalHelp.
+  /// No description provided for @photoTextHelp.
   ///
   /// In zh, this message translates to:
-  /// **'在此电脑上识别中文、英文和日文，优先处理截图。'**
-  String get photoTextLocalHelp;
+  /// **'搜索和复制图片中的中文、英文和日文。优先识别截图。'**
+  String get photoTextHelp;
 
   /// No description provided for @photoTextStart.
   ///
@@ -1029,11 +1029,17 @@ abstract class AppLocalizations {
   /// **'启用文字识别'**
   String get photoTextStart;
 
-  /// No description provided for @photoTextHelp.
+  /// No description provided for @textModelDownloadDetail.
   ///
   /// In zh, this message translates to:
-  /// **'下载约 21.5 MB 的模型，在此电脑上识别中文、英文和日文。截图会优先处理。'**
-  String get photoTextHelp;
+  /// **'模型约 21.5 MB，可识别中文、英文和日文。'**
+  String get textModelDownloadDetail;
+
+  /// No description provided for @photoTextNoResults.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有可搜索的图片文字'**
+  String get photoTextNoResults;
 
   /// No description provided for @photoTextPrompt.
   ///
@@ -1047,12 +1053,6 @@ abstract class AppLocalizations {
   /// **'图片文字 · {text}'**
   String filterImageText(String text);
 
-  /// No description provided for @photoTextInstall.
-  ///
-  /// In zh, this message translates to:
-  /// **'下载并启用'**
-  String get photoTextInstall;
-
   /// No description provided for @photoTextOff.
   ///
   /// In zh, this message translates to:
@@ -1065,11 +1065,11 @@ abstract class AppLocalizations {
   /// **'正在准备文字识别'**
   String get photoTextPrepare;
 
-  /// No description provided for @photoTextDownloading.
+  /// No description provided for @modelDownloadPercent.
   ///
   /// In zh, this message translates to:
-  /// **'正在下载识别模型 · {percent}%'**
-  String photoTextDownloading(int percent);
+  /// **'正在下载模型 · {percent}%'**
+  String modelDownloadPercent(int percent);
 
   /// No description provided for @photoTextProgress.
   ///
@@ -1122,7 +1122,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoTextNone.
   ///
   /// In zh, this message translates to:
-  /// **'这张图片中没有识别到文字。'**
+  /// **'未识别到文字。'**
   String get photoTextNone;
 
   /// No description provided for @photoTextUnavailable.
@@ -1164,7 +1164,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoTextRead.
   ///
   /// In zh, this message translates to:
-  /// **'正在识别这张图片'**
+  /// **'正在识别文字'**
   String get photoTextRead;
 
   /// No description provided for @photoTextFind.
@@ -1176,7 +1176,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoTextModelNeeded.
   ///
   /// In zh, this message translates to:
-  /// **'下载约 21.5 MB 的模型，即可识别当前图片中的文字。'**
+  /// **'模型约 21.5 MB，用于提取图片中的文字。'**
   String get photoTextModelNeeded;
 
   /// No description provided for @photoTextLimit.
@@ -4164,7 +4164,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchNeedsModel.
   ///
   /// In zh, this message translates to:
-  /// **'请先在设置中安装图片分析模型。'**
+  /// **'请在“设置 → 功能”中检查“内容搜索”是否已开启。'**
   String get searchNeedsModel;
 
   /// No description provided for @searchDescriptionTooLong.
@@ -6252,7 +6252,7 @@ abstract class AppLocalizations {
   /// No description provided for @smartModelDownloadDetail.
   ///
   /// In zh, this message translates to:
-  /// **'需要下载约 504 MB 的模型，之后在本机分析图片。已有的完整模型文件会复用。'**
+  /// **'模型约 504 MB，用于按图片内容分类，与内容搜索共用。'**
   String get smartModelDownloadDetail;
 
   /// No description provided for @downloadAndEnable.

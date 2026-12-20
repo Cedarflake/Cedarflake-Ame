@@ -191,7 +191,7 @@ class LibraryPhotoTextActions extends StatelessWidget {
       builder: (context, _) {
         final label = switch (text.notice) {
           LibraryTextNotice.reading => switch (text.downloadProgress) {
-            final progress? => strings.photoTextDownloading(progress),
+            final progress? => strings.modelDownloadPercent(progress),
             null => strings.photoTextRead,
           },
           LibraryTextNotice.download => strings.photoTextAction,

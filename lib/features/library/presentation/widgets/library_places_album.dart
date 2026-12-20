@@ -2,7 +2,6 @@ import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
-import "../../../../app/presentation/ame_progress.dart";
 import "../../../../app/presentation/ame_typography.dart";
 import "../../application/library_places.dart";
 import "../../domain/library_models.dart";
@@ -99,23 +98,11 @@ class LibraryPlacesAlbum extends StatelessWidget {
         child: LibraryGalleryMessage(
           icon: Symbols.location_on_rounded,
           title: title,
-          action: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 16,
-            children: [
-              if (!overview.ready || overview.reading)
-                const AmeCircularProgress()
-              else if (!overview.missing && overview.error == null)
-                DefaultTextStyle.merge(
-                  textAlign: TextAlign.center,
-                  child: presentation.progress(context),
-                ),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                children: actions,
-              ),
-            ],
+          action: presentation.messageActions(
+            context,
+            reading: overview.reading,
+            showStatus: !overview.missing && overview.error == null,
+            actions: actions,
           ),
         ),
       );

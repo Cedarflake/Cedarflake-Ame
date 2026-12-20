@@ -28,7 +28,7 @@ impl PhotoIndexStore for SqliteCatalog {
         self.connection
             .query_row(
                 "SELECT COALESCE((SELECT enabled FROM photo_index_settings WHERE kind=?1),?2)",
-                params![policy.kind.key(), policy.bundled],
+                params![policy.kind.key(), policy.enabled_by_default],
                 |row| row.get(0),
             )
             .map_err(database_error)
@@ -211,7 +211,7 @@ impl PhotoIndexStore for SqliteCatalog {
                ON CONFLICT(kind,pipeline,location_id,source_generation,asset_id) DO NOTHING",
             params![
                 kind.key(), kind.pipeline(), run, location.asset_id, location.location_id,
-                generation, payload, text, issue, location.scan_id, policy.bundled
+                generation, payload, text, issue, location.scan_id, policy.enabled_by_default
             ],
         ).map_err(database_error)?;
         let cursor = (inserted == 1).then(|| tx.last_insert_rowid() as u64);

@@ -124,14 +124,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get peopleTitle => '人物相册';
 
   @override
-  String get peopleLocalIntro => 'Ame 会在本机按人脸为照片分组。你可以为人物添加名字。照片和人脸特征只保存在本机。';
+  String get peopleIntro => '按人脸将照片分组，可为人物命名。';
 
   @override
-  String get peopleIntro =>
-      '首次启用需下载约 10 MB 的模型。Ame 会在本机按人脸为照片分组，不会上传照片和人脸特征。你可以为人物添加名字。';
+  String get peopleModelDownloadDetail => '模型约 10 MB，用于检测人脸并按人物分组。';
 
   @override
-  String get peopleSettings => '将同一个人的照片归为一组。照片和人脸特征只保存在本机';
+  String get peopleSettings => '识别人脸，将同一个人的照片归为一组';
 
   @override
   String get peoplePreparing => '正在准备人物相册';
@@ -149,7 +148,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get peopleConfirm => '清除人物数据？';
 
   @override
-  String get peopleClearBody => '将关闭人物相册，移除本机保存的人脸特征、分组和名字。照片和其他相册会保留。';
+  String get peopleClearBody => '将关闭人物相册，清除人脸特征、人物分组和姓名。照片和其他相册会保留。';
 
   @override
   String get peopleFailure => '无法继续人物分组，请重试。';
@@ -158,7 +157,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get peopleListFailure => '无法读取人物相册。';
 
   @override
-  String get peopleMissing => '还没有找到可以分组的人脸。';
+  String get peopleMissing => '还没有找到可分组的人脸';
 
   @override
   String get personUnnamed => '未命名';
@@ -188,7 +187,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get placeSettings => '读取照片中的位置信息，在离线地图上显示拍摄地点';
 
   @override
-  String get placeIntro => '在本机读取照片中的 GPS 坐标，按拍摄地点整理。地图和地名可离线使用。';
+  String get placeIntro => '按照片中的 GPS 坐标分组，在离线地图上查看拍摄地点。';
 
   @override
   String placeNear(String name) {
@@ -241,7 +240,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get qualitySettings => '检查清晰度、曝光和分辨率，帮助挑选相似图片';
 
   @override
-  String get qualityIntro => '在本机检查清晰度、曝光和分辨率，按问题查看照片。';
+  String get qualityIntro => '检查清晰度、曝光和分辨率，按问题查看照片。';
 
   @override
   String get qualitySoft => '可能模糊';
@@ -332,7 +331,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ruleChanged => '相册规则已更改，请重新打开相册。';
 
   @override
-  String get ruleNoSearch => '此相册需要先启用画面内容搜索。';
+  String get ruleNoSearch => '按图片描述筛选需要启用内容搜索。';
 
   @override
   String get manageAnalysisResults => '管理分析结果';
@@ -400,8 +399,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get downloadSearchModel => '下载内容搜索模型';
 
   @override
-  String get searchModelDetail =>
-      '下载约 504 MB 的模型，在本机按描述或图片搜索。智能相册也使用这套模型，只需下载一次。';
+  String get searchModelDetail => '模型约 504 MB，用于按描述搜索和以图搜图，与智能相册共用。';
 
   @override
   String get viewModelProgress => '查看下载进度';
@@ -440,7 +438,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get clearSimilarImpact => '将停止查找相似图片。原图以及首选、排除和忽略记录会保留。';
 
   @override
-  String get clearSmartImpact => '将停止后台分类。词条、图标和你手动调整的分类会保留。';
+  String get clearSmartImpact => '将停止后台分类。词条、图标和手动调整的分类会保留。';
 
   @override
   String get clearContentImpact =>
@@ -467,7 +465,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get qualityNone => '没有符合此条件的图片';
+  String get qualityNone => '没有符合筛选条件的图片';
 
   @override
   String qualitySkipped(int count) {
@@ -484,7 +482,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get analysisSettings => '功能';
 
   @override
-  String get photoTextSettingsHelp => '在本机识别图片中的文字，方便搜索和复制';
+  String get photoTextSettingsHelp => '识别图片中的文字，方便搜索和复制';
 
   @override
   String get photoTextTitle => '图片文字';
@@ -493,13 +491,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get photoTextAction => '提取文字';
 
   @override
-  String get photoTextLocalHelp => '在此电脑上识别中文、英文和日文，优先处理截图。';
+  String get photoTextHelp => '搜索和复制图片中的中文、英文和日文。优先识别截图。';
 
   @override
   String get photoTextStart => '启用文字识别';
 
   @override
-  String get photoTextHelp => '下载约 21.5 MB 的模型，在此电脑上识别中文、英文和日文。截图会优先处理。';
+  String get textModelDownloadDetail => '模型约 21.5 MB，可识别中文、英文和日文。';
+
+  @override
+  String get photoTextNoResults => '还没有可搜索的图片文字';
 
   @override
   String get photoTextPrompt => '搜索图片中的文字';
@@ -510,17 +511,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get photoTextInstall => '下载并启用';
-
-  @override
   String get photoTextOff => '已关闭';
 
   @override
   String get photoTextPrepare => '正在准备文字识别';
 
   @override
-  String photoTextDownloading(int percent) {
-    return '正在下载识别模型 · $percent%';
+  String modelDownloadPercent(int percent) {
+    return '正在下载模型 · $percent%';
   }
 
   @override
@@ -552,7 +550,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get photoTextRemovalBody => '将停止在后台识别文字。重新识别后才能搜索图片中的文字。';
 
   @override
-  String get photoTextNone => '这张图片中没有识别到文字。';
+  String get photoTextNone => '未识别到文字。';
 
   @override
   String get photoTextUnavailable => '文字识别失败，请重试。';
@@ -573,13 +571,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get photoTextCopyFailed => '无法复制文字，请重试。';
 
   @override
-  String get photoTextRead => '正在识别这张图片';
+  String get photoTextRead => '正在识别文字';
 
   @override
   String get photoTextFind => '搜索';
 
   @override
-  String get photoTextModelNeeded => '下载约 21.5 MB 的模型，即可识别当前图片中的文字。';
+  String get photoTextModelNeeded => '模型约 21.5 MB，用于提取图片中的文字。';
 
   @override
   String get photoTextLimit => '请输入不超过 128 个字符的单行文字。';
@@ -2254,7 +2252,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filterSearchEmptyHint => '可以调整或清除筛选。';
 
   @override
-  String get searchNeedsModel => '请先在设置中安装图片分析模型。';
+  String get searchNeedsModel => '请在“设置 → 功能”中检查“内容搜索”是否已开启。';
 
   @override
   String get searchDescriptionTooLong => '请输入不超过 512 个字符的描述。';
@@ -3466,8 +3464,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get downloadSmartModel => '下载智能相册模型';
 
   @override
-  String get smartModelDownloadDetail =>
-      '需要下载约 504 MB 的模型，之后在本机分析图片。已有的完整模型文件会复用。';
+  String get smartModelDownloadDetail => '模型约 504 MB，用于按图片内容分类，与内容搜索共用。';
 
   @override
   String get downloadAndEnable => '下载并启用';

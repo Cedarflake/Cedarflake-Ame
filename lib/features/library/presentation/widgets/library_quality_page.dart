@@ -243,7 +243,6 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
         (progress.stage != LibraryIndexStage.finished || progress.skipped > 0);
     final title = switch (progress.stage) {
       LibraryIndexStage.failed when !available => strings.qualityFailure,
-      LibraryIndexStage.finished => strings.qualityNone,
       _ when available => strings.qualityNone,
       _ when progress.active => strings.qualityRunning,
       _ => strings.qualityNotStarted,

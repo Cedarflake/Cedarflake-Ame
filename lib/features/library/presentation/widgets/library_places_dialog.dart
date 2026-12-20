@@ -34,23 +34,19 @@ Future<LibraryMetadataFilter?> showLibraryPlaces(
 
         labels: overview.labels,
         error: overview.error,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(strings.close),
-          ),
-          if (overview.hasGroups)
-            FilledButton(
-              key: const Key("place-apply"),
-              onPressed: selected == null
-                  ? null
-                  : () => Navigator.pop(
-                      context,
-                      filter.copyWith(place: selected),
-                    ),
-              child: Text(strings.apply),
-            ),
-        ],
+        emptyMessage: strings.placeMissing,
+        submit: overview.hasGroups
+            ? FilledButton(
+                key: const Key("place-apply"),
+                onPressed: selected == null
+                    ? null
+                    : () => Navigator.pop(
+                        context,
+                        filter.copyWith(place: selected),
+                      ),
+                child: Text(strings.apply),
+              )
+            : null,
         children: [
           if (overview.retry case final retry?)
             Align(alignment: AlignmentDirectional.centerStart, child: retry),
@@ -66,7 +62,6 @@ Future<LibraryMetadataFilter?> showLibraryPlaces(
             ),
           ],
           if (overview.reading) const AmeLinearProgress(),
-          if (overview.missing) Text(strings.placeMissing),
         ],
       );
     },

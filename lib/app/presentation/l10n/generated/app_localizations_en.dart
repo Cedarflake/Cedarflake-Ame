@@ -137,16 +137,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleTitle => 'People';
 
   @override
-  String get peopleLocalIntro =>
-      'Group photos by face on this PC and add names yourself. Photos and face data stay on this device.';
+  String get peopleIntro => 'Group photos by face and add names.';
 
   @override
-  String get peopleIntro =>
-      'Ame downloads about 10 MB of models to group photos by face on this device. Photos and face data stay on your device. Only you add names.';
+  String get peopleModelDownloadDetail =>
+      'Face detection and grouping require about 10 MB of models.';
 
   @override
-  String get peopleSettings =>
-      'Group photos by face. Photos and face data stay on this device.';
+  String get peopleSettings => 'Find and group photos of the same person.';
 
   @override
   String get peoplePreparing => 'Preparing people albums';
@@ -165,7 +163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get peopleClearBody =>
-      'This turns off face grouping and removes face data, groups and names from this device. Your photos and other albums are kept.';
+      'Clearing face data turns off People and removes face features, groups and names. Photos and other albums are kept.';
 
   @override
   String get peopleFailure => 'Face grouping stopped. Try again.';
@@ -174,7 +172,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleListFailure => 'Couldn’t load people.';
 
   @override
-  String get peopleMissing => 'No faces found yet.';
+  String get peopleMissing => 'No faces found yet';
 
   @override
   String get personUnnamed => 'Unnamed';
@@ -207,7 +205,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeIntro =>
-      'Read GPS coordinates from photos on this PC to group them by place. The map and place names work offline.';
+      'Group photos by GPS coordinates and browse the locations on an offline map.';
 
   @override
   String placeNear(String name) {
@@ -234,7 +232,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeClearBody =>
-      'Stop indexing and clear location results. The GPS data in the photos and your saved filters will remain.';
+      'Location indexing will stop and saved locations will be cleared. Photo GPS data and saved filters are kept.';
 
   @override
   String get placeFailure => 'Couldn’t read photo locations. Try again.';
@@ -246,7 +244,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get placeReset => 'Show the whole map';
 
   @override
-  String get placeOverview => 'Places in your library';
+  String get placeOverview => 'Places in the library';
 
   @override
   String get placeListFailure => 'Couldn’t load places';
@@ -260,11 +258,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qualitySettings =>
-      'Check sharpness, exposure and resolution to help you choose between similar photos.';
+      'Check sharpness, exposure and resolution to compare similar photos.';
 
   @override
   String get qualityIntro =>
-      'Check sharpness, exposure and resolution on this device, then review photos by issue.';
+      'Check sharpness, exposure and resolution, then review photos by issue.';
 
   @override
   String get qualitySoft => 'Possibly blurry';
@@ -307,7 +305,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qualityRemovalBody =>
-      'This turns off quality checks. Check photos again to use quality filters and suggestions.';
+      'Clearing results turns off quality checks. Run the checks again to use quality filters and suggestions.';
 
   @override
   String get qualityPickDetail => 'Suggested · Sharper detail';
@@ -358,7 +356,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ruleChanged => 'The rules changed. Reopen the album.';
 
   @override
-  String get ruleNoSearch => 'Enable content search to open this album.';
+  String get ruleNoSearch =>
+      'Enable content search to match photos by description.';
 
   @override
   String get manageAnalysisResults => 'Manage analysis results';
@@ -428,7 +427,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchModelDetail =>
-      'Download about 504 MB to search locally by description or image. Smart albums use the same models, so you only download them once.';
+      'Search by description or image uses about 504 MB of models shared with smart albums.';
 
   @override
   String get viewModelProgress => 'View download progress';
@@ -446,7 +445,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get automaticSmartHelp =>
-      'Classify photos in the background using their content and your terms.';
+      'Group photos in the background by content and saved terms.';
 
   @override
   String get automaticContentHelp =>
@@ -466,19 +465,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearExactImpact =>
-      'This turns off duplicate detection and shows each copy separately. Your photos, preferred copies and ignored groups are kept.';
+      'Duplicate detection and grouping will turn off. Photos, preferred copies and ignored groups are kept.';
 
   @override
   String get clearSimilarImpact =>
-      'This stops detection of similar photos. Your photos, preferences, exclusions and ignored groups are kept.';
+      'Similarity checks will stop. Photos, preferences, exclusions and ignored groups are kept.';
 
   @override
   String get clearSmartImpact =>
-      'This stops background classification. Your terms, icons and manual choices are kept.';
+      'Background classification will stop. Terms, icons and manual changes are kept.';
 
   @override
   String get clearContentImpact =>
-      'This stops background indexing. Rebuild the index to search by description or image and to match description rules in albums.';
+      'Background indexing will stop. Rebuild the index to search by description or image and match descriptions in rule albums.';
 
   @override
   String analysisDuplicateCount(int count) {
@@ -501,7 +500,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get qualityNone => 'No photos match this condition';
+  String get qualityNone => 'No photos match the filter';
 
   @override
   String qualitySkipped(int count) {
@@ -519,7 +518,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoTextSettingsHelp =>
-      'Recognize text on this device so you can search and copy it.';
+      'Recognize text in images for searching and copying.';
 
   @override
   String get photoTextTitle => 'Text in images';
@@ -528,15 +527,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoTextAction => 'Extract text';
 
   @override
-  String get photoTextLocalHelp =>
-      'Recognize Chinese, English and Japanese on this PC, starting with screenshots.';
+  String get photoTextHelp =>
+      'Search and copy Chinese, English and Japanese text in images. Screenshots are processed first.';
 
   @override
   String get photoTextStart => 'Enable text recognition';
 
   @override
-  String get photoTextHelp =>
-      'Download a 21.5 MB model to read Chinese, English and Japanese on this PC. Screenshots are processed first.';
+  String get textModelDownloadDetail =>
+      'Text recognition for Chinese, English and Japanese requires about 21.5 MB of models.';
+
+  @override
+  String get photoTextNoResults => 'No text is available to search yet';
 
   @override
   String get photoTextPrompt => 'Find text in images';
@@ -547,17 +549,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get photoTextInstall => 'Download and enable';
-
-  @override
   String get photoTextOff => 'Off';
 
   @override
   String get photoTextPrepare => 'Preparing text recognition';
 
   @override
-  String photoTextDownloading(int percent) {
-    return 'Downloading recognition models · $percent%';
+  String modelDownloadPercent(int percent) {
+    return 'Downloading models · $percent%';
   }
 
   @override
@@ -571,7 +570,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get photoTextWaiting => 'Waiting for this PC to be idle';
+  String get photoTextWaiting => 'Waiting for the computer to be idle';
 
   @override
   String get photoTextFailure => 'Text recognition stopped. Try again.';
@@ -587,10 +586,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoTextRemovalBody =>
-      'This stops background text recognition. To search for text in photos, run recognition again.';
+      'Clearing results stops background text recognition. Run recognition again to search for text in images.';
 
   @override
-  String get photoTextNone => 'No text was recognized in this image.';
+  String get photoTextNone => 'No text recognized.';
 
   @override
   String get photoTextUnavailable => 'Couldn’t read the text. Try again.';
@@ -612,14 +611,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoTextCopyFailed => 'Couldn’t copy the text. Try again.';
 
   @override
-  String get photoTextRead => 'Reading this image';
+  String get photoTextRead => 'Recognizing text';
 
   @override
   String get photoTextFind => 'Search';
 
   @override
   String get photoTextModelNeeded =>
-      'Download 21.5 MB of models to read the text in this image.';
+      'Extracting text from an image requires about 21.5 MB of models.';
 
   @override
   String get photoTextLimit => 'Enter a single line with up to 128 characters.';
@@ -2257,7 +2256,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelDownloadRetained =>
-      'Your download progress was saved. You can try again.';
+      'Download progress saved. Try again to resume.';
 
   @override
   String get modelEnableRetry =>
@@ -2495,7 +2494,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchNeedsModel =>
-      'Install the photo analysis model in Settings first.';
+      'Check that Content search is on in Settings → Features.';
 
   @override
   String get searchDescriptionTooLong =>
@@ -3819,7 +3818,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smartModelDownloadDetail =>
-      'Download about 504 MB to analyze photos on this device. Complete model files already on disk will be reused.';
+      'The models classify photos and support content search. Total size is about 504 MB.';
 
   @override
   String get downloadAndEnable => 'Download and enable';

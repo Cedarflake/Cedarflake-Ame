@@ -56,10 +56,12 @@ request when the viewer changes images or closes. This path does not publish an 
 create a catalog entry or change any background preference.
 
 Schema 88 stores explicit preferences, immutable observations and a local FTS5 index.
-An absent preference enables text recognition and People in installed editions only. The
-portable edition starts with both off. Never persist an edition default as a user choice.
-Check the same preference and default at startup, job admission and publication. An explicit
-choice to turn a feature off or clear its results always takes precedence. Places and quality checks remain independent.
+When a preference is absent, MSI and MSIX enable text recognition, People, Places and
+photo quality. The portable edition starts with these four features off. Only text recognition
+and People use packaged models. Places and photo quality use local readers, so their default
+activation is independent of model availability. Never persist an edition default as a choice.
+Read the same preference and default at startup, job admission and publication. Turning a
+feature off or clearing its results takes precedence, including across upgrades and edition changes.
 Commit a result
 only against a matching active scan, asset, location and source generation. Revalidate successful
 reads under a short source guard after inference. Skipped sources are retryable. A new pipeline

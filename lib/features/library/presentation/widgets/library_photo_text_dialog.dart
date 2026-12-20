@@ -90,39 +90,30 @@ class _PhotoTextDialogState extends State<_PhotoTextDialog> {
           title: strings.photoTextTitle,
           index: index,
           ready: _ready,
-
           labels: (
             id: "photo-text",
-            intro: index.bundled
-                ? strings.photoTextLocalHelp
-                : strings.photoTextHelp,
+            intro: strings.photoTextHelp,
             prepare: strings.photoTextPrepare,
-            start: index.bundled
-                ? strings.photoTextStart
-                : strings.photoTextInstall,
+            start: strings.photoTextStart,
             startIcon: Symbols.text_fields_rounded,
             stopping: strings.photoTextStopping,
             progress: strings.photoTextProgress,
           ),
           error: failed ? strings.photoTextFailure : null,
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(strings.close),
-            ),
-            if (canSearch)
-              ListenableBuilder(
-                listenable: _input,
-                builder: (context, _) => FilledButton(
-                  key: const Key("submit-photo-text"),
-                  onPressed:
-                      _input.text.trim().isEmpty && widget.initial.isEmpty
-                      ? null
-                      : _apply,
-                  child: Text(strings.photoTextFind),
-                ),
-              ),
-          ],
+          emptyMessage: strings.photoTextNoResults,
+          submit: canSearch
+              ? ListenableBuilder(
+                  listenable: _input,
+                  builder: (context, _) => FilledButton(
+                    key: const Key("submit-photo-text"),
+                    onPressed:
+                        _input.text.trim().isEmpty && widget.initial.isEmpty
+                        ? null
+                        : _apply,
+                    child: Text(strings.photoTextFind),
+                  ),
+                )
+              : null,
           children: [
             if (canSearch)
               TextField(
