@@ -18,6 +18,7 @@ pub enum PhotoIndexKind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct IndexPolicy {
     pub kind: PhotoIndexKind,
+    pub enabled_by_default: bool,
     pub bundled: bool,
 }
 
@@ -28,11 +29,16 @@ pub struct PhotoIndexConfiguration {
 }
 
 impl PhotoIndexKind {
-    pub(crate) fn policy(self, bundled: bool) -> IndexPolicy {
+    pub(crate) fn policy(self, installed: bool) -> IndexPolicy {
         IndexPolicy {
             kind: self,
-            bundled: bundled && matches!(self, Self::Text | Self::People),
+            enabled_by_default: installed,
+            bundled: installed && self.uses_model(),
         }
+    }
+
+    pub(crate) fn uses_model(self) -> bool {
+        matches!(self, Self::Text | Self::People)
     }
 
     pub(crate) fn key(self) -> &'static str {

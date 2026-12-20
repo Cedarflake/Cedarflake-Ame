@@ -190,6 +190,8 @@ void main() {
           .single;
       expect(failure.id, available.id);
       expect(failure.title, AmeLabel.updateFailed);
+      expect(failure.detail, isNull);
+      expect(failure.technicalCode, restarter.failure!.diagnostic);
       expect(failure.severity, AmeNotificationSeverity.error);
       expect(controller.state.phase, ApplicationUpdatePhase.ready);
       await controller.setPreferences(

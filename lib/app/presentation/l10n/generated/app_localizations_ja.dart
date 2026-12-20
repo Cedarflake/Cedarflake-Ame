@@ -126,15 +126,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get peopleTitle => '人物アルバム';
 
   @override
-  String get peopleLocalIntro =>
-      'この PC で顔の特徴をもとに写真をまとめます。名前は自分で付けられます。写真や顔のデータは送信されません。';
+  String get peopleIntro => '同じ人が写っている写真をまとめて、名前を付けられます。';
 
   @override
-  String get peopleIntro =>
-      '約 10 MB のモデルをダウンロードし、このデバイス上で顔の特徴をもとに写真をまとめます。写真や顔のデータは送信されません。名前は自分で付けられます。';
+  String get peopleModelDownloadDetail => '顔の検出と人物ごとのグループ分けに使うモデルは約 10 MB です。';
 
   @override
-  String get peopleSettings => '顔をもとに同じ人物の写真をまとめます。写真と顔のデータはこの PC にのみ保存されます。';
+  String get peopleSettings => '顔の特徴をもとに、同じ人物の写真をまとめます。';
 
   @override
   String get peoplePreparing => '人物アルバムを準備しています';
@@ -153,7 +151,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get peopleClearBody =>
-      '人物アルバムを無効にし、このデバイスに保存した顔の特徴、グループ、名前を削除します。写真や他のアルバムは残ります。';
+      '人物アルバムを無効にし、顔の特徴、グループ、名前を削除します。写真や他のアルバムは残ります。';
 
   @override
   String get peopleFailure => '人物のグループ分けが停止しました。もう一度お試しください。';
@@ -162,7 +160,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get peopleListFailure => '人物アルバムを読み込めませんでした。';
 
   @override
-  String get peopleMissing => 'まだ顔が見つかっていません。';
+  String get peopleMissing => 'まだ顔が見つかっていません';
 
   @override
   String get personUnnamed => '名前なし';
@@ -192,8 +190,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get placeSettings => '写真の位置情報を読み取り、オフライン地図に撮影場所を表示します。';
 
   @override
-  String get placeIntro =>
-      'この PC で写真の GPS 座標を読み取り、撮影場所ごとにまとめます。地図と地名はオフラインで利用できます。';
+  String get placeIntro => '写真の GPS 座標をもとに撮影場所ごとにまとめ、オフライン地図に表示します。';
 
   @override
   String placeNear(String name) {
@@ -247,7 +244,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get qualitySettings => '鮮明さ、露出、解像度を調べ、似ている写真から残すものを選びやすくします。';
 
   @override
-  String get qualityIntro => 'この PC で鮮明さ、露出、解像度をチェックし、項目ごとに写真を確認できます。';
+  String get qualityIntro => '鮮明さ、露出、解像度をチェックし、項目ごとに写真を確認できます。';
 
   @override
   String get qualitySoft => 'ぼやけの可能性';
@@ -339,7 +336,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ruleChanged => 'ルールが変更されました。アルバムを開き直してください。';
 
   @override
-  String get ruleNoSearch => 'このアルバムを開くには画像の内容での検索を有効にしてください。';
+  String get ruleNoSearch => '写真の説明で絞り込むには、コンテンツ検索を有効にしてください。';
 
   @override
   String get manageAnalysisResults => '解析結果を管理';
@@ -407,8 +404,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get downloadSearchModel => 'コンテンツ検索モデルをダウンロード';
 
   @override
-  String get searchModelDetail =>
-      '約 504 MB のモデルを使って、説明や画像からこの PC で検索します。スマートアルバムと共通のため、ダウンロードは一度だけです。';
+  String get searchModelDetail => '説明や画像での検索には、スマートアルバムと共通のモデル（約 504 MB）を使います。';
 
   @override
   String get viewModelProgress => 'ダウンロード状況を表示';
@@ -478,7 +474,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get qualityNone => 'この条件に一致する写真はありません';
+  String get qualityNone => '条件に一致する写真はありません';
 
   @override
   String qualitySkipped(int count) {
@@ -495,7 +491,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get analysisSettings => '機能';
 
   @override
-  String get photoTextSettingsHelp => 'この PC で画像内の文字を認識し、検索やコピーができるようにします。';
+  String get photoTextSettingsHelp => '画像内の文字を認識し、検索やコピーができるようにします。';
 
   @override
   String get photoTextTitle => '画像内の文字';
@@ -504,14 +500,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photoTextAction => '文字を抽出';
 
   @override
-  String get photoTextLocalHelp => 'この PC で中国語、英語、日本語を認識します。スクリーンショットを優先します。';
+  String get photoTextHelp =>
+      '画像内の中国語、英語、日本語の文字を検索してコピーできます。スクリーンショットから先に処理します。';
 
   @override
   String get photoTextStart => '文字認識を有効にする';
 
   @override
-  String get photoTextHelp =>
-      '約 21.5 MB のモデルをダウンロードして、この PC で中国語、英語、日本語を認識します。スクリーンショットを優先します。';
+  String get textModelDownloadDetail => '中国語、英語、日本語の文字認識に使うモデルは約 21.5 MB です。';
+
+  @override
+  String get photoTextNoResults => '検索できる文字はまだありません';
 
   @override
   String get photoTextPrompt => '画像内の文字を検索';
@@ -522,17 +521,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get photoTextInstall => 'ダウンロードして有効にする';
-
-  @override
   String get photoTextOff => 'オフ';
 
   @override
   String get photoTextPrepare => '文字認識を準備中';
 
   @override
-  String photoTextDownloading(int percent) {
-    return '文字認識モデルをダウンロード中 · $percent%';
+  String modelDownloadPercent(int percent) {
+    return 'モデルをダウンロード中 · $percent%';
   }
 
   @override
@@ -546,7 +542,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get photoTextWaiting => 'PC が空き次第再開します';
+  String get photoTextWaiting => '負荷が下がると解析を自動で再開します';
 
   @override
   String get photoTextFailure => '文字認識が中断されました。もう一度お試しください。';
@@ -565,7 +561,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'バックグラウンドでの文字認識を停止します。画像内の文字を検索するには、もう一度文字認識を行ってください。';
 
   @override
-  String get photoTextNone => 'この画像から文字を認識できませんでした。';
+  String get photoTextNone => '文字を認識できませんでした。';
 
   @override
   String get photoTextUnavailable => '文字を認識できませんでした。もう一度お試しください。';
@@ -586,14 +582,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photoTextCopyFailed => '文字をコピーできません。もう一度お試しください。';
 
   @override
-  String get photoTextRead => 'この画像の文字を認識中';
+  String get photoTextRead => '文字を認識中';
 
   @override
   String get photoTextFind => '検索';
 
   @override
-  String get photoTextModelNeeded =>
-      'この画像の文字を認識するには、約 21.5 MB のモデルをダウンロードしてください。';
+  String get photoTextModelNeeded => '画像から文字を抽出するためのモデルは約 21.5 MB です。';
 
   @override
   String get photoTextLimit => '128 文字以内の 1 行の文字列を入力してください。';
@@ -2294,7 +2289,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filterSearchEmptyHint => '絞り込み条件を変更するか解除してください。';
 
   @override
-  String get searchNeedsModel => '先に「設定」から写真解析モデルをインストールしてください。';
+  String get searchNeedsModel => '「設定 → 機能」で「コンテンツ検索」がオンになっているか確認してください。';
 
   @override
   String get searchDescriptionTooLong => '検索する内容を 512 文字以内で入力してください。';
@@ -3295,7 +3290,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reportPending => 'レポートはまだ作成されていません';
 
   @override
-  String get noReportNeeded => '報告する問題はありません';
+  String get noReportNeeded => 'すべて予定どおりに処理されたため、レポートは不要です';
 
   @override
   String get reportWriteFailedStatus => 'レポートを書き込めませんでした。ファイル操作の結果は保持されています。';
@@ -3467,9 +3462,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get organizationMode => '整理モード';
 
   @override
-  String get exitOrganization => '整理モードを終了';
-
-  @override
   String get noPendingPhotos => '未整理の写真はありません';
 
   @override
@@ -3479,7 +3471,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noOrganizationNeededPhotos => '「整理不要」の写真はありません';
 
   @override
-  String get organizationEmptyHint => '「その他」メニューで整理対象を切り替えるか、整理モードを終了してください。';
+  String get organizationEmptyHint => '整理対象を切り替えるか、サイドバーから別のページを開いてください。';
 
   @override
   String get noCategoryPhotos => 'このカテゴリにはまだ写真がありません';
@@ -3524,7 +3516,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get smartModelDownloadDetail =>
-      'このデバイスで写真を解析するため、約 504 MB をダウンロードします。保存済みの完全なモデルファイルは再利用されます。';
+      '写真の分類には、コンテンツ検索と共通のモデル（約 504 MB）を使います。';
 
   @override
   String get downloadAndEnable => 'ダウンロードして有効にする';
@@ -3844,7 +3836,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get archiveAlreadyRunning => '別のバックアップ操作を実行中です。しばらくしてからもう一度お試しください。';
 
   @override
-  String get archiveUnreadable => 'バックアップを読み込めませんでした。このデバイスでファイルを開けるか確認してください。';
+  String get archiveUnreadable => 'バックアップファイルのダウンロードが完了してから、もう一度お試しください。';
 
   @override
   String get archiveIoFailed =>

@@ -114,23 +114,27 @@ fn photo_index_queue_prioritizes_screenshots_retries_skips_and_erases_terms() {
     assert!(db.photo_text("a", a.source_generation).unwrap().is_none());
 }
 
-#[test]
-fn quality_filter_freezes_publication_and_keeps_recognized_text_when_cleared() {
-    use crate::domain::photo_quality::{PhotoQuality, QualityFilter, QualityIssue};
-    let (_dir, mut db) = super::super::organization::tests::fixture();
-    let kind = PhotoIndexKind::Quality;
-    db.set_index_enabled(kind, true, false).unwrap();
-    db.set_index_enabled(TEXT, true, false).unwrap();
-    let a = db.index_candidate(kind, "a").unwrap().unwrap().location;
-    let b = db.index_candidate(kind, "b").unwrap().unwrap().location;
-    let value = PhotoObservation::Quality(PhotoQuality {
+fn quality_sample() -> PhotoObservation {
+    PhotoObservation::Quality(crate::domain::photo_quality::PhotoQuality {
         width: 120,
         height: 90,
         detail: Some(270),
         dark: 0,
         bright: 0,
         mean: 125,
-    });
+    })
+}
+
+#[test]
+fn quality_filter_freezes_publication_and_keeps_recognized_text_when_cleared() {
+    use crate::domain::photo_quality::{QualityFilter, QualityIssue};
+    let (_dir, mut db) = super::super::organization::tests::fixture();
+    let kind = PhotoIndexKind::Quality;
+    db.set_index_enabled(kind, true, false).unwrap();
+    db.set_index_enabled(TEXT, true, false).unwrap();
+    let a = db.index_candidate(kind, "a").unwrap().unwrap().location;
+    let b = db.index_candidate(kind, "b").unwrap().unwrap().location;
+    let value = quality_sample();
     let cursor = db
         .record_observation(kind.policy(false), "analysis", &a, Ok(&value))
         .unwrap()
@@ -270,24 +274,28 @@ fn photo_index_places_reject_stale_fixes_and_do_not_include_untagged_files() {
 }
 
 #[test]
-fn photo_index_defaults_are_local_to_the_edition_and_never_overwrite_an_explicit_pause() {
+fn photo_index_defaults_follow_the_edition_and_respect_saved_choices() {
     use PhotoIndexKind::{People, Places, Quality};
     let (_dir, mut db) = super::super::organization::tests::fixture();
-    for kind in [Places, Quality] {
-        assert!(!db.index_enabled(kind.policy(true)).unwrap());
-    }
-    for kind in [TEXT, People] {
+    for (kind, value) in [
+        (TEXT, label()),
+        (People, PhotoObservation::People(vec![])),
+        (Places, PhotoObservation::Location(None)),
+        (Quality, quality_sample()),
+    ] {
         let installed = kind.policy(true);
         let portable = kind.policy(false);
+        assert_eq!(installed.bundled, matches!(kind, TEXT | People));
+        assert!(!portable.bundled);
         assert!(db.index_enabled(installed).unwrap());
         assert!(!db.index_enabled(portable).unwrap());
         let a = db.index_candidate(kind, "a").unwrap().unwrap().location;
         let b = db.index_candidate(kind, "b").unwrap().unwrap().location;
-        let value = if kind == TEXT {
-            label()
-        } else {
-            PhotoObservation::People(vec![])
-        };
+        assert!(
+            db.record_observation(portable, "off", &a, Ok(&value))
+                .unwrap()
+                .is_none()
+        );
         assert!(
             db.record_observation(installed, "default", &a, Ok(&value))
                 .unwrap()

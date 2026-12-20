@@ -401,6 +401,7 @@ void main() {
 
   for (final destination in [
     LibraryWorkspace.duplicates,
+    LibraryWorkspace.fileHistory,
     LibraryWorkspace.settings,
   ]) {
     test(

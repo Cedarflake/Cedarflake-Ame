@@ -62,23 +62,19 @@ class _QualityDialogState extends State<_QualityDialog> {
           error: status.stage == LibraryIndexStage.failed
               ? strings.qualityFailure
               : null,
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(strings.close),
-            ),
-            if (showChoices)
-              FilledButton(
-                key: const Key("quality-apply"),
-                onPressed: () => Navigator.pop(
-                  context,
-                  filter.copyWith(
-                    quality: (issue: _issue, cursor: status.cursor),
+          emptyMessage: strings.qualityNotStarted,
+          submit: showChoices
+              ? FilledButton(
+                  key: const Key("quality-apply"),
+                  onPressed: () => Navigator.pop(
+                    context,
+                    filter.copyWith(
+                      quality: (issue: _issue, cursor: status.cursor),
+                    ),
                   ),
-                ),
-                child: Text(strings.apply),
-              ),
-          ],
+                  child: Text(strings.apply),
+                )
+              : null,
           children: [
             if (showChoices) ...[
               Wrap(

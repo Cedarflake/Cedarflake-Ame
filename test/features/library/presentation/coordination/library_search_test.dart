@@ -138,7 +138,7 @@ void main() {
           expect(fixture.search.active, isTrue);
 
           fixture.service.retryGate = Completer<void>();
-          final retry = fixture.search.retry();
+          final retry = feedback.retry(old, fixture.search);
           await tester.pump();
           expect(fixture.search.loading, isTrue);
           await fixture.search.retry();
@@ -151,6 +151,8 @@ void main() {
           expect(fixture.search.loading, isTrue);
           fixture.service.requests.last.result.completeError(failure);
           await retry;
+          await feedback.retry(old, fixture.search);
+          expect(fixture.service.retries, 1);
           await feedback.acknowledge(old, fixture.search);
           expect(fixture.search.active, isTrue);
 
@@ -303,6 +305,35 @@ void main() {
       notifications.admitAction(current)?.actionId,
       LibrarySearchNotifications.retryAction,
     );
+  });
+
+  testWidgets("opening an album retires the previous search recovery", (
+    tester,
+  ) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final notifications = container.read(
+      ameNotificationControllerProvider.notifier,
+    );
+    final feedback = LibrarySearchNotifications(notifications);
+    final fixture = _Fixture(onFailure: feedback.setFailure);
+    addTearDown(fixture.dispose);
+    fixture.text.text = "sunset";
+    await tester.pump(const Duration(milliseconds: 250));
+    const failure = LibrarySemanticFailure("semantic_model_unavailable");
+    fixture.service.requests.single.result.completeError(failure);
+    await tester.pump();
+    final observed = container.read(ameNotificationControllerProvider).current!;
+    expect(notifications.admitAction(observed), isNotNull);
+
+    fixture.search.adopt(
+      const LibraryGalleryQuery(collection: LibraryPeopleCollection()),
+    );
+    final after = container.read(ameNotificationControllerProvider);
+    expect(after.current, isNull);
+    expect(notifications.admitAction(observed), isNull);
+    expect(after.history.single.technicalCode, failure.code);
+    expect(after.history.single.detail, isNull);
   });
 
   testWidgets("previous result polling retires when a new search starts", (

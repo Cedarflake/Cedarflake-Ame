@@ -727,8 +727,9 @@ void main() {
         .read(ameNotificationControllerProvider)
         .current;
     expect(notification?.title.resolve(testChinese), "无法保存设置");
+    expect(notification?.detail, isNull);
     expect(
-      notification?.detail?.resolve(testChinese),
+      notification?.technicalCode,
       contains("controlled settings failure"),
     );
     expect(notification?.isPersistent, isTrue);

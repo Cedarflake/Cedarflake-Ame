@@ -62,9 +62,8 @@ Future<void> verifyOrganizationUnavailableWorkflow(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key("viewer-back-button")));
   await tester.pumpAndSettle();
   expect(find.bySemanticsLabel("待整理 2"), findsOneWidget);
-  await _tap(tester, "library-review-exit");
-  expect(find.byKey(const Key("library-review-toolbar")), findsNothing);
   await _tap(tester, "workbench-gallery");
+  expect(find.byKey(const Key("library-review-toolbar")), findsNothing);
   expect(find.byType(LibraryPhotoTile).hitTestable(), findsWidgets);
   expect(tester.takeException(), isNull);
   debugPrint("AME_ORGANIZATION_UNAVAILABLE_WORKFLOW_PASSED");

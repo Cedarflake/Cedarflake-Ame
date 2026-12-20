@@ -12,8 +12,8 @@ import "../../domain/library_models.dart";
 import "../../domain/library_state.dart";
 import "../coordination/library_slideshow.dart";
 import "library_album_cover.dart";
-import "library_gallery_loading_region.dart";
 import "library_gallery_message.dart";
+import "library_gallery_viewport.dart";
 import "library_memory_controls.dart";
 import "library_sidebar_content.dart";
 import "library_workbench_metrics.dart";
@@ -47,17 +47,19 @@ class LibraryMemoryAlbum extends StatelessWidget {
     final years = timeline == null
         ? const <LibraryMemoryYear>[]
         : memoryYears(timeline);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LibrarySidebarLeading(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              LibraryWorkbenchMetrics.photoWallInset,
-              16,
-              24,
-              20,
-            ),
+    final isEmpty = years.isEmpty || timeline == null;
+    final loading = state.isRefreshingQuery || state.isLoadingTimeline;
+    return LibraryGalleryViewport(
+      header: LibrarySidebarLeading(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            LibraryWorkbenchMetrics.galleryHeadingInset,
+            24,
+            24,
+            16,
+          ),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
             child: Text(
               strings.onThisDay,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -66,49 +68,44 @@ class LibraryMemoryAlbum extends StatelessWidget {
             ),
           ),
         ),
-        ?failure,
-        Expanded(
-          child: LibraryGalleryLoadingRegion(
-            isLoading: state.isRefreshingQuery,
-            showContentIndicator: years.isEmpty,
-            child: years.isEmpty || timeline == null
-                ? failure != null || state.isRefreshingQuery
-                      ? const SizedBox.shrink()
-                      : LibraryGalleryMessage(
-                          icon: Symbols.history_rounded,
-                          title: strings.memoryEmpty,
-                        )
-                : AmeScrollMotion(
-                    child: ListView.builder(
-                      key: PageStorageKey("memories-${collection.today}"),
-                      primary: true,
-                      padding: const EdgeInsets.fromLTRB(
-                        LibraryWorkbenchMetrics.photoWallInset,
-                        4,
-                        24,
-                        16,
-                      ),
-                      itemCount: years.length,
-                      itemBuilder: (context, index) {
-                        final year = years[index];
-                        return _YearSection(
-                          key: ValueKey(year.year),
-                          request: LibraryMemoryCoverRequest(
-                            year,
-                            state,
-                            timeline,
-                          ),
-                          day: DateTime(year.year, today.month, today.day),
-                          elapsed: today.year - year.year,
-                          scope: collection.forYear(year.year),
-                          onOpen: onOpen,
-                        );
-                      },
-                    ),
-                  ),
-          ),
-        ),
-      ],
+      ),
+      failure: failure,
+      isLoading: loading,
+      isEmpty: isEmpty,
+      hasPublishedResults: timeline != null,
+      showContentIndicator: isEmpty,
+      body: isEmpty
+          ? loading || failure != null
+                ? const SizedBox.shrink()
+                : LibraryGalleryMessage(
+                    key: const Key("library-memory-empty"),
+                    icon: Symbols.history_rounded,
+                    title: strings.memoryEmpty,
+                  )
+          : AmeScrollMotion(
+              child: ListView.builder(
+                key: PageStorageKey("memories-${collection.today}"),
+                primary: true,
+                padding: const EdgeInsets.fromLTRB(
+                  LibraryWorkbenchMetrics.photoWallInset,
+                  4,
+                  24,
+                  16,
+                ),
+                itemCount: years.length,
+                itemBuilder: (context, index) {
+                  final year = years[index];
+                  return _YearSection(
+                    key: ValueKey(year.year),
+                    request: LibraryMemoryCoverRequest(year, state, timeline),
+                    day: DateTime(year.year, today.month, today.day),
+                    elapsed: today.year - year.year,
+                    scope: collection.forYear(year.year),
+                    onOpen: onOpen,
+                  );
+                },
+              ),
+            ),
     );
   }
 }

@@ -101,29 +101,6 @@ void main() {
   }
 
   testWidgets(
-    "exit stays available while continuation is pending and retires its result",
-    (tester) async {
-      await host(tester);
-      final ordinary = mode.ordinaryQuery;
-      final pending = Completer<LibraryReviewContinuation>();
-      review.reading = () => pending.future;
-      final resume = mode.resume();
-      await tester.pump();
-      expect(mode.busy, isTrue);
-      await tester.tap(find.byKey(const Key("library-review-exit")));
-      await tester.pumpAndSettle();
-      expect(mode.isActive, isFalse);
-      expect(mode.busy, isFalse);
-      expect(surface.library.query, ordinary);
-      pending.completeError(StateError("late continuation read"));
-      await resume;
-      await tester.pumpAndSettle();
-      expect(surface.opened, isEmpty);
-      expect(mode.problem, isNull);
-    },
-  );
-
-  testWidgets(
     "background publication keeps known favorite and review actions usable",
     (tester) async {
       await host(tester, viewer: true);
@@ -536,22 +513,16 @@ void main() {
         final resume = tester.getRect(
           find.byKey(const Key("library-review-resume")),
         );
-        final exit = tester.getRect(
-          find.byKey(const Key("library-review-exit")),
-        );
-        expect(queue.right, lessThan(exit.left));
-        expect(exit.right, lessThan(resume.left));
-        expect(queue.center.dy, closeTo(exit.center.dy, .1));
+        expect(queue.right, lessThan(resume.left));
         expect(queue.center.dy, closeTo(resume.center.dy, .1));
-        expect(find.text("退出整理"), findsOneWidget);
+        expect(find.byKey(const Key("library-review-exit")), findsNothing);
+        expect(find.text("退出整理"), findsNothing);
         expect(find.text("继续整理"), findsOneWidget);
-        for (final key in ["library-review-exit", "library-review-resume"]) {
-          final icon = find.descendant(
-            of: find.byKey(Key(key)),
-            matching: find.byType(Icon),
-          );
-          expect(tester.getSize(icon), const Size(20, 20));
-        }
+        final resumeIcon = find.descendant(
+          of: find.byKey(const Key("library-review-resume")),
+          matching: find.byType(Icon),
+        );
+        expect(tester.getSize(resumeIcon), const Size(20, 20));
         final deferred = find.byKey(
           const ValueKey("library-review-queue-deferred"),
         );
@@ -568,22 +539,16 @@ void main() {
         expect(deferred, findsNothing);
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         expect(FocusManager.instance.primaryFocus?.context, isNotNull);
-        final ordinary = mode.ordinaryBrowse;
-        final exitButton = find.byKey(const Key("library-review-exit"));
-        await tester.ensureVisible(exitButton);
-        await tester.tap(exitButton);
-        await tester.pumpAndSettle();
-        expect(mode.isActive, isFalse);
-        expect(surface.restored, same(ordinary));
-        expect(surface.library.query, ordinary!.query);
         expect(review.writes, isEmpty);
+        expect(mode.isActive, isTrue);
+        expect(find.byKey(const Key("library-review-exit")), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );
   }
 
   testWidgets(
-    "exit supersedes a pending queue change while repeated queue commands are disabled",
+    "pending queue changes disable repeated commands and expose no exit",
     (tester) async {
       final semantics = tester.ensureSemantics();
       try {
@@ -592,7 +557,6 @@ void main() {
         final deferred = find.byKey(
           const ValueKey("library-review-queue-deferred"),
         );
-        final exit = find.byKey(const Key("library-review-exit"));
         final originalBounds = tester.getRect(pending);
         await tester.tap(pending);
         await tester.pumpAndSettle();
@@ -604,7 +568,7 @@ void main() {
         expect(mode.busy, isTrue);
         expect(tester.getRect(pending), originalBounds);
         expect(tester.widget<TextButton>(pending).onPressed, isNull);
-        expect(tester.widget<TextButton>(exit).onPressed, isNotNull);
+        expect(find.byKey(const Key("library-review-exit")), findsNothing);
         expect(
           tester
               .getSemantics(pending)
@@ -617,19 +581,13 @@ void main() {
         expect(surface.queries.length, countBefore + 1);
         expect(mode.isActive, isTrue);
         expect(deferred, findsNothing);
-        final ordinary = mode.ordinaryQuery;
         surface.publishing = null;
-        await tester.tap(exit);
-        await tester.pumpAndSettle();
-        expect(mode.busy, isFalse);
-        expect(mode.isActive, isFalse);
-        expect(surface.library.query, ordinary);
         publication.complete(true);
         await tester.pumpAndSettle();
         expect(mode.busy, isFalse);
-        expect(mode.isActive, isFalse);
+        expect(mode.isActive, isTrue);
+        expect(mode.queue, LibraryOrganizationQueue.deferred);
         expect(mode.problem, isNull);
-        expect(surface.library.query, ordinary);
         expect(review.writes, isEmpty);
       } finally {
         semantics.dispose();

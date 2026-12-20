@@ -108,6 +108,7 @@ import "../widgets/library_query_failure_banner.dart";
 import "../widgets/library_review_mode_notice.dart";
 import "../widgets/library_review_toolbar.dart";
 import "../widgets/library_selection_actions.dart";
+import "../widgets/library_sidebar_content.dart";
 import "../widgets/library_sidebar_root_removal_dialog.dart";
 import "../widgets/library_smart_album_navigation.dart";
 import "../widgets/library_sort_rail_projection.dart";
@@ -121,6 +122,7 @@ import "../widgets/library_virtual_gallery_geometry.dart";
 import "../widgets/library_workbench.dart";
 import "../widgets/library_workspace_result_transition.dart";
 import "library_duplicates_page.dart";
+import "library_file_history_page.dart";
 
 class UnifiedLibraryScreen extends ConsumerStatefulWidget {
   const UnifiedLibraryScreen({super.key});
@@ -386,7 +388,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
   void _handleNotificationAction(AmeNotificationEntry notification) {
     if (handleApplicationNotificationAction(context, ref, notification)) return;
     if (notification.actionId == LibrarySearchNotifications.retryAction) {
-      unawaited(_search.retry());
+      unawaited(_searchNotifications.retry(notification, _search));
       return;
     }
     if (handleLibraryModelInstallationNotification(
@@ -522,15 +524,20 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
         unawaited(_review.refreshContinuation());
       },
     );
-    ref.listen(
-      libraryControllerProvider.select((state) => state.query.collection),
-      (previous, next) {
-        if (_destination == LibraryWorkspace.albums &&
-            !AmeMotion.disabledOf(context)) {
-          _resultHandoff.changeAlbum(previous, next);
-        }
-      },
-    );
+    final motionDisabled = AmeMotion.disabledOf(context);
+    ref.listen(libraryControllerProvider.select((state) => state.query), (
+      previous,
+      next,
+    ) {
+      if (previous == null ||
+          motionDisabled ||
+          _browseWorkspaces.pendingQuery != null) {
+        return;
+      }
+      if (changesWorkspacePage(_destination, previous, next)) {
+        _resultHandoff.begin();
+      }
+    });
     ref.listen<int>(
       libraryControllerProvider.select(
         (state) => state.rootRemovalCompletionSequence,
@@ -881,9 +888,6 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
       onWorkspaceSelected: (workspace) {
         unawaited(_selectWorkspace(workspace));
       },
-      albumLanding: collection is LibraryAllCollection
-          ? LibraryAlbumsLanding(isLoading: state.isRefreshingQuery)
-          : null,
       albumsNavigationBuilder: (width) => LibraryAlbumsSidebar(
         width: width,
         child: LibraryAlbumNavigation(
@@ -1049,17 +1053,48 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
         child: LibraryWorkspaceResultTransition(
           destination: workspace,
           handoff: _resultHandoff,
-          hasResults:
-              workspace.isBrowsing &&
-              (workspace != LibraryWorkspace.albums ||
-                  collection is! LibraryAllCollection) &&
-              state.catalogRevision != null,
+          hasResults: hasWorkspacePresentation(workspace, state),
           builder: (context, resultOpacity) {
+            if (workspace == LibraryWorkspace.fileHistory) {
+              return FadeTransition(
+                key: const Key("library-file-history-page-transition"),
+                opacity: resultOpacity,
+                child: const LibraryFileHistoryPage(),
+              );
+            }
+            if (workspace == LibraryWorkspace.albums &&
+                collection is LibraryAllCollection) {
+              return FadeTransition(
+                key: const Key("library-albums-landing-page-transition"),
+                opacity: resultOpacity,
+                child: LibrarySidebarContent(
+                  alignment: Alignment.topCenter,
+                  child: LibraryAlbumsLanding(
+                    isLoading: state.isRefreshingQuery,
+                  ),
+                ),
+              );
+            }
+            final memoryPage =
+                collection is LibraryOnThisDayCollection &&
+                collection.year == null &&
+                workspace == LibraryWorkspace.albums &&
+                !awaitingWorkspace;
             final showingPeople =
                 collection is LibraryPeopleScope &&
                 people != null &&
                 workspace == LibraryWorkspace.albums &&
                 !awaitingWorkspace;
+            final showingPlaces =
+                collection is LibraryPlacesCollection &&
+                places != null &&
+                workspace == LibraryWorkspace.albums &&
+                !awaitingWorkspace;
+            final fullPageTransition =
+                checkingQuality || memoryPage || showingPeople || showingPlaces;
+            final galleryOpacity = fullPageTransition
+                ? const AlwaysStoppedAnimation<double>(1)
+                : resultOpacity;
             final gallery = LibraryGalleryViewport(
               header: ExcludeFocus(
                 excluding: awaitingWorkspace,
@@ -1069,7 +1104,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                     onBack: _albums.backAction(state.query),
                     hasPublishedResults:
                         state.catalogRevision != null && !emptyQuality,
-                    resultOpacity: resultOpacity,
+                    resultOpacity: galleryOpacity,
                     groupFilter: state.query.groupFilter,
                     isReviewing: _review.isActive && !awaitingWorkspace,
                     reviewScope: workspace == LibraryWorkspace.review
@@ -1089,13 +1124,11 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                         ? LibraryReviewToolbar(
                             mode: _review,
                             counts: state.organizationCounts,
-                            onExit: _browseWorkspaces.exitReview,
                           )
                         : null,
                     reviewCounts: _review.isActive && !awaitingWorkspace
                         ? state.organizationCounts
                         : null,
-                    onExitReview: _browseWorkspaces.exitReview,
                     selectionToolbar: state.catalogRevision == null
                         ? null
                         : LibrarySelectionActions(
@@ -1210,7 +1243,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                 child: IgnorePointer(
                   ignoring: awaitingWorkspace,
                   child: FadeTransition(
-                    opacity: resultOpacity,
+                    opacity: galleryOpacity,
                     child: state.catalogRevision != null || !awaitingWorkspace
                         ? _buildGalleryBody(state, controller, layoutManifest)
                         : const SizedBox.shrink(),
@@ -1219,50 +1252,61 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
               ),
             );
             if (checkingQuality) {
-              return LibraryQualityPage(
-                index: quality,
-                gallery: gallery,
-                query: state.query,
-                revision: state.catalogRevision,
-                locked:
-                    awaitingWorkspace ||
-                    _isSelecting ||
-                    _viewer.assetId != null ||
-                    !tools.canBrowse,
-                onChanged: (query) {
-                  if (!mounted ||
-                      _destination != LibraryWorkspace.quality ||
-                      _browseWorkspaces.pendingQuery != null ||
-                      library.query != state.query) {
-                    return;
-                  }
-                  final same =
-                      state.query.metadataFilter.quality?.issue ==
-                      query.metadataFilter.quality?.issue;
-                  unawaited(_applyQuery(query, preserveGalleryPosition: same));
-                },
+              return FadeTransition(
+                key: const Key("quality-page-transition"),
+                opacity: resultOpacity,
+                child: LibraryQualityPage(
+                  index: quality,
+                  gallery: gallery,
+                  query: state.query,
+                  revision: state.catalogRevision,
+                  locked:
+                      awaitingWorkspace ||
+                      _isSelecting ||
+                      _viewer.assetId != null ||
+                      !tools.canBrowse,
+                  onChanged: (query) {
+                    if (!mounted ||
+                        _destination != LibraryWorkspace.quality ||
+                        _browseWorkspaces.pendingQuery != null ||
+                        library.query != state.query) {
+                      return;
+                    }
+                    final same =
+                        state.query.metadataFilter.quality?.issue ==
+                        query.metadataFilter.quality?.issue;
+                    unawaited(
+                      _applyQuery(query, preserveGalleryPosition: same),
+                    );
+                  },
+                ),
               );
             }
-            if (collection is LibraryOnThisDayCollection &&
-                collection.year == null &&
-                workspace == LibraryWorkspace.albums &&
-                !awaitingWorkspace) {
-              return LibraryMemoryAlbum(
-                state: state,
-                collection: collection,
-                failure: gallery.failure,
-                onOpen: _albums.showMemories,
+            if (memoryPage) {
+              return FadeTransition(
+                key: const Key("memory-page-transition"),
+                opacity: resultOpacity,
+                child: LibraryMemoryAlbum(
+                  state: state,
+                  collection: collection,
+                  failure: gallery.failure,
+                  onOpen: _albums.showMemories,
+                ),
               );
             }
             if (showingPeople) {
-              return LibraryPeopleAlbum(
-                people: people,
-                collection: collection,
-                header: gallery.header,
-                gallery: gallery.contentWithoutHeader,
-                failure: gallery.failure,
-                selecting: _isSelecting || _viewer.assetId != null,
-                onSelect: _albums.showPeople,
+              return FadeTransition(
+                key: const Key("people-page-transition"),
+                opacity: resultOpacity,
+                child: LibraryPeopleAlbum(
+                  people: people,
+                  collection: collection,
+                  header: gallery.header,
+                  gallery: gallery.contentWithoutHeader,
+                  failure: gallery.failure,
+                  selecting: _isSelecting || _viewer.assetId != null,
+                  onSelect: _albums.showPeople,
+                ),
               );
             }
             if (collection is! LibraryPlacesCollection ||
@@ -1271,12 +1315,16 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
                 awaitingWorkspace) {
               return gallery;
             }
-            return LibraryPlacesAlbum(
-              places: places,
-              query: state.query,
-              gallery: gallery,
-              failure: gallery.failure,
-              onChanged: _albums.choosePlace,
+            return FadeTransition(
+              key: const Key("places-page-transition"),
+              opacity: resultOpacity,
+              child: LibraryPlacesAlbum(
+                places: places,
+                query: state.query,
+                gallery: gallery,
+                failure: gallery.failure,
+                onChanged: _albums.choosePlace,
+              ),
             );
           },
         ),
@@ -1900,7 +1948,9 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
       _closeViewer();
       return;
     }
-    if (_isSelecting) {
+    if (_destination.isBrowsing &&
+        _browseWorkspaces.pendingQuery == null &&
+        _isSelecting) {
       _clearSelection();
       return;
     }
@@ -2313,7 +2363,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
           _ => AmeLabel.operationFailedDetails,
         },
         severity: AmeNotificationSeverity.error,
-        detail: AmeRawMessage(error.toString()),
+        technicalCode: error.toString(),
         isPersistent: true,
       ),
     );

@@ -10,14 +10,11 @@ fn resources() -> impl PhotoIndexResources {
 }
 
 pub(super) fn policy(kind: PhotoIndexKind) -> Result<IndexPolicy, ScanError> {
-    if matches!(kind, PhotoIndexKind::Places | PhotoIndexKind::Quality) {
-        return Ok(kind.policy(false));
-    }
     Ok(kind.policy(resources().bundled(&application_data()?)?))
 }
 
 pub(crate) fn needs_download(kind: PhotoIndexKind) -> Result<bool, ScanError> {
-    if !matches!(kind, PhotoIndexKind::Text | PhotoIndexKind::People) || policy(kind)?.bundled {
+    if !kind.uses_model() || policy(kind)?.bundled {
         return Ok(false);
     }
     resources().needs_download(kind, &model_storage()?)

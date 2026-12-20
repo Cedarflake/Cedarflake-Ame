@@ -122,11 +122,10 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
       hasRetainedData: page?.hasRecords == true,
       labels: (
         id: "people",
-        intro: _pages.index.bundled
-            ? strings.peopleLocalIntro
-            : strings.peopleIntro,
+        intro: strings.peopleIntro,
         prepare: strings.peoplePreparing,
         start: strings.peopleStart,
+        startIcon: Symbols.people_rounded,
         stopping: strings.peopleStopping,
         progress: strings.qualityProgress,
       ),
@@ -160,19 +159,11 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
                       (_pages.index.enabled || page?.hasRecords == true)
                   ? strings.peopleMissing
                   : strings.peopleTitle),
-          action: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 12,
-            children: [
-              if (!_pages.ready || _pages.reading)
-                const AmeCircularProgress()
-              else if (error == null && presentation.showProgress)
-                DefaultTextStyle.merge(
-                  textAlign: TextAlign.center,
-                  child: presentation.progress(context),
-                ),
-              if (actions.isNotEmpty) Wrap(spacing: 8, children: actions),
-            ],
+          action: presentation.messageActions(
+            context,
+            reading: _pages.reading,
+            showStatus: error == null && presentation.showProgress,
+            actions: actions,
           ),
         ),
       );

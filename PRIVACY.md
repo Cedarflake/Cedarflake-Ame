@@ -23,20 +23,21 @@ private metadata from a copy leaves its visual contents, filename and color prof
 Saving a rule album stores its name, search terms, scope and filters in the local catalog.
 Removing the rule album removes the saved query.
 
-In the Microsoft Store and MSI editions, People and text recognition are enabled by default
-and their models are included. In the portable edition, both are off by default. You can
-turn off either feature or clear its results in Settings. Ame remembers your choices.
+The Microsoft Store and MSI editions include the models and enable all eight analysis features
+by default, including People, text recognition, Places and photo quality checks. These four
+features start off in the portable edition. You can turn off each feature or clear its results
+in Settings. Ame keeps your choices when you update or switch editions.
 
 People detects faces and groups similar ones on your device. The local catalog stores face positions,
 a numerical reference for each group, group membership and any names you enter. Ame does not look up identities or send photos,
 face data or names to a server. Turning off face grouping keeps these records. In Settings, **Clear face data**
 turns off grouping and removes the records, including names. Photos and model files remain.
 
-If you enable Places, Ame reads GPS coordinates embedded in photos and stores them in the
+When Places is on, Ame reads GPS coordinates embedded in photos and stores them in the
 local catalog. The map and place names work offline. You can turn off indexing or clear the
 location results in Settings. Saved rules can retain a selected area until you remove them.
 
-If you enable photo quality checks, Ame stores focus, exposure and resolution measurements
+When photo quality checks are on, Ame stores focus, exposure and resolution measurements
 locally. You can turn off checking or clear the results in Settings.
 
 Automatic text recognition stores words and their positions in the local catalog for search

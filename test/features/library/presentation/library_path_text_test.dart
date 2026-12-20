@@ -45,6 +45,33 @@ void main() {
     expect(find.text(readablePath), findsOneWidget);
   });
 
+  testWidgets(
+    "a clipped full path is spoken once and remains available on hover",
+    (tester) async {
+      const path = r"C:\Pictures\Trip\waterfall.png";
+      await tester.pumpWidget(
+        const LocalizedTestApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 80,
+              child: LibraryPathText(
+                text: path,
+                path: r"\\?\C:\Pictures\Trip\waterfall.png",
+              ),
+            ),
+          ),
+        ),
+      );
+      final node = tester.getSemantics(find.bySemanticsLabel(path));
+      expect(node.tooltip, isEmpty);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer();
+      await mouse.moveTo(tester.getCenter(find.text(path)));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text(path), findsNWidgets(2));
+    },
+  );
+
   testWidgets("always exposes the backend-provided readable display path", (
     tester,
   ) async {

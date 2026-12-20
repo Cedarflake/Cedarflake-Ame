@@ -12,7 +12,6 @@ import "../coordination/library_metadata_filter_summary.dart";
 import "library_gallery_message.dart";
 import "library_gallery_viewport.dart";
 import "library_photo_index_controls.dart";
-import "library_sidebar_content.dart";
 import "library_workbench_metrics.dart";
 
 /// Keep file selection, preview and keyboard actions on the shared photo wall.
@@ -150,16 +149,16 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
       ready: _ready,
     );
     final pending =
+        gallery.failure == null &&
         gallery.isEmpty &&
         (!_ready ||
             gallery.isLoading ||
             (available && filter?.cursor == 0 && progress.cursor > 0));
-    Widget body = gallery.body;
-    if (gallery.isEmpty) {
-      body = pending || gallery.failure != null
-          ? const SizedBox.shrink()
-          : _message(context, progress, current, presenter);
-    }
+    final body = gallery.isEmpty
+        ? pending || gallery.failure != null
+              ? const SizedBox.shrink()
+              : _message(context, progress, current, presenter)
+        : gallery.body;
     return LibraryGalleryViewport(
       key: const Key("quality-page"),
       header: Column(
@@ -173,10 +172,10 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
       failure: gallery.failure,
       notice: gallery.notice,
       loadingDelay: gallery.loadingDelay,
-      isEmpty: false,
+      isEmpty: gallery.isEmpty,
       hasPublishedResults: gallery.hasPublishedResults,
       isLoading: gallery.isLoading || pending,
-      showContentIndicator: pending && gallery.failure == null,
+      showContentIndicator: pending,
       body: body,
     );
   }
@@ -245,7 +244,6 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
         (progress.stage != LibraryIndexStage.finished || progress.skipped > 0);
     final title = switch (progress.stage) {
       LibraryIndexStage.failed when !available => strings.qualityFailure,
-      LibraryIndexStage.finished => strings.qualityNone,
       _ when available => strings.qualityNone,
       _ when progress.active => strings.qualityRunning,
       _ => strings.qualityNotStarted,
@@ -254,6 +252,7 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
         ? strings.qualitySizeHint
         : null;
     final message = LibraryGalleryMessage(
+      key: const Key("library-quality-message"),
       icon: Symbols.center_focus_strong_rounded,
       title: title,
       detail: detail,
@@ -262,20 +261,21 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
               mainAxisSize: MainAxisSize.min,
               spacing: 12,
               children: [
-                if (!failed) presenter.progress(context),
+                if (!failed)
+                  DefaultTextStyle.merge(
+                    textAlign: TextAlign.center,
+                    child: presenter.progress(context),
+                  ),
                 ...presenter.actions(context),
               ],
             )
           : null,
     );
-    return LibrarySidebarContent(
-      alignment: Alignment.topCenter,
-      child: LayoutBuilder(
-        builder: (context, c) => SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: c.maxHeight),
-            child: message,
-          ),
+    return LayoutBuilder(
+      builder: (context, c) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: c.maxHeight),
+          child: message,
         ),
       ),
     );

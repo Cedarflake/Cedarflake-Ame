@@ -6,11 +6,17 @@ enum LibraryWorkspace {
   duplicates,
   quality,
   review,
+  fileHistory,
   settings;
 
-  bool get isBrowsing => this == gallery || this == albums || isOrganizeTool;
+  bool get isBrowsing =>
+      this == gallery || this == albums || this == quality || this == review;
 
-  bool get isOrganizeTool => this == review || this == quality;
+  bool get isOrganizeTool =>
+      this == review || this == quality || this == fileHistory;
+
+  bool get showsWorkbenchPanels => isBrowsing || this == fileHistory;
+
   LibraryWorkspace get railDestination => isOrganizeTool ? duplicates : this;
 }
 

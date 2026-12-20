@@ -1,5 +1,5 @@
 import "package:cedarflake_ame/features/library/application/library_workbench_controller.dart";
-import "package:cedarflake_ame/features/library/domain/library_gallery_collection.dart";
+import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_workspace_result_handoff.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_workspace_result_transition.dart";
 import "package:material_ui/material_ui.dart";
@@ -32,13 +32,13 @@ void main() {
       ),
     );
     await show(album);
-    handoff.changeAlbum(album, favorites);
+    handoff.begin();
     handoff.publish((generation: 1, position: null, preservePosition: false));
     await show(favorites);
     await tester.pump(const Duration(milliseconds: 40));
     expect(opacity.value, inExclusiveRange(0, 1));
     expect(find.byKey(const ValueKey(album)), findsOneWidget);
-    handoff.changeAlbum(favorites, smart);
+    handoff.begin();
     handoff.publish((generation: 2, position: null, preservePosition: false));
     await show(smart);
     expect(positions, isEmpty);
@@ -46,14 +46,19 @@ void main() {
     expect(positions, [2]);
     expect(find.byKey(const ValueKey(smart)), findsOneWidget);
     expect(opacity.value, 1);
-    handoff.changeAlbum(
-      smart,
-      const LibraryGalleryCollection.smartAlbum(
-        categoryId: "outdoors",
-        review: LibraryClassificationReviewFilter.pending,
+    expect(
+      changesWorkspacePage(
+        LibraryWorkspace.albums,
+        const LibraryGalleryQuery(collection: smart),
+        const LibraryGalleryQuery(
+          collection: LibraryGalleryCollection.smartAlbum(
+            categoryId: "outdoors",
+            review: LibraryClassificationReviewFilter.pending,
+          ),
+        ),
       ),
+      isFalse,
     );
-    expect(handoff.isAwaitingExit, isFalse);
   });
 
   testWidgets(

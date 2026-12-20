@@ -55,7 +55,7 @@ class AnalysisSwitchRow extends StatelessWidget {
             index.checked && index.status.stage != LibraryIndexStage.stopping;
         final transfer = tool.isDownloading?.call() ?? false;
         final subtitle = switch (index.status.stage) {
-          LibraryIndexStage.downloading => strings.photoTextDownloading(
+          LibraryIndexStage.downloading => strings.modelDownloadPercent(
             _percent(index.status),
           ),
           LibraryIndexStage.stopping => strings.analysisStopping,
@@ -180,7 +180,7 @@ class _AnalysisResultRowState extends State<AnalysisResultRow> {
           _ when _loading => strings.analysisReading,
           _ when _clearing => strings.analysisClearing,
           LibraryIndexStage.stopping => strings.analysisStopping,
-          LibraryIndexStage.downloading => strings.photoTextDownloading(
+          LibraryIndexStage.downloading => strings.modelDownloadPercent(
             _percent(status),
           ),
           LibraryIndexStage.waiting => strings.photoTextWaiting,

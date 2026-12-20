@@ -1,3 +1,4 @@
+import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../../app/presentation/ame_dialog.dart";
@@ -12,6 +13,7 @@ typedef LibraryIndexLabels = ({
   String intro,
   String prepare,
   String start,
+  IconData startIcon,
   String stopping,
   String Function(int, int) progress,
 });
@@ -21,6 +23,7 @@ LibraryIndexLabels qualityLabels(AppLocalizations strings) => (
   intro: strings.qualityIntro,
   prepare: strings.qualityCheck,
   start: strings.qualityStart,
+  startIcon: Symbols.center_focus_strong_rounded,
   stopping: strings.qualityPause,
   progress: strings.qualityProgress,
 );
@@ -32,7 +35,8 @@ class LibraryPhotoIndexControls extends StatelessWidget {
     required this.ready,
     required this.error,
     required this.children,
-    required this.actions,
+    required this.emptyMessage,
+    this.submit,
     required this.labels,
     this.contentWidth = 440,
     this.hasRetainedData = false,
@@ -45,7 +49,8 @@ class LibraryPhotoIndexControls extends StatelessWidget {
   final bool ready;
   final String? error;
   final List<Widget> children;
-  final List<Widget> actions;
+  final String emptyMessage;
+  final Widget? submit;
   final LibraryPhotoIndexController index;
   final LibraryIndexLabels labels;
 
@@ -67,29 +72,24 @@ class LibraryPhotoIndexControls extends StatelessWidget {
           ...children,
           if (!ready)
             Text(labels.prepare)
-          else if (presentation.showProgress)
-            presentation.progress(context),
+          else if (error == null && presentation.showProgress)
+            presentation.progress(context)
+          else if (error == null && children.isEmpty)
+            Text(
+              index.status.skipped > 0
+                  ? context.l10n.photoTextSkipped(index.status.skipped)
+                  : emptyMessage,
+            ),
         ],
       ),
-      actions: controls.isEmpty
-          ? actions
-          : [
-              OverflowBar(
-                alignment: MainAxisAlignment.spaceBetween,
-                spacing: 12,
-                overflowSpacing: 4,
-                overflowAlignment: OverflowBarAlignment.end,
-                children: [
-                  Wrap(spacing: 8, runSpacing: 4, children: controls),
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: actions,
-                  ),
-                ],
-              ),
-            ],
+      actions: [
+        if (submit != null) ...controls,
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(context.l10n.close),
+        ),
+        if (submit case final button?) button else ...controls,
+      ],
     );
   }
 }
@@ -112,6 +112,31 @@ class LibraryIndexPresentation {
       !hasRetainedData &&
       index.status.stage != LibraryIndexStage.finished;
 
+  Widget? messageActions(
+    BuildContext context, {
+    required bool reading,
+    required bool showStatus,
+    required List<Widget> actions,
+  }) {
+    final loading = !ready || reading;
+    if (!loading && !showStatus && actions.isEmpty) return null;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 12,
+      children: [
+        if (loading)
+          const AmeCircularProgress()
+        else if (showStatus)
+          DefaultTextStyle.merge(
+            textAlign: TextAlign.center,
+            child: progress(context),
+          ),
+        if (actions.isNotEmpty)
+          Wrap(alignment: WrapAlignment.center, spacing: 8, children: actions),
+      ],
+    );
+  }
+
   Widget progress(BuildContext context) {
     final strings = context.l10n;
     final p = index.status;
@@ -122,7 +147,7 @@ class LibraryIndexPresentation {
     final label = switch (p.stage) {
       LibraryIndexStage.off when index.enabled => labels.prepare,
       LibraryIndexStage.preparing => labels.prepare,
-      LibraryIndexStage.downloading => strings.photoTextDownloading(percent),
+      LibraryIndexStage.downloading => strings.modelDownloadPercent(percent),
       LibraryIndexStage.waiting => strings.photoTextWaiting,
       LibraryIndexStage.stopping => labels.stopping,
       LibraryIndexStage.off ||
@@ -163,16 +188,18 @@ class LibraryIndexPresentation {
     final missing = !index.enabled && p.cursor == 0;
     return [
       if (idle && missing && !hasRetainedData)
-        FilledButton.tonal(
+        FilledButton.icon(
           key: Key("enable-${labels.id}"),
           onPressed: () => requestPhotoIndex(context, index),
-          child: Text(labels.start),
+          icon: Icon(labels.startIcon),
+          label: Text(labels.start),
         ),
       if (failed)
-        FilledButton.tonal(
+        FilledButton.icon(
           key: Key("retry-${labels.id}"),
           onPressed: () => requestPhotoIndex(context, index, retry: true),
-          child: Text(strings.retry),
+          icon: const Icon(Symbols.refresh_rounded),
+          label: Text(strings.retry),
         ),
     ];
   }

@@ -9,19 +9,13 @@ import "../../domain/library_organization_queue.dart";
 import "../coordination/library_organization_mode.dart";
 
 class LibraryReviewToolbar extends StatelessWidget {
-  const LibraryReviewToolbar({
-    required this.mode,
-    this.counts,
-    this.onExit,
-    super.key,
-  });
+  const LibraryReviewToolbar({required this.mode, this.counts, super.key});
 
   static const _actionStyle = ButtonStyle(
     padding: WidgetStatePropertyAll(EdgeInsets.all(8)),
   );
 
   final LibraryOrganizationMode mode;
-  final VoidCallback? onExit;
   final LibraryOrganizationCounts? counts;
 
   @override
@@ -65,14 +59,6 @@ class LibraryReviewToolbar extends StatelessWidget {
             ),
           ),
         ),
-      ),
-      const SizedBox(width: 4),
-      TextButton.icon(
-        key: const Key("library-review-exit"),
-        style: _actionStyle,
-        onPressed: onExit ?? mode.exit,
-        icon: const Icon(Symbols.close_rounded, size: 20),
-        label: Text(context.l10n.exitOrganization),
       ),
       if (mode.continuation?.canResume == true) ...[
         const SizedBox(width: 4),

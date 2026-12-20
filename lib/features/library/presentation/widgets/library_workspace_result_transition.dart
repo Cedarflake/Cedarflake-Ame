@@ -85,8 +85,7 @@ class _LibraryWorkspaceResultTransitionState
 
     final changedDestination =
         oldWidget.destination != widget.destination ||
-        (widget.destination == LibraryWorkspace.albums &&
-            widget.handoff.isAwaitingExit);
+        widget.handoff.isAwaitingExit;
     if (changedDestination || !widget.hasResults) _pendingEntry = null;
     if ((changedDestination || !widget.hasResults) &&
         _opacity.value > 0 &&

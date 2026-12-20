@@ -71,10 +71,11 @@ file count or gallery feature breadth. Each applicable stage records:
   Album actions apply to the whole group across folders. Favorites are an independent preference
   and can coexist with an album assignment; neither changes source files. The
   [R4 requirements](r4-organization.md) own conflicts, progress, regrouping, and recovery.
-- MSI and Microsoft Store installations include models for text recognition and People.
-  Both features run locally by default. The portable ZIP starts with both off and downloads
-  models only on request. Explicit settings take precedence over installation defaults.
-  Names come from the user. No identity lookup, remote matching or automatic naming is allowed.
+- MSI and Microsoft Store installations enable all eight [analysis features](gallery/settings.md)
+  by default and include the models. The portable ZIP starts with duplicate and similarity
+  checks enabled. People, text recognition, Places and photo quality start off, and model
+  downloads require consent. Explicit settings take precedence over edition defaults.
+- People uses names supplied by the user. No identity lookup, remote matching or automatic naming is allowed.
   This feature is separate from R5 classification and must support removing its local data.
 - Pixel editing, RAW development, cloud sync and a Lightroom-style editor are outside the product scope.
 - File-changing controls use the R8 workflow for action authorization, current-state revalidation,

@@ -27,7 +27,9 @@ Future<void> requestPhotoIndex(
           title: people
               ? strings.downloadPeopleModel
               : strings.downloadTextModel,
-          details: people ? strings.peopleIntro : strings.photoTextHelp,
+          details: people
+              ? strings.peopleModelDownloadDetail
+              : strings.textModelDownloadDetail,
           source: index,
           active: index.downloading,
           progress: () => _progress(index),

@@ -303,6 +303,7 @@ class LibrarySearch extends ChangeNotifier {
     _input = null;
     wholeLibrary = false;
     error = null;
+    onFailure(null);
     hasUpdates = false;
     if (query.collection case LibraryRuleCollection(
       description: final description?,

@@ -300,7 +300,7 @@ class AmeSettingsPage extends ConsumerWidget {
             AmeNotificationDraft(
               title: AmeLabel.settingsSaveFailed,
               message: AmeLabel.operationFailedDetails,
-              detail: AmeRawMessage(error.toString()),
+              technicalCode: error.toString(),
               severity: AmeNotificationSeverity.error,
               isPersistent: true,
             ),

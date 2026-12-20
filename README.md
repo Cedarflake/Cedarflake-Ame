@@ -93,9 +93,12 @@ to the clipboard.
 
 ### Features and data settings
 
-Choose which analyses run in **Settings → Features**. People and text recognition are on by
-default in the MSI and Microsoft Store editions. In the portable edition, enable each feature to
-download its models. Smart albums can use an available GPU, a GPU you choose or the CPU.
+The Microsoft Store and MSI editions include the models and enable all eight analysis features
+by default. The portable edition starts with duplicate and similarity checks and downloads
+models on request. Choose which features run in **Settings → Features**. Ame remembers your
+choices across updates. For smart albums, let Ame select a GPU, choose one yourself,
+or use the CPU.
+
 Manage analysis results, thumbnails and the library database in **Settings → Data**.
 
 Ame uses Material 3 with light, dark and system themes and the Windows accent color. The interface

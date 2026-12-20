@@ -65,7 +65,7 @@ class ApplicationUpdateNotices {
         message: failure == null
             ? AmeRawMessage("Ame ${state.release?.version ?? ""}")
             : _failure(failure.code),
-        detail: failure == null ? null : AmeRawMessage(failure.diagnostic),
+        technicalCode: failure?.diagnostic,
         severity: failure == null
             ? AmeNotificationSeverity.info
             : AmeNotificationSeverity.error,

@@ -27,17 +27,25 @@ class LibraryPathText extends StatelessWidget {
           textDirection: Directionality.of(context),
           textScaler: MediaQuery.textScalerOf(context),
         )..layout(maxWidth: constraints.maxWidth);
+        final truncated = painter.didExceedMaxLines;
+        painter.dispose();
         final label = Text(
           text,
           key: textKey,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         );
-        final Widget content;
-        if (!alwaysShowPathTooltip && !painter.didExceedMaxLines) {
-          content = label;
-        } else {
-          content = AmeTooltip(message: displayLibraryPath(path), child: label);
+        Widget content = label;
+        if (alwaysShowPathTooltip || truncated) {
+          final fullPath = displayLibraryPath(path);
+          content = AmeTooltip(message: fullPath, child: label);
+          if (fullPath == text) {
+            content = Semantics(
+              label: text,
+              excludeSemantics: true,
+              child: content,
+            );
+          }
         }
         return Align(alignment: Alignment.centerLeft, child: content);
       },

@@ -154,18 +154,6 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     return _switching ??= _drain();
   }
 
-  Future<void> exitReview() async {
-    if (_disposed || _selected != LibraryWorkspace.review || !review.isActive) {
-      return;
-    }
-    await review.exit();
-    if (_disposed || review.isActive) return;
-    _saved.remove(LibraryWorkspace.review);
-    if (_selected == LibraryWorkspace.review) {
-      await select(LibraryWorkspace.duplicates);
-    }
-  }
-
   Future<void> _drain() async {
     try {
       while (!_disposed && _requested != null) {

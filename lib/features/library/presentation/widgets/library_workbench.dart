@@ -12,7 +12,6 @@ import "../../../settings/domain/ame_preferences.dart";
 import "../../../settings/application/ame_preferences.dart";
 import "../../application/library_workbench_controller.dart";
 import "library_navigation_resize_handle.dart";
-import "library_sidebar_content.dart";
 import "library_sidebar_transition.dart";
 import "library_workbench_metrics.dart";
 import "library_workbench_frame.dart";
@@ -29,7 +28,6 @@ class LibraryWorkbench extends ConsumerStatefulWidget {
     required this.onPreferenceError,
     this.reviewNavigation,
     this.onWorkspaceSelected,
-    this.albumLanding,
     required this.globalBarBuilder,
     super.key,
   });
@@ -43,7 +41,6 @@ class LibraryWorkbench extends ConsumerStatefulWidget {
   final ValueChanged<bool> onSidebarResizeChanged;
   final void Function(AmeMessage title, Object error) onPreferenceError;
   final ValueChanged<LibraryWorkspace>? onWorkspaceSelected;
-  final Widget? albumLanding;
   final Widget Function(double sidebarWidth) globalBarBuilder;
 
   @override
@@ -136,7 +133,7 @@ class _LibraryWorkbenchState extends ConsumerState<LibraryWorkbench> {
             ),
         ];
         final panels = LibrarySidebarTransition(
-          workspace: workspace.isBrowsing
+          workspace: workspace.showsWorkbenchPanels
               ? workspace
               : LibraryWorkspace.gallery,
           expanded: expanded,
@@ -161,24 +158,7 @@ class _LibraryWorkbenchState extends ConsumerState<LibraryWorkbench> {
                 ),
             ],
           ),
-          gallery: Stack(
-            fit: StackFit.expand,
-            children: [
-              _retainedWorkspace(
-                workspace: LibraryWorkspace.gallery,
-                visible:
-                    workspace != LibraryWorkspace.albums ||
-                    widget.albumLanding == null,
-                child: widget.galleryBuilder(context),
-              ),
-              if (workspace == LibraryWorkspace.albums &&
-                  widget.albumLanding != null)
-                LibrarySidebarContent(
-                  alignment: Alignment.topCenter,
-                  child: widget.albumLanding!,
-                ),
-            ],
-          ),
+          gallery: widget.galleryBuilder(context),
           resizeHandle: LibraryNavigationResizeHandle(
             width: sidebarWidth,
             minimumWidth: ameMinimumSidebarWidth,
@@ -204,7 +184,7 @@ class _LibraryWorkbenchState extends ConsumerState<LibraryWorkbench> {
               children: [
                 _retainedWorkspace(
                   workspace: LibraryWorkspace.gallery,
-                  visible: workspace.isBrowsing,
+                  visible: workspace.showsWorkbenchPanels,
                   child: panels,
                 ),
                 ...destinations,

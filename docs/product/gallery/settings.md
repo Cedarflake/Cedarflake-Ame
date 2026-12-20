@@ -184,15 +184,18 @@ same dialog reports verified progress, transferred bytes, cancellation and backg
 continuation. A background download can be reopened from its feature row. Reusing locally
 available models needs no download. Clearing a result keeps the installed models.
 
-MSI and Microsoft Store installations start text recognition and People automatically with
-the included models. The portable ZIP starts with both off and offers model downloads on
-request. Honor saved choices in all editions. Show download details only when applicable.
+MSI and Microsoft Store installations enable all eight features by default. The portable ZIP
+starts with duplicate detection and similarity enabled. Places, photo quality, People and
+text recognition start off. Smart albums and content search require the shared model.
+Saved choices take precedence in every edition, including after upgrades and clearing results.
+Introduce each feature on its own page. Explain a required download and its size only in the
+confirmation dialog after checking for a usable model.
 
 - Text recognition reports progress and skipped files. Clearing removes the local text index.
 - People groups faces on the device. Clearing removes face features, groups and names, and
   closes any open person scope without changing source photos or other albums.
-- Location indexing starts off and reads embedded coordinates locally.
-- Photo quality checks start off. Possible blur, underexposure, overexposure and low resolution
+- Location indexing reads embedded coordinates locally.
+- Possible blur, underexposure, overexposure and low resolution
   can be reviewed in Organize or combined with other gallery filters. A similar group can display
   a suggestion with a reason.
   The user chooses which photos to keep.
