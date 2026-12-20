@@ -9,7 +9,7 @@ use super::*;
 
 #[test]
 fn default_purpose_refinement_retains_admitted_children_without_rewriting_their_history() {
-    for purpose in ["photo", "other"] {
+    for purpose in ["photo", "other", "illustration"] {
         let (directory, mut catalog) = fixture();
         publish_group(&mut catalog, &["a"], 'a');
         let parent = legacy_purposes()

@@ -2,7 +2,7 @@
 
 - Status: Accepted for implementation
 - Date: 2026-10-30
-- Last amended: 2026-12-02
+- Last amended: 2026-12-20
 
 ## Context
 
@@ -46,8 +46,8 @@ activates a dormant definition; an empty batch is read-only. One semantic batch 
 classification session, and operation replay retains the existing idempotency contract.
 Name-only changes retain the active run, encoder and calibration; semantic changes retire live
 classification sessions and reuse compatible image features.
-Bundled photograph and other-content descriptions receive a bounded refresh when a configured
-definition exactly matches its admitted previous default revision. Runtime opening applies that
+Bundled illustration, photograph and other-content descriptions receive a bounded refresh when
+a definition exactly matches its admitted previous default revision. Runtime opening applies that
 refresh through the versioned configuration transaction, retaining names, icons, custom or edited
 definitions, configured membership, dispatch state and human decisions. It is idempotent and does
 not initialize a dormant taxonomy. Same-model rematching retains displayed results and reuses image
@@ -85,8 +85,9 @@ Cached results retain their original run and publication identities and require 
 An admitted purpose-specific definition also belongs to its broad purpose for browsing. One bounded
 relation joins current parent/child meanings to managed admission evidence. Renames retain it;
 editing either description or retiring either definition removes the derived relationship. The
-admitted old/new photograph and other-content defaults are an explicit meaning-preserving exception:
-their recorded revision pairs retain existing child membership without rewriting admission evidence.
+[measured default revisions](../acceptance/r5-calibration.md#paintings-in-the-illustration-category)
+are a meaning-preserving exception. Only the recorded revision pairs retain existing child
+membership without rewriting admission evidence.
 Arbitrary revisions and user-edited definitions receive no such equivalence. Broad
 filters include specific members without duplicating assets, and previews display both labels.
 This does not change the single specific prediction, maintenance occupancy, or command authority.

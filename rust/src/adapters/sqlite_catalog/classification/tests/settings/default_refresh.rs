@@ -20,6 +20,15 @@ mod membership;
 fn legacy_purposes() -> Taxonomy {
     let definitions = [
         (
+            "illustration",
+            vec![
+                "a standalone anime illustration or digital character artwork",
+                "an anime fan art drawing or illustrated wallpaper",
+                "a detailed drawing of a fictional anime character",
+                "a standalone cartoon illustration or fantasy painting",
+            ],
+        ),
+        (
             "photo",
             vec![
                 "a camera photograph of food, a pet, a person or a physical object",
@@ -194,15 +203,27 @@ fn default_refresh_retains_paused_and_automatic_display_history_and_manual_choic
         assert_eq!(after.dispatch.mode, before.dispatch.mode);
         assert_eq!(after.icons, before.icons);
         assert_eq!(updated.run().model(), start.setup.run().model());
-        for refinement in default_purposes::refinements() {
+        let defaults = classification_candidate::initial_categories().unwrap();
+        for saved in start.setup.primary().categories() {
             let current = updated
                 .primary()
                 .categories()
                 .iter()
-                .find(|c| c.id().as_str() == refinement.category)
+                .find(|c| c.id() == saved.id())
                 .unwrap();
-            assert_eq!(current.semantic_revision(), refinement.replacement);
-            assert_eq!(current.label(), format!("My {}", refinement.category));
+            let bundled = defaults
+                .categories()
+                .iter()
+                .find(|c| c.id() == saved.id())
+                .unwrap();
+            assert_ne!(
+                current.semantic_revision(),
+                saved.semantic_revision(),
+                "{:?}",
+                saved.id()
+            );
+            assert_eq!(current.semantic_revision(), bundled.semantic_revision());
+            assert_eq!(current.label(), saved.label());
         }
         assert_eq!(
             catalog
@@ -348,6 +369,7 @@ fn default_refresh_rejects_unadmitted_rules_model_changes_and_rolls_back_failed_
     );
     let before = catalog.save_classification_configuration(&start).unwrap();
     let change = proposal(&catalog, "refresh");
+    let originals = i64::try_from(start.setup.primary().categories().len()).unwrap();
     let intended = &change.configuration().setup;
     let model = ModelCompatibility::new(
         ClassificationRevision::from_bytes([9; 32]),
@@ -385,7 +407,7 @@ fn default_refresh_rejects_unadmitted_rules_model_changes_and_rolls_back_failed_
             &catalog,
             "SELECT COUNT(*) FROM classification_category_versions"
         ),
-        2
+        originals
     );
     catalog
         .connection
@@ -397,6 +419,6 @@ fn default_refresh_rejects_unadmitted_rules_model_changes_and_rolls_back_failed_
             &catalog,
             "SELECT COUNT(*) FROM classification_category_versions"
         ),
-        4
+        originals * 2
     );
 }

@@ -10,7 +10,7 @@ use crate::domain::classification::default_purposes;
 use super::super::database_error;
 use super::codec;
 
-// The two admitted default refinements retain browsing meaning without rewriting origin evidence.
+// Admitted default refinements retain browsing meaning without rewriting origin evidence.
 pub(in crate::adapters::sqlite_catalog) fn query() -> &'static str {
     static QUERY: OnceLock<String> = OnceLock::new();
     QUERY.get_or_init(|| {

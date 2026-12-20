@@ -55,6 +55,45 @@ admission threshold follows from these experiments. Chinese queries retain their
 and relevance threshold; the English normalization correction does not establish an improvement in
 Chinese-language accuracy.
 
+## Description recall on paintings
+
+Two new Windows x64 catalogs each indexed 59 distinct paintings and 24 smaller JPEGs produced
+by Ame's 256-pixel previewer. Each description targets one work based on its title. Results
+can include other relevant paintings. The work list, targets, 24 descriptions per language
+and three unrelated controls per language were fixed before inference (manifest SHA-256
+`bc27039e03c687b6ec26208b8ea9d6457de6de09650c133720fe28752ea46cec`).
+
+| Target in the original folder | First | First five | Admitted | First five before filtering |
+| --- | ---: | ---: | ---: | ---: |
+| English | 16 | 20 | 21 | 22 |
+| Simplified Chinese | 8 | 9 | 9 | 20 |
+| Japanese | 5 | 5 | 5 | 17 |
+
+Independent score ordering from the stored image vectors and the current text worker reproduced
+all 81 result lists at the 0.09 cutoff. This excluded 11 Chinese and 12 Japanese targets in the
+raw first five. An unrelated Chinese query reached 0.072, above some relevant scores. All nine
+unrelated controls returned empty lists. This small sample does not establish a safer global
+cutoff. The 368-image regression set retained its 21 English and 15 Chinese
+first-place targets. All 96 saved reference views kept the target first with the frame policy.
+
+All 24 small references ranked their original first in the folder and across both roots.
+Widening the scope preserved the relative order and membership of qualifying originals.
+The two independent runs agreed on every ordered list. Reopening retained all 83 classifications
+and the sampled six text and three reference results. Both folders retained their file hashes.
+
+A second title check used the other 41 paintings plus 18 from the first set as distractors.
+Its 24 new targets and 36 absent subjects per language were fixed before scoring (manifest
+SHA-256 `58d636b9e2212e8dc5b9b429cc3705d937b3848ec506771baa8dc0cce09353ae`). The existing
+threshold and a lower candidate had the following effects on this second set.
+
+| Cutoff | English top five | Chinese top five | Japanese top five | Absent queries with hits |
+| --- | ---: | ---: | ---: | ---: |
+| 0.09 | 19/24 | 7/24 | 11/24 | 2/108 |
+| 0.08 | 19/24 | 10/24 | 12/24 | 6/108 |
+
+Both false-positive queries at 0.09 described a motorcycle painting. Lowering the
+cutoff would admit four more unrelated queries. The search policy remains unchanged.
+
 ## Model delivery and defaults
 
 The x64 offline Windows Sandbox ran the application with the verified OCR and People files in

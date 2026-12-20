@@ -78,6 +78,63 @@ The full screening revalidation record, used as the new calibration revision, ha
 `6768cf7dab794bcf50a0b306aed471a02b894d2d596a4c7532e9cca649b7b8ec`.
 Private inputs and temporary experiments remain outside Git.
 
+## Paintings in the illustration category
+
+The starter descriptions emphasized anime and fantasy art. Of 59 distinct public-domain
+European paintings from The Metropolitan Museum of Art, 54 were classified as photographs,
+two as other and three as illustrations. The
+[classification rubric](../product/r5-classification.md) includes standalone paintings.
+
+The comparison retained the four original descriptions and added `a landscape painting`,
+`a still life painting` and `a painted portrait`. Selection used those 59 works and the 188
+original calibration labels. The three additions matched a four-description alternative. The
+descriptions, model, review cutoffs and refinement rules were fixed before testing the remaining
+41 paintings. Those 41 files had also served as performance fixtures. The split excludes equal
+file content but can include similar subjects or artists.
+
+| Correct broad purpose | Six before | Six after | Ten before | Ten after |
+| --- | ---: | ---: | ---: | ---: |
+| Selection paintings, 59 | 3 | 58 | 4 | 58 |
+| Held-out paintings, 41 | 1 | 40 | 2 | 40 |
+| Retained calibration, 188 | 160 | 160 | 168 | 168 |
+| Retained checks, 103 + 82 + 56 | 193 | 193 | 206 | 206 |
+
+The ten-category comparison maps four existing topic refinements to their parent purpose.
+Broad labels for all 512 eligible retained examples stayed the same under both configurations.
+Of these, 429 had definite references. Their six-category counts are below.
+
+| Category | Reference | Predicted | Correct |
+| --- | ---: | ---: | ---: |
+| Illustration | 87 | 124 | 85 |
+| Comic | 11 | 8 | 5 |
+| Reaction | 130 | 110 | 98 |
+| Screenshot | 89 | 96 | 83 |
+| Photograph | 79 | 69 | 67 |
+| Other | 33 | 22 | 15 |
+
+The remaining 83 examples lacked a definite label. Six bounded refinements took agreement
+from 351 to 353 of 429. Among definite labels, the routine band contained 46 errors
+in 366 and the remaining bands contained 30 in 63. The original preparation rejected one
+over-limit input. All 100 paintings received predictions without refinement. The two remaining
+errors were in the routine band. These samples measure a specific artwork gap.
+
+In the Windows x64 client, the previous default showed four paintings in the illustration
+album. After updating only the native library, 89 labels changed from photograph and five
+from other to illustration. All 100 items retained a displayed category at every sample,
+including the initial four-item result after upgrade. The updated album contained 98 items
+after 8.21 seconds of rematching observation and reopened with the same analysis run.
+A clean catalog produced the same 100 labels on its first pass and after reopening. The two
+photograph predictions matched across catalogs and restarts. The album opened from the sidebar
+with a decoded tile in each case. All source and fixture hashes were unchanged.
+
+Refresh tests cover names, icons, edited and custom descriptions, child membership, paused
+analysis, human corrections and transaction rollback.
+
+The SHA-256 of the paired evaluation record is
+`e1b72b1592a8d00e16cff90c7021b1d42130b9c8ccfc7316d513854155f8ab36`. It identifies the new screening
+calibration. The 100-image feature matrix has SHA-256
+`b9f9020e985361f79fbe8119af4fec3d42ad37cf6ce2634c9200adf86a626316`.
+
 ## Label-switching stability
 
 On 2026-12-01, a bounded read-only sample of 512 recent local-primary predictions was compared with
