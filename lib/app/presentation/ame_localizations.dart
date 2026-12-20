@@ -17,10 +17,7 @@ const ameSupportedLocales = <Locale>[
   ameJapaneseLocale,
 ];
 
-const ameLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
-  AppLocalizations.delegate,
-  ...GlobalMaterialLocalizations.delegates,
-];
+const ameLocalizationsDelegates = AppLocalizations.localizationsDelegates;
 
 Locale resolveAmeLocales(List<Locale>? preferred, Iterable<Locale> supported) {
   for (final locale in preferred ?? const <Locale>[]) {

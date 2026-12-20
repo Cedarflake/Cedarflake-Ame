@@ -132,17 +132,11 @@ void main() {
 
   test("a scan admission error is displayed in the active language", () {
     const diagnostic = "library_update_in_progress: scan lease held";
-    expect(
-      LibraryStrings.scanFailureDetail(english, diagnostic),
-      "Another folder is updating. Wait for it to finish, then continue.",
-    );
-    expect(
-      LibraryStrings.scanFailureDetail(chinese, diagnostic),
-      "另一个目录正在更新，结束后再继续。",
-    );
-    expect(
-      LibraryStrings.scanFailureDetail(japanese, diagnostic),
-      "別のフォルダーを更新中です。完了してから続けてください。",
-    );
+    for (final strings in [chinese, english, japanese]) {
+      expect(
+        LibraryStrings.scanFailureDetail(strings, diagnostic),
+        strings.scanBusy,
+      );
+    }
   });
 }

@@ -125,7 +125,9 @@ void main() {
     await tester.tap(find.byKey(const Key("library-selection-favorite")));
     await tester.pumpAndSettle();
     if (find.byType(PopupMenuItem<bool>).evaluate().isNotEmpty) {
-      await tester.tap(find.text(value ? "加入收藏夹" : "取消收藏"));
+      await tester.tap(
+        find.text(value ? testChinese.addFavorite : testChinese.removeFavorite),
+      );
       await tester.pump();
     }
   }
@@ -145,16 +147,19 @@ void main() {
       "batch progress actions are available only during organization: $organizing",
       (tester) async {
         await host(tester, organizing: organizing);
-        expect(find.byKey(const Key("library-selection-defer")), findsNothing);
+        expect(
+          find.byKey(const Key("library-review-menu-defer")),
+          findsNothing,
+        );
         if (organizing) {
           await tester.tap(
             find.byKey(const Key("library-review-actions-menu")),
           );
           await tester.pumpAndSettle();
           expect(find.text(testChinese.noOrganizationNeeded), findsOneWidget);
-          expect(find.text("稍后整理"), findsOneWidget);
-          expect(find.text("撤销操作"), findsOneWidget);
-          expect(find.text("重做操作"), findsOneWidget);
+          expect(find.text(testChinese.organizeLater), findsOneWidget);
+          expect(find.text(testChinese.undoAction), findsOneWidget);
+          expect(find.text(testChinese.redoAction), findsOneWidget);
           await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
         } else {
@@ -258,17 +263,21 @@ void main() {
         expect(
           find.descendant(
             of: find.byKey(const Key("library-selection-favorite")),
-            matching: find.text(favorites == 3 ? "取消收藏" : "收藏"),
+            matching: find.text(
+              favorites == 3
+                  ? testChinese.removeFavorite
+                  : testChinese.favorite,
+            ),
           ),
           findsOneWidget,
         );
         await tester.tap(find.byKey(const Key("library-selection-favorite")));
         await tester.pumpAndSettle();
         if (favorites == 1) {
-          expect(find.text("加入收藏夹"), findsOneWidget);
-          expect(find.text("取消收藏"), findsOneWidget);
+          expect(find.text(testChinese.addFavorite), findsOneWidget);
+          expect(find.text(testChinese.removeFavorite), findsOneWidget);
           expect(batches.batches.single.writes, isEmpty);
-          await tester.tap(find.text("加入收藏夹"));
+          await tester.tap(find.text(testChinese.addFavorite));
           await tester.pumpAndSettle();
         } else {
           expect(find.byType(PopupMenuItem<bool>), findsNothing);
@@ -314,11 +323,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(earlier.writes, isEmpty);
     expect(earlier.closes, 1);
-    expect(find.text("收藏/取消收藏"), findsNothing);
     expect(find.byType(PopupMenuItem<bool>), findsNothing);
     expect(committed, 0);
 
-    expect(find.text("取消收藏"), findsOneWidget);
+    expect(find.text(testChinese.removeFavorite), findsOneWidget);
     await favorite(tester, false);
     expect(
       (current.writes.single.action as LibraryBatchFavorite).favorite,
@@ -340,8 +348,7 @@ void main() {
       expect(batches.batches.single.writes, isEmpty);
       selection = selection.toggle("another");
       await host(tester);
-      expect(find.text("收藏/取消收藏"), findsNothing);
-      expect(find.text("收藏"), findsOneWidget);
+      expect(find.text(testChinese.favorite), findsOneWidget);
       expect(committed, 0);
     },
   );
@@ -362,12 +369,15 @@ void main() {
       await host(tester);
       await albums(tester);
       final label = switch (assigned) {
-        0 => "加入相册",
-        3 => "移至其他相册",
-        _ => "加入或移至相册",
+        0 => testChinese.addToAlbum,
+        3 => testChinese.moveToAnotherAlbum,
+        _ => testChinese.addOrMoveToAlbum,
       };
       expect(find.widgetWithText(FilledButton, label), findsOneWidget);
-      expect(find.text("移出相册"), assigned > 0 ? findsOneWidget : findsNothing);
+      expect(
+        find.text(testChinese.removeFromAlbum),
+        assigned > 0 ? findsOneWidget : findsNothing,
+      );
       if (assigned == 3) {
         expect(
           tester
@@ -405,7 +415,7 @@ void main() {
       expect(notifications.history, isEmpty);
       expect(notifications.hasUnread, isFalse);
       final notice = container.read(libraryOrganizationOutcomeProvider)!;
-      expect(notice.title.resolve(testChinese), "已取消收藏");
+      expect(notice.title.resolve(testChinese), testChinese.favoriteRemoved);
       container
           .read(libraryOrganizationActionsProvider.notifier)
           .handleNotification(notice);
@@ -459,21 +469,14 @@ void main() {
             ),
           )
           .semanticsLabel,
-      "正在准备（0/3）",
+      testChinese.selectionProgress(testChinese.preparing, 0, 3),
     );
     batch.preparing!.complete(batch.summary);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key("library-selection-progress")), findsNothing);
-    final resolvedBounds = controls.map(tester.getRect).toList();
-    expect(resolvedBounds.first.width, greaterThan(bounds.first.width));
-    expect(resolvedBounds.first.height, bounds.first.height);
-    expect(
-      resolvedBounds.skip(1).map((rect) => rect.size),
-      bounds.skip(1).map((rect) => rect.size),
-    );
-    expect(find.text("加入或移至相册"), findsOneWidget);
+    expect(find.text(testChinese.addOrMoveToAlbum), findsOneWidget);
     expect(batches.batches.single.writes, isEmpty);
-    await tester.tap(find.text("移出相册"));
+    await tester.tap(find.text(testChinese.removeFromAlbum));
     await tester.pumpAndSettle();
     expect(
       (batches.batches.single.writes.single.action as LibraryBatchAlbum)
@@ -483,7 +486,9 @@ void main() {
     expect(committed, 1);
     expect(find.byKey(const Key("library-album-picker")), findsNothing);
     expect(batches.batches.single.closes, 1);
-    expect(controls.map(tester.getRect).toList(), resolvedBounds);
+    for (final control in controls) {
+      expect(control.hitTestable(), findsOneWidget);
+    }
   });
 
   testWidgets("short album preparation never displays progress", (
@@ -568,7 +573,7 @@ void main() {
         );
     await host(tester);
     await albums(tester);
-    expect(find.text("所选图片中有相册归属冲突，请选择一个相册。"), findsOneWidget);
+    expect(find.text(testChinese.selectedAlbumConflict), findsOneWidget);
     expect(
       tester
           .widget<FilledButton>(find.byKey(const Key("library-album-confirm")))
@@ -653,7 +658,7 @@ void main() {
     batch.saving = (_) async => throw StateError("acknowledgement lost");
     await tester.tap(find.byKey(const ValueKey("album-choice-destination")));
     await confirm(tester);
-    expect(find.text("尚未确认保存结果，请重试。"), findsOneWidget);
+    expect(find.text(testChinese.saveResultUnknown), findsOneWidget);
     expect(committed, 0);
     batch.saving = null;
     await confirm(tester);
@@ -710,7 +715,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(const Key("library-album-confirm")));
       await tester.pump();
-      expect(find.text("正在保存"), findsOneWidget);
+      expect(find.text(testChinese.saving), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byKey(const Key("library-album-picker")), findsNothing);

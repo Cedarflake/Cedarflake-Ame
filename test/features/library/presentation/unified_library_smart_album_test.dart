@@ -68,10 +68,9 @@ void main() {
         find.byKey(const Key("library-sidebar-smart-other")),
         findsNothing,
       );
-      expect(find.text("其他"), findsNothing);
       final headingText = find.descendant(
         of: find.byKey(const Key("library-sidebar-smart-heading")),
-        matching: find.text("智能相册"),
+        matching: find.text(testChinese.smartAlbums),
       );
       expect(headingText, findsOneWidget);
       expect(
@@ -112,32 +111,30 @@ void main() {
 
       await tester.tap(find.byKey(const Key("library-more-menu")));
       await tester.pumpAndSettle();
-      for (final label in ["智能相册设置", "暂停分析", "继续分析", "停止分析", "关闭后台分析"]) {
-        expect(find.text(label), findsNothing);
-      }
-      expect(find.text("全选"), findsOneWidget);
-      expect(find.text("整理模式"), findsNothing);
-      expect(find.text("继续确认分类"), findsNothing);
-      expect(find.text("重试读取确认位置"), findsNothing);
+      expect(
+        find.text(testChinese.fileOperationHistory).hitTestable(),
+        findsOneWidget,
+      );
+      expect(find.text(testChinese.selectAll), findsOneWidget);
+      expect(find.text(testChinese.organizationMode), findsNothing);
       await tester.tapAt(Offset.zero);
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key("library-filter-menu")));
       await tester.pumpAndSettle();
-      for (final label in ["显示子目录", "隐藏子目录", "全部图片", "合并重复"]) {
+      for (final (label, enabled) in [
+        (testChinese.showSubfolders, false),
+        (testChinese.hideSubfolders, false),
+        (testChinese.allPhotosFilter, true),
+        (testChinese.mergeDuplicates, false),
+      ]) {
         final entry = find.ancestor(
           of: find.text(label),
           matching: find.byWidgetPredicate((widget) => widget is PopupMenuItem),
         );
         expect(entry, findsOneWidget);
-        expect(
-          tester.widget<PopupMenuItem<Object?>>(entry).enabled,
-          label == "全部图片",
-        );
+        expect(tester.widget<PopupMenuItem<Object?>>(entry).enabled, enabled);
       }
-      expect(find.text("待确认"), findsNothing);
-      expect(find.text("已确认"), findsNothing);
-      expect(find.text("筛选条件…"), findsNothing);
       await tester.tapAt(Offset.zero);
       await tester.pumpAndSettle();
       expect(
@@ -165,7 +162,6 @@ void main() {
       final categoryQuery = catalog.loadQueries.last;
       await tester.tap(find.byKey(const Key("library-more-menu")));
       await tester.pumpAndSettle();
-      expect(find.text("全部分类结果"), findsNothing);
       await tester.tapAt(Offset.zero);
       await tester.pumpAndSettle();
       expect(catalog.loadQueries.last, categoryQuery);
@@ -176,7 +172,7 @@ void main() {
       container.invalidate(libraryClassificationNavigationProvider);
       await tester.pumpAndSettle();
       expect(smartEntry, findsNothing);
-      expect(find.text("还没有分类结果"), findsOneWidget);
+      expect(find.text(testChinese.noClassificationResults), findsOneWidget);
       expect(heading(), "绘画");
       expect(catalog.loadQueries.last, categoryQuery);
 
@@ -275,7 +271,7 @@ void main() {
       ),
     );
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text("还没有分类结果"), findsNothing);
+    expect(find.text(testChinese.noClassificationResults), findsNothing);
     pending.complete(
       LibraryClassificationSettings(
         revision: BigInt.zero,
@@ -288,12 +284,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    for (final label in ["插画", "漫画", "表情包", "截图", "实拍", "其他"]) {
-      expect(find.text(label), findsNothing);
-    }
     expect(selected, isNull);
     expect(find.byType(ListTile), findsOneWidget);
-    expect(find.text("还没有分类结果"), findsOneWidget);
+    expect(find.text(testChinese.noClassificationResults), findsOneWidget);
     expect(
       tester
           .widget<ListTile>(

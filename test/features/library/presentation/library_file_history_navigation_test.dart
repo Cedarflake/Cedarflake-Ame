@@ -125,7 +125,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key("library-more-menu")));
     await tester.pumpAndSettle();
-    await tester.tap(find.text("文件操作记录"));
+    final strings = tester
+        .element(find.byKey(const Key("library-more-menu")))
+        .l10n;
+    await tester.tap(find.text(strings.fileOperationHistory));
     await tester.pumpAndSettle();
 
     expect(
@@ -162,7 +165,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text("查看记录"));
+    final strings = tester.element(find.byType(LibraryFileFeedback)).l10n;
+    await tester.tap(find.text(strings.viewHistory));
     await tester.pumpAndSettle();
 
     expect(find.byType(BottomSheet), findsOneWidget);

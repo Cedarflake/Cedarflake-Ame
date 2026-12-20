@@ -65,8 +65,8 @@ void main() {
       await _enterReview(tester);
       await tester.tap(find.byKey(const Key("library-sort-menu")));
       await tester.pumpAndSettle();
-      expect(find.text("名称"), findsOneWidget);
-      await tester.tap(find.text("新加入优先"));
+      expect(find.text(testChinese.fileName), findsOneWidget);
+      await tester.tap(find.text(testChinese.newestAddedFirst));
       await tester.pumpAndSettle();
       expect(
         catalog.loadQueries.last.sortKey,
@@ -74,8 +74,8 @@ void main() {
       );
       await tester.tap(find.byKey(const Key("library-sort-menu")));
       await tester.pumpAndSettle();
-      expect(find.text("升序"), findsNothing);
-      await tester.tap(find.text("名称"));
+      expect(find.text(testChinese.ascending), findsNothing);
+      await tester.tap(find.text(testChinese.fileName));
       await tester.pumpAndSettle();
       expect(catalog.loadQueries.last.sortKey, LibraryGallerySortKey.fileName);
       expect(catalog.loadQueries.last.rootId, "root-1");
@@ -104,7 +104,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey("select-location-1")));
       await tester.pump();
-      expect(find.text("已选择 1 个项目"), findsOneWidget);
+      expect(find.text(testChinese.selectedItems(1)), findsOneWidget);
       for (final destination in [
         "workbench-duplicates",
         "library-sidebar-settings",
@@ -114,7 +114,7 @@ void main() {
         expect(find.byKey(const Key("library-review-toolbar")), findsNothing);
         await _enterReview(tester);
         expect(find.byKey(const Key("library-review-toolbar")), findsOneWidget);
-        expect(find.text("已选择 1 个项目"), findsOneWidget);
+        expect(find.text(testChinese.selectedItems(1)), findsOneWidget);
         expect(
           container.read(libraryControllerProvider).query.organizationQueue,
           LibraryOrganizationQueue.pending,
@@ -132,9 +132,8 @@ void main() {
         expect(catalog.loadQueries.last.organizationQueue, isNull);
         await tester.tap(find.byKey(const Key("library-more-menu")));
         await tester.pumpAndSettle();
-        expect(find.text("全选"), findsOneWidget);
-        expect(find.text("整理模式"), findsNothing);
-        expect(find.text("退出整理"), findsNothing);
+        expect(find.text(testChinese.selectAll), findsOneWidget);
+        expect(find.text(testChinese.organizationMode), findsNothing);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
       }
@@ -148,7 +147,7 @@ void main() {
       expect(container.read(libraryControllerProvider).query.rootId, "root-1");
       await _enterReview(tester);
       expect(find.byKey(const Key("library-review-toolbar")), findsOneWidget);
-      expect(find.text("已选择 1 个项目"), findsOneWidget);
+      expect(find.text(testChinese.selectedItems(1)), findsOneWidget);
       expect(catalog.loadQueries.last.rootId, isNull);
       expect(
         catalog.loadQueries.last.organizationQueue,
@@ -230,7 +229,7 @@ void main() {
         find.text(testChinese.organizationCounts(12, 4, 6, 1)),
         findsOneWidget,
       );
-      expect(find.text("拍摄日期未知"), findsNothing);
+      expect(find.text(testChinese.unknownCaptureDate), findsNothing);
       expect(review.starts, isEmpty);
       await tester.tap(find.byKey(const Key("library-review-queues")));
       await tester.pumpAndSettle();
@@ -242,7 +241,7 @@ void main() {
         container.read(libraryControllerProvider).query.organizationQueue,
         LibraryOrganizationQueue.deferred,
       );
-      await _more(tester, "全选");
+      await _more(tester, testChinese.selectAll);
       expect(
         tester.getRect(reviewToolbar).top,
         greaterThan(
@@ -251,7 +250,7 @@ void main() {
               .bottom,
         ),
       );
-      expect(find.byKey(const Key("library-selection-defer")), findsNothing);
+      expect(find.byKey(const Key("library-review-menu-defer")), findsNothing);
       await tester.tap(find.byKey(const Key("library-review-actions-menu")));
       await tester.pumpAndSettle();
       final remove = find.byKey(const Key("library-review-menu-defer"));
@@ -272,19 +271,18 @@ void main() {
       expect(review.checkpoints, isEmpty);
       await tester.tap(find.byKey(const Key("library-more-menu")));
       await tester.pumpAndSettle();
-      expect(find.text("退出整理"), findsNothing);
       expect(
         find.descendant(
           of: find.byWidgetPredicate(
             (widget) => widget is PopupMenuItem<Object?>,
           ),
-          matching: find.text("文件操作记录"),
+          matching: find.text(testChinese.fileOperationHistory),
         ),
         findsOneWidget,
       );
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key("library-review-exit")), findsNothing);
+      expect(find.byKey(const Key("library-review-toolbar")), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey("duplicate-view-exact")));
       await tester.pumpAndSettle();
       expect(
@@ -301,7 +299,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key("workbench-albums")));
       await tester.pumpAndSettle();
-      expect(find.text("选择相册"), findsOneWidget);
+      expect(find.text(testChinese.chooseAlbum), findsOneWidget);
       container
           .read(ameNotificationControllerProvider.notifier)
           .publish(

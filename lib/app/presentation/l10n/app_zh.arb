@@ -170,7 +170,6 @@
   "photoTextPrompt": "搜索图片中的文字",
   "filterImageText": "图片文字 · {text}",
   "@filterImageText": {"placeholders":{"text":{"type":"String"}}},
-  "photoTextOff": "已关闭",
   "photoTextPrepare": "正在准备文字识别",
   "modelDownloadPercent": "正在下载模型 · {percent}%",
   "@modelDownloadPercent": {"placeholders":{"percent":{"type":"int"}}},
@@ -1722,6 +1721,23 @@
   "actionFailed": "无法完成操作",
   "favorite": "收藏",
   "preparing": "正在准备",
+  "selectionProgress": "{phase}（{completed}/{total}）",
+  "@selectionProgress": {
+    "description": "Selection operation phase with the number of items processed and the total.",
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      },
+      "completed": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "processing": "正在处理",
   "itemsCompleted": "已完成 {completed} / {total} 项。",
   "@itemsCompleted": {

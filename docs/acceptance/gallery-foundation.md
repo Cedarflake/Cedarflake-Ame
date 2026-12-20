@@ -19,6 +19,11 @@ started in Pending. The similar-photo detail still showed the resolution recomme
 Widget coverage includes changing destinations during entry, switching through Albums and
 Settings, and opening album conflicts from a notification.
 
+With controlled records on Windows x64, Organize opened the history page and both the gallery
+menu and completion notice opened the tray. Records and reports retained independent scroll
+positions. A failed read retried from the same cursor on both surfaces. Jumping back from
+the end of 325 records fetched the first range without replaying the intervening ranges.
+
 Returning the last photo in a review queue to Pending removed its card and closed the
 viewer in Windows Sandbox. The transition test also repaints the viewer in the frame
 that removes its card. The viewer fades out in that case and still zooms back to a
@@ -104,6 +109,16 @@ Opening the oldest entry and scrolling its 50-line detail kept the title at y=48
 action at y=630.8. Both body regions accepted wheel input. The regression checks compare positions
 before and after scrolling, without requiring a specific coordinate. The menu also kept its heading
 visible at 382 × 272 with 200% text in English, Simplified Chinese and Japanese.
+
+The [language workflow](../../test/support/desktop_language_workflow.dart) also ran on Windows
+at 100% and 150% text with a selected photo and a retained folder notification. Switching
+between Simplified Chinese, English and Japanese preserved selection. In English and Japanese,
+the existing notification showed the localized folder title and opened the update dialog
+with that folder selected. The preference store returned each new choice.
+
+At 1100 × 700 and 150% text, the selection card and progress indicator exposed the same
+localized phase and counts in all three languages. The card showed only the phase before
+the total was known. Switching from preparation to saving preserved the counts.
 
 ## Preview and geometry regression contract
 

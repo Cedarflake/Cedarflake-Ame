@@ -19,6 +19,7 @@ import "../support/library_review_fixture.dart";
 import "support/library_screen_fixture.dart";
 
 import "../../../support/application_test_bindings.dart";
+import "../../../support/localized_test_app.dart" show testChinese;
 
 void main() {
   testWidgets(
@@ -57,7 +58,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key("library-more-menu")));
       await tester.pumpAndSettle();
-      expect(find.text("整理模式"), findsNothing);
+      expect(find.text(testChinese.organizationMode), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key("workbench-duplicates")));

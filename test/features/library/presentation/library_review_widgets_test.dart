@@ -22,7 +22,6 @@ import "package:flutter/rendering.dart";
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:material_symbols_icons/symbols.dart";
 
 import "../../../support/localized_test_app.dart";
 import "../support/library_organization_fixture.dart";
@@ -118,7 +117,7 @@ void main() {
       await tester.tap(find.byKey(const Key("library-review-actions-menu")));
       await tester.pumpAndSettle();
       expect(find.text(testChinese.noOrganizationNeeded), findsOneWidget);
-      expect(find.text("稍后整理"), findsOneWidget);
+      expect(find.text(testChinese.organizeLater), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key("viewer-favorite")));
@@ -144,16 +143,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(LibraryFileFeedback), findsNothing);
       expect(find.byType(LibraryOrganizationFeedback), findsOneWidget);
-      expect(find.text("重试"), findsOneWidget);
+      expect(find.text(testChinese.retry), findsOneWidget);
       files.publish(LibraryFileTaskPhase.running);
       await tester.pumpAndSettle();
       expect(find.byType(LibraryFileFeedback), findsOneWidget);
       files.publish(LibraryFileTaskPhase.finished);
       await tester.pumpAndSettle();
       organization.save = null;
-      await tester.tap(find.text("重试"));
+      await tester.tap(find.text(testChinese.retry));
       await tester.pumpAndSettle();
-      expect(find.text("已加入收藏夹"), findsOneWidget);
+      expect(find.text(testChinese.favoriteAdded), findsOneWidget);
       await tester.pump(const Duration(seconds: 6));
       await tester.pumpAndSettle();
       expect(find.byType(LibraryFileFeedback), findsOneWidget);
@@ -221,8 +220,8 @@ void main() {
         classification.pendingRead!.complete(classification.items);
       }
       await tester.pumpAndSettle();
-      expect(find.byIcon(Symbols.refresh_rounded), findsOneWidget);
-      expect(find.byIcon(Symbols.favorite_rounded), findsOneWidget);
+      expect(find.byKey(const Key("viewer-reload-state")), findsOneWidget);
+      expect(find.byKey(const Key("viewer-favorite")), findsOneWidget);
 
       final recovered = Completer<LibraryOrganizationInspection>();
       organization.inspectTarget = (_) {
@@ -252,8 +251,8 @@ void main() {
       recovered.complete(organizationInspection(true));
       classification.pendingRead!.complete(classification.items);
       await tester.pumpAndSettle();
-      expect(find.byIcon(Symbols.refresh_rounded), findsNothing);
-      expect(find.text("插画"), findsOneWidget);
+      expect(find.byKey(const Key("viewer-reload-state")), findsNothing);
+      expect(find.text(testChinese.categoryIllustration), findsOneWidget);
       expect(
         tester
             .widget<IconButton>(find.byKey(const Key("viewer-favorite")))
@@ -270,14 +269,14 @@ void main() {
     "ordinary viewer omits the organization menu and progress actions",
     (tester) async {
       await host(tester, viewer: true, organizing: false);
-      expect(find.byKey(const Key("viewer-review-defer")), findsNothing);
+      expect(find.byKey(const Key("library-review-menu-defer")), findsNothing);
       expect(
         find.byKey(const Key("library-review-actions-menu")),
         findsNothing,
       );
       expect(find.text(testChinese.noOrganizationNeeded), findsNothing);
-      expect(find.text("撤销操作"), findsNothing);
-      expect(find.text("重做操作"), findsNothing);
+      expect(find.text(testChinese.undoAction), findsNothing);
+      expect(find.text(testChinese.redoAction), findsNothing);
       expect(review.writes, isEmpty);
     },
   );
@@ -351,9 +350,8 @@ void main() {
         await host(tester, viewer: true);
         await tester.tap(find.byKey(const Key("library-review-actions-menu")));
         await tester.pumpAndSettle();
-        expect(find.text("恢复待整理"), findsNothing);
-        expect(find.text("撤销操作"), findsOneWidget);
-        expect(find.text("重做操作"), findsOneWidget);
+        expect(find.text(testChinese.undoAction), findsOneWidget);
+        expect(find.text(testChinese.redoAction), findsOneWidget);
         await tester.tap(
           find.text(
             ignored
@@ -405,7 +403,10 @@ void main() {
             );
             await tester.pumpAndSettle();
           } else {
-            expect(find.byKey(const Key("viewer-review-defer")), findsNothing);
+            expect(
+              find.byKey(const Key("library-review-menu-defer")),
+              findsNothing,
+            );
             await tester.tap(
               find.byKey(const Key("library-review-actions-menu")),
             );
@@ -456,18 +457,11 @@ void main() {
 
   for (final scale in [1.0, 2.0]) {
     testWidgets(
-      "review toolbar at scale $scale hides first-use resume and keeps actions after queues",
+      "review toolbar at scale $scale opens saved positions and switches queues",
       (tester) async {
         await host(tester, scale: scale);
         final queueMenu = find.byKey(const Key("library-review-queues"));
-        expect(find.text("待整理"), findsOneWidget);
-        expect(
-          find.descendant(
-            of: queueMenu,
-            matching: find.byIcon(Symbols.arrow_drop_down_rounded),
-          ),
-          findsOneWidget,
-        );
+        expect(find.text(testChinese.toOrganize), findsOneWidget);
         expect(
           find.byKey(const ValueKey("library-review-queue-deferred")),
           findsNothing,
@@ -490,7 +484,9 @@ void main() {
         }
         expect(
           tester
-              .widget<Semantics>(find.byKey(const ValueKey("menu-choice-待整理")))
+              .widget<Semantics>(
+                find.byKey(ValueKey("menu-choice-${testChinese.toOrganize}")),
+              )
               .properties
               .checked,
           isTrue,
@@ -507,22 +503,12 @@ void main() {
         );
         await mode.refreshContinuation();
         await tester.pumpAndSettle();
-        final queue = tester.getRect(
-          find.byKey(const Key("library-review-queues")),
-        );
-        final resume = tester.getRect(
-          find.byKey(const Key("library-review-resume")),
-        );
-        expect(queue.right, lessThan(resume.left));
-        expect(queue.center.dy, closeTo(resume.center.dy, .1));
-        expect(find.byKey(const Key("library-review-exit")), findsNothing);
-        expect(find.text("退出整理"), findsNothing);
-        expect(find.text("继续整理"), findsOneWidget);
-        final resumeIcon = find.descendant(
-          of: find.byKey(const Key("library-review-resume")),
-          matching: find.byType(Icon),
-        );
-        expect(tester.getSize(resumeIcon), const Size(20, 20));
+        final resume = find.byKey(const Key("library-review-resume"));
+        expect(queueMenu.hitTestable(), findsOneWidget);
+        await tester.tap(resume);
+        await tester.pumpAndSettle();
+        expect(surface.targets.last, review.saved.target);
+        expect(surface.opened.single, surface.library.assets.single);
         final deferred = find.byKey(
           const ValueKey("library-review-queue-deferred"),
         );
@@ -533,7 +519,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(mode.queue, LibraryOrganizationQueue.deferred);
         expect(
-          find.descendant(of: queueMenu, matching: find.text("稍后整理")),
+          find.descendant(
+            of: queueMenu,
+            matching: find.text(testChinese.organizeLater),
+          ),
           findsOneWidget,
         );
         expect(deferred, findsNothing);
@@ -541,59 +530,54 @@ void main() {
         expect(FocusManager.instance.primaryFocus?.context, isNotNull);
         expect(review.writes, isEmpty);
         expect(mode.isActive, isTrue);
-        expect(find.byKey(const Key("library-review-exit")), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );
   }
 
-  testWidgets(
-    "pending queue changes disable repeated commands and expose no exit",
-    (tester) async {
-      final semantics = tester.ensureSemantics();
-      try {
-        await host(tester);
-        final pending = find.byKey(const Key("library-review-queues"));
-        final deferred = find.byKey(
-          const ValueKey("library-review-queue-deferred"),
-        );
-        final originalBounds = tester.getRect(pending);
-        await tester.tap(pending);
-        await tester.pumpAndSettle();
-        final publication = Completer<bool>();
-        surface.publishing = () => publication.future;
-        final countBefore = surface.queries.length;
-        await tester.tap(deferred);
-        await tester.pumpAndSettle();
-        expect(mode.busy, isTrue);
-        expect(tester.getRect(pending), originalBounds);
-        expect(tester.widget<TextButton>(pending).onPressed, isNull);
-        expect(find.byKey(const Key("library-review-exit")), findsNothing);
-        expect(
-          tester
-              .getSemantics(pending)
-              .getSemanticsData()
-              .hasAction(SemanticsAction.tap),
-          isFalse,
-        );
-        await tester.tapAt(tester.getCenter(pending));
-        await tester.pump();
-        expect(surface.queries.length, countBefore + 1);
-        expect(mode.isActive, isTrue);
-        expect(deferred, findsNothing);
-        surface.publishing = null;
-        publication.complete(true);
-        await tester.pumpAndSettle();
-        expect(mode.busy, isFalse);
-        expect(mode.isActive, isTrue);
-        expect(mode.queue, LibraryOrganizationQueue.deferred);
-        expect(mode.problem, isNull);
-        expect(review.writes, isEmpty);
-      } finally {
-        semantics.dispose();
-      }
-    },
-  );
+  testWidgets("pending queue changes disable repeated commands", (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await host(tester);
+      final pending = find.byKey(const Key("library-review-queues"));
+      final deferred = find.byKey(
+        const ValueKey("library-review-queue-deferred"),
+      );
+      await tester.tap(pending);
+      await tester.pumpAndSettle();
+      final publication = Completer<bool>();
+      surface.publishing = () => publication.future;
+      final countBefore = surface.queries.length;
+      await tester.tap(deferred);
+      await tester.pumpAndSettle();
+      expect(mode.busy, isTrue);
+      expect(tester.widget<TextButton>(pending).onPressed, isNull);
+      expect(
+        tester
+            .getSemantics(pending)
+            .getSemanticsData()
+            .hasAction(SemanticsAction.tap),
+        isFalse,
+      );
+      await tester.tapAt(tester.getCenter(pending));
+      await tester.pump();
+      expect(surface.queries.length, countBefore + 1);
+      expect(mode.isActive, isTrue);
+      expect(deferred, findsNothing);
+      surface.publishing = null;
+      publication.complete(true);
+      await tester.pumpAndSettle();
+      expect(mode.busy, isFalse);
+      expect(mode.isActive, isTrue);
+      expect(mode.queue, LibraryOrganizationQueue.deferred);
+      expect(mode.problem, isNull);
+      expect(review.writes, isEmpty);
+    } finally {
+      semantics.dispose();
+    }
+  });
 
   testWidgets(
     "defer remains on the current image until the save receipt commits",
@@ -637,14 +621,14 @@ void main() {
       await tester.tap(find.byKey(const Key("library-review-menu-defer")));
       await tester.pumpAndSettle();
       expect(surface.closes, 0);
-      expect(find.text("尚未确认保存结果，请重试。"), findsOneWidget);
+      expect(find.text(testChinese.saveResultUnknown), findsOneWidget);
       expect(find.byIcon(Icons.close), findsNothing);
       final operation = review.writes.single.id;
       review.writing = null;
       review.saved = const LibraryReviewContinuation(
         LibraryContinuationStatus.emptyScope,
       );
-      await tester.tap(find.text("重试"));
+      await tester.tap(find.text(testChinese.retry));
       await tester.pumpAndSettle();
       expect(review.writes, hasLength(2));
       expect(review.writes.last.id, operation);

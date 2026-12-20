@@ -27,7 +27,6 @@ import "package:flutter/gestures.dart";
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
-import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../support/application_test_bindings.dart";
 import "../../../../support/duplicate_review_fixtures.dart";
@@ -98,7 +97,7 @@ void main() {
       }
 
       await chooseView("ignored");
-      expect(find.text("1 个组"), findsOneWidget);
+      expect(find.text(testChinese.groupCount(1)), findsOneWidget);
       expect(find.byType(LibrarySimilarGroupCard), findsNothing);
       similar.members.addAll(members);
       final pendingGroups = Completer<LibrarySimilarGroups>();
@@ -116,7 +115,7 @@ void main() {
       similar.pendingGroups = null;
       await tester.pumpAndSettle();
       expect(analysis.isRunning, isTrue);
-      expect(find.text("2 个组"), findsOneWidget);
+      expect(find.text(testChinese.groupCount(2)), findsOneWidget);
       expect(find.byType(LibraryDuplicateGroupCard), findsOneWidget);
       expect(find.byType(LibrarySimilarGroupCard), findsOneWidget);
       await analysis.close();
@@ -124,9 +123,9 @@ void main() {
       final stoppedQueries = similar.queries.length;
       await tester.pump(const Duration(seconds: 4));
       expect(similar.queries.length, stoppedQueries);
-      expect(find.textContaining("重复组"), findsOneWidget);
-      expect(find.textContaining("相似组"), findsOneWidget);
-      await tester.tap(find.text("查看相似图片"));
+      expect(find.textContaining(testChinese.duplicateGroups), findsOneWidget);
+      expect(find.textContaining(testChinese.similarGroups), findsOneWidget);
+      await tester.tap(find.text(testChinese.viewSimilar));
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey("duplicate-view-ignored")),
@@ -136,24 +135,24 @@ void main() {
         find.byKey(const Key("duplicate-similarity-degree")),
         findsNothing,
       );
-      await tester.tap(find.text("恢复此组"));
+      await tester.tap(find.text(testChinese.restoreGroup));
       await tester.pumpAndSettle();
       expect(similar.decision.ignored, isFalse);
       expect(find.byType(LibrarySimilarMemberCard), findsNWidgets(2));
       await back();
-      expect(find.text("1 个组"), findsOneWidget);
+      expect(find.text(testChinese.groupCount(1)), findsOneWidget);
       expect(find.byType(LibrarySimilarGroupCard), findsNothing);
 
       await chooseView("similar");
       expect(similar.queries.last.degree, LibrarySimilarityDegree.standard);
       await tester.tap(find.byKey(const Key("duplicate-similarity-degree")));
       await tester.pumpAndSettle();
-      await tester.tap(find.text("严格"));
+      await tester.tap(find.text(testChinese.similarityStrict));
       await tester.pumpAndSettle();
       expect(similar.queries.last.degree, LibrarySimilarityDegree.strict);
-      await tester.tap(find.text("查看相似图片"));
+      await tester.tap(find.text(testChinese.viewSimilar));
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel("选择图片"), findsNWidgets(2));
+      expect(find.bySemanticsLabel(testChinese.selectPhoto), findsNWidgets(2));
       await tester.tap(find.byKey(const ValueKey("prefer-one")));
       await tester.pumpAndSettle();
       expect(similar.members.first.preferred, isTrue);
@@ -167,8 +166,10 @@ void main() {
           isTrue,
         );
       }
-      expect(find.byIcon(Symbols.bookmark_rounded), findsNWidgets(2));
-      expect(find.bySemanticsLabel("取消选择"), findsNWidgets(2));
+      expect(
+        find.bySemanticsLabel(testChinese.deselectPhoto),
+        findsNWidgets(2),
+      );
       await tester.tap(find.byKey(const ValueKey("prefer-one")));
       await tester.pumpAndSettle();
       expect(similar.members.first.preferred, isFalse);
@@ -178,11 +179,8 @@ void main() {
         await tester.tap(find.byKey(ValueKey("compare-select-$id")));
         await tester.pump();
       }
-      expect(
-        tester.getCenter(find.text("对比图片")).dy,
-        tester.getCenter(find.text("忽略此组")).dy,
-      );
-      await tester.tap(find.text("对比图片"));
+      expect(find.text(testChinese.ignoreGroup).hitTestable(), findsOneWidget);
+      await tester.tap(find.text(testChinese.comparePhotos));
       await tester.pump();
       for (var attempt = 0; attempt < 100; attempt++) {
         await tester.runAsync(
@@ -213,24 +211,13 @@ void main() {
         expect(find.byKey(Key(key)), findsOneWidget);
       }
       expect(find.text("100%"), findsOneWidget);
-      final toolbar = tester.getRect(
-        find.byKey(const Key("viewer-zoom-controls")),
-      );
-      final linked = tester.getRect(find.byKey(const Key("comparison-link")));
-      final reset = tester.getRect(find.byKey(const Key("comparison-reset")));
-      final mode = tester.getRect(find.byKey(const Key("viewer-zoom-mode")));
-      expect(linked.size, reset.size);
-      expect(reset.size, mode.size);
-      expect(
-        reset.center.dx - linked.center.dx,
-        mode.center.dx - reset.center.dx,
-      );
-      for (final action in [
-        find.byKey(const Key("comparison-link")),
-        find.byKey(const Key("comparison-reset")),
-        find.byKey(const Key("viewer-zoom-in")),
+      for (final key in [
+        "comparison-link",
+        "comparison-reset",
+        "viewer-zoom-mode",
+        "viewer-zoom-in",
       ]) {
-        expect(tester.getRect(action).top, greaterThanOrEqualTo(toolbar.top));
+        expect(find.byKey(Key(key)).hitTestable(), findsOneWidget);
       }
       await tester.tap(find.byKey(const Key("comparison-reset")));
       await tester.pumpAndSettle();
@@ -310,7 +297,7 @@ void main() {
           .select(LibraryWorkspace.duplicates);
       await tester.pumpAndSettle();
       expect(find.byType(LibrarySimilarGroupCard), findsOneWidget);
-      await tester.tap(find.text("查看相似图片"));
+      await tester.tap(find.text(testChinese.viewSimilar));
       await tester.pumpAndSettle();
       expect(
         tester

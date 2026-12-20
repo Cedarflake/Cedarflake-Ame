@@ -14,12 +14,13 @@ class LibrarySelectionProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = this.progress;
-    var label = progress?.phase == LibraryBatchPhase.saving
-        ? context.l10n.saving
-        : context.l10n.preparing;
-    if (progress != null && progress.total > 0) {
-      label += "（${progress.completed}/${progress.total}）";
-    }
+    final strings = context.l10n;
+    final phase = progress?.phase == LibraryBatchPhase.saving
+        ? strings.saving
+        : strings.preparing;
+    final label = progress != null && progress.total > 0
+        ? strings.selectionProgress(phase, progress.completed, progress.total)
+        : phase;
     return AmeProgressVisibility(
       key: const Key("library-selection-progress"),
       delay: const Duration(milliseconds: 500),

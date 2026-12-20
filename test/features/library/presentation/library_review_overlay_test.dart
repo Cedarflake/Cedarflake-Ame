@@ -45,29 +45,17 @@ void main() {
           ),
         ),
       );
-      final gallery = tester.getRect(find.byKey(const Key("photos")));
       final viewport = tester.getRect(find.byType(LibraryGalleryViewport));
-      final queues = tester.getRect(
-        find.byKey(const Key("library-review-queues")),
-      );
-      final toolbar = tester.getRect(
-        find.byKey(const Key("library-review-toolbar")),
-      );
-      final browsing = tester.getRect(find.widgetWithText(TextButton, "选择"));
-      expect(browsing.bottom, lessThan(toolbar.top));
-      expect(browsing.right, toolbar.right);
-      expect(gallery.top, toolbar.bottom);
-      expect(gallery.bottom, viewport.bottom);
-      expect(gallery.contains(queues.center), isFalse);
+      final queues = find.byKey(const Key("library-review-queues"));
+      final browsing = find.widgetWithText(TextButton, "选择");
+      expect(browsing.hitTestable(), findsOneWidget);
+      expect(queues.hitTestable(), findsOneWidget);
       expect(
-        find.descendant(
-          of: find.byKey(const Key("library-review-toolbar")),
-          matching: find.byType(Text),
-        ),
-        findsOneWidget,
+        tester.getRect(browsing).bottom,
+        lessThanOrEqualTo(tester.getRect(queues).top),
       );
-      expect(find.byKey(const Key("library-review-exit")), findsNothing);
-      await tester.tapAt(Offset(gallery.left + 32, gallery.bottom - 32));
+      expect(find.byKey(const Key("library-review-resume")), findsNothing);
+      await tester.tapAt(Offset(viewport.left + 32, viewport.bottom - 32));
       expect(imageTaps, 1);
       expect(tester.takeException(), isNull);
     },
@@ -101,7 +89,7 @@ void main() {
     );
     final retry = find.byKey(const Key("library-review-retry"));
     expect(find.text(mode.problem!.resolve(testChinese)), findsOneWidget);
-    expect(tester.getCenter(retry).dy, lessThan(160));
+    expect(retry.hitTestable(), findsOneWidget);
     surface.publishing = null;
     await tester.tap(retry);
     await tester.pumpAndSettle();

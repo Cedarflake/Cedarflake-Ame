@@ -1,4 +1,3 @@
-// ignore_for_file: deprecated_member_use
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -1052,12 +1051,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'图片文字 · {text}'**
   String filterImageText(String text);
-
-  /// No description provided for @photoTextOff.
-  ///
-  /// In zh, this message translates to:
-  /// **'已关闭'**
-  String get photoTextOff;
 
   /// No description provided for @photoTextPrepare.
   ///
@@ -6368,6 +6361,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'正在准备'**
   String get preparing;
+
+  /// Selection operation phase with the number of items processed and the total.
+  ///
+  /// In zh, this message translates to:
+  /// **'{phase}（{completed}/{total}）'**
+  String selectionProgress(String phase, int completed, int total);
 
   /// No description provided for @processing.
   ///

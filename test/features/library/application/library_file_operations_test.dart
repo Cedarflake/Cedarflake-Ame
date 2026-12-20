@@ -91,12 +91,14 @@ void main() {
           .value,
       isFalse,
     );
-    await tester.tap(find.text("取消"));
+    await tester.tap(find.text(testChinese.cancel));
     await tester.pumpAndSettle();
     expect(backend.commands, isEmpty);
     await tester.tap(entry);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, "删除"));
+    await tester.tap(
+      find.widgetWithText(FilledButton, testChinese.deleteAction),
+    );
     await tester.pumpAndSettle();
     expect(backend.commands.single.action, LibraryFileAction.recycle);
   });
@@ -153,7 +155,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(
         find.text(
-          filter == LibraryGalleryGroupFilter.exact ? "删除重复图片" : "删除相似图片",
+          filter == LibraryGalleryGroupFilter.exact
+              ? testChinese.deleteDuplicatePhotos
+              : testChinese.deleteSimilarPhotos,
         ),
       );
       await tester.pumpAndSettle();
@@ -172,7 +176,7 @@ void main() {
             .value,
         isFalse,
       );
-      await tester.tap(find.text("取消"));
+      await tester.tap(find.text(testChinese.cancel));
       await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(
@@ -181,14 +185,14 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text("删除所选"));
+      await tester.tap(find.text(testChinese.deleteSelected));
       await tester.pumpAndSettle();
       expect(backend.selections.last, isA<LibraryFilesAtLocations>());
       final targets = backend.appendedLocations.single;
       expect(targets.single.locationId, "two");
       expect(targets.single.sourceGeneration, BigInt.one);
       expect(backend.commands, isEmpty);
-      await tester.tap(find.text("取消"));
+      await tester.tap(find.text(testChinese.cancel));
       await tester.pumpAndSettle();
     }
   });
@@ -221,15 +225,15 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text("文件"));
+      await tester.tap(find.text(testChinese.file));
       await tester.pumpAndSettle();
-      await tester.tap(find.text("移动"));
+      await tester.tap(find.text(testChinese.move));
       await tester.pumpAndSettle();
-      expect(find.text("按相册与年份"), findsOneWidget);
+      expect(find.text(testChinese.byAlbumYear), findsOneWidget);
       expect(backend.commands, isEmpty);
-      await tester.tap(find.text("选择文件夹"));
+      await tester.tap(find.text(testChinese.chooseFolder));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, "移动"));
+      await tester.tap(find.widgetWithText(FilledButton, testChinese.move));
       await tester.pumpAndSettle();
       expect(
         backend.commands.single.rule,
@@ -237,16 +241,16 @@ void main() {
       );
       expect(backend.commands.single.directory, r"C:\Destination");
 
-      await tester.tap(find.text("文件"));
+      await tester.tap(find.text(testChinese.file));
       await tester.pumpAndSettle();
-      await tester.tap(find.text("移动"));
+      await tester.tap(find.text(testChinese.move));
       await tester.pumpAndSettle();
-      await tester.tap(find.text("按相册与年份"));
+      await tester.tap(find.text(testChinese.byAlbumYear));
       await tester.pumpAndSettle();
-      await tester.tap(find.text("按日期"));
+      await tester.tap(find.text(testChinese.byDate));
       await tester.pumpAndSettle();
       expect(find.textContaining("YYYY-MM"), findsOneWidget);
-      await tester.tap(find.text("取消"));
+      await tester.tap(find.text(testChinese.cancel));
       await tester.pumpAndSettle();
       expect(backend.commands, hasLength(1));
       expect(
@@ -410,9 +414,9 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text("文件"));
+      await tester.tap(find.text(testChinese.file));
       await tester.pumpAndSettle();
-      await tester.tap(find.text("重命名"));
+      await tester.tap(find.text(testChinese.rename));
       await tester.pumpAndSettle();
       final list = find.byKey(const Key("file-preview-list"));
       final editor = find.byKey(const Key("file-field-1"));
@@ -461,7 +465,7 @@ void main() {
       );
       expect(tester.widget<ListView>(list).controller!.offset, offset);
       expect(backend.commands, isEmpty);
-      await tester.tap(find.text("取消"));
+      await tester.tap(find.text(testChinese.cancel));
       await tester.pumpAndSettle();
     },
   );
@@ -506,9 +510,9 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text("文件"));
+    await tester.tap(find.text(testChinese.file));
     await tester.pumpAndSettle();
-    await tester.tap(find.text("重命名"));
+    await tester.tap(find.text(testChinese.rename));
     await tester.pumpAndSettle();
     Future<void> chooseField(String id) async {
       await tester.ensureVisible(find.byKey(Key(id)));
@@ -601,18 +605,18 @@ void main() {
       await tester.tap(find.text("打开菜单"));
       await tester.pumpAndSettle();
       library.publishRevision(BigInt.two);
-      await tester.tap(find.text("删除"));
+      await tester.tap(find.text(testChinese.deleteAction));
       await tester.pumpAndSettle();
       final selected = backend.selections.single as LibraryFileGroupsInGallery;
       expect(selected.selection.catalogRevision, BigInt.two);
       expect(selected.selection.assetIds, ["asset-one"]);
       expect(backend.commands, isEmpty);
-      await tester.tap(find.text("取消"));
+      await tester.tap(find.text(testChinese.cancel));
       await tester.pumpAndSettle();
       await tester.tap(find.text("打开菜单"));
       await tester.pumpAndSettle();
       current = false;
-      await tester.tap(find.text("删除"));
+      await tester.tap(find.text(testChinese.deleteAction));
       await tester.pumpAndSettle();
       expect(backend.selections, hasLength(1));
       expect(backend.commands, isEmpty);
@@ -688,7 +692,7 @@ void main() {
               .value,
           isFalse,
         );
-        await tester.tap(find.text("取消"));
+        await tester.tap(find.text(testChinese.cancel));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(LibraryDuplicateGroupThumbnail).first);
         await tester.pumpAndSettle();
@@ -708,7 +712,7 @@ void main() {
               : LibraryCleanupKind.similar,
         );
         expect(backend.appendedGroups.last, selected.groups);
-        await tester.tap(find.text("取消"));
+        await tester.tap(find.text(testChinese.cancel));
         await tester.pumpAndSettle();
         expect(workspace.cleanupSelection.isEmpty, isFalse);
         await tester.tap(
@@ -726,7 +730,7 @@ void main() {
           (backend.selections.last as LibraryDuplicateCleanup).groups,
           selected.groups,
         );
-        await tester.tap(find.text("取消"));
+        await tester.tap(find.text(testChinese.cancel));
         await tester.pumpAndSettle();
         await workspace.showView(view);
         await tester.pumpAndSettle();
@@ -743,7 +747,7 @@ void main() {
           await workspace.showView(view, degree: LibrarySimilarityDegree.broad);
           await tester.pumpAndSettle();
         } else {
-          await tester.tap(find.text("取消选择"));
+          await tester.tap(find.text(testChinese.deselectPhoto));
           await tester.pumpAndSettle();
         }
         expect(workspace.cleanupSelection.isEmpty, isTrue);
@@ -753,7 +757,7 @@ void main() {
         await tester.pumpAndSettle();
         await workspace.showView(view);
         await tester.pumpAndSettle();
-        expect(find.text("取消选择"), findsNothing);
+        expect(find.text(testChinese.deselectPhoto), findsNothing);
       }
       backend.summary = const LibraryFileSelectionSummary(
         0,
@@ -766,14 +770,16 @@ void main() {
       );
       await tester.tap(find.byKey(const Key("duplicate-cleanup")));
       await tester.pumpAndSettle();
-      expect(find.text("没有可删除的图片"), findsOneWidget);
+      expect(find.text(testChinese.noPhotosToDelete), findsOneWidget);
       expect(
         tester
-            .widget<FilledButton>(find.widgetWithText(FilledButton, "删除"))
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, testChinese.deleteAction),
+            )
             .onPressed,
         isNull,
       );
-      await tester.tap(find.text("取消"));
+      await tester.tap(find.text(testChinese.cancel));
       await tester.pumpAndSettle();
       expect(backend.commands, isEmpty);
       backend.summary = const LibraryFileSelectionSummary(
@@ -798,7 +804,9 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key("duplicate-cleanup")));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, "删除"));
+        await tester.tap(
+          find.widgetWithText(FilledButton, testChinese.deleteAction),
+        );
         await tester.pumpAndSettle();
         expect(workspace.cleanupSelection.isEmpty, published > 0);
       }
@@ -808,7 +816,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key("duplicate-cleanup")));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, "删除"));
+      await tester.tap(
+        find.widgetWithText(FilledButton, testChinese.deleteAction),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byType(LibraryDuplicateGroupThumbnail).first);
       await tester.pump();
@@ -1049,25 +1059,25 @@ void main() {
       );
       await tester.tap(find.text("打开记录"));
       await tester.pumpAndSettle();
-      expect(find.text("暂时无法读取文件操作记录，请重试。"), findsOneWidget);
-      expect(find.text("暂无文件操作记录"), findsNothing);
+      expect(find.text(testChinese.fileHistoryUnavailable), findsOneWidget);
+      expect(find.text(testChinese.noFileOperations), findsNothing);
       backend.readFailure = false;
-      await tester.tap(find.text("重试"));
+      await tester.tap(find.text(testChinese.retry));
       await tester.pumpAndSettle();
-      expect(find.text("暂时无法读取文件操作记录，请重试。"), findsNothing);
+      expect(find.text(testChinese.fileHistoryUnavailable), findsNothing);
       expect(find.textContaining("before.png"), findsOneWidget);
-      await tester.tap(find.text("重试"));
+      await tester.tap(find.text(testChinese.retry));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), "after.png");
-      await tester.tap(find.widgetWithText(FilledButton, "重命名"));
+      await tester.tap(find.widgetWithText(FilledButton, testChinese.rename));
       await tester.pumpAndSettle();
       expect(backend.commands.single.action, LibraryFileAction.rename);
-      expect(find.text("已完成"), findsNothing);
+      expect(find.text(testChinese.completed), findsNothing);
       backend.records = [record(2, LibraryFileRecordPhase.published), failed];
       released.complete();
       await tester.pumpAndSettle();
-      expect(find.text("已完成"), findsOneWidget);
-      expect(find.text("未完成"), findsOneWidget);
+      expect(find.text(testChinese.completed), findsOneWidget);
+      expect(find.text(testChinese.incomplete), findsOneWidget);
     },
   );
 
@@ -1098,7 +1108,7 @@ void main() {
       );
       await tester.tap(find.text("打开删除确认"));
       await tester.pumpAndSettle();
-      expect(find.text("删除这组图片的全部 2 个文件？"), findsOneWidget);
+      expect(find.text(testChinese.confirmDeleteWholeGroup(2)), findsOneWidget);
       expect(
         tester
             .widget<Checkbox>(
@@ -1110,13 +1120,17 @@ void main() {
       expect(backend.commands, isEmpty);
       expect(
         tester
-            .widget<FilledButton>(find.widgetWithText(FilledButton, "删除"))
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, testChinese.deleteAction),
+            )
             .onPressed,
         isNotNull,
       );
-      await tester.tap(find.text("永久删除"));
+      await tester.tap(find.text(testChinese.deletePermanently));
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, "永久删除"));
+      await tester.tap(
+        find.widgetWithText(FilledButton, testChinese.deletePermanently),
+      );
       await tester.pumpAndSettle();
       expect(
         backend.commands.single.action,
@@ -1132,7 +1146,7 @@ void main() {
             .value,
         isFalse,
       );
-      await tester.tap(find.text("取消"));
+      await tester.tap(find.text(testChinese.cancel));
       await tester.pumpAndSettle();
       expect(backend.commands, hasLength(1));
       final opening = Completer<LibraryFileSelectionDraft>();
@@ -1153,7 +1167,10 @@ void main() {
         tester.getCenter(find.byType(AmeLoadingIndicator)),
         tester.getCenter(find.byType(AmeDialogContent)),
       );
-      expect(find.text("永久删除").hitTestable(), findsNothing);
+      expect(
+        find.text(testChinese.deletePermanently).hitTestable(),
+        findsNothing,
+      );
       opening.completeError(
         const LibraryFileFailure(
           "organization_selection_changed",
@@ -1166,17 +1183,17 @@ void main() {
         same(opacity),
       );
       expect(opacity.value, greaterThan(0));
-      expect(find.text("返回").hitTestable(), findsOneWidget);
+      expect(find.text(testChinese.back).hitTestable(), findsOneWidget);
       await tester.pumpAndSettle();
       expect(opacity.value, 0);
-      expect(find.text("所选图片已变化，请查看当前图库后重新选择。"), findsOneWidget);
-      expect(find.text("文件将移入 Windows 回收站。"), findsNothing);
+      expect(find.text(testChinese.selectedPhotosChanged), findsOneWidget);
+      expect(find.text(testChinese.recycleWarning), findsNothing);
       expect(
         find.byKey(const Key("library-file-permanent-delete")),
         findsNothing,
       );
       expect(find.byType(FilledButton), findsNothing);
-      await tester.tap(find.text("返回"));
+      await tester.tap(find.text(testChinese.back));
       await tester.pumpAndSettle();
       expect(backend.commands, hasLength(1));
     },

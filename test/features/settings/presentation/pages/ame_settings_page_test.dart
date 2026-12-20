@@ -873,8 +873,8 @@ void main() {
       find.byKey(const Key("storage-settings-restart-notice")),
       findsOneWidget,
     );
-    expect(find.text("现有文件不会被移动或删除"), findsOneWidget);
-    expect(find.byKey(const Key("storage-settings-save-button")), findsNothing);
+    expect(find.text(testChinese.existingFilesKept), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets("confirms and reports foreground preview cleanup", (

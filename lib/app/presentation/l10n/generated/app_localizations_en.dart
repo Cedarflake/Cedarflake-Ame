@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use
-
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
@@ -547,9 +545,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String filterImageText(String text) {
     return 'Image text · $text';
   }
-
-  @override
-  String get photoTextOff => 'Off';
 
   @override
   String get photoTextPrepare => 'Preparing text recognition';
@@ -3894,6 +3889,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preparing => 'Preparing';
+
+  @override
+  String selectionProgress(String phase, int completed, int total) {
+    final intl.NumberFormat completedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String completedString = completedNumberFormat.format(completed);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$phase ($completedString/$totalString)';
+  }
 
   @override
   String get processing => 'Processing';

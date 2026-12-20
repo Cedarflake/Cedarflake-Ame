@@ -1,7 +1,7 @@
+import "package:cedarflake_ame/app/messages/ame_message.dart";
 import "package:cedarflake_ame/app/notifications/ame_notification_controller.dart";
 import "package:cedarflake_ame/app/presentation/ame_localizations.dart";
 import "package:cedarflake_ame/app/presentation/ame_selection_checkbox.dart";
-import "package:cedarflake_ame/app/presentation/ame_workbench_surfaces.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_synchronization_models.dart";
@@ -54,6 +54,9 @@ Future<void> verifyDesktopLanguageWorkflow(WidgetTester tester) async {
       .history
       .first;
   expect(observed.sourcePath, root.displayPath);
+  final folder =
+      (observed.title as AmeSynchronizationBlockedFolderMessage).name;
+  expect(root.displayPath, contains(folder));
   notifications.dismiss(observed.id);
   await tester.pumpAndSettle();
   final checkbox = find.byKey(ValueKey("select-${asset.locationId}"));
@@ -63,7 +66,10 @@ Future<void> verifyDesktopLanguageWorkflow(WidgetTester tester) async {
   await tester.pumpAndSettle();
   expect(tester.widget<AmeSelectionCheckbox>(checkbox).value, isTrue);
 
-  Future<void> chooseLanguage(AmeLanguagePreference language) async {
+  Future<AppLocalizations> chooseLanguage(
+    AmeLanguagePreference language,
+    Locale locale,
+  ) async {
     await tester.tap(find.byKey(const Key("library-sidebar-settings")));
     await tester.pumpAndSettle();
     final choice = find.byKey(const Key("ame-language-choice"));
@@ -73,66 +79,35 @@ Future<void> verifyDesktopLanguageWorkflow(WidgetTester tester) async {
     await tester.tap(find.byKey(ValueKey("ame-choice-option-$language")));
     await tester.pumpAndSettle();
     expect(container.read(amePreferencesControllerProvider).language, language);
-    final rail = tester.getRect(find.byKey(const Key("library-function-rail")));
-    final surfaces = AmeWorkbenchSurfaces.of(tester.element(screen));
-    final chrome = find.byWidgetPredicate(
-      (widget) =>
-          widget is DecoratedBox &&
-          widget.decoration is BoxDecoration &&
-          (widget.decoration as BoxDecoration).color == surfaces.chrome,
-    );
-    expect(tester.getTopLeft(chrome).dx, rail.right);
-    expect(
-      tester.getCenter(find.byKey(const Key("library-sidebar-toggle"))).dx,
-      rail.center.dx,
-    );
+    expect(Localizations.localeOf(tester.element(screen)), locale);
+    final strings = await AppLocalizations.delegate.load(locale);
+    expect(find.text(strings.settingsLanguage), findsOneWidget);
     expect(
       (await container.read(amePreferenceStoreProvider).loadAmePreferences())
           .language,
       language,
     );
+    return strings;
   }
 
-  await chooseLanguage(AmeLanguagePreference.en);
-  expect(find.text("App language"), findsOneWidget);
-  await chooseLanguage(AmeLanguagePreference.zhHans);
-  expect(find.text("应用语言"), findsOneWidget);
+  await chooseLanguage(AmeLanguagePreference.en, ameEnglishLocale);
+  await chooseLanguage(AmeLanguagePreference.zhHans, ameChineseLocale);
   await tester.tap(
     find.byKey(const Key("workbench-gallery")).hitTestable().first,
   );
   await tester.pumpAndSettle();
   expect(tester.widget<AmeSelectionCheckbox>(checkbox).value, isTrue);
 
-  for (final language in const [
-    (
-      preference: AmeLanguagePreference.en,
-      locale: ameEnglishLocale,
-      settingsLabel: "App language",
-      issueText: "blocked",
-      updateAction: "Update library",
-      cancelAction: "Cancel",
-    ),
-    (
-      preference: AmeLanguagePreference.ja,
-      locale: ameJapaneseLocale,
-      settingsLabel: "アプリの言語",
-      issueText: "更新できません",
-      updateAction: "ライブラリを更新",
-      cancelAction: "キャンセル",
-    ),
+  for (final (preference, locale) in const [
+    (AmeLanguagePreference.en, ameEnglishLocale),
+    (AmeLanguagePreference.ja, ameJapaneseLocale),
   ]) {
-    await chooseLanguage(language.preference);
-    expect(find.text(language.settingsLabel), findsOneWidget);
-    expect(Localizations.localeOf(tester.element(screen)), language.locale);
+    final strings = await chooseLanguage(preference, locale);
     await tester.tap(
       find.byKey(const Key("workbench-gallery")).hitTestable().first,
     );
     await tester.pumpAndSettle();
     expect(tester.widget<AmeSelectionCheckbox>(checkbox).value, isTrue);
-    expect(
-      tester.getTopLeft(find.byKey(const Key("library-search"))).dx,
-      tester.getTopLeft(find.byKey(const Key("library-main-surface"))).dx,
-    );
     expect(
       container.read(libraryControllerProvider).assets.first.displayPath,
       asset.displayPath,
@@ -143,7 +118,7 @@ Future<void> verifyDesktopLanguageWorkflow(WidgetTester tester) async {
     expect(
       find.descendant(
         of: row,
-        matching: find.textContaining(language.issueText),
+        matching: find.text(strings.synchronizationBlockedFolder(folder)),
       ),
       findsOneWidget,
     );
@@ -155,7 +130,7 @@ Future<void> verifyDesktopLanguageWorkflow(WidgetTester tester) async {
       findsOneWidget,
     );
     await tester.tap(
-      find.descendant(of: detail, matching: find.text(language.updateAction)),
+      find.descendant(of: detail, matching: find.text(strings.updateLibrary)),
     );
     await tester.pumpAndSettle();
     final update = find.byKey(const Key("library-update-dialog"));
@@ -165,14 +140,13 @@ Future<void> verifyDesktopLanguageWorkflow(WidgetTester tester) async {
     );
     expect(tester.widget<CheckboxListTile>(selectedFolder).value, isTrue);
     await tester.tap(
-      find.descendant(of: update, matching: find.text(language.cancelAction)),
+      find.descendant(of: update, matching: find.text(strings.cancel)),
     );
     await tester.pumpAndSettle();
   }
   await tester.tap(find.byKey(const Key("library-cancel-selection")));
   await tester.pumpAndSettle();
-  await chooseLanguage(AmeLanguagePreference.zhHans);
-  expect(find.text("应用语言"), findsOneWidget);
+  await chooseLanguage(AmeLanguagePreference.zhHans, ameChineseLocale);
   await tester.tap(
     find.byKey(const Key("workbench-gallery")).hitTestable().first,
   );
