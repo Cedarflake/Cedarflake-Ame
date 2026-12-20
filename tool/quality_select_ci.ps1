@@ -17,7 +17,10 @@ if ($Requested -eq "auto") {
         $paths = @(Get-AmeReleaseToolChanges -PreviousCommit $BaseRevision -CurrentCommit HEAD)
     }
 }
-$policy = Get-AmeCiPolicy -ChangedPaths $paths -Requested $Requested
+$mainPush = if ($env:GITHUB_EVENT_NAME -ceq 'push' -and $env:GITHUB_REF -ceq 'refs/heads/main') {
+    $env:GITHUB_SHA
+}
+$policy = Get-AmeCiPolicy -ChangedPaths $paths -Requested $Requested -BaseRevision $BaseRevision -MainPush $mainPush
 Write-Output "Selected $($policy.Mode) checks; extended workloads: $($policy.Extended)"
 if ($env:GITHUB_OUTPUT) {
     "mode=$($policy.Mode)" | Out-File -LiteralPath $env:GITHUB_OUTPUT -Encoding utf8 -Append

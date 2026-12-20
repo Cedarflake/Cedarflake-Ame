@@ -61,4 +61,20 @@ foreach ($request in @("full", "extended")) {
         throw "An explicit verification request must retain its workload"
     }
 }
+$flutter = "name: cedarflake_ame`nversion: 1.2.3+4`ndependencies:"
+$nextFlutter = $flutter.Replace('1.2.3+4', '1.2.4+5')
+$rust = 'name = "rust_lib_cedarflake_ame"' + "`n" + 'version = "1.2.3"'
+$dependency = 'name = "other"' + "`n" + 'version = "0.1.0"'
+$lock = "$rust`n$dependency"
+$nextLock = $lock.Replace('1.2.3', '1.2.4')
+if (-not (Test-AmeVersionOnlyManifest 'pubspec.yaml' $flutter $nextFlutter 'v1.2.4') -or
+    -not (Test-AmeVersionOnlyManifest 'rust/Cargo.lock' $lock $nextLock 'v1.2.4')) {
+    throw 'An application version bump alone should match its release tag'
+}
+if ((Test-AmeVersionOnlyManifest 'pubspec.yaml' $flutter $nextFlutter 'v1.2.5') -or
+    (Test-AmeVersionOnlyManifest 'pubspec.yaml' $flutter "$nextFlutter`n  another: 1" 'v1.2.4') -or
+    (Test-AmeVersionOnlyManifest 'rust/Cargo.lock' $lock $nextLock.Replace('0.1.0', '0.1.1') 'v1.2.4') -or
+    (Test-AmeVersionOnlyManifest 'rust/Cargo.toml' $rust ($rust.Replace('1.2.3', '1.2.4') + "`n[features]") 'v1.2.4')) {
+    throw 'An untagged version, dependency or feature change bypassed full checks'
+}
 Write-Output "CI selection preserves critical, unknown and explicitly requested workloads"
