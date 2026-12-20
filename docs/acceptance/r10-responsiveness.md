@@ -547,3 +547,40 @@ The unified screen, duplicate page and group transition have 2,104, 400 and 277 
 lines. The gallery header, selection actions and workbench have 593, 462 and 335. The affected
 loading, motion, workspace transition, duplicate review and settings suites have 59, 232, 293,
 547 and 1,331 dedicated test lines. These owners have no inline tests.
+
+## Opening large originals
+
+On Windows x64 with Flutter 3.50.3, each Profile process opened one decoded card from the
+same ten-file fixture. Frame numbers paired the thumbnail transform and original opacity with
+Flutter raster timings. The table gives the range of the slowest frame in each run while the
+thumbnail was moving (flight value below 1). Four processes per image ran before the change
+and five after it.
+
+| Source | Before | After |
+| --- | ---: | ---: |
+| 7680 × 4320 | 75.6–77.2 ms | 13.5–16.3 ms |
+| 4000 × 3000 | 24.5–29.2 ms | 10.1–14.8 ms |
+
+Reading still starts on entry. For a matching thumbnail and an original of at least 3840 × 2160
+pixels by area, the decoder can wait for 99% travel after releasing the file, capped at 200 ms.
+On these samples, original pixels began appearing at 460–473 ms before and 465–471 ms after,
+at the same resolution. Individual raster frames still took up to 77.7 ms once the thumbnail
+stopped moving. Six returns 26–172 ms into entry completed without errors. Pointer input at
+41 ms finished the transition immediately and the original was visible at 247 ms.
+
+A separate 10,000-file mixed-size fixture reused image content. A Release import took 20.76 s,
+with 1.90 s for the first thousand discoveries and 1.86 s for the last thousand. Six new
+processes showed gallery pixels in 0.80–1.19 s, with the OS cache left intact. After warm-up,
+140 switches across six navigation paths took at most 345 ms. The Profile repeat took at most
+337 ms. Across 3,216 scroll frames, equal-height and square layouts respectively took 3.81/1.09 and
+2.98/1.17 ms at P95 (build/raster). Neither layout had a scroll frame above 50 ms.
+In the full fixture the 8K original began to appear at 477 ms (Release) and 495 ms (Profile).
+
+From 41 distinct high-resolution JPEGs, 12 first-time filmstrip selections retained pixels
+in every sampled frame (292 Profile and 298 Release). Original display took 128–176 ms and
+127–187 ms respectively. Each input reported the known metadata warning and remained viewable.
+Input hashes matched before and after the runs.
+
+The source provider and viewer image have 176 and 324 production lines and no inline tests.
+The 704-line read-lifetime suite checks file release, cancellation before decode, interrupted
+motion and the upper bound on a stalled transition.

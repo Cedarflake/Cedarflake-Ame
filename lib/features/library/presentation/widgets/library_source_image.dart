@@ -1,6 +1,7 @@
 import "dart:async";
 import "dart:ui" as ui;
 
+import "package:flutter/animation.dart";
 import "package:flutter/foundation.dart";
 import "package:flutter/painting.dart";
 
@@ -17,8 +18,10 @@ class LibrarySourceImage extends ImageProvider<LibrarySourceImage> {
     LibraryAsset asset, {
     this.retryGeneration = 0,
     required this._scheduler,
+    Animation<double>? openingPreview,
     LibrarySourceBufferLoader? bufferLoader,
   }) : _asset = asset,
+       _lifetime = _SourceImageReadLifetime(openingPreview),
        _bufferLoader = bufferLoader ?? ui.ImmutableBuffer.fromFilePath,
        sourceVersion = (
          rootId: asset.rootId,
@@ -36,7 +39,7 @@ class LibrarySourceImage extends ImageProvider<LibrarySourceImage> {
   final LibraryAsset _asset;
   final LibrarySourceReadScheduler _scheduler;
   final LibrarySourceBufferLoader _bufferLoader;
-  final _SourceImageReadLifetime _lifetime = _SourceImageReadLifetime();
+  final _SourceImageReadLifetime _lifetime;
   final ({
     String rootId,
     String scanId,
@@ -85,6 +88,10 @@ class LibrarySourceImage extends ImageProvider<LibrarySourceImage> {
           await lease.close();
         }
         _lifetime.checkCurrent();
+        if (_lifetime.waitForPreview() case final ready?) {
+          await ready;
+          _lifetime.checkCurrent();
+        }
       } on Object {
         buffer?.dispose();
         rethrow;
@@ -115,6 +122,10 @@ class LibrarySourceImage extends ImageProvider<LibrarySourceImage> {
 }
 
 class _SourceImageReadLifetime {
+  _SourceImageReadLifetime(this._openingPreview);
+
+  Animation<double>? _openingPreview;
+  Completer<void>? _waiting;
   LibrarySourceReadRequest? request;
   bool _cancelled = false;
 
@@ -123,6 +134,35 @@ class _SourceImageReadLifetime {
   void cancel() {
     _cancelled = true;
     request?.cancel();
+    _resumeDecode();
+  }
+
+  void _resumeDecode() {
+    _waiting?.complete();
+    _waiting = null;
+  }
+
+  // Large texture uploads compete with the moving thumbnail. Only the first
+  // decode can wait, and a stalled animation must not block the original.
+  Future<void>? waitForPreview() {
+    final flight = _openingPreview;
+    _openingPreview = null;
+    if (flight == null) return null;
+    bool moving() =>
+        flight.status == AnimationStatus.forward && flight.value < 0.99;
+    if (!moving()) return null;
+
+    final ready = _waiting = Completer<void>();
+    void tick() {
+      if (!moving()) _resumeDecode();
+    }
+
+    flight.addListener(tick);
+    final limit = Timer(const Duration(milliseconds: 200), _resumeDecode);
+    return ready.future.whenComplete(() {
+      limit.cancel();
+      flight.removeListener(tick);
+    });
   }
 
   void checkCurrent() {

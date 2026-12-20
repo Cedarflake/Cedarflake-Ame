@@ -345,6 +345,75 @@ void main() {
   });
 
   testWidgets(
+    "opening a large preview releases the file before decoding and drops retired buffers",
+    (tester) async {
+      final fixture = _Fixture();
+      addTearDown(fixture.scheduler.dispose);
+      final flight = AnimationController(
+        vsync: tester,
+        duration: const Duration(seconds: 10),
+      )..forward();
+      addTearDown(flight.dispose);
+      final decoded = <String>[];
+
+      Future<LibrarySourceImage> open(String id) async {
+        final source = LibrarySourceImage(
+          _asset(id, width: 7680, height: 4320),
+          scheduler: fixture.scheduler,
+          bufferLoader: fixture.loadBuffer,
+          openingPreview: flight,
+        );
+        final stream = source.loadImage(source, (buffer, {getTargetSize}) {
+          decoded.add(id);
+          return ui.instantiateImageCodecWithSize(
+            buffer,
+            getTargetSize: getTargetSize,
+          );
+        });
+        final listener = ImageStreamListener((frame, _) => frame.dispose());
+        stream.addListener(listener);
+        addTearDown(() => stream.removeListener(listener));
+        await tester.pump();
+        return source;
+      }
+
+      final retired = await open("first");
+      final buffer = await tester.runAsync(
+        () => fixture.finishBuffer("approved-first"),
+      );
+      await tester.pump();
+      expect(fixture.reader.leases.single.closed, 1);
+      expect(buffer!.debugDisposed, isFalse);
+      expect(decoded, isEmpty);
+      retired.cancel();
+      await tester.pump();
+      expect(buffer.debugDisposed, isTrue);
+
+      await open("next");
+      await tester.runAsync(() => fixture.finishBuffer("approved-next"));
+      await tester.pump();
+      expect(decoded, isEmpty);
+      flight.value = 1;
+      await tester.pump();
+      expect(decoded, ["next"]);
+
+      flight.forward(from: 0);
+      flight.stop();
+      await open("stalled");
+      await tester.runAsync(() => fixture.finishBuffer("approved-stalled"));
+      await tester.pump();
+      expect(decoded, ["next"]);
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(decoded, ["next", "stalled"]);
+      expect(
+        fixture.reader.leases.map((lease) => lease.closed),
+        everyElement(1),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
     "fast navigation retains the active copy and opens only the latest selection",
     (tester) async {
       final fixture = _Fixture();

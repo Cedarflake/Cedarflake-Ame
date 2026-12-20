@@ -275,9 +275,27 @@ class _LibraryViewerImageState extends State<LibraryViewerImage> {
     return image;
   }
 
+  Animation<double>? _openingPreview() {
+    final asset = widget.asset;
+    if (!_hasCatalogPreview || asset.width * asset.height < 3840 * 2160) {
+      return null;
+    }
+    final flight = context
+        .getInheritedWidgetOfExactType<LibraryViewerFlightScope>();
+    final origin = flight?.origin;
+    if (flight == null ||
+        flight.animation.status != AnimationStatus.forward ||
+        origin?.locationId != asset.locationId ||
+        origin?.previewImage == null) {
+      return null;
+    }
+    return flight.animation;
+  }
+
   LibrarySourceImage _createSourceImage() => LibrarySourceImage(
     widget.asset,
     retryGeneration: _retryGeneration,
+    openingPreview: _openingPreview(),
     scheduler:
         widget.sourceReadScheduler ??
         _sourceScope?.scheduler ??
@@ -298,8 +316,9 @@ class _LibraryViewerImageState extends State<LibraryViewerImage> {
     });
   }
 
-  bool get _hasPreview =>
-      _preview != null ||
-      (widget.asset.previewStatus == LibraryPreviewStatus.ready &&
-          widget.asset.previewPath.isNotEmpty);
+  bool get _hasCatalogPreview =>
+      widget.asset.previewStatus == LibraryPreviewStatus.ready &&
+      widget.asset.previewPath.isNotEmpty;
+
+  bool get _hasPreview => _preview != null || _hasCatalogPreview;
 }
