@@ -55,6 +55,7 @@ jobs:
       actions: read
     env:
       AME_ARCHITECTURE: ${{ inputs.architecture }}
+      AME_PUBLISH_RELEASE: ${{ github.event.inputs.target == 'github-and-store' && inputs.architecture == 'x64' }}
       AME_ARCHIVE_NAME: ${{ inputs.archive_name }}
       AME_ARCHIVE_SHA256: ${{ inputs.archive_sha256 }}
       AME_INSTALLER_NAME: ${{ inputs.installer_name }}
@@ -120,6 +121,7 @@ jobs:
           }
 
       - name: Read versioned release notes
+        if: env.AME_PUBLISH_RELEASE == 'true'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -276,6 +278,10 @@ jobs:
           }
           $plan = Get-ReleasePublicationPlan -Repository $env:GITHUB_REPOSITORY -ReleaseTag $env:AME_RELEASE_TAG `
             -Artifacts $artifacts -Token $env:GH_TOKEN
+          $publishRelease = $env:AME_PUBLISH_RELEASE -ceq 'true'
+          if (-not $publishRelease -and ($plan.Create -or $plan.Draft)) {
+            throw 'Additional packages require an existing published release'
+          }
           if ($plan.Create) {
             $arguments = @('release', 'create', $env:AME_RELEASE_TAG, '--repo', $env:GITHUB_REPOSITORY,
               '--verify-tag', '--draft', '--title', "Cedarflake Ame $env:AME_RELEASE_TAG",
@@ -295,7 +301,11 @@ jobs:
           if ((Resolve-ReleaseTagCommit) -cne $env:AME_SOURCE_COMMIT) {
             throw 'GitHub release tag moved before publication'
           }
-          gh release edit $env:AME_RELEASE_TAG --repo $env:GITHUB_REPOSITORY --draft=false `
-            --notes-file (Join-Path $PWD 'build/release-notes.md')
-          if ($LASTEXITCODE -ne 0) { throw 'GitHub release publication failed' }
+          if ($publishRelease) {
+            gh release edit $env:AME_RELEASE_TAG --repo $env:GITHUB_REPOSITORY --draft=false `
+              --notes-file (Join-Path $PWD 'build/release-notes.md')
+            if ($LASTEXITCODE -ne 0) { throw 'GitHub release publication failed' }
+          } elseif ($verified.Draft) {
+            throw 'The release changed to a draft during attachment upload'
+          }
           Write-Host 'Published release contains the verified ZIP and MSI'

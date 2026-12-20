@@ -9,7 +9,7 @@ function Read-AmeStoreRetrievalReceipt {
         [string]$Architecture, [string]$CacheDirectory, [string]$ScratchDirectory)
     $run = Read-AmeReleaseApi "repos/$Repository/actions/runs/$RunId"
     $artifact = Read-AmeReleaseApi "repos/$Repository/actions/artifacts/$ArtifactId"
-    Assert-AmeStoreArtifactProducer $run $artifact $Repository Msix -Architecture $Architecture
+    Assert-AmeStoreArtifactProducer $run $artifact $Repository -Architecture $Architecture
     $cache = Assert-AmeAcceptanceScratchPath (Join-Path $CacheDirectory "$ArtifactId.zip")
     [void][IO.Directory]::CreateDirectory($CacheDirectory)
     if (-not (Test-Path -LiteralPath $cache)) {

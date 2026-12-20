@@ -14,12 +14,10 @@ and ARM64 together. Choose one target.
 | Target | Result |
 | --- | --- |
 | `build` (default) | Verify packages and retain both MSIX files without publishing. |
-| `github` | Publish the MSI, portable ZIP and update assets to GitHub. |
-| `store` | Submit both MSIX files to Microsoft Store. |
 | `github-and-store` | Publish and verify GitHub assets, then submit both MSIX files. |
 
-For Store targets, prepare the [localized Store notes](store-release.md#subsequent-submissions).
-For GitHub targets, commit `docs/releases/<tag>.md` to `main`, following the
+For publication, prepare the [localized Store notes](store-release.md#subsequent-submissions)
+and commit `docs/releases/<tag>.md` to `main`, following the
 [release-note guide](../../releases/README.md). The publisher reads that version's Markdown from the
 dispatch's immutable workflow commit and uses it as the GitHub Release body. Missing or empty notes
 stop publication; reruns synchronize the body while preserving verified attachments.
@@ -67,6 +65,8 @@ runtime results remain reusable for identical bytes.
 
 Use **Release / Windows maintenance** to validate reuse without building (`validate`), select an
 older tag, build one architecture, or add missing assets with `github-x64` or `github-arm64`.
+Only the first publisher of a joint release creates the release and writes its notes. Additional
+architectures and repairs attach files to the published tag without editing the description.
 Leave the run ID blank for automatic x64 reuse, enter `none` for fresh gates or specify a producer
 run. Only `build-arm64` can reuse a native run from the same branch. Branches other than `main`
 support validation and `build-arm64` only.
@@ -102,8 +102,9 @@ Compare the published Release body with `docs/releases/<tag>.md` at the immutabl
 allowing line-ending normalization. Record the comparison and final asset identities in
 [release acceptance](../unsigned-windows-release.md) before closing publication.
 
-Manual verification checks both architectures by default. Select one for a single-architecture tag.
-External and manual x64 verification default to unsigned and can be configured for signed
+The Windows workflow verifies each architecture after publication. Rerun a failed verification
+job to check its original package digests again. External x64 verification defaults to unsigned
+and can be configured for signed
 artifacts through `AME_WINDOWS_RELEASE_SIGNING_MODE=signed` and
 `AME_WINDOWS_EXPECTED_PUBLISHER`. The optional signing Environment and publisher variable do
 not block unsigned publication.

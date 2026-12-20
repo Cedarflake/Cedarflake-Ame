@@ -304,7 +304,7 @@ jobs:
           ./tool/quality_test_update_handoff.ps1 -Architecture arm64
 
       - name: Package unsigned MSIX
-        if: inputs.architecture == 'arm64' || inputs.store_mode == 'prepare' || inputs.store_mode == 'submit'
+        if: inputs.store_mode == 'prepare' || inputs.store_mode == 'submit'
         shell: pwsh
         run: |
           ./tool/release_package_msix_windows.ps1 -Tag $env:AME_RELEASE_TAG `
@@ -317,7 +317,7 @@ jobs:
           }
 
       - name: Retain unsigned Store package
-        if: inputs.architecture == 'arm64' || inputs.store_mode == 'prepare' || inputs.store_mode == 'submit'
+        if: inputs.store_mode == 'prepare' || inputs.store_mode == 'submit'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: store-msix${{ inputs.architecture == 'arm64' && '-arm64' || '' }}${{ inputs.store_mode == 'submit' && '-submit' || '' }}-${{ github.run_id }}-${{ github.run_attempt }}

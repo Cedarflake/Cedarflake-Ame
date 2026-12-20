@@ -12,7 +12,7 @@ on:
         required: true
         default: status
         type: choice
-        options: [status, submit, prepare-x64, prepare-arm64, status-x64, status-arm64, submit-x64, submit-arm64]
+        options: [status, submit, status-x64, status-arm64, submit-x64, submit-arm64]
       package_run:
         description: Windows run ID (for separate runs, enter x64 and ARM64 IDs separated by a comma)
         required: true
@@ -26,52 +26,16 @@ permissions:
   actions: read
 
 jobs:
-  prepare:
-    if: >-
-      github.event_name == 'workflow_dispatch' && startsWith(inputs.operation, 'prepare-') &&
-      github.ref == 'refs/heads/main' && github.sha == github.workflow_sha
-    runs-on: ${{ inputs.operation == 'prepare-arm64' && 'windows-11-arm' || 'windows-2025' }}
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          ref: ${{ github.workflow_sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Package the admitted candidate
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          AME_OPERATION: ${{ inputs.operation }}
-          AME_RUN: ${{ inputs.package_run }}
-          AME_SUBMISSION: ${{ inputs.submission_id }}
-        run: |
-          . ./tool/release/release_store_dispatch.ps1
-          $request = Resolve-AmeStoreInputs -Repository $env:GITHUB_REPOSITORY -Operation $env:AME_OPERATION `
-            -PackageRun $env:AME_RUN -SubmissionId $env:AME_SUBMISSION
-          $candidate = $request.Packages[$request.Architecture]
-          ./tool/release_prepare_store.ps1 -Tag $candidate.Tag -CandidateRun $candidate.RunId `
-            -CandidateArtifact $candidate.ArtifactId -Architecture $candidate.Architecture
-      - name: Retain unsigned upload package and candidate identity
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        with:
-          name: store-msix${{ inputs.operation == 'prepare-arm64' && '-arm64' || '' }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: build/store-package/*
-          if-no-files-found: error
-          retention-days: 90
-
   submission:
     if: >-
       github.ref == 'refs/heads/main' && github.sha == github.workflow_sha &&
       github.repository == 'Cedarflake/Cedarflake-Ame' &&
-      ((github.event_name == 'workflow_dispatch' &&
-        (startsWith(inputs.operation, 'submit') || startsWith(inputs.operation, 'status'))) ||
+      (github.event_name == 'workflow_dispatch' ||
        (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch' &&
         github.event.workflow_run.head_repository.full_name == github.repository &&
         github.event.workflow_run.path == '.github/workflows/release_candidate_windows.yml' &&
         github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success' &&
-        (github.event.workflow_run.display_title == 'Windows / github-and-store' ||
-         github.event.workflow_run.display_title == 'Windows / store')))
+        github.event.workflow_run.display_title == 'Windows / github-and-store'))
     concurrency:
       group: release-store
       cancel-in-progress: false
@@ -103,7 +67,7 @@ jobs:
             $path = if ($request.Architecture -ceq 'all' -and $package.Architecture -ceq 'arm64') {
               'build/store-package-arm64'
             } else { 'build/store-package' }
-            $directory = Receive-AmeStoreArtifact -Repository $env:GITHUB_REPOSITORY -Kind Msix `
+            $directory = Receive-AmeStoreArtifact -Repository $env:GITHUB_REPOSITORY `
               -RunId $package.RunId -ArtifactId $package.ArtifactId -Directory $path -Architecture $package.Architecture
             $receipt = Read-AmeStorePackageReceipt (Join-Path $directory 'msix-package.json') -Architecture $package.Architecture
             Assert-AmeStoreReleaseTag $env:GITHUB_REPOSITORY $receipt

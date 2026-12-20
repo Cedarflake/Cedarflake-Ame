@@ -98,46 +98,47 @@ $artifact = [pscustomobject]@{
     id = 456; name = 'store-msix-123-1'; expired = $false; size_in_bytes = 100
     digest = 'sha256:' + ('b' * 64); workflow_run = @{ id = 123; head_sha = 'a' * 40 }
 }
-Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' Msix
+Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame'
 foreach ($field in @('head_branch', 'conclusion', 'path')) {
     $prior = $run.$field
     $run.$field = 'untrusted'
-    Assert-StoreRejected { Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' Msix } $field
+    Assert-StoreRejected { Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' } $field
     $run.$field = $prior
 }
 $artifact.workflow_run.id = 999
-Assert-StoreRejected { Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' Msix } 'another artifact producer'
+Assert-StoreRejected { Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' } 'another artifact producer'
 $artifact.workflow_run.id = 123
 foreach ($case in @(
-    @{ Kind = 'Candidate'; Architecture = 'x64'; Workflow = 'release_candidate_windows'; Name = 'Cedarflake-Ame-v0.1.0-beta.1-unsigned-123-1' },
-    @{ Kind = 'Candidate'; Architecture = 'arm64'; Workflow = 'release_candidate_windows'; Name = 'Cedarflake-Ame-v0.1.0-beta.1-arm64-unsigned-123-1' },
-    @{ Kind = 'Msix'; Architecture = 'x64'; Workflow = 'release_store_windows'; Name = 'store-msix-123-1' },
-    @{ Kind = 'Msix'; Architecture = 'arm64'; Workflow = 'release_store_windows'; Name = 'store-msix-arm64-123-1' },
-    @{ Kind = 'Msix'; Architecture = 'x64'; Workflow = 'release_candidate_windows'; Name = 'store-msix-123-1' },
-    @{ Kind = 'Msix'; Architecture = 'arm64'; Workflow = 'release_candidate_windows'; Name = 'store-msix-arm64-123-1' }
+    @{ Architecture = 'x64'; Workflow = 'release_store_windows'; Name = 'store-msix-123-1' },
+    @{ Architecture = 'arm64'; Workflow = 'release_store_windows'; Name = 'store-msix-arm64-123-1' },
+    @{ Architecture = 'x64'; Workflow = 'release_candidate_windows'; Name = 'store-msix-submit-123-1' },
+    @{ Architecture = 'arm64'; Workflow = 'release_maintenance_windows'; Name = 'store-msix-arm64-123-1' },
+    @{ Architecture = 'arm64'; Workflow = 'release_candidate_windows'; Name = 'store-msix-arm64-123-1' }
 )) {
     $run.path = ".github/workflows/$($case.Workflow).yml"
     $artifact.name = $case.Name
-    Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' $case.Kind 'v0.1.0-beta.1' -Architecture $case.Architecture
+    Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' -Architecture $case.Architecture
     $otherArchitecture = if ($case.Architecture -ceq 'x64') { 'arm64' } else { 'x64' }
     Assert-StoreRejected {
-        Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' $case.Kind 'v0.1.0-beta.1' -Architecture $otherArchitecture
+        Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' -Architecture $otherArchitecture
     } 'an artifact for another architecture'
     $run.path = '.github/workflows/quality_gate_windows.yml'
     Assert-StoreRejected {
-        Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' $case.Kind 'v0.1.0-beta.1' -Architecture $case.Architecture
+        Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' -Architecture $case.Architecture
     } 'another workflow producer'
     $run.path = ".github/workflows/$($case.Workflow).yml"
     $run.head_branch = 'codex/arm64-release'
     Assert-StoreRejected {
-        Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' $case.Kind 'v0.1.0-beta.1' -Architecture $case.Architecture
+        Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' -Architecture $case.Architecture
     } 'a branch-only validation artifact'
     $run.head_branch = 'main'
 }
 $run.path = '.github/workflows/release_candidate_windows.yml'
+$artifact.name = 'Cedarflake-Ame-v0.1.0-beta.1-unsigned-123-1'
+Assert-StoreRejected { Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' } 'a candidate instead of an MSIX'
 $artifact.name = 'store-msix-123-1'
 $run.status = 'in_progress'
-Assert-StoreRejected { Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' Msix } 'an unfinished release'
+Assert-StoreRejected { Assert-AmeStoreArtifactProducer $run $artifact 'Cedarflake/Cedarflake-Ame' } 'an unfinished release'
 $run.status = 'completed'
 
 $asset = [pscustomobject]@{ name = 'ame.msix'; state = 'uploaded'; digest = 'sha256:' + ('a' * 64) }

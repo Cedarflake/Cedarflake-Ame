@@ -25,7 +25,7 @@ function Resolve-AmeReleaseTag {
 function Get-AmeReleaseRequest {
     param([string]$Target, [string]$Ref, [string]$Publisher, [string]$ReuseRun)
 
-    $operations = @('build', 'github', 'github-and-store', 'store', 'validate',
+    $operations = @('build', 'github-and-store', 'validate',
         'build-x64', 'build-arm64', 'github-x64', 'github-arm64',
         'validate-signed-x64', 'build-signed-x64', 'github-signed-x64')
     if ($Target -cnotin $operations) { throw 'Select a supported Windows release operation' }
@@ -38,9 +38,9 @@ function Get-AmeReleaseRequest {
         throw 'Configure AME_WINDOWS_EXPECTED_PUBLISHER for signed x64 releases'
     }
     $architectures = if ($Target -cmatch '-(x64|arm64)$') { $Matches[1] } else { 'all' }
-    $publish = $Target -cin @('github', 'github-and-store', 'github-x64', 'github-arm64', 'github-signed-x64')
-    $store = if ($Target -cin @('github-and-store', 'store')) { 'submit' }
-        elseif ($Target -cin @('build', 'build-x64')) { 'prepare' }
+    $publish = $Target -cin @('github-and-store', 'github-x64', 'github-arm64', 'github-signed-x64')
+    $store = if ($Target -ceq 'github-and-store') { 'submit' }
+        elseif ($Target -cin @('build', 'build-x64', 'build-arm64')) { 'prepare' }
         else { 'none' }
 
     if (-not $ReuseRun) { $ReuseRun = 'auto' }

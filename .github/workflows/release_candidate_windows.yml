@@ -9,7 +9,7 @@ on:
         required: true
         default: build
         type: choice
-        options: [build, github, github-and-store, store]
+        options: [build, github-and-store]
   workflow_call:
     inputs:
       target:

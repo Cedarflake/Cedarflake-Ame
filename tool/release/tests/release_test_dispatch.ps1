@@ -9,19 +9,21 @@ function Assert-DispatchRejected([scriptblock]$Action, [string]$Reason) {
 
 $main = 'refs/heads/main'
 $branch = 'refs/heads/codex/validation'
-foreach ($target in @('build', 'github', 'github-and-store', 'store', 'validate')) {
+foreach ($target in @('build', 'github-and-store', 'validate')) {
     $request = Get-AmeReleaseRequest -Target $target -Ref $main -Publisher 'Configured only for signing'
     if ($request.architectures -cne 'all' -or $request.signing_mode -cne 'unsigned' -or $request.publisher -or
         ($request.build -ceq 'true') -ne ($target -cne 'validate') -or
-        ($request.publish_github -ceq 'true') -ne ($target -cin @('github', 'github-and-store')) -or
-        ($request.store_mode -ceq 'submit') -ne ($target -cin @('store', 'github-and-store'))) {
+        ($request.publish_github -ceq 'true') -ne ($target -ceq 'github-and-store') -or
+        ($request.store_mode -ceq 'submit') -ne ($target -ceq 'github-and-store')) {
         throw "Incorrect publication authority for $target"
     }
     if ($target -cne 'validate') {
         Assert-DispatchRejected { Get-AmeReleaseRequest $target $branch } "branch operation $target"
     }
 }
-Assert-DispatchRejected { Get-AmeReleaseRequest '' $main } 'an empty operation'
+foreach ($invalid in @('', 'github', 'store')) {
+    Assert-DispatchRejected { Get-AmeReleaseRequest $invalid $main } 'a missing or single-channel release target'
+}
 Assert-DispatchRejected { Get-AmeReleaseRequest 'github-signed-x64' $main } 'signing without a publisher'
 Assert-DispatchRejected { Get-AmeReleaseRequest 'github-arm64' $main -ReuseRun 42 } 'build-only reuse for publication'
 $arm = Get-AmeReleaseRequest 'build-arm64' $branch -ReuseRun 42
@@ -63,7 +65,7 @@ if ($batch.Action -cne 'submit' -or $batch.Architecture -cne 'all' -or
 }
 $producer.display_title = 'Windows / build'
 Assert-DispatchRejected { Resolve-AmeStoreInputs @auto } 'a build-only run'
-$producer.display_title = 'Windows / store'
+$producer.display_title = 'Windows / github-and-store'
 $producer.run_attempt = 3
 Assert-DispatchRejected { Resolve-AmeStoreInputs @auto } 'a superseded attempt'
 $producer.run_attempt = 2
@@ -78,19 +80,4 @@ $status = Resolve-AmeStoreInputs $repo 'status' '42' '123'
 if ($status.Action -cne 'status' -or $status.Packages.arm64.ArtifactId -cne '24') {
     throw 'Status must select the manual package without requesting publication'
 }
-$script:artifacts = @(
-    (New-StoreFixture 'Cedarflake-Ame-v1.2.0-beta.4-unsigned-42-2' 31)
-    (New-StoreFixture 'Cedarflake-Ame-v1.2.0-beta.4-arm64-unsigned-42-2' 32)
-)
-$prepared = Resolve-AmeStoreInputs $repo 'prepare-arm64' '42'
-if ($prepared.Packages.arm64.Tag -cne 'v1.2.0-beta.4' -or $prepared.Packages.arm64.ArtifactId -cne '32') {
-    throw 'ARM64 preparation failed to identify the unsigned candidate and its release tag'
-}
-$script:artifacts = @(
-    (New-StoreFixture 'Cedarflake-Ame-v1.2.0-unsigned-42-2' 41)
-    (New-StoreFixture 'Cedarflake-Ame-v1.2.0-arm64-unsigned-42-2' 42)
-)
-foreach ($arch in @('x64', 'arm64')) {
-    $prepared = Resolve-AmeStoreInputs $repo "prepare-$arch" '42'
-    if ($prepared.Packages[$arch].Tag -cne 'v1.2.0') { throw 'Architecture leaked into the stable version tag' }
-}
+Assert-DispatchRejected { Resolve-AmeStoreInputs $repo 'prepare-arm64' '42' } 'a Store rebuild'
