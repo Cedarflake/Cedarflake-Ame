@@ -85,6 +85,15 @@ class LibraryPhotoIndexController extends ChangeNotifier
   bool get _blocked => _suspended || _cooldown?.isActive == true;
   bool get _requested => _enabled || _install;
 
+  // A resource notification does not create more work or authorize a retry.
+  bool get _needsResume =>
+      _requested &&
+      switch (status.stage) {
+        LibraryIndexStage.finished => _changed || _priority != null,
+        LibraryIndexStage.failed => false,
+        _ => true,
+      };
+
   void _publish(LibraryIndexProgress value) {
     if (_closed) return;
     _status = value;
@@ -196,7 +205,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
     _suspended = value;
     if (value) {
       _pause();
-    } else if (_requested) {
+    } else if (_needsResume) {
       _schedule(const Duration(seconds: 1));
     }
   }
@@ -205,7 +214,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
     if (_closed) return;
     _cooldown?.cancel();
     _cooldown = Timer(const Duration(seconds: 20), () {
-      if (_requested) _schedule(Duration.zero);
+      if (_needsResume) _schedule(Duration.zero);
     });
     _pause();
   }
@@ -215,7 +224,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
     _timer = null;
     unawaited(
       _operations.run(() async {
-        if (!_requested) return;
+        if (!_needsResume) return;
         await _retire();
         _publish(status.at(LibraryIndexStage.waiting));
         if (!_blocked) _schedule(Duration.zero);

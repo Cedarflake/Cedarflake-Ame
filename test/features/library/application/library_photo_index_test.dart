@@ -415,6 +415,49 @@ void main() {
     },
   );
 
+  testWidgets("only pending work resumes after memory pressure or sleep", (
+    tester,
+  ) async {
+    final service = _Service()..installed = true;
+    final activity = LibraryForegroundReads();
+    final index = LibraryPhotoIndexController(
+      service,
+      LibraryPhotoIndex.quality,
+      activity,
+    );
+    await index.restore();
+    await tester.pump(const Duration(seconds: 1));
+    try {
+      service.job.working = false;
+      service.job.retired.complete();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(index.status.stage, LibraryIndexStage.finished);
+
+      index.memoryPressure();
+      await tester.pump();
+      expect(index.status.stage, LibraryIndexStage.finished);
+      await tester.pump(const Duration(seconds: 21));
+      await tester.pump();
+      expect(service.starts, [false]);
+
+      index.setSuspended(true);
+      await tester.pump();
+      expect(index.status.stage, LibraryIndexStage.finished);
+      index.catalogChanged();
+      await tester.pump(const Duration(seconds: 3));
+      expect(service.starts, [false]);
+      index.setSuspended(false);
+      await tester.pump(const Duration(seconds: 2));
+      expect(service.starts, [false, false]);
+      expect(index.status.stage, LibraryIndexStage.reading);
+    } finally {
+      if (!service.job.retired.isCompleted) service.job.retired.complete();
+      await index.close();
+      index.dispose();
+      activity.dispose();
+    }
+  });
+
   testWidgets("a failed priority read and close still allow a fresh retry", (
     tester,
   ) async {
@@ -432,6 +475,12 @@ void main() {
     service.job.retired.completeError(StateError("worker stopped"));
     await priority;
     expect(index.status.stage, LibraryIndexStage.failed);
+    index.setSuspended(true);
+    await tester.pump();
+    index.setSuspended(false);
+    await tester.pump(const Duration(seconds: 2));
+    expect(index.status.stage, LibraryIndexStage.failed);
+    expect(service.starts, [true]);
     await index.enable(retry: true);
     expect(service.starts, [true, true]);
     expect(index.status.stage, LibraryIndexStage.reading);

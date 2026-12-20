@@ -691,6 +691,24 @@ The native queue, worker, scheduling and connection contain 255, 115, 94 and 275
 lines. Desktop session lifetime, lifecycle and search recovery contain 166, 78 and 62 lines.
 These owners have no inline tests. Runtime and lifecycle suites contain 148 and 977 lines.
 
+## Resuming analysis after resource interruptions
+
+Suspending four active indexes in the Windows x64 client retired both OCR and People workers.
+After resume, text, people, location and quality each completed all 44 files. Previously, memory
+pressure or a sleep/wake cycle then put all four finished indexes back into waiting. With the
+same inputs, neither event restarted any of them. A catalog change during suspension still
+scheduled a pass on wake. A failed task stayed available for explicit retry.
+
+On the 641-file mixed workload, 227 cycles ran in 60 minutes. The final Flutter handle check
+failed after shutdown. Enabling platform semantics mid-test reproduced the same check failure
+with an empty widget. A replay enabled the Windows accessibility bridge before measurement and
+returned to its original handle count. It completed 195 cycles in 51 minutes of activity,
+excluding a nine-minute interruption while minimized. The final two ten-minute medians were
+710 and 713 MiB private commit, 201 MiB dedicated GPU memory and 950 and 947 handles.
+Preview storage settled at 17.4 MiB. Both runs kept the decoded cache within 100 MiB, covered
+every eligible location in all 422 searches, released all model workers within 70 seconds idle
+and preserved all input hashes.
+
 ## Gallery deletion and folder recovery — 2026-12-15
 
 A live folder change exhausted all eight attempts during competing catalog writes, blocking
