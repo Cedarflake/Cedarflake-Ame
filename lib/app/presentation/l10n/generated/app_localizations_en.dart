@@ -3575,12 +3575,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updatingReport => 'Updating report';
 
   @override
-  String get latestRecords => 'Latest records';
-
-  @override
-  String get earlierRecords => 'Earlier records';
-
-  @override
   String get stop => 'Stop';
 
   @override

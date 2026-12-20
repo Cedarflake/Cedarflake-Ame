@@ -8,6 +8,7 @@ import "package:cedarflake_ame/features/library/domain/library_file_operations.d
 import "package:cedarflake_ame/features/library/domain/library_organization.dart";
 import "package:cedarflake_ame/features/library/presentation/pages/library_file_history_page.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_file_history.dart";
+import "package:cedarflake_ame/features/library/presentation/widgets/library_file_history_tiles.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 import "package:material_ui/material_ui.dart";
@@ -16,8 +17,19 @@ import "../../../support/localized_test_app.dart";
 
 void main() {
   final mode = find.byKey(const Key("library-file-history-mode"));
-  final earlier = find.byKey(const Key("library-file-history-earlier"));
-  final latest = find.byKey(const Key("library-file-history-latest"));
+  final scrollable = find.descendant(
+    of: find.byType(ListView),
+    matching: find.byType(Scrollable),
+  );
+
+  ScrollPosition position(WidgetTester tester) =>
+      tester.state<ScrollableState>(scrollable).position;
+
+  Finder row(int id, {required bool reports}) => find.byWidgetPredicate(
+    (widget) => reports
+        ? widget is LibraryFileExportTile && widget.item.id == BigInt.from(id)
+        : widget is LibraryFileRecordTile && widget.item.id == BigInt.from(id),
+  );
 
   Future<void> switchTo(WidgetTester tester, String label) async {
     await tester.tap(mode);
@@ -26,10 +38,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> scrollTo(WidgetTester tester, Finder target) async {
+    await tester.scrollUntilVisible(
+      target,
+      position(tester).viewportDimension * .8,
+      scrollable: scrollable,
+    );
+    await tester.pumpAndSettle();
+    expect(target.hitTestable(), findsOneWidget);
+  }
+
   for (final tray in [false, true]) {
     final surface = tray ? "tray" : "page";
     testWidgets(
-      "$surface keeps the report page and stops at an exact page boundary",
+      "$surface keeps independent offsets and reads older rows only on demand",
       (tester) async {
         final backend = _backend(
           records: [
@@ -39,34 +61,32 @@ void main() {
         );
         await _pumpPage(tester, backend, tray: tray);
         final strings = tester.element(find.byType(Scaffold).first).l10n;
+        await scrollTo(tester, row(1, reports: false));
+        final recordsOffset = position(tester).pixels;
+        expect(backend.historyBefores, [null]);
         expect(backend.exportBefores, isEmpty);
-        expect(tester.widget<TextButton>(earlier).onPressed, isNull);
         await switchTo(tester, strings.operationReport);
-        expect(tester.widget<TextButton>(latest).onPressed, isNull);
-        final newest = find.textContaining("Export80").hitTestable();
-        await tester.drag(find.byType(ListView), const Offset(0, -450));
-        await tester.pumpAndSettle();
-        expect(newest, findsNothing);
-        await tester.tap(earlier);
-        await tester.pumpAndSettle();
-        expect(find.textContaining("Export40"), findsOneWidget);
-        expect(tester.widget<TextButton>(earlier).onPressed, isNull);
+        expect(backend.exportBefores, [null]);
+        await scrollTo(tester, row(41, reports: true));
+        expect(row(40, reports: true).hitTestable(), findsOneWidget);
+        final reportOffset = position(tester).pixels;
         await switchTo(tester, strings.fileRecords);
-        expect(find.textContaining("item-40.png"), findsOneWidget);
+        expect(position(tester).pixels, recordsOffset);
+        expect(row(1, reports: false).hitTestable(), findsOneWidget);
         await switchTo(tester, strings.operationReport);
-        expect(find.textContaining("Export40"), findsOneWidget);
-        expect(backend.exportBefores, [null, BigInt.from(41)]);
-        await tester.tap(latest);
+        expect(position(tester).pixels, reportOffset);
+        await scrollTo(tester, row(1, reports: true));
+        position(tester).jumpTo(0);
         await tester.pumpAndSettle();
-        expect(newest, findsOneWidget);
-        expect(backend.exportBefores, [null, BigInt.from(41), null]);
+        expect(row(80, reports: true).hitTestable(), findsOneWidget);
+        expect(backend.exportBefores, [null, BigInt.from(41)]);
       },
     );
 
     for (final reports in [false, true]) {
       final kind = reports ? "reports" : "records";
       testWidgets(
-        "$surface retains results and retries the requested $kind page",
+        "$surface retains $kind on failure and retries at the same cursor",
         (tester) async {
           final backend = _backend(
             records: [
@@ -83,37 +103,65 @@ void main() {
           await _pumpPage(tester, backend, tray: tray);
           final strings = tester.element(find.byType(Scaffold).first).l10n;
           if (reports) await switchTo(tester, strings.operationReport);
-          await tester.tap(earlier);
-          await tester.pumpAndSettle();
+          await scrollTo(tester, row(2, reports: reports));
           final failure = find.byType(AmeDialogReadFailure);
           expect(failure, findsOneWidget);
-          expect(
-            find.textContaining(reports ? "Export41" : "item-41.png"),
-            findsOneWidget,
-          );
+          final reads = reports
+              ? backend.exportBefores
+              : backend.historyBefores;
+          expect(reads, [null, cursor]);
           await tester.tap(
             find.descendant(of: failure, matching: find.text(strings.retry)),
           );
           await tester.pumpAndSettle();
 
-          final reads = reports
-              ? backend.exportBefores
-              : backend.historyBefores;
-          expect(reads, [null, cursor, cursor]);
           expect(failure, findsNothing);
-          expect(find.byType(ListTile), findsOneWidget);
-          expect(
-            find.textContaining(reports ? "Export1" : "item-1.png"),
-            findsOneWidget,
-          );
-          expect(tester.widget<TextButton>(earlier).onPressed, isNull);
+          await scrollTo(tester, row(1, reports: reports));
+          expect(row(2, reports: reports).hitTestable(), findsOneWidget);
+          expect(reads, [null, cursor, cursor]);
         },
       );
     }
   }
 
   testWidgets(
-    "a finished report supersedes an older read without changing the requested page",
+    "long history can jump back across evicted rows without replaying intervening reads",
+    (tester) async {
+      final backend = _backend(
+        records: [
+          for (var id = 325; id >= 1; id--) _record(id, "item-$id.png"),
+        ],
+      );
+      await _pumpPage(tester, backend);
+      final strings = tester.element(find.byType(Scaffold).first).l10n;
+      for (var i = 0; i < 9; i++) {
+        final list = position(tester);
+        list.jumpTo(list.maxScrollExtent);
+        await tester.pumpAndSettle();
+      }
+      expect(row(1, reports: false).hitTestable(), findsOneWidget);
+      expect(backend.historyBefores, [
+        null,
+        for (var id = 286; id >= 6; id -= 40) BigInt.from(id),
+      ]);
+      final list = position(tester);
+      list.jumpTo(list.maxScrollExtent - list.viewportDimension);
+      await tester.pumpAndSettle();
+      final current = row(10, reports: false).hitTestable();
+      final top = tester.getTopLeft(current).dy;
+      await switchTo(tester, strings.operationReport);
+      await switchTo(tester, strings.fileRecords);
+      expect(tester.getTopLeft(current).dy, closeTo(top, 1));
+      position(tester).jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(row(325, reports: false).hitTestable(), findsOneWidget);
+      expect(backend.historyBefores.length, 10);
+      expect(backend.historyBefores.last, isNull);
+    },
+  );
+
+  testWidgets(
+    "report refresh supersedes a pending read without moving the viewport",
     (tester) async {
       final backend = _backend(
         exports: [for (var i = 41; i >= 1; i--) _export(i)],
@@ -123,17 +171,26 @@ void main() {
       final strings = tester.element(find.byType(Scaffold).first).l10n;
       await switchTo(tester, strings.operationReport);
       backend.pending = pending;
-      await tester.tap(earlier);
+      final list = position(tester);
+      list.jumpTo(list.maxScrollExtent);
       await tester.pump();
-      await tester.tap(find.text(strings.createReport).first);
+      await tester.pump();
+      expect(backend.exportBefores, [null, BigInt.two]);
+      final offset = list.pixels;
+      await tester.tap(
+        find.descendant(
+          of: row(2, reports: true),
+          matching: find.text(strings.createReport),
+        ),
+      );
       await tester.pumpAndSettle();
-      expect(backend.reportRequests, ["batch-41"]);
-      expect(backend.exportBefores, [null, BigInt.two, BigInt.two]);
-      expect(find.textContaining("Export1"), findsOneWidget);
+      expect(backend.reportRequests, ["batch-2"]);
+      expect(backend.exportBefores, [null, BigInt.two, null, BigInt.two]);
+      expect(list.pixels, offset);
       pending.completeError(StateError("retired read"));
       await tester.pumpAndSettle();
       expect(find.byType(AmeDialogReadFailure), findsNothing);
-      expect(find.textContaining("Export1"), findsOneWidget);
+      await scrollTo(tester, row(1, reports: true));
     },
   );
 }
@@ -144,7 +201,7 @@ Future<void> _pumpPage(
   bool tray = false,
 }) async {
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = const Size(900, 640);
+  tester.view.physicalSize = const Size(1100, 700);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(

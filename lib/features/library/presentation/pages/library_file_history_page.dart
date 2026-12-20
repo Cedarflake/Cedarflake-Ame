@@ -54,11 +54,7 @@ class LibraryFileHistoryPage extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 4,
                 runSpacing: 4,
-                children: [
-                  ?parts.recycleBin,
-                  ...parts.navigation,
-                  parts.selector,
-                ],
+                children: [?parts.recycleBin, parts.selector],
               ),
             ],
           ),

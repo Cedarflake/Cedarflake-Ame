@@ -3254,12 +3254,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updatingReport => '正在更新结果清单';
 
   @override
-  String get latestRecords => '最新记录';
-
-  @override
-  String get earlierRecords => '更早记录';
-
-  @override
   String get stop => '停止';
 
   @override

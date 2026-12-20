@@ -986,8 +986,6 @@
   "createReport": "レポートを作成",
   "regenerate": "再作成",
   "updatingReport": "レポートを更新中",
-  "latestRecords": "最新の記録",
-  "earlierRecords": "過去の記録",
   "stop": "停止",
   "viewHistory": "履歴を表示",
   "noExceptionsReport": "問題はありませんでした。レポートの作成は不要です。",

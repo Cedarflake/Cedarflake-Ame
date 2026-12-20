@@ -5973,18 +5973,6 @@ abstract class AppLocalizations {
   /// **'正在更新结果清单'**
   String get updatingReport;
 
-  /// No description provided for @latestRecords.
-  ///
-  /// In zh, this message translates to:
-  /// **'最新记录'**
-  String get latestRecords;
-
-  /// No description provided for @earlierRecords.
-  ///
-  /// In zh, this message translates to:
-  /// **'更早记录'**
-  String get earlierRecords;
-
   /// No description provided for @stop.
   ///
   /// In zh, this message translates to:

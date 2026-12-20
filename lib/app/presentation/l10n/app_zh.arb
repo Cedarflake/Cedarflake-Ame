@@ -1537,8 +1537,6 @@
   "createReport": "生成清单",
   "regenerate": "重新生成",
   "updatingReport": "正在更新结果清单",
-  "latestRecords": "最新记录",
-  "earlierRecords": "更早记录",
   "stop": "停止",
   "viewHistory": "查看记录",
   "noExceptionsReport": "没有特殊结果，无需生成清单。",

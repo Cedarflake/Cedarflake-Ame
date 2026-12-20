@@ -3305,12 +3305,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updatingReport => 'レポートを更新中';
 
   @override
-  String get latestRecords => '最新の記録';
-
-  @override
-  String get earlierRecords => '過去の記録';
-
-  @override
   String get stop => '停止';
 
   @override

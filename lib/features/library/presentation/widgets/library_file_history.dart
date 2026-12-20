@@ -5,7 +5,6 @@ import "package:material_ui/material_ui.dart";
 import "../../../../app/presentation/ame_choice.dart";
 import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
-import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../../../app/presentation/ame_progress.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../../../app/presentation/ame_transient_feedback.dart";
@@ -54,22 +53,8 @@ Widget _tray(BuildContext context, LibraryHistoryParts parts) => SizedBox(
           ],
         ),
         Expanded(child: parts.body ?? Center(child: Text(parts.emptyMessage))),
-        OverflowBar(
-          alignment: parts.reports
-              ? MainAxisAlignment.end
-              : MainAxisAlignment.spaceBetween,
-          overflowAlignment: OverflowBarAlignment.end,
-          spacing: 8,
-          overflowSpacing: 4,
-          children: [
-            ?parts.recycleBin,
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 4,
-              children: parts.navigation,
-            ),
-          ],
-        ),
+        if (parts.recycleBin case final button?)
+          Align(alignment: AlignmentDirectional.centerStart, child: button),
       ],
     ),
   ),
@@ -80,7 +65,6 @@ typedef LibraryHistoryParts = ({
   Widget progress,
   Widget selector,
   Widget? recycleBin,
-  List<Widget> navigation,
   Widget? body,
   String emptyMessage,
 });
@@ -98,8 +82,6 @@ class LibraryFileHistory extends ConsumerStatefulWidget {
 class _FileHistoryState extends ConsumerState<LibraryFileHistory> {
   late final LibraryFileHistoryWindow<LibraryFileRecord> _records;
   late final LibraryFileHistoryWindow<LibraryFileExport> _reports;
-  final _scrollPositions =
-      <bool, ({BigInt? before, PageStorageBucket bucket})>{};
   bool _showReports = false;
 
   @override
@@ -133,12 +115,12 @@ class _FileHistoryState extends ConsumerState<LibraryFileHistory> {
     if (previous?.busy != true || next.busy) return;
     switch (next.purpose) {
       case LibraryFileActivityPurpose.action:
-        _records.refresh(latest: !_records.loading);
+        _records.refresh();
         if (next.progress?.export != null) _reports.refresh();
       case LibraryFileActivityPurpose.recovery:
-        _records.refresh();
+        _records.revalidate();
       case LibraryFileActivityPurpose.report:
-        _reports.refresh();
+        _reports.revalidate();
     }
   }
 
@@ -162,139 +144,122 @@ class _FileHistoryState extends ConsumerState<LibraryFileHistory> {
     final busy = ref.watch(
       libraryFileActionsProvider.select((value) => value.busy),
     );
-    final page = _showReports ? _reports : _records;
+    // Keep each viewport alive. Restoring a pixel offset alone loses the
+    // visible row when older, variable-height entries have left the cache.
+    return IndexedStack(
+      sizing: StackFit.passthrough,
+      index: _showReports ? 1 : 0,
+      children: [
+        _surface(
+          _records,
+          reports: false,
+          tile: (item) => LibraryFileRecordTile(item: item, busy: busy),
+        ),
+        if (_reports.started)
+          _surface(
+            _reports,
+            reports: true,
+            tile: (item) => LibraryFileExportTile(item: item, busy: busy),
+          ),
+      ],
+    );
+  }
+
+  Widget _surface<T>(
+    LibraryFileHistoryWindow<T> history, {
+    required bool reports,
+    required Widget Function(T) tile,
+  }) {
     final strings = context.l10n;
-    return ListenableBuilder(
-      listenable: page,
-      builder: (context, _) => LayoutBuilder(
-        builder: (context, constraints) {
-          final hasRows = page.items.isNotEmpty;
-          final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-          final compact = constraints.maxWidth < 560 * scale;
-          return widget.builder(context, (
-            reports: _showReports,
-            progress: AmeLoadingProgress(
-              active: page.loading && hasRows,
-              size: 24,
-              semanticsLabel: _showReports
-                  ? strings.updatingReport
-                  : strings.updatingFileRecords,
-            ),
-            selector: AmeChoice<bool>.menu(
-              key: const Key("library-file-history-mode"),
-              value: _showReports,
-              entries: [
-                AmeChoiceEntry(value: false, label: strings.fileRecords),
-                AmeChoiceEntry(value: true, label: strings.operationReport),
-              ],
-              onSelected: _select,
-            ),
-            recycleBin: _showReports
-                ? null
-                : TextButton.icon(
-                    key: const Key("library-file-history-recycle-bin"),
-                    onPressed: _openRecycleBin,
-                    icon: const Icon(Symbols.recycling_rounded),
-                    label: Text(strings.openRecycleBin),
-                  ),
-            navigation: [
-              _pageButton(
-                key: const Key("library-file-history-latest"),
-                onPressed: page.canGoLatest ? page.latest : null,
-                label: strings.latestRecords,
-                icon: Symbols.first_page_rounded,
-                compact: compact,
-              ),
-              _pageButton(
-                key: const Key("library-file-history-earlier"),
-                onPressed: page.canGoEarlier ? page.earlier : null,
-                label: strings.earlierRecords,
-                icon: Symbols.chevron_right_rounded,
-                compact: compact,
-              ),
+    return TickerMode(
+      enabled: _showReports == reports,
+      child: ListenableBuilder(
+        listenable: history,
+        builder: (context, _) => widget.builder(context, (
+          reports: reports,
+          progress: AmeLoadingProgress(
+            active: history.loading && history.count > 0,
+            size: 24,
+            semanticsLabel: reports
+                ? strings.updatingReport
+                : strings.updatingFileRecords,
+          ),
+          selector: AmeChoice<bool>.menu(
+            key: const Key("library-file-history-mode"),
+            value: reports,
+            entries: [
+              AmeChoiceEntry(value: false, label: strings.fileRecords),
+              AmeChoiceEntry(value: true, label: strings.operationReport),
             ],
-            emptyMessage: _showReports
-                ? strings.noExportHistory
-                : strings.noFileOperations,
-            body: _showReports
-                ? _body(
-                    context,
-                    _reports,
-                    (item) => LibraryFileExportTile(item: item, busy: busy),
-                  )
-                : _body(
-                    context,
-                    _records,
-                    (item) => LibraryFileRecordTile(item: item, busy: busy),
-                  ),
-          ));
-        },
+            onSelected: _select,
+          ),
+          recycleBin: reports
+              ? null
+              : TextButton.icon(
+                  key: const Key("library-file-history-recycle-bin"),
+                  onPressed: _openRecycleBin,
+                  icon: const Icon(Symbols.recycling_rounded),
+                  label: Text(strings.openRecycleBin),
+                ),
+          emptyMessage: reports
+              ? strings.noExportHistory
+              : strings.noFileOperations,
+          body: _body(context, history, tile, reports: reports),
+        )),
       ),
     );
   }
 
-  Widget _pageButton({
-    required Key key,
-    required VoidCallback? onPressed,
-    required String label,
-    required IconData icon,
-    required bool compact,
-  }) => compact
-      ? AmeTooltip(
-          message: label,
-          child: IconButton(
-            key: key,
-            onPressed: onPressed,
-            icon: Icon(icon, semanticLabel: label),
-          ),
-        )
-      : TextButton(key: key, onPressed: onPressed, child: Text(label));
-
-  // Switching lists restores the current page. Paging starts at the first row.
-  PageStorageBucket _scrollBucket(BigInt? before) {
-    final saved = _scrollPositions[_showReports];
-    if (saved != null && saved.before == before) return saved.bucket;
-    final bucket = PageStorageBucket();
-    _scrollPositions[_showReports] = (before: before, bucket: bucket);
-    return bucket;
-  }
-
   Widget? _body<T>(
     BuildContext context,
-    LibraryFileHistoryWindow<T> page,
-    Widget Function(T) tile,
-  ) {
+    LibraryFileHistoryWindow<T> history,
+    Widget Function(T) tile, {
+    required bool reports,
+  }) {
     final strings = context.l10n;
-    final failure = page.failed
+    final failure = history.failed
         ? AmeDialogReadFailure(
-            message: _showReports
+            message: reports
                 ? strings.reportHistoryUnavailable
                 : strings.fileHistoryUnavailable,
-            onRetry: page.retry,
+            onRetry: history.retry,
           )
         : null;
-    if (page.items.isEmpty) {
-      if (!page.loading) return failure;
+    if (history.count == 0) {
+      if (!history.loading) return failure;
       return Center(
         child: AmeLoadingProgress(
-          semanticsLabel: _showReports
+          semanticsLabel: reports
               ? strings.loadingReport
               : strings.loadingFileRecords,
         ),
       );
     }
-    final rows = page.items;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: PageStorage(
-            bucket: _scrollBucket(page.before),
-            child: AmeScrollMotion(
-              child: ListView.builder(
-                key: PageStorageKey((_showReports, page.before)),
-                itemCount: rows.length,
-                itemBuilder: (context, index) => tile(rows[index]),
+          child: AmeScrollMotion(
+            child: ListView.builder(
+              key: ValueKey(history.newestId),
+              itemCount: history.count,
+              itemBuilder: (_, index) => Builder(
+                // Track the row's lifetime. A scrollbar jump can build and
+                // discard intermediate rows within a single layout pass.
+                builder: (context) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (context.mounted && _showReports == reports) {
+                      history.ensureItem(index);
+                    }
+                  });
+                  final item = history.itemAt(index);
+                  if (item == null) {
+                    return SizedBox(
+                      height: 32 + MediaQuery.textScalerOf(context).scale(56),
+                    );
+                  }
+                  return tile(item);
+                },
               ),
             ),
           ),

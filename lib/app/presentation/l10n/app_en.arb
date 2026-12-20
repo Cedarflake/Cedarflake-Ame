@@ -986,8 +986,6 @@
   "createReport": "Create report",
   "regenerate": "Generate again",
   "updatingReport": "Updating report",
-  "latestRecords": "Latest records",
-  "earlierRecords": "Earlier records",
   "stop": "Stop",
   "viewHistory": "View history",
   "noExceptionsReport": "There were no exceptions. A report isn't needed.",
