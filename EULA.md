@@ -1,6 +1,6 @@
 # Cedarflake Ame End User License Agreement
 
-Last updated: 2026-11-28
+Last updated 21 December 2026
 
 This agreement describes the terms for using Cedarflake Ame ("Ame"), a local image
 library application provided by the Cedarflake Ame contributors.
@@ -71,8 +71,30 @@ or defects. Availability of updates, downloads and ongoing support is not guaran
 
 The Apache License does not grant trademark rights beyond its stated attribution
 exceptions. Preserve required copyright, license and attribution notices when
-redistributing Ame or its components. Do not imply that a modified distribution is
-endorsed by the original contributors.
+redistributing Ame or its components. The rights holders retain ownership of the
+Ame logo, application icons and wordmark. Do not imply that a modified distribution
+is endorsed by the original contributors.
+
+### Third-party display
+
+You may copy, host and display the official Ame logo, app icons and wordmark
+to identify Ame accurately. Examples include project showcases, software
+directories, reviews, documentation and lists of apps that use your libraries.
+No fee or prior approval is required. This permission applies equally to
+positive, neutral and critical commentary, including on commercial and
+ad-supported sites.
+
+You may resize the artwork proportionally, compress it or convert it to another
+format such as WebP, provided you preserve its appearance. A link to the
+[official project](https://github.com/Cedarflake/Cedarflake-Ame) is welcome but optional.
+
+This permission does not cover other changes to the artwork or its use to brand
+another product, a fork or a modified distribution. It excludes impersonation
+and other deceptive uses, such as passing off a statement as official or falsely
+implying affiliation, partnership, sponsorship or endorsement by Cedarflake or
+the Ame contributors.
+
+This section preserves any rights you have under applicable law or other licenses.
 
 ## 7. Warranty and liability
 
