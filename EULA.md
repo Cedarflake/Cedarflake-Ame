@@ -77,28 +77,48 @@ is endorsed by the original contributors.
 
 ### Third-party display
 
-For Ame, the [Cedarflake brand guidelines v1.0](https://github.com/Cedarflake/Cedarflake/blob/ff0aa7b7bb849ece234bc01c0053e305efec5229/BRANDING.md#third-party-display)
-cover the [Ame mark](https://github.com/Cedarflake/Cedarflake-Ame/tree/main/assets/branding),
-the application icons and the wordmark. The display terms are reproduced below.
+The [Cedarflake brand and media guidelines v1.1](https://github.com/Cedarflake/Cedarflake/blob/2570cf86bc26c2162460a3a6864219aea6edb276/BRANDING.md#third-party-display)
+cover the [Ame logo](https://github.com/Cedarflake/Cedarflake-Ame/tree/main/assets/branding),
+application icons and wordmark, the files on the
+[Ame media list](https://github.com/Cedarflake/Cedarflake-Ame/tree/main/docs/images)
+and your own captures of the interface. The display terms follow.
 
-You may copy, host and display the covered artwork to identify the project
-accurately. Examples include project showcases, software directories, reviews,
-documentation and lists of apps that use your libraries. No fee or prior
-approval is required. This permission applies equally to positive, neutral and
-critical commentary, including on commercial and ad-supported sites.
-
-You may resize the artwork proportionally, compress it or convert it to another
-format such as WebP, provided you preserve its appearance. A link to the official
+You may copy, host and display the listed brand marks and approved media to
+identify, describe or discuss the project. No fee or prior approval is required.
+This includes software directories, rankings, reviews, comparisons, tutorials,
+news, research and factual examples of applications that use a library.
+Positive, neutral and critical coverage are equally welcome on commercial, subscriber-funded and
+ad-supported channels. Make clear which project is shown. A link to the official
 project is welcome but optional.
 
-This permission does not cover other changes to the artwork or its use to brand
-another product, a fork or a modified distribution. It excludes impersonation
-and other deceptive uses, such as passing off a statement as official or falsely
-implying affiliation, partnership, sponsorship or endorsement by Cedarflake or
-the project's contributors.
+**Brand marks.** You may resize marks proportionally, compress them or convert
+their format while preserving their appearance. This permission does not cover
+redesigning a mark or using it to brand another product, fork or modified build.
 
-This permission preserves any rights you have under applicable law or other
-licenses.
+**Screenshots and demonstrations.** You may use the exact official media
+listed by the project, subject to each entry's conditions. You may also share
+your own screenshots and recordings of the interface for the purposes above.
+For all media, this permission covers only the parts Cedarflake can license.
+It grants no rights in someone else's recording, private data, photos, cover
+art, lyrics, music or other third-party content. Check those rights separately
+and redact sensitive information.
+
+You may resize, compress, convert, crop or excerpt media and add captions,
+annotations, commentary or privacy masking. Keep the result faithful to the
+product. Disclose edits that could change how viewers understand its features,
+speed or behavior. Do not present a mockup as a real screen.
+
+**Promotion and reuse.** A library author may show that a project uses the
+library. Using the project to advertise another product or service requires
+separate permission. Do not misattribute features, impersonate the project,
+fabricate official statements or falsely imply affiliation, sponsorship or
+endorsement.
+
+This permission does not cover selling the media as design assets, extracting
+elements for independent reuse or repurposing a demo as another product's
+interface, decoration or animation. Software reuse follows its own license.
+Nothing here limits rights you have under applicable law or other licenses,
+including Apache-2.0 where it applies.
 
 ## 7. Warranty and liability
 

@@ -140,10 +140,11 @@ Except where otherwise noted, Cedarflake Ame is licensed under the
 [Apache License, Version 2.0](LICENSE) (`Apache-2.0`).
 Third-party code, dependencies, model weights, and resources retain their own licenses and notices.
 
-The logo, app icons and wordmark remain the property of their rights holders.
-You can use them to identify Ame in showcases, directories and reviews,
-including critical reviews, without asking first. See the
-[third-party display terms](EULA.md#third-party-display).
+The logo, app icons and wordmark belong to their respective rights holders.
+You may use them, the [listed screenshots](docs/images/README.md)
+and your own captures in reviews, tutorials and project showcases, including
+critical coverage. See the [display terms](EULA.md#third-party-display).
+Advertising another product requires separate permission.
 
 End-user terms are described in [EULA.md](EULA.md).
 Information handling is described in the [Privacy Statement](PRIVACY.md).
