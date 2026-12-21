@@ -55,6 +55,52 @@ identify the specific affected result, use a safe relevant alternative where it 
 question, and continue authorized work that does not depend on that result. Preserve the remaining
 verification gap without repeatedly reopening unaffected work.
 
+### Flutter SDK upgrade checks
+
+Apply these checks to every proposed change to Ame's
+[pinned Flutter revision](../../architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer),
+including patch upgrades. Reuse existing hosted checks and isolated Windows client workflows.
+Ordinary changes keep their existing CI scope.
+
+Before replacing the baseline, review Flutter's release notes, breaking changes and known issues
+for the versions crossed. Identify affected plugins, engine fixes and workarounds. Keep the current
+SDK and dependency lock reproducible for comparison and rollback. Record the app commit, Flutter,
+Dart and engine revisions, build mode, architecture, renderer and thread policy for each run.
+Verify the loaded Windows engine matches the selected SDK.
+
+Compare the baseline and candidate on the same machine, using the same fixtures, display settings,
+cache state and workload. Keep application changes separate from the SDK comparison and identify
+any required compatibility changes.
+
+- **Input and window lifecycle.** In Debug and Release, use native mouse and keyboard input
+  during continuous animation with accessibility enabled. Click repeatedly, drag and release
+  the timeline, type in search and switch away and back. Compare input latency with the baseline.
+  Verify that presses and releases arrive in order, each click acts once under load and no
+  queued input replays on return.
+  Compare the default and selected
+  [thread policies](../../architecture/0001-flutter-rust-desktop-stack.md#windows-animation-scheduling)
+  where available. If the selected policy disappears, require an explicit migration decision.
+- **Viewer and graphics.** Replay the
+  [GIF and PNG cases](../unsigned-windows-release.md#stable-flutter-3503).
+  Open and close the viewer from a card, toggle the filmstrip and switch to uncached photos.
+  Resize, maximize, minimize and restore during playback. Verify advancing frames, intact window
+  controls, clean shutdown and unchanged source hashes. Check for graphics errors and native crashes.
+- **Large libraries.** Measure cold startup and warm navigation in Release using the
+  [existing targets and sample sizes](performance-and-real-library.md#startup-and-cached-read-targets).
+  In Profile, compare scrolling, thumbnail loading and card transitions during background
+  synchronization. Record frame times, missed frames, CPU use and peak memory for both SDKs.
+  Retain the [image I/O thread check](../../architecture/0001-flutter-rust-desktop-stack.md#windows-image-io-scheduling).
+- **Production build.** Launch a fresh Windows Release build, import the isolated sample folder
+  through the native picker, open an image from Explorer, browse adjacent images and exit normally.
+  Record which architectures ran the workflow separately from those covered by build checks.
+
+Record comparisons, failures and gaps in the
+[Windows acceptance record](../unsigned-windows-release.md).
+Keep the existing pin if a required check is missing, a functional regression remains, a budget
+is exceeded or a material slowdown is reproducible. After a fix, repeat the affected checks before
+adoption. Update the SDK pin, workflow references, dependency lock and affected generated files
+together.
+
 ### Required engineering workflow
 
 For every material code/configuration change:

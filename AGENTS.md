@@ -238,6 +238,9 @@ Before local Flutter work, read and follow the [local toolchain rules](docs/acce
 use the installed SDK and canonical lock-aware commands serially; retain scoped process ownership
 and SDK-lock safeguards. This adds no local CI stage.
 
+Before adopting a new Flutter SDK revision, complete the
+[Flutter SDK upgrade checks](docs/acceptance/quality/verification-workflow.md#flutter-sdk-upgrade-checks).
+
 ### 10.2 Rust engineering
 
 - Use stable Rust and the workspace edition/minimum supported version once declared.
