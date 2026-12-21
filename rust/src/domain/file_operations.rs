@@ -41,6 +41,17 @@ pub struct FileOperationSource {
     pub state: ExpectedFileState,
 }
 
+impl FileOperationSource {
+    pub(crate) fn same_version(&self, other: &Self) -> bool {
+        self.parent.identity == other.parent.identity
+            && self.state.absolute_path == other.state.absolute_path
+            && self.state.file_identity == other.state.file_identity
+            && self.state.source_revision == other.state.source_revision
+            && self.state.file_size == other.state.file_size
+            && self.state.modified_unix_ms == other.state.modified_unix_ms
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FileOperationContentProof {
     pub scheme: String,

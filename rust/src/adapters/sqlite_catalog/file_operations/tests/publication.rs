@@ -106,6 +106,19 @@ fn metadata_update_preserves_favorites_without_reusing_old_content_evidence() {
         });
         assert!(auth.validate().is_err());
         auth.request.destination = None;
+        let root = journal
+            .publication_roots()
+            .unwrap()
+            .into_iter()
+            .find(|root| root.root_id == original.root_id)
+            .unwrap();
+        if !observed_first {
+            let current = FileOperationDestinationPublication {
+                root: root.clone(),
+                location: original.clone(),
+            };
+            check_unchanged_metadata(&mut journal, &auth, &current, &key);
+        }
         let mut output = auth.request.source.clone();
         output.state.file_size += 1;
         output.state.source_revision.as_mut().unwrap().value = "0000000000000002".into();
@@ -124,12 +137,7 @@ fn metadata_update_preserves_favorites_without_reusing_old_content_evidence() {
             },
         );
         let target = FileOperationDestinationPublication {
-            root: journal
-                .publication_roots()
-                .unwrap()
-                .into_iter()
-                .find(|root| root.root_id == original.root_id)
-                .unwrap(),
+            root,
             location: updated,
         };
         if observed_first {
@@ -173,6 +181,39 @@ fn metadata_update_preserves_favorites_without_reusing_old_content_evidence() {
             Some("photo-b")
         );
     }
+}
+
+fn check_unchanged_metadata(
+    journal: &mut SqliteFileOperationJournal,
+    auth: &AuthorizedFileOperation,
+    current: &FileOperationDestinationPublication,
+    key: &ExactDuplicateReviewKey,
+) {
+    let mut repeated = auth.clone();
+    repeated.batch_id = "already-clean".into();
+    let item = complete(
+        journal,
+        &repeated,
+        FileOperationReceipt {
+            destination: Some(repeated.request.source.clone()),
+            recovery: FileOperationRecovery::None,
+        },
+    );
+
+    let before = super::super::super::load_catalog_revision(
+        &journal.catalog.connection.unchecked_transaction().unwrap(),
+    )
+    .unwrap();
+    let published = journal
+        .publish_operation(item.id, item.checkpoint.version, Some(current), 6)
+        .unwrap();
+    assert_eq!(published.checkpoint.catalog_revision, Some(before));
+    let decision = journal
+        .catalog
+        .load_review_members(key, "")
+        .unwrap()
+        .decision;
+    assert_eq!(decision.preferred_location_id.as_deref(), Some("photo-a"));
 }
 
 #[test]

@@ -108,6 +108,7 @@ fn output(data: &[u8], change: &PhotoMetadataEdit) -> Vec<u8> {
     let result = prepare(data.to_vec(), change).unwrap();
     let bytes = result.chunks().flatten().copied().collect::<Vec<_>>();
     assert_eq!(bytes.len() as u64, result.length);
+    assert_eq!(result.unchanged, bytes == data);
     assert_eq!(
         image::load_from_memory(data).unwrap(),
         image::load_from_memory(&bytes).unwrap()

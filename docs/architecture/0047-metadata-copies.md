@@ -71,6 +71,9 @@ and a single link before writing. Flush and close the staged data before committ
 and cancellation before commit roll back. After commit, verify the actual file and persist
 its receipt. A missing or mismatched receipt cannot authorize replay.
 
+If the encoded bytes already match, leave the file untouched and complete only the journal
+entry. Preserve the catalog revision, thumbnail and duplicate preference.
+
 Publish the selected location with current evidence. Retain album and favorite decisions
 without carrying the old digest to the revised file. Reevaluate the preferred duplicate
 against remaining matching files. Retry catalog publication separately from writing.

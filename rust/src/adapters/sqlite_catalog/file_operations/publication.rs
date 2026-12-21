@@ -13,7 +13,8 @@ use crate::ports::IncrementalCatalogRepository;
 use crate::ports::file_operation_catalog::FileOperationCatalog;
 
 use super::super::{
-    catalog_delta, database_error, exact_duplicate_review, load_catalog_revision, sqlite_integer,
+    PriorityTransaction, catalog_delta, database_error, exact_duplicate_review,
+    load_catalog_revision, sqlite_integer,
 };
 use super::{SqliteFileOperationJournal, reads, writes};
 
@@ -45,6 +46,19 @@ impl FileOperationCatalog for SqliteFileOperationJournal {
             ));
         }
         validate_destination(&record, destination)?;
+        let request = &record.authorization.request;
+        if request.action == FileAction::UpdateMetadata
+            && record
+                .checkpoint
+                .receipt
+                .as_ref()
+                .and_then(|receipt| receipt.destination.as_ref())
+                .is_some_and(|output| request.source.same_version(output))
+        {
+            // A byte-identical edit only completes the journal entry. In particular,
+            // do not retire the preferred duplicate or invalidate the thumbnail.
+            return finish_publication(transaction, &record, now_unix_ms);
+        }
         let binding = &record.authorization.catalog;
         let replacement = exact_duplicate_review::file_operations::capture(&transaction, &record)?;
         let mut affected_assets = HashSet::from([binding.asset_id.clone()]);
@@ -114,17 +128,25 @@ impl FileOperationCatalog for SqliteFileOperationJournal {
         transaction
             .execute("UPDATE catalog_state SET revision = revision + 1", [])
             .map_err(database_error)?;
-        let revision = load_catalog_revision(&transaction)?;
-        let record = writes::advance(
-            &transaction,
-            id,
-            expected_version,
-            FileOperationEvent::Published(revision),
-            now_unix_ms,
-        )?;
-        transaction.commit().map_err(database_error)?;
-        Ok(record)
+        finish_publication(transaction, &record, now_unix_ms)
     }
+}
+
+fn finish_publication(
+    transaction: PriorityTransaction<'_>,
+    record: &FileOperationRecord,
+    now_unix_ms: i64,
+) -> Result<FileOperationRecord, ScanError> {
+    let revision = load_catalog_revision(&transaction)?;
+    let published = writes::advance(
+        &transaction,
+        record.id,
+        record.checkpoint.version,
+        FileOperationEvent::Published(revision),
+        now_unix_ms,
+    )?;
+    transaction.commit().map_err(database_error)?;
+    Ok(published)
 }
 
 fn validate_destination(

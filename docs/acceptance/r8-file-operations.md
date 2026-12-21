@@ -37,7 +37,9 @@ inspection. The virtualized system volume rejected transaction access.
 
 The catalog regression publishes the edit before and after a watcher observation. In both
 orders, reopening preserved the favorite and moved the old duplicate preference to the
-remaining matching file.
+remaining matching file. Repeating privacy cleanup on the same PNG kept the modification
+time, Windows file revision and catalog generation intact. The matching catalog test also
+preserved the duplicate preference and catalog revision.
 
 In the isolated x64 client, the File menu opened the edit and privacy dialogs for a JPEG
 and a PNG. Both started in copy mode. The test supplied a folder and verified two edited

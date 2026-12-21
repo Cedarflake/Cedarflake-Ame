@@ -224,7 +224,7 @@ fn check_metadata(update_original: bool) {
         "original-strip",
         &changed,
         FileAction::UpdateMetadata,
-        strip,
+        strip.clone(),
     );
     let stripped = lookup("风景.png");
     assert!(stripped.capture_time.is_none() && stripped.camera.make.is_none());
@@ -232,6 +232,20 @@ fn check_metadata(update_original: bool) {
     assert_eq!(fs::read(&conflict).unwrap(), b"do not overwrite");
     assert_eq!(fs::read_dir(&root).unwrap().count(), 2);
     assert_eq!(fs::read_dir(&destination).unwrap().count(), 3);
+
+    editor("strip-again", &stripped, FileAction::UpdateMetadata, strip);
+    let unchanged = lookup("风景.png");
+    assert_eq!(unchanged.source_revision, stripped.source_revision);
+    assert_eq!(unchanged.source_generation, stripped.source_generation);
+    assert_eq!(unchanged.modified_unix_ms, stripped.modified_unix_ms);
+    assert_eq!(
+        native
+            .inspect_source(original_path.to_str().unwrap())
+            .unwrap()
+            .state
+            .source_revision,
+        stripped.source_revision
+    );
 
     let alias = root.join("alias.png");
     fs::hard_link(&original_path, &alias).unwrap();

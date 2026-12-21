@@ -39,6 +39,12 @@ pub(super) fn update(
         .map_err(|issue| FileOperationIssue::new(Kind::SourceChanged, issue.message))?;
     require_single_link(&file)?;
     let photo = metadata::prepare(&file, expected.file_size, edit, control)?;
+    if photo.unchanged {
+        return Ok(FileOperationReceipt {
+            destination: Some(request.source.clone()),
+            recovery: FileOperationRecovery::None,
+        });
+    }
     file.rewind().map_err(metadata::failed)?;
     metadata::write(&mut file, &photo, control)?;
     file.set_len(photo.length).map_err(metadata::failed)?;
