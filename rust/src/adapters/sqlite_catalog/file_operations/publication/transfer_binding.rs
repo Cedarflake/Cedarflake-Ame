@@ -15,7 +15,7 @@ pub(super) fn retain(
 ) -> Result<(), ScanError> {
     if !matches!(
         record.authorization.request.action,
-        FileAction::Move | FileAction::Rename
+        FileAction::Move | FileAction::Rename | FileAction::UpdateMetadata
     ) {
         return Ok(());
     }
@@ -38,6 +38,11 @@ pub(super) fn retain(
     ).optional().map_err(database_error)?;
     let Some((record_id, scheme, digest)) = prior else {
         return Ok(());
+    };
+    // The edited file keeps the user's decisions, but its old bytes are no longer proof.
+    let (scheme, digest) = match record.authorization.request.action {
+        FileAction::UpdateMetadata => (None, None),
+        _ => (scheme, digest),
     };
     let destination = record
         .checkpoint

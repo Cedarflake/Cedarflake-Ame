@@ -87,7 +87,7 @@ pub(super) fn record(
                 {
                     return Err(ScanError::new(
                         "file_metadata_edit_invalid",
-                        "A metadata copy requires a direct destination",
+                        "Metadata changes require the original filename",
                     ));
                 }
                 if let FileOrganizationDestination::Skip(reason) =
@@ -176,14 +176,15 @@ pub(super) fn validate(
             "There are no files to delete",
         ));
     }
-    if let Some(edit) = &command.metadata_edit {
-        edit.validate_copy(command.action)?;
-        if command.organization_rule != FileOrganizationRule::Direct {
-            return Err(ScanError::new(
-                "file_metadata_edit_invalid",
-                "Metadata exports preserve each original filename",
-            ));
-        }
+    command
+        .action
+        .validate_metadata(command.metadata_edit.as_ref())?;
+    if command.metadata_edit.is_some() && command.organization_rule != FileOrganizationRule::Direct
+    {
+        return Err(ScanError::new(
+            "file_metadata_edit_invalid",
+            "Metadata changes preserve each original filename",
+        ));
     }
     let template = command.organization_rule == FileOrganizationRule::Template;
     if template != command.template.is_some() {
@@ -210,7 +211,7 @@ pub(super) fn validate(
                         && command.organization_rule == FileOrganizationRule::Direct
                 }
         }
-        FileAction::Recycle | FileAction::DeletePermanently => {
+        FileAction::UpdateMetadata | FileAction::Recycle | FileAction::DeletePermanently => {
             command.destination_directory.is_none()
                 && command.new_name.is_none()
                 && command.organization_rule == FileOrganizationRule::Direct
@@ -270,6 +271,42 @@ fn now() -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn modifying_the_original_requires_explicit_metadata_authority_without_a_target() {
+        let mut summary = FileOperationSelectionSummary {
+            file_count: 2,
+            total_bytes: 80,
+            merged_group_count: None,
+            cleanup: None,
+        };
+        let mut command = FileOperationCommand {
+            action: FileAction::Copy,
+            destination_directory: None,
+            organization_rule: FileOrganizationRule::Direct,
+            template: None,
+            new_name: None,
+            metadata_edit: Some(crate::domain::media_metadata::PhotoMetadataEdit {
+                strip_private: true,
+                capture_time: None,
+                shift_minutes: None,
+                camera_make: None,
+                camera_model: None,
+                artist: None,
+            }),
+        };
+        assert!(validate(&command, &summary).is_err());
+        command.action = FileAction::UpdateMetadata;
+        assert!(validate(&command, &summary).is_ok());
+        command.destination_directory = Some("other".into());
+        assert!(validate(&command, &summary).is_err());
+        command.destination_directory = None;
+        summary.merged_group_count = Some(1);
+        assert!(validate(&command, &summary).is_err());
+        summary.merged_group_count = None;
+        command.metadata_edit = None;
+        assert!(validate(&command, &summary).is_err());
+    }
 
     #[test]
     fn expanded_group_authority_is_limited_to_confirmed_deletion() {

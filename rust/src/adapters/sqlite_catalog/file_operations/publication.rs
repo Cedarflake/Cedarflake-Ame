@@ -51,12 +51,16 @@ impl FileOperationCatalog for SqliteFileOperationJournal {
         let mut affected_previews = HashSet::new();
         let mut identity_generations = HashMap::new();
         let mut staging_generations = HashMap::new();
-        if record.authorization.request.action != FileAction::Copy
-            && destination.is_none_or(|target| {
-                target.location.location_id != binding.location_id
-                    || target.location.root_id != binding.root_id
-            })
-        {
+        if matches!(
+            record.authorization.request.action,
+            FileAction::Move
+                | FileAction::Rename
+                | FileAction::Recycle
+                | FileAction::DeletePermanently
+        ) && destination.is_none_or(|target| {
+            target.location.location_id != binding.location_id
+                || target.location.root_id != binding.root_id
+        }) {
             remove_source(
                 &transaction,
                 &record,
@@ -132,6 +136,18 @@ fn validate_destination(
         .receipt
         .as_ref()
         .ok_or_else(|| invalid("Missing native result"))?;
+    if record.authorization.request.action == FileAction::UpdateMetadata {
+        let binding = &record.authorization.catalog;
+        if destination.is_none_or(|target| {
+            target.location.root_id != binding.root_id
+                || target.location.location_id != binding.location_id
+                || target.location.asset_id != binding.asset_id
+        }) {
+            return Err(invalid(
+                "An original metadata edit must update the selected location",
+            ));
+        }
+    }
     if let Some(target) = destination {
         let native = receipt
             .destination

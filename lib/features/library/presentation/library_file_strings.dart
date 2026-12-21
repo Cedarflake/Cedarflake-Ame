@@ -140,6 +140,7 @@ abstract final class LibraryFileStrings {
   }) => switch (failure?.code) {
     "file_metadata_edit_invalid" ||
     "file_metadata_invalid" => strings.metadataInvalid,
+    "file_metadata_original_unavailable" => strings.metadataOriginalUnavailable,
     "file_metadata_time_missing" => strings.metadataNoTime,
     "file_metadata_unsupported" => strings.metadataUnsupported,
     "file_template_invalid" => strings.fileTemplateInvalid,

@@ -264,7 +264,7 @@ void main() {
   );
 
   testWidgets(
-    "privacy copies require their own destination and discard cancelled edits",
+    "metadata edits and privacy cleanup require separate consent to modify originals",
     (tester) async {
       final backend = _Backend()
         ..summary = const LibraryFileSelectionSummary(3, 900);
@@ -303,6 +303,9 @@ void main() {
 
       await choose(strings.file);
       await choose(strings.editPhotoMetadata);
+      final update = find.byKey(const Key("library-file-update-original"));
+      bool editsOriginal() => tester.widget<Checkbox>(update).value!;
+      expect(editsOriginal(), isFalse);
       await choose(strings.chooseFolder);
       bool canSave() =>
           tester
@@ -329,9 +332,16 @@ void main() {
         "Test artist",
       );
       await tester.pumpAndSettle();
+      await choose(strings.metadataEditOriginal);
+      expect(editsOriginal(), isTrue);
+      expect(find.text(strings.destinationFolder), findsNothing);
+      await choose(strings.metadataEditOriginal);
+      expect(canSave(), isTrue);
+      await choose(strings.metadataEditOriginal);
       await choose(strings.cancel);
       await choose(strings.file);
       await choose(strings.metadataPrivate);
+      expect(editsOriginal(), isFalse);
       expect(canSave(), isFalse);
       await choose(strings.chooseFolder);
       expect(canSave(), isTrue);
@@ -344,6 +354,41 @@ void main() {
       expect(command.metadataEdit!.stripPrivate, isTrue);
       expect(command.metadataEdit!.artist, isNull);
       expect(command.metadataEdit!.shiftMinutes, isNull);
+      expect(command.updateOriginal, isFalse);
+
+      await choose(strings.file);
+      await choose(strings.editPhotoMetadata);
+      await choose(strings.chooseFolder);
+      await choose(strings.metadataEditOriginal);
+      final confirm = find.widgetWithText(
+        FilledButton,
+        strings.metadataUpdateOriginal,
+      );
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      await tester.enterText(
+        find.byKey(const ValueKey("metadata-artist")),
+        "Ame",
+      );
+      await tester.pumpAndSettle();
+      await choose(strings.metadataUpdateOriginal);
+      final edit = backend.commands.last;
+      expect(edit.updateOriginal, isTrue);
+      expect(edit.directory, isNull);
+      expect(edit.metadataEdit!.artist, "Ame");
+
+      await choose(strings.file);
+      await choose(strings.metadataPrivate);
+      expect(editsOriginal(), isFalse);
+      expect(canSave(), isFalse);
+      await tester.ensureVisible(update);
+      await tester.tap(update);
+      await tester.pumpAndSettle();
+      await choose(strings.metadataUpdateOriginal);
+      expect(backend.commands, hasLength(3));
+      expect(backend.commands.last.directory, isNull);
+      expect(backend.commands.last.updateOriginal, isTrue);
+      expect(backend.commands.last.metadataEdit!.stripPrivate, isTrue);
+      expect(find.byType(AmeDialog), findsNothing);
     },
   );
   test("a clock change needs a real local date or a nonzero signed offset", () {

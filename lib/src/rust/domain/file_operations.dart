@@ -8,7 +8,14 @@ import '../frb_generated.dart';
 import 'media_metadata.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-enum FileAction { copy, move, rename, recycle, deletePermanently }
+enum FileAction {
+  copy,
+  move,
+  rename,
+  recycle,
+  deletePermanently,
+  updateMetadata,
+}
 
 class FileOperationDestination {
   final FileOperationDirectory directory;
@@ -77,6 +84,7 @@ enum FileOperationIssueKind {
   metadataInvalid,
   captureTimeMissing,
   outcomeUnknown,
+  originalUpdateUnavailable,
 }
 
 class FileOperationReceipt {

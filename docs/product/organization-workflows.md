@@ -294,12 +294,20 @@ leaves the destination unchanged.
 
 Only the confirmed R8 workflow may create directories, rename or transfer files.
 
-## R13 - Metadata copies
+<a id="r13---metadata-copies"></a>
+
+## R13 - Photo metadata
 
 The File menu and each photo's context menu offer two independent commands, **Edit metadata**
-and **Remove private data**. Each opens its own dialog with a destination picker. Both save
-copies of JPEGs and still PNGs up to 64 MiB each. Keep the original extension and number
-collisions. A failed edit produces no unedited substitute.
+and **Remove private data**. Each dialog starts in copy mode, including on retry. Support JPEGs and
+still PNGs up to 64 MiB each. Saving a copy requires a destination, preserves the original
+extension and numbers collisions. A failed edit produces no unedited substitute.
+
+A single unchecked option switches to editing the original without retaining a copy.
+Hide the destination and change the submit action in the same dialog. Preserve the draft,
+selected count and chosen folder when switching back. Only the selected file versions are
+eligible. If Windows cannot isolate the write, leave the file unchanged. Never create a
+fallback copy, remove a source or retry a time shift automatically.
 
 Keep a field by leaving it empty. Set camera make, model or artist. Set a local capture time
 or shift each existing EXIF time by the same duration. An image without a valid capture

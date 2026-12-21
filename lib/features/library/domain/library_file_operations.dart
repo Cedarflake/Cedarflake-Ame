@@ -141,6 +141,7 @@ class LibraryFileCommand {
     this.name,
     this.template,
     this.metadataEdit,
+    this.updateOriginal = false,
     this.rule = LibraryFileOrganizationRule.direct,
   });
   final LibraryFileAction action;
@@ -148,6 +149,7 @@ class LibraryFileCommand {
   final String? name;
   final String? template;
   final LibraryMetadataEdit? metadataEdit;
+  final bool updateOriginal;
   final LibraryFileOrganizationRule rule;
 }
 
@@ -248,6 +250,7 @@ class LibraryFileRecord {
     required this.canOpenRecycleBin,
     required this.target,
     required this.canRetry,
+    this.updateOriginal = false,
     this.destination,
     this.detail,
     this.failure,
@@ -262,6 +265,7 @@ class LibraryFileRecord {
   final bool canOpenRecycleBin;
   final LibraryOrganizationTarget target;
   final bool canRetry;
+  final bool updateOriginal;
   final String? detail;
   final LibraryFileFailure? failure;
 }

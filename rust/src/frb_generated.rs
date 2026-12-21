@@ -9695,6 +9695,7 @@ impl SseDecode for crate::domain::file_operations::FileAction {
             2 => crate::domain::file_operations::FileAction::Rename,
             3 => crate::domain::file_operations::FileAction::Recycle,
             4 => crate::domain::file_operations::FileAction::DeletePermanently,
+            5 => crate::domain::file_operations::FileAction::UpdateMetadata,
             _ => unreachable!("Invalid variant for FileAction: {}", inner),
         };
     }
@@ -9922,6 +9923,7 @@ impl SseDecode for crate::domain::file_operations::FileOperationIssueKind {
             9 => crate::domain::file_operations::FileOperationIssueKind::MetadataInvalid,
             10 => crate::domain::file_operations::FileOperationIssueKind::CaptureTimeMissing,
             11 => crate::domain::file_operations::FileOperationIssueKind::OutcomeUnknown,
+            12 => crate::domain::file_operations::FileOperationIssueKind::OriginalUpdateUnavailable,
             _ => unreachable!("Invalid variant for FileOperationIssueKind: {}", inner),
         };
     }
@@ -16704,6 +16706,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::file_operations::FileActio
             Self::Rename => 2.into_dart(),
             Self::Recycle => 3.into_dart(),
             Self::DeletePermanently => 4.into_dart(),
+            Self::UpdateMetadata => 5.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -17009,6 +17012,7 @@ impl flutter_rust_bridge::IntoDart for crate::domain::file_operations::FileOpera
             Self::MetadataInvalid => 9.into_dart(),
             Self::CaptureTimeMissing => 10.into_dart(),
             Self::OutcomeUnknown => 11.into_dart(),
+            Self::OriginalUpdateUnavailable => 12.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -22672,6 +22676,7 @@ impl SseEncode for crate::domain::file_operations::FileAction {
                 crate::domain::file_operations::FileAction::Rename => 2,
                 crate::domain::file_operations::FileAction::Recycle => 3,
                 crate::domain::file_operations::FileAction::DeletePermanently => 4,
+                crate::domain::file_operations::FileAction::UpdateMetadata => 5,
                 _ => {
                     unimplemented!("");
                 }
@@ -22838,26 +22843,20 @@ impl SseEncode for crate::domain::file_operations::FileOperationIssue {
 impl SseEncode for crate::domain::file_operations::FileOperationIssueKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <i32>::sse_encode(
-            match self {
-                crate::domain::file_operations::FileOperationIssueKind::InvalidRequest => 0,
-                crate::domain::file_operations::FileOperationIssueKind::SourceChanged => 1,
-                crate::domain::file_operations::FileOperationIssueKind::DestinationChanged => 2,
-                crate::domain::file_operations::FileOperationIssueKind::Collision => 3,
-                crate::domain::file_operations::FileOperationIssueKind::Unavailable => 4,
-                crate::domain::file_operations::FileOperationIssueKind::DifferentVolume => 5,
-                crate::domain::file_operations::FileOperationIssueKind::Cancelled => 6,
-                crate::domain::file_operations::FileOperationIssueKind::NativeFailure => 7,
-                crate::domain::file_operations::FileOperationIssueKind::MetadataUnsupported => 8,
-                crate::domain::file_operations::FileOperationIssueKind::MetadataInvalid => 9,
-                crate::domain::file_operations::FileOperationIssueKind::CaptureTimeMissing => 10,
-                crate::domain::file_operations::FileOperationIssueKind::OutcomeUnknown => 11,
-                _ => {
-                    unimplemented!("");
-                }
-            },
-            serializer,
-        );
+        <i32>::sse_encode(match self {crate::domain::file_operations::FileOperationIssueKind::InvalidRequest => { 0 }
+crate::domain::file_operations::FileOperationIssueKind::SourceChanged => { 1 }
+crate::domain::file_operations::FileOperationIssueKind::DestinationChanged => { 2 }
+crate::domain::file_operations::FileOperationIssueKind::Collision => { 3 }
+crate::domain::file_operations::FileOperationIssueKind::Unavailable => { 4 }
+crate::domain::file_operations::FileOperationIssueKind::DifferentVolume => { 5 }
+crate::domain::file_operations::FileOperationIssueKind::Cancelled => { 6 }
+crate::domain::file_operations::FileOperationIssueKind::NativeFailure => { 7 }
+crate::domain::file_operations::FileOperationIssueKind::MetadataUnsupported => { 8 }
+crate::domain::file_operations::FileOperationIssueKind::MetadataInvalid => { 9 }
+crate::domain::file_operations::FileOperationIssueKind::CaptureTimeMissing => { 10 }
+crate::domain::file_operations::FileOperationIssueKind::OutcomeUnknown => { 11 }
+crate::domain::file_operations::FileOperationIssueKind::OriginalUpdateUnavailable => { 12 }
+ _ => { unimplemented!(""); }}, serializer);
     }
 }
 

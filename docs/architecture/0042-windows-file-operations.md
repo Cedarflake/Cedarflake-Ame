@@ -18,6 +18,9 @@ deletion; Ame application policy resolves the physical item, destination and del
 records intent before submission, and reconciles actual per-item results. Native interfaces and
 HRESULT values remain inside the adapter.
 
+[ADR 0047](0047-metadata-copies.md) owns the separate authorization and native write boundary
+for metadata changes to the selected original. Transfer operations never grant that authority.
+
 Use `CopyFile2` with `COPY_FILE_FAIL_IF_EXISTS` for copies and `SetFileInformationByHandle` with
 `FileRenameInfo` and `ReplaceIfExists = false` for same-volume moves and renames. Hold the exact
 revalidated source handle and guarded source/destination directory namespaces. The source handle

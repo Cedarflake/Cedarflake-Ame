@@ -183,6 +183,27 @@ fn validate_receipt(
     expected: Option<&FileOperationDestination>,
     receipt: &FileOperationReceipt,
 ) -> Result<(), ScanError> {
+    if authorization.request.action == FileAction::UpdateMetadata {
+        let original = &authorization.request.source;
+        let updated = receipt
+            .destination
+            .as_ref()
+            .ok_or_else(|| invalid("Missing updated original"))?;
+        validate_source(updated)?;
+        if expected.is_some()
+            || receipt.recovery != FileOperationRecovery::None
+            || updated.parent.path != original.parent.path
+            || updated.parent.identity != original.parent.identity
+            || updated.state.absolute_path != original.state.absolute_path
+            || updated.state.file_identity != original.state.file_identity
+            || updated.state.file_size == 0
+        {
+            return Err(invalid(
+                "The metadata result does not identify the authorized original",
+            ));
+        }
+        return Ok(());
+    }
     match (expected, receipt.destination.as_ref()) {
         (Some(expected), Some(actual)) => {
             validate_completed_destination(Some(expected), actual)?;

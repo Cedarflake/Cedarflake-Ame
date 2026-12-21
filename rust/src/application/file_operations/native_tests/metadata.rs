@@ -6,6 +6,16 @@ use crate::domain::media_metadata::PhotoMetadataEdit;
 #[test]
 #[ignore = "requires guest-local Windows Sandbox fixtures"]
 fn file_operation_sandbox_metadata_exports_keep_originals_and_publish_new_evidence() {
+    check_metadata(false);
+}
+
+#[test]
+#[ignore = "requires guest-local Windows Sandbox fixtures on a transaction-capable NTFS volume"]
+fn file_operation_sandbox_metadata_updates_only_the_selected_original() {
+    check_metadata(true);
+}
+
+fn check_metadata(update_original: bool) {
     assert!(
         std::env::var("USERNAME").is_ok_and(|name| name.eq_ignore_ascii_case("WDAGUtilityAccount"))
     );
@@ -46,41 +56,43 @@ fn file_operation_sandbox_metadata_exports_keep_originals_and_publish_new_eviden
             .unwrap()
     };
     let source = lookup("风景.png");
-    let editor = |batch: &str, asset: &AssetLocationView, edit: PhotoMetadataEdit| {
-        let session = FileOperationSelectionSession::for_catalog(
-            storage.catalog_path.clone(),
-            FileOperationSelectionScope::Locations,
-        )
-        .unwrap();
-        session.append_locations(vec![selection(asset)]).unwrap();
-        assert_eq!(session.prepare().unwrap().file_count, 1);
-        let progress = exports::finish(
-            session
-                .execute(
-                    batch.into(),
-                    FileOperationCommand {
-                        action: FileAction::Copy,
-                        destination_directory: Some(destination.to_string_lossy().into_owned()),
-                        organization_rule: FileOrganizationRule::Direct,
-                        new_name: None,
-                        template: None,
-                        metadata_edit: Some(edit.clone()),
-                    },
-                    Default::default(),
-                    None,
-                )
-                .unwrap(),
-        );
-        session.close().unwrap();
-        assert!(progress.export.is_none());
-        let saved = journal.batch_page(batch, None, 1).unwrap().remove(0);
-        assert_eq!(saved.authorization.request.metadata_edit, Some(edit));
-        assert_eq!(
-            progress.published_items, 1,
-            "{progress:?}: {:?}",
-            saved.checkpoint.issue
-        );
-    };
+    let editor =
+        |batch: &str, asset: &AssetLocationView, action: FileAction, edit: PhotoMetadataEdit| {
+            let session = FileOperationSelectionSession::for_catalog(
+                storage.catalog_path.clone(),
+                FileOperationSelectionScope::Locations,
+            )
+            .unwrap();
+            session.append_locations(vec![selection(asset)]).unwrap();
+            assert_eq!(session.prepare().unwrap().file_count, 1);
+            let progress = exports::finish(
+                session
+                    .execute(
+                        batch.into(),
+                        FileOperationCommand {
+                            action,
+                            destination_directory: (action == FileAction::Copy)
+                                .then(|| destination.to_string_lossy().into_owned()),
+                            organization_rule: FileOrganizationRule::Direct,
+                            new_name: None,
+                            template: None,
+                            metadata_edit: Some(edit.clone()),
+                        },
+                        Default::default(),
+                        None,
+                    )
+                    .unwrap(),
+            );
+            session.close().unwrap();
+            assert!(progress.export.is_none());
+            let saved = journal.batch_page(batch, None, 1).unwrap().remove(0);
+            assert_eq!(saved.authorization.request.metadata_edit, Some(edit));
+            assert_eq!(
+                progress.published_items, 1,
+                "{progress:?}: {:?}",
+                saved.checkpoint.issue
+            );
+        };
     let changes = PhotoMetadataEdit {
         strip_private: false,
         capture_time: Some("2024-02-29T21:59:59".into()),
@@ -110,7 +122,7 @@ fn file_operation_sandbox_metadata_exports_keep_originals_and_publish_new_eviden
     assert_eq!(fs::read_dir(&destination).unwrap().count(), 0);
     let conflict = destination.join("风景.png");
     fs::write(&conflict, b"do not overwrite").unwrap();
-    editor("copy-date", &source, changes);
+    editor("copy-date", &source, FileAction::Copy, changes.clone());
     let edited = lookup("edited/风景(1).png");
     assert_ne!(edited.asset_id, source.asset_id);
     assert_eq!(edited.camera.make.as_deref(), Some("Ame Camera"));
@@ -120,18 +132,15 @@ fn file_operation_sandbox_metadata_exports_keep_originals_and_publish_new_eviden
     );
     let bytes = fs::read(&edited.absolute_path).unwrap();
     assert_ne!(original, bytes);
-    editor(
-        "copy-strip",
-        &edited,
-        PhotoMetadataEdit {
-            strip_private: true,
-            capture_time: None,
-            shift_minutes: None,
-            camera_make: None,
-            camera_model: None,
-            artist: None,
-        },
-    );
+    let strip = PhotoMetadataEdit {
+        strip_private: true,
+        capture_time: None,
+        shift_minutes: None,
+        camera_make: None,
+        camera_model: None,
+        artist: None,
+    };
+    editor("copy-strip", &edited, FileAction::Copy, strip.clone());
     let clean = journal
         .batch_page("copy-strip", None, 1)
         .unwrap()
@@ -150,8 +159,93 @@ fn file_operation_sandbox_metadata_exports_keep_originals_and_publish_new_eviden
     let stored = lookup(&format!("edited/{clean_name}"));
     assert!(stored.capture_time.is_none() && stored.camera.make.is_none());
     assert_eq!(fs::read(stored.absolute_path).unwrap(), original);
-    assert_eq!(fs::read(edited.absolute_path).unwrap(), bytes);
+    assert_eq!(fs::read(&edited.absolute_path).unwrap(), bytes);
     assert_eq!(fs::read(&conflict).unwrap(), b"do not overwrite");
     assert_eq!(fs::read(&original_path).unwrap(), original);
-    assert_eq!(fs::read_dir(destination).unwrap().count(), 3);
+    assert_eq!(fs::read_dir(&destination).unwrap().count(), 3);
+
+    if !update_original {
+        return;
+    }
+    request.action = FileAction::UpdateMetadata;
+    request.destination = None;
+    assert_eq!(
+        native.execute(&request, &stop).unwrap_err().kind,
+        Kind::Cancelled
+    );
+    let reader = fs::File::open(&original_path).unwrap();
+    assert_eq!(
+        native
+            .execute(&request, &Default::default())
+            .unwrap_err()
+            .kind,
+        Kind::OriginalUpdateUnavailable
+    );
+    drop(reader);
+    assert_eq!(fs::read(&original_path).unwrap(), original);
+
+    editor(
+        "original-date",
+        &source,
+        FileAction::UpdateMetadata,
+        changes,
+    );
+    let changed = lookup("风景.png");
+    assert_eq!(changed.asset_id, source.asset_id);
+    assert_eq!(changed.file_identity, source.file_identity);
+    assert_ne!(changed.source_generation, source.source_generation);
+    assert_eq!(changed.camera.make.as_deref(), Some("Ame Camera"));
+    assert_eq!(fs::read(&original_path).unwrap(), bytes);
+
+    assert_eq!(
+        native
+            .execute(&request, &Default::default())
+            .unwrap_err()
+            .kind,
+        Kind::SourceChanged
+    );
+    let mut interrupted = journal
+        .batch_page("original-date", None, 1)
+        .unwrap()
+        .remove(0);
+    interrupted.checkpoint.phase = Phase::NativeCompleted;
+    assert!(matches!(
+        inspect_file_operation(&interrupted, &native),
+        FileOperationInspection::Completed(_)
+    ));
+    interrupted.checkpoint.phase = Phase::Executing;
+    interrupted.checkpoint.receipt = None;
+    assert!(matches!(
+        inspect_file_operation(&interrupted, &native),
+        FileOperationInspection::NeedsAttention(_)
+    ));
+
+    editor(
+        "original-strip",
+        &changed,
+        FileAction::UpdateMetadata,
+        strip,
+    );
+    let stripped = lookup("风景.png");
+    assert!(stripped.capture_time.is_none() && stripped.camera.make.is_none());
+    assert_eq!(fs::read(&original_path).unwrap(), original);
+    assert_eq!(fs::read(&conflict).unwrap(), b"do not overwrite");
+    assert_eq!(fs::read_dir(&root).unwrap().count(), 2);
+    assert_eq!(fs::read_dir(&destination).unwrap().count(), 3);
+
+    let alias = root.join("alias.png");
+    fs::hard_link(&original_path, &alias).unwrap();
+    request.source = native
+        .inspect_source(original_path.to_str().unwrap())
+        .unwrap();
+    assert_eq!(
+        native
+            .execute(&request, &Default::default())
+            .unwrap_err()
+            .kind,
+        Kind::OriginalUpdateUnavailable
+    );
+    assert_eq!(fs::read(&original_path).unwrap(), original);
+    assert_eq!(fs::read(alias).unwrap(), original);
+    assert_eq!(fs::read_dir(&root).unwrap().count(), 3);
 }

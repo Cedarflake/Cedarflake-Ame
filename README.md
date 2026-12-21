@@ -78,9 +78,9 @@ Use organization mode to review photos one at a time. Defer an image or mark it 
 - File photos under `destination/album name/year` or build folders from dates, source folders,
   albums, categories and custom text. Rename files with numbers or letters in sequence.
   Preview the results and save templates for reuse.
-- For JPEG and still PNG files up to 64 MiB each, save copies with corrected capture times or
-  edited details such as the author. Before sharing, you can also make copies without private
-  metadata such as location, capture time and camera details.
+- Correct capture times, edit details such as the author, or remove private metadata such as
+  location and camera details. For JPEG and still PNG files up to 64 MiB each, Ame saves a copy
+  by default. You can choose to edit the original instead.
 
 ### View and compare images
 

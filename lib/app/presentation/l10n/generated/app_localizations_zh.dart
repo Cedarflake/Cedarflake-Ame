@@ -18,7 +18,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get metadataPrivate => '清除隐私信息';
 
   @override
-  String get metadataCopyHelp => '仅填写需要修改的字段。副本不含内嵌缩略图和厂商备注。';
+  String get metadataEditOriginal => '修改原文件，不保留副本';
+
+  @override
+  String get metadataUpdateOriginal => '修改原文件';
+
+  @override
+  String get metadataOriginal => '原文件';
+
+  @override
+  String get metadataOriginalUnavailable => '无法直接修改这个文件。请检查文件是否被占用，或选择保存副本。';
+
+  @override
+  String get metadataOriginalFormats => '支持不超过 64 MiB 的 JPEG 和静态 PNG。';
+
+  @override
+  String get metadataEditHelp => '仅填写需要修改的字段。保存时会移除内嵌缩略图和厂商备注。';
 
   @override
   String get metadataRemoves => '移除';
@@ -69,13 +84,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get metadataInvalidShift => '请填写有效的时长，小时不超过 23，分钟不超过 59。';
 
   @override
-  String get metadataShiftHint => '按每张照片的拍摄时间调整，缺少拍摄时间的文件不会生成副本。';
+  String get metadataShiftHint => '按每张照片的拍摄时间调整，跳过缺少拍摄时间的文件。';
 
   @override
   String get metadataTextInvalid => '请缩短文字并移除控制字符。';
 
   @override
-  String get metadataInvalid => '无法读取或写入图片信息，未保存副本。';
+  String get metadataInvalid => '无法读取或写入图片信息，未保存更改。';
 
   @override
   String get metadataUnsupported => '此文件不支持编辑。请选择 64 MiB 以内的 JPEG 或静态 PNG。';

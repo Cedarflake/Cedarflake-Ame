@@ -120,6 +120,21 @@ fn inspect(
             name: source_name.to_owned(),
         })?
     };
+    if request.action == FileAction::UpdateMetadata {
+        // An apparent timestamp or size change cannot prove the edit took effect.
+        // Only a durable post-write receipt can authorize catalog publication.
+        return match (&checkpoint.receipt, &source) {
+            (Some(receipt), Some(current))
+                if receipt
+                    .destination
+                    .as_ref()
+                    .is_some_and(|saved| same_file(saved, current)) =>
+            {
+                Ok(FileOperationInspection::Completed(receipt.clone()))
+            }
+            _ => Err(unknown("The original has no matching post-edit receipt")),
+        };
+    }
     let destination = checkpoint
         .destination
         .as_ref()

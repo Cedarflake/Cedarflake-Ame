@@ -7,6 +7,7 @@ import "package:material_symbols_icons/symbols.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/directory_picker.dart";
 import "../../../../app/presentation/ame_dialog.dart";
+import "../../../../app/presentation/ame_disclosure.dart";
 import "../../../../app/presentation/ame_dialog_location.dart";
 import "../../application/library_file_operations.dart";
 import "../../application/library_file_selection.dart";
@@ -82,6 +83,7 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
   String? _reviewedTemplate;
   int _templateGeneration = 0;
   bool _permanent = false;
+  bool _updateOriginal = false;
   bool _picking = false;
   late LibraryFileOrganizationRule _rule = widget.initialRule;
 
@@ -175,6 +177,32 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
           ),
   );
 
+  Widget _metadataDestination(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _FileOption(
+        checkboxKey: const Key("library-file-update-original"),
+        label: context.l10n.metadataEditOriginal,
+        value: _updateOriginal,
+        onChanged: _picking
+            ? null
+            : (value) => setState(() {
+                _updateOriginal = value;
+                _failure = null;
+              }),
+      ),
+      AmeDisclosure(
+        child: _updateOriginal
+            ? null
+            : Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: _destinationField(context),
+              ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final metadata =
@@ -194,13 +222,23 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
         _summary!.files > 0 &&
         _failure == null &&
         !_picking &&
-        (!destination || _directory != null) &&
+        (!destination || _updateOriginal || _directory != null) &&
         (!metadata || _metadataEdit != null) &&
         (custom
             ? _reviewedTemplate != null
             : !rename || _name.text.trim().isNotEmpty);
     final label = LibraryFileStrings.action(context.l10n, widget.action);
     final title = metadata ? label : context.l10n.photoOperation(label);
+    final confirm = switch (widget.action) {
+      LibraryFileAction.editMetadata ||
+      LibraryFileAction.removePrivateMetadata =>
+        _updateOriginal
+            ? context.l10n.metadataUpdateOriginal
+            : context.l10n.metadataSaveCopy,
+      LibraryFileAction.recycle when _permanent =>
+        context.l10n.deletePermanently,
+      _ => label,
+    };
     final count = _summary?.files ?? 0;
     final preparationFailed = _summary == null && _failure != null;
     final generation = _templateGeneration;
@@ -212,12 +250,14 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
         MediaQuery.textScalerOf(context).scale(14) < 20;
     final options = switch (widget.action) {
       LibraryFileAction.editMetadata => LibraryMetadataEditor(
-        destination: _destinationField(context),
+        destination: _metadataDestination(context),
+        updateOriginal: _updateOriginal,
         selection: widget.session.selection,
         onChanged: (edit) => setState(() => _metadataEdit = edit),
       ),
       LibraryFileAction.removePrivateMetadata => LibraryMetadataPrivacy(
-        destination: _destinationField(context),
+        destination: _metadataDestination(context),
+        updateOriginal: _updateOriginal,
       ),
       LibraryFileAction.copy || LibraryFileAction.move => Column(
         mainAxisSize: MainAxisSize.min,
@@ -252,7 +292,8 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                     _permanent
                         ? LibraryFileAction.deletePermanently
                         : widget.action,
-                    directory: _directory,
+                    directory: _updateOriginal ? null : _directory,
+                    updateOriginal: _updateOriginal,
                     metadataEdit: _metadataEdit,
                     name: rename && !batchRename ? _name.text.trim() : null,
                     template: custom ? _reviewedTemplate : null,
@@ -260,13 +301,7 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                   ),
                 )
               : null,
-          child: Text(
-            _permanent
-                ? context.l10n.deletePermanently
-                : metadata
-                ? context.l10n.metadataSaveCopy
-                : label,
-          ),
+          child: Text(confirm),
         ),
     ];
     return AmeDialog(
@@ -327,26 +362,11 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                           : context.l10n.recycleWarning,
                     ),
                     const SizedBox(height: 8),
-                    MergeSemantics(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        excludeFromSemantics: true,
-                        onTap: () => setState(() => _permanent = !_permanent),
-                        child: Row(
-                          children: [
-                            Checkbox(
-                              key: const Key("library-file-permanent-delete"),
-                              value: _permanent,
-                              onChanged: (value) =>
-                                  setState(() => _permanent = value ?? false),
-                            ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(context.l10n.deletePermanently),
-                            ),
-                          ],
-                        ),
-                      ),
+                    _FileOption(
+                      checkboxKey: const Key("library-file-permanent-delete"),
+                      label: context.l10n.deletePermanently,
+                      value: _permanent,
+                      onChanged: (value) => setState(() => _permanent = value),
                     ),
                   ],
                 ],
@@ -364,6 +384,45 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
       actions: custom && count > 0 && !preparationFailed
           ? [_PreviewActions(wide: wide, actions: actions)]
           : actions,
+    );
+  }
+}
+
+class _FileOption extends StatelessWidget {
+  const _FileOption({
+    required this.checkboxKey,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final Key checkboxKey;
+  final String label;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    return MergeSemantics(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: change == null ? null : () => change(!value),
+        child: Row(
+          children: [
+            Checkbox(
+              key: checkboxKey,
+              value: value,
+              onChanged: change == null
+                  ? null
+                  : (next) => change(next ?? false),
+            ),
+            const SizedBox(width: 4),
+            Flexible(child: Text(label)),
+          ],
+        ),
+      ),
     );
   }
 }
