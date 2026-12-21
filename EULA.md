@@ -77,24 +77,28 @@ is endorsed by the original contributors.
 
 ### Third-party display
 
-You may copy, host and display the official Ame logo, app icons and wordmark
-to identify Ame accurately. Examples include project showcases, software
-directories, reviews, documentation and lists of apps that use your libraries.
-No fee or prior approval is required. This permission applies equally to
-positive, neutral and critical commentary, including on commercial and
-ad-supported sites.
+For Ame, the [Cedarflake brand guidelines v1.0](https://github.com/Cedarflake/Cedarflake/blob/ff0aa7b7bb849ece234bc01c0053e305efec5229/BRANDING.md#third-party-display)
+cover the [Ame mark](https://github.com/Cedarflake/Cedarflake-Ame/tree/main/assets/branding),
+the application icons and the wordmark. The display terms are reproduced below.
+
+You may copy, host and display the covered artwork to identify the project
+accurately. Examples include project showcases, software directories, reviews,
+documentation and lists of apps that use your libraries. No fee or prior
+approval is required. This permission applies equally to positive, neutral and
+critical commentary, including on commercial and ad-supported sites.
 
 You may resize the artwork proportionally, compress it or convert it to another
-format such as WebP, provided you preserve its appearance. A link to the
-[official project](https://github.com/Cedarflake/Cedarflake-Ame) is welcome but optional.
+format such as WebP, provided you preserve its appearance. A link to the official
+project is welcome but optional.
 
 This permission does not cover other changes to the artwork or its use to brand
 another product, a fork or a modified distribution. It excludes impersonation
 and other deceptive uses, such as passing off a statement as official or falsely
 implying affiliation, partnership, sponsorship or endorsement by Cedarflake or
-the Ame contributors.
+the project's contributors.
 
-This section preserves any rights you have under applicable law or other licenses.
+This permission preserves any rights you have under applicable law or other
+licenses.
 
 ## 7. Warranty and liability
 
