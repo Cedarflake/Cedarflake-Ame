@@ -7,6 +7,18 @@ The [roadmap](../roadmap.md) owns delivery status. The
 owns authorization and file-operation behavior. Windows Sandbox is the local isolation
 route; hosted Windows checks provide repeatable integration coverage.
 
+## Cross-volume recovery — 2026-12-21
+
+On `465dbd1b`, stopping after the copy receipt and moving the source externally caused a second
+inspection to record a completed move. The journal had never admitted source removal.
+
+With the journal check in place, the Windows Sandbox worker ran against two distinct volumes.
+Three inspections across reopened catalogs kept the move unresolved both before removal and
+after a cancelled removal. The original at its new path and the copy retained their bytes.
+Losing the final receipt after removal still allowed recovery. Explicit continuation completed
+an unchanged move and preserved both files when the copy changed without changing size.
+Unrelated files on both volumes retained their hashes.
+
 ## R13 - Metadata copies
 
 The JPEG and static PNG fixtures cover EXIF correction across a leap day, offset and

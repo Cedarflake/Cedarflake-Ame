@@ -4,8 +4,8 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::domain::ScanError;
 use crate::domain::file_operation_journal::{
-    AuthorizedFileOperation, FileOperationCheckpoint, FileOperationEvent, FileOperationRecord,
-    invalid,
+    AuthorizedFileOperation, FileOperationCheckpoint, FileOperationEvent, FileOperationPhase,
+    FileOperationRecord, invalid,
 };
 
 use super::super::{database_error, source_revision_token, sqlite_integer, sqlite_unsigned};
@@ -81,6 +81,13 @@ pub(super) fn advance(
     ) {
         revalidate_catalog(connection, &record.authorization)?;
     }
+    if matches!(event, FileOperationEvent::NativeCompleted(_))
+        && record.checkpoint.phase == FileOperationPhase::Uncertain
+        && record.checkpoint.copied.is_some()
+        && record.checkpoint.receipt.is_none()
+    {
+        require_removal_intent(connection, id, expected_version)?;
+    }
     let checkpoint = record.checkpoint.advance(&record.authorization, event)?;
     append(connection, id, &checkpoint, now_unix_ms)?;
     let updated = connection.execute(
@@ -95,6 +102,33 @@ pub(super) fn advance(
     record.checkpoint = checkpoint;
     record.updated_unix_ms = now_unix_ms;
     Ok(record)
+}
+
+fn require_removal_intent(connection: &Connection, id: u64, version: u64) -> Result<(), ScanError> {
+    // A missing source can make a retained copy uncertain before removal even starts.
+    // Check the immediately preceding event so a cancelled attempt cannot count either.
+    let removing: bool = connection
+        .query_row(
+            "SELECT EXISTS(
+                SELECT 1 FROM file_operation_events
+                WHERE item_id = ?1 AND version = ?2 - 1
+                  AND json_extract(snapshot, '$.phase') = ?3
+             )",
+            params![
+                sqlite_integer(id, "operation ID")?,
+                sqlite_integer(version, "operation version")?,
+                codec::phase_name(FileOperationPhase::RemovingSource),
+            ],
+            |row| row.get(0),
+        )
+        .map_err(database_error)?;
+    if !removing {
+        return Err(ScanError::new(
+            "file_operation_inspection_required",
+            "The copy was recorded, but source removal was not in progress",
+        ));
+    }
+    Ok(())
 }
 
 fn append(

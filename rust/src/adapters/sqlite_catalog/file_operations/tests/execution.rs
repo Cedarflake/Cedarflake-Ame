@@ -209,6 +209,77 @@ fn file_operation_execution_records_collision_and_recovers_a_lost_move_receipt_w
 }
 
 #[test]
+fn repeated_inspection_cannot_confirm_a_move_that_stopped_after_copying() {
+    let (directory, mut journal, authorization) = fixture();
+    let native = ControlledNative::new(&authorization.request.source);
+    let control = FileOperationControl::default();
+    let id = journal
+        .authorize(std::slice::from_ref(&authorization))
+        .unwrap()[0]
+        .id;
+    journal
+        .catalog
+        .connection
+        .execute_batch(
+            "CREATE TEMP TRIGGER reject_removal BEFORE UPDATE OF phase ON file_operation_items
+             WHEN NEW.phase = 'removing_source'
+             BEGIN SELECT RAISE(ABORT, 'interrupted before source removal'); END;",
+        )
+        .unwrap();
+    assert!(
+        FileOperationExecutor::new(&mut journal, &native, &control, &|| 2)
+            .execute(id)
+            .is_err()
+    );
+    assert_eq!(journal.load(id).unwrap().checkpoint.phase, Phase::Copied);
+    drop(journal);
+
+    // The source disappears outside Ame before the user checks the interrupted move.
+    let source = &authorization.request.source.state.absolute_path;
+    let original = native.files.lock().unwrap().remove(source).unwrap();
+    let calls = native.calls.lock().unwrap().clone();
+    assert!(!calls.contains(&FileAction::DeletePermanently));
+    let path = directory.path().join("catalog.sqlite3");
+    let mut reopened = SqliteFileOperationJournal::open(path.clone()).unwrap();
+    let inspected = FileOperationExecutor::new(&mut reopened, &native, &control, &|| 3)
+        .reconcile(id)
+        .unwrap();
+    assert_eq!(inspected.checkpoint.phase, Phase::Uncertain);
+    drop(reopened);
+    let mut reopened = SqliteFileOperationJournal::open(path).unwrap();
+    let error = FileOperationExecutor::new(&mut reopened, &native, &control, &|| 4)
+        .reconcile(id)
+        .unwrap_err();
+    assert_eq!(error.code, "file_operation_inspection_required");
+    let pending = reopened.load(id).unwrap().checkpoint;
+    assert_eq!(pending.version, inspected.checkpoint.version);
+    assert_eq!(pending.phase, Phase::Uncertain);
+    assert!(pending.receipt.is_none());
+    let copied = pending.copied.unwrap();
+    assert_eq!(*native.calls.lock().unwrap(), calls);
+
+    // Restoring the original makes the move resumable, but inspection cannot remove it.
+    native
+        .files
+        .lock()
+        .unwrap()
+        .insert(source.clone(), original);
+    let mut executor = FileOperationExecutor::new(&mut reopened, &native, &control, &|| 5);
+    assert_eq!(
+        executor.reconcile(id).unwrap().checkpoint.phase,
+        Phase::Copied
+    );
+    assert_eq!(*native.calls.lock().unwrap(), calls);
+    assert_eq!(
+        executor.resume_copied_move(id).unwrap().checkpoint.phase,
+        Phase::NativeCompleted
+    );
+    let files = native.files.lock().unwrap();
+    assert!(!files.contains_key(source));
+    assert!(files[&copied.state.absolute_path].same_version(&copied));
+}
+
+#[test]
 fn file_operation_execution_requires_durable_start_and_copy_before_removing_source() {
     let (_directory, mut journal, authorization) = fixture();
     let native = ControlledNative::new(&authorization.request.source);
