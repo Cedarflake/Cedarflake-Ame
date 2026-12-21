@@ -120,6 +120,21 @@ fn inspect(
             name: source_name.to_owned(),
         })?
     };
+    if request.action == FileAction::UpdateMetadata {
+        // An apparent timestamp or size change cannot prove the edit took effect.
+        // Only a durable post-write receipt can authorize catalog publication.
+        return match (&checkpoint.receipt, &source) {
+            (Some(receipt), Some(current))
+                if receipt
+                    .destination
+                    .as_ref()
+                    .is_some_and(|saved| saved.same_version(current)) =>
+            {
+                Ok(FileOperationInspection::Completed(receipt.clone()))
+            }
+            _ => Err(unknown("The original has no matching post-edit receipt")),
+        };
+    }
     let destination = checkpoint
         .destination
         .as_ref()
@@ -132,11 +147,11 @@ fn inspect(
                 source.state.absolute_path != request.source.state.absolute_path
                     && destination
                         .as_ref()
-                        .is_some_and(|destination| same_file(source, destination))
+                        .is_some_and(|destination| source.same_version(destination))
             }));
     if let Some(receipt) = &checkpoint.receipt {
         let target_matches = match (&receipt.destination, &destination) {
-            (Some(expected), Some(actual)) => same_file(expected, actual),
+            (Some(expected), Some(actual)) => expected.same_version(actual),
             (None, None) => true,
             _ => false,
         };
@@ -149,13 +164,13 @@ fn inspect(
     if let Some(copied) = &checkpoint.copied {
         if !destination
             .as_ref()
-            .is_some_and(|actual| same_file(copied, actual))
+            .is_some_and(|actual| copied.same_version(actual))
         {
             return Err(unknown("The recorded copied file is missing or changed"));
         }
         if source
             .as_ref()
-            .is_some_and(|actual| same_file(&request.source, actual))
+            .is_some_and(|actual| request.source.same_version(actual))
         {
             return Ok(FileOperationInspection::CopyRetained);
         }
@@ -182,15 +197,6 @@ fn inspect(
     Err(unknown(
         "The interrupted native result requires inspection; no operation was replayed",
     ))
-}
-
-fn same_file(expected: &FileOperationSource, actual: &FileOperationSource) -> bool {
-    expected.parent.identity == actual.parent.identity
-        && expected.state.absolute_path == actual.state.absolute_path
-        && expected.state.file_identity == actual.state.file_identity
-        && expected.state.source_revision == actual.state.source_revision
-        && expected.state.file_size == actual.state.file_size
-        && expected.state.modified_unix_ms == actual.state.modified_unix_ms
 }
 
 fn unknown(message: &str) -> FileOperationIssue {

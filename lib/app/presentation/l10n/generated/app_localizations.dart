@@ -116,11 +116,41 @@ abstract class AppLocalizations {
   /// **'清除隐私信息'**
   String get metadataPrivate;
 
-  /// No description provided for @metadataCopyHelp.
+  /// No description provided for @metadataEditOriginal.
   ///
   /// In zh, this message translates to:
-  /// **'仅填写需要修改的字段。副本不含内嵌缩略图和厂商备注。'**
-  String get metadataCopyHelp;
+  /// **'修改原文件，不保留副本'**
+  String get metadataEditOriginal;
+
+  /// No description provided for @metadataUpdateOriginal.
+  ///
+  /// In zh, this message translates to:
+  /// **'修改原文件'**
+  String get metadataUpdateOriginal;
+
+  /// No description provided for @metadataOriginal.
+  ///
+  /// In zh, this message translates to:
+  /// **'原文件'**
+  String get metadataOriginal;
+
+  /// No description provided for @metadataOriginalUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法直接修改这个文件。请检查文件是否被占用，或选择保存副本。'**
+  String get metadataOriginalUnavailable;
+
+  /// No description provided for @metadataOriginalFormats.
+  ///
+  /// In zh, this message translates to:
+  /// **'支持不超过 64 MiB 的 JPEG 和静态 PNG。'**
+  String get metadataOriginalFormats;
+
+  /// No description provided for @metadataEditHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'仅填写需要修改的字段。保存时会移除内嵌缩略图和厂商备注。'**
+  String get metadataEditHelp;
 
   /// No description provided for @metadataRemoves.
   ///
@@ -221,7 +251,7 @@ abstract class AppLocalizations {
   /// No description provided for @metadataShiftHint.
   ///
   /// In zh, this message translates to:
-  /// **'按每张照片的拍摄时间调整，缺少拍摄时间的文件不会生成副本。'**
+  /// **'按每张照片的拍摄时间调整，跳过缺少拍摄时间的文件。'**
   String get metadataShiftHint;
 
   /// No description provided for @metadataTextInvalid.
@@ -233,7 +263,7 @@ abstract class AppLocalizations {
   /// No description provided for @metadataInvalid.
   ///
   /// In zh, this message translates to:
-  /// **'无法读取或写入图片信息，未保存副本。'**
+  /// **'无法读取或写入图片信息，未保存更改。'**
   String get metadataInvalid;
 
   /// No description provided for @metadataUnsupported.

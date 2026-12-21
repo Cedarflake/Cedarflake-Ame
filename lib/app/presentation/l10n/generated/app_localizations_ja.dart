@@ -18,8 +18,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get metadataPrivate => '個人情報を削除';
 
   @override
-  String get metadataCopyHelp =>
-      '変更する項目だけを入力してください。コピーには埋め込みサムネイルとメーカー独自のメモは含まれません。';
+  String get metadataEditOriginal => 'コピーを残さず元のファイルを変更する';
+
+  @override
+  String get metadataUpdateOriginal => '元のファイルを変更';
+
+  @override
+  String get metadataOriginal => '元のファイル';
+
+  @override
+  String get metadataOriginalUnavailable =>
+      'このファイルを直接変更できません。使用中でないか確認するか、コピーを保存してください。';
+
+  @override
+  String get metadataOriginalFormats =>
+      '対応形式は 1 ファイル 64 MiB 以下の JPEG と静止画の PNG です。';
+
+  @override
+  String get metadataEditHelp =>
+      '変更する項目だけを入力してください。保存時に埋め込みサムネイルとメーカー独自のメモは削除されます。';
 
   @override
   String get metadataRemoves => '削除する情報';
@@ -71,13 +88,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get metadataInvalidShift => '時間は 0～23、分は 0～59 の範囲で入力してください。';
 
   @override
-  String get metadataShiftHint => '各写真の撮影日時を基準に調整します。撮影日時のないファイルはコピーされません。';
+  String get metadataShiftHint => '各写真の撮影日時を同じ時間だけずらします。撮影日時がないファイルはスキップします。';
 
   @override
   String get metadataTextInvalid => '文字数を減らし、制御文字を削除してください。';
 
   @override
-  String get metadataInvalid => 'メタデータを読み書きできなかったため、コピーを保存できませんでした。';
+  String get metadataInvalid => 'メタデータを読み書きできなかったため、変更を保存できませんでした。';
 
   @override
   String get metadataUnsupported => '64 MiB 以下の JPEG または静止 PNG を選択してください。';

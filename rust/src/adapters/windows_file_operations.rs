@@ -3,6 +3,7 @@ mod copy;
 mod directories;
 mod exports;
 mod metadata;
+mod metadata_original;
 mod output;
 mod pending_output;
 mod recovery;
@@ -89,6 +90,9 @@ impl NativeFileOperations for WindowsFileOperations {
             return Err(cancelled());
         }
         let scope = OperationScope::open(request)?;
+        if request.action == FileAction::UpdateMetadata {
+            return metadata_original::update(request, &scope, control);
+        }
         if request.action == FileAction::DeletePermanently {
             return remove::permanently(request, &scope, control);
         }

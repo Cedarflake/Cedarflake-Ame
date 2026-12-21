@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:cedarflake_ame/features/library/adapters/rust/rust_library_file_mapping.dart";
 import "package:cedarflake_ame/features/library/adapters/rust/rust_library_file_operations.dart";
 import "package:cedarflake_ame/features/library/application/library_file_operations.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_file_operations.dart";
@@ -7,6 +8,7 @@ import "package:cedarflake_ame/features/library/domain/library_file_operations.d
 import "package:cedarflake_ame/src/rust/api/file_operations.dart" as native;
 import "package:cedarflake_ame/src/rust/domain/file_operation_task.dart"
     as native;
+import "package:cedarflake_ame/src/rust/domain/file_operations.dart" as native;
 import "package:cedarflake_ame/src/rust/frb_generated.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_rust_bridge/flutter_rust_bridge.dart" show Uint64List;
@@ -39,6 +41,43 @@ void main() {
     await actions.close();
     container.dispose();
     RustLib.dispose();
+  });
+
+  test("only explicit metadata updates can target the original", () {
+    for (final privacy in [false, true]) {
+      final action = privacy
+          ? LibraryFileAction.removePrivateMetadata
+          : LibraryFileAction.editMetadata;
+      final edit = privacy
+          ? const LibraryMetadataEdit.removePrivate()
+          : const LibraryMetadataEdit.fields(artist: "Ame");
+      final copy = LibraryFileCommand(action, metadataEdit: edit);
+      expect(fileActionToRust(copy), native.FileAction.copy);
+      final update = LibraryFileCommand(
+        action,
+        metadataEdit: edit,
+        updateOriginal: true,
+      );
+      expect(fileActionToRust(update), native.FileAction.updateMetadata);
+      expect(metadataEditToRust(update)!.stripPrivate, privacy);
+      expect(
+        () => metadataEditToRust(
+          LibraryFileCommand(
+            action,
+            directory: "other",
+            metadataEdit: edit,
+            updateOriginal: true,
+          ),
+        ),
+        throwsA(isA<LibraryFileFailure>()),
+      );
+    }
+    expect(
+      () => metadataEditToRust(
+        const LibraryFileCommand(LibraryFileAction.copy, updateOriginal: true),
+      ),
+      throwsA(isA<LibraryFileFailure>()),
+    );
   });
 
   for (final closing in [false, true]) {

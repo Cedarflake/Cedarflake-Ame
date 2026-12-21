@@ -74,6 +74,10 @@ class LibraryFileRecordTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final action = LibraryFileStrings.action(context.l10n, item.action);
+    final operation = item.updateOriginal
+        ? "$action · ${context.l10n.metadataOriginal}"
+        : action;
     final status = item.failure == null
         ? LibraryFileStrings.phase(context.l10n, item.phase)
         : LibraryFileStrings.failure(
@@ -127,7 +131,7 @@ class LibraryFileRecordTile extends ConsumerWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       leading: const Icon(Symbols.draft_rounded),
       title: Text(
-        "${LibraryFileStrings.action(context.l10n, item.action)} · $_name",
+        "$operation · $_name",
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),

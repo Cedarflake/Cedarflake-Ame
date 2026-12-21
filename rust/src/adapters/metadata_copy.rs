@@ -31,6 +31,7 @@ pub(super) fn unsupported() -> FileOperationIssue {
 pub(super) struct EditedPhoto {
     parts: Vec<Bytes>,
     pub(super) length: u64,
+    pub(super) unchanged: bool,
 }
 
 impl EditedPhoto {
@@ -45,12 +46,21 @@ pub(super) fn prepare(data: Vec<u8>, edit: &PhotoMetadataEdit) -> EditResult<Edi
     }
     let data = Bytes::from(data);
     let parts = if data.starts_with(&[0xff, 0xd8]) {
-        jpeg::edit(data, edit)?
+        jpeg::edit(data.clone(), edit)?
     } else if data.starts_with(png::SIGNATURE) {
-        png::edit(data, edit)?
+        png::edit(data.clone(), edit)?
     } else {
         return Err(unsupported());
     };
     let length = parts.iter().map(|part| part.len() as u64).sum();
-    Ok(EditedPhoto { parts, length })
+    let unchanged = length == data.len() as u64
+        && parts
+            .iter()
+            .try_fold(data.as_ref(), |rest, part| rest.strip_prefix(part.as_ref()))
+            .is_some();
+    Ok(EditedPhoto {
+        parts,
+        length,
+        unchanged,
+    })
 }

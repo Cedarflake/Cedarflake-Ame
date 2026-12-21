@@ -57,9 +57,9 @@ impl AuthorizedFileOperation {
                 "The action and authorized destination do not match",
             ));
         }
-        if let Some(edit) = &self.request.metadata_edit {
-            edit.validate_copy(self.request.action)?;
-        }
+        self.request
+            .action
+            .validate_metadata(self.request.metadata_edit.as_ref())?;
         validate_source(&self.request.source)
     }
 }

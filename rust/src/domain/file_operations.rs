@@ -10,6 +10,23 @@ pub enum FileAction {
     Rename,
     Recycle,
     DeletePermanently,
+    UpdateMetadata,
+}
+
+impl FileAction {
+    pub(crate) fn validate_metadata(
+        self,
+        edit: Option<&super::media_metadata::PhotoMetadataEdit>,
+    ) -> Result<(), super::ScanError> {
+        match edit {
+            Some(edit) => edit.validate_for(self),
+            None if self == Self::UpdateMetadata => Err(super::ScanError::new(
+                "file_metadata_edit_invalid",
+                "Updating the original requires an explicit metadata change",
+            )),
+            None => Ok(()),
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -22,6 +39,17 @@ pub struct FileOperationDirectory {
 pub struct FileOperationSource {
     pub parent: FileOperationDirectory,
     pub state: ExpectedFileState,
+}
+
+impl FileOperationSource {
+    pub(crate) fn same_version(&self, other: &Self) -> bool {
+        self.parent.identity == other.parent.identity
+            && self.state.absolute_path == other.state.absolute_path
+            && self.state.file_identity == other.state.file_identity
+            && self.state.source_revision == other.state.source_revision
+            && self.state.file_size == other.state.file_size
+            && self.state.modified_unix_ms == other.state.modified_unix_ms
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -60,6 +88,7 @@ pub enum FileOperationIssueKind {
     MetadataInvalid,
     CaptureTimeMissing,
     OutcomeUnknown,
+    OriginalUpdateUnavailable,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -1,6 +1,6 @@
 # Cedarflake Ame Privacy Statement
 
-Last updated: 2026-12-17
+Last updated: 2026-12-21
 
 This statement describes how Cedarflake Ame ("Ame"), published by Cedarflake and maintained by
 the Cedarflake Ame contributors, handles information. It covers the Microsoft Store, MSI and
@@ -17,9 +17,10 @@ Ame stores its catalog, thumbnails and previews, image fingerprints and analysis
 classification results, favorites, albums, organization decisions, file-operation history,
 preferences and task records on your device. Search input is processed locally; search features
 and search/filter state used to resume organization sessions may also be saved locally.
-When you save edited photo copies, the destination files include your chosen changes. Ame
-records the requested fields, file paths and outcome in local operation history. Removing
-private metadata from a copy leaves its visual contents, filename and color profile intact.
+Ame saves metadata edits to a copy by default. You can choose to apply the changes to
+the original file without keeping a copy. Ame records the requested changes, file paths
+and outcome in local operation history. Removing private metadata leaves the image content,
+filename and color profile intact.
 Saving a rule album stores its name, search terms, scope and filters in the local catalog.
 Removing the rule album removes the saved query.
 
@@ -119,8 +120,8 @@ to export or share diagnostics. To remove retained local data, close Ame and rem
 the storage locations shown in Settings, including any custom
 locations or exports you want to delete. Clearing a cache does not remove favorites or albums.
 
-Browsing, cataloging and analysis preserve original images. Moving, copying, renaming, recycling
-and deleting original files are separate actions you initiate. Uninstall cleanup does not delete
+Browsing, cataloging and analysis preserve original images. You choose when to edit metadata,
+move, copy, rename, recycle or delete original files. Uninstall cleanup does not delete
 your original image folders. The maintainers cannot remotely access, correct or delete a library
 that remains on your device.
 

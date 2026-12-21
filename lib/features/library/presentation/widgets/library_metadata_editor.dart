@@ -16,12 +16,14 @@ class LibraryMetadataEditor extends ConsumerStatefulWidget {
   const LibraryMetadataEditor({
     required this.selection,
     required this.destination,
+    required this.updateOriginal,
     required this.onChanged,
     super.key,
   });
 
   final LibraryFileSelection selection;
   final Widget destination;
+  final bool updateOriginal;
   final ValueChanged<LibraryMetadataEdit?> onChanged;
 
   @override
@@ -241,16 +243,27 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
         const SizedBox(height: 16),
         widget.destination,
         const SizedBox(height: 8),
-        Text(strings.metadataCopyHelp, style: note),
+        Text(strings.metadataEditHelp, style: note),
         const SizedBox(height: 4),
-        Text(strings.metadataCopyFormats, style: note),
+        Text(
+          widget.updateOriginal
+              ? strings.metadataOriginalFormats
+              : strings.metadataCopyFormats,
+          style: note,
+        ),
       ],
     );
   }
 }
 
 class LibraryMetadataPrivacy extends StatelessWidget {
-  const LibraryMetadataPrivacy({required this.destination, super.key});
+  const LibraryMetadataPrivacy({
+    required this.destination,
+    required this.updateOriginal,
+    super.key,
+  });
+
+  final bool updateOriginal;
 
   final Widget destination;
 
@@ -272,7 +285,9 @@ class LibraryMetadataPrivacy extends StatelessWidget {
         ),
         destination,
         Text(
-          strings.metadataCopyFormats,
+          updateOriginal
+              ? strings.metadataOriginalFormats
+              : strings.metadataCopyFormats,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

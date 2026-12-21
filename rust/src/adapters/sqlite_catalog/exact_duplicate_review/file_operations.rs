@@ -52,7 +52,10 @@ pub(in crate::adapters::sqlite_catalog) fn publish(
     {
         return Ok(());
     }
-    let preferred = match target {
+    // A metadata edit changes the content key, even when the location is unchanged.
+    let transferred =
+        target.filter(|_| record.authorization.request.action != FileAction::UpdateMetadata);
+    let preferred = match transferred {
         Some(target) => Some((target.location_id.clone(), target.asset_id.clone())),
         None => transaction
             .query_row(

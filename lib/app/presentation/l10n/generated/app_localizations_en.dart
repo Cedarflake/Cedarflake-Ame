@@ -18,8 +18,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get metadataPrivate => 'Remove private data';
 
   @override
-  String get metadataCopyHelp =>
-      'Fill in only the fields to change. Copies omit embedded thumbnails and maker notes.';
+  String get metadataEditOriginal =>
+      'Edit original files without keeping copies';
+
+  @override
+  String get metadataUpdateOriginal => 'Edit originals';
+
+  @override
+  String get metadataOriginal => 'Original';
+
+  @override
+  String get metadataOriginalUnavailable =>
+      'Can’t edit this file directly. Check whether it’s in use or save a copy.';
+
+  @override
+  String get metadataOriginalFormats =>
+      'JPEG and still PNG up to 64 MiB per file.';
+
+  @override
+  String get metadataEditHelp =>
+      'Fill in only the fields to change. Saving removes embedded thumbnails and maker notes.';
 
   @override
   String get metadataRemoves => 'Removed';
@@ -75,7 +93,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get metadataShiftHint =>
-      'Adjust each capture time separately. Files without a capture time won’t be copied.';
+      'Shift each capture time by the same amount. Files without a capture time are skipped.';
 
   @override
   String get metadataTextInvalid =>
@@ -83,7 +101,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get metadataInvalid =>
-      'Couldn’t read or write the metadata. No copy was saved.';
+      'Couldn’t read or write the metadata. Changes weren’t saved.';
 
   @override
   String get metadataUnsupported =>

@@ -14,7 +14,8 @@ metadata.PhotoMetadataEdit? metadataEditToRust(LibraryFileCommand command) {
     LibraryFileAction.removePrivateMetadata => true,
     _ => null,
   };
-  if (edit?.stripPrivate != stripPrivate) {
+  if (edit?.stripPrivate != stripPrivate ||
+      command.updateOriginal && (edit == null || command.directory != null)) {
     throw const LibraryFileFailure(
       "file_metadata_edit_invalid",
       "Metadata edit does not match the requested operation",
@@ -32,21 +33,27 @@ metadata.PhotoMetadataEdit? metadataEditToRust(LibraryFileCommand command) {
         );
 }
 
-native.FileAction fileActionToRust(LibraryFileAction action) =>
-    switch (action) {
-      LibraryFileAction.copy ||
-      LibraryFileAction.editMetadata ||
-      LibraryFileAction.removePrivateMetadata => native.FileAction.copy,
-      LibraryFileAction.move => native.FileAction.move,
-      LibraryFileAction.rename => native.FileAction.rename,
-      LibraryFileAction.recycle => native.FileAction.recycle,
-      LibraryFileAction.deletePermanently =>
-        native.FileAction.deletePermanently,
-    };
+native.FileAction fileActionToRust(
+  LibraryFileCommand command,
+) => switch (command.action) {
+  LibraryFileAction.copy => native.FileAction.copy,
+  LibraryFileAction.editMetadata || LibraryFileAction.removePrivateMetadata =>
+    command.updateOriginal
+        ? native.FileAction.updateMetadata
+        : native.FileAction.copy,
+  LibraryFileAction.move => native.FileAction.move,
+  LibraryFileAction.rename => native.FileAction.rename,
+  LibraryFileAction.recycle => native.FileAction.recycle,
+  LibraryFileAction.deletePermanently => native.FileAction.deletePermanently,
+};
 
 LibraryFileAction fileActionFromRust(native.FileAction action) =>
     switch (action) {
       native.FileAction.copy => LibraryFileAction.copy,
+      native.FileAction.updateMetadata => throw const LibraryFileFailure(
+        "file_metadata_edit_invalid",
+        "The original update has no recorded changes",
+      ),
       native.FileAction.move => LibraryFileAction.move,
       native.FileAction.rename => LibraryFileAction.rename,
       native.FileAction.recycle => LibraryFileAction.recycle,
@@ -137,12 +144,20 @@ LibraryFileRecord fileRecordFromRust(journal.FileOperationRecord value) {
     native.FileOperationIssueKind.metadataUnsupported =>
       "file_metadata_unsupported",
     native.FileOperationIssueKind.metadataInvalid => "file_metadata_invalid",
+    native.FileOperationIssueKind.originalUpdateUnavailable =>
+      "file_metadata_original_unavailable",
+    native.FileOperationIssueKind.sourceChanged
+        when value.authorization.request.action ==
+            native.FileAction.updateMetadata =>
+      "file_operation_source_changed",
     native.FileOperationIssueKind.captureTimeMissing =>
       "file_metadata_time_missing",
     _ => null,
   };
   return LibraryFileRecord(
     id: value.id,
+    updateOriginal:
+        value.authorization.request.action == native.FileAction.updateMetadata,
     action: switch (value.authorization.request.metadataEdit?.stripPrivate) {
       true => LibraryFileAction.removePrivateMetadata,
       false => LibraryFileAction.editMetadata,

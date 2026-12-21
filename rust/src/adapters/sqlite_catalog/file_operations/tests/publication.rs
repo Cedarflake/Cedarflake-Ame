@@ -77,6 +77,146 @@ fn selection(location: &AssetLocationView) -> OrganizationSelection {
 }
 
 #[test]
+fn metadata_update_preserves_favorites_without_reusing_old_content_evidence() {
+    for observed_first in [false, true] {
+        let (directory, mut journal, mut auth) = fixture();
+        let key = prefer_original(&mut journal, &auth);
+        let original = journal
+            .catalog
+            .load_active_location("photo-a")
+            .unwrap()
+            .unwrap();
+        let selected = journal
+            .catalog
+            .prepare_organization_selection(&[selection(&original)])
+            .unwrap();
+        journal
+            .catalog
+            .set_organization_favorite("before-edit", &selected, true)
+            .unwrap();
+
+        auth.request.action = FileAction::UpdateMetadata;
+        auth.request.metadata_edit = Some(crate::domain::media_metadata::PhotoMetadataEdit {
+            strip_private: true,
+            capture_time: None,
+            shift_minutes: None,
+            camera_make: None,
+            camera_model: None,
+            artist: None,
+        });
+        assert!(auth.validate().is_err());
+        auth.request.destination = None;
+        let root = journal
+            .publication_roots()
+            .unwrap()
+            .into_iter()
+            .find(|root| root.root_id == original.root_id)
+            .unwrap();
+        if !observed_first {
+            let current = FileOperationDestinationPublication {
+                root: root.clone(),
+                location: original.clone(),
+            };
+            check_unchanged_metadata(&mut journal, &auth, &current, &key);
+        }
+        let mut output = auth.request.source.clone();
+        output.state.file_size += 1;
+        output.state.source_revision.as_mut().unwrap().value = "0000000000000002".into();
+        let mut updated = original.clone();
+        updated.source_generation = 0;
+        updated.source_revision = output.state.source_revision.clone();
+        updated.file_size = output.state.file_size;
+        updated.preview_path.clear();
+        updated.preview_status = PreviewStatus::Pending;
+        let item = complete(
+            &mut journal,
+            &auth,
+            FileOperationReceipt {
+                destination: Some(output),
+                recovery: FileOperationRecovery::None,
+            },
+        );
+        let target = FileOperationDestinationPublication {
+            root,
+            location: updated,
+        };
+        if observed_first {
+            observe(&mut journal.catalog, &target.location, false);
+        }
+        assert!(
+            journal
+                .publish_operation(item.id, item.checkpoint.version, None, 6)
+                .is_err()
+        );
+        journal
+            .publish_operation(item.id, item.checkpoint.version, Some(&target), 7)
+            .unwrap();
+        drop(journal);
+        let reopened =
+            SqliteFileOperationJournal::open(directory.path().join("catalog.sqlite3")).unwrap();
+        let saved = reopened
+            .catalog
+            .load_active_location("photo-a")
+            .unwrap()
+            .unwrap();
+        assert_eq!(saved.file_size, original.file_size + 1);
+        assert_eq!(saved.asset_id, original.asset_id);
+        assert_ne!(saved.source_generation, original.source_generation);
+        assert!(
+            reopened
+                .catalog
+                .inspect_organization_selection(&[selection(&saved)])
+                .unwrap()
+                .decisions[0]
+                .favorite
+        );
+        assert_eq!(
+            reopened.load(item.id).unwrap().authorization.request.action,
+            FileAction::UpdateMetadata
+        );
+        let remaining = reopened.catalog.load_review_members(&key, "").unwrap();
+        assert_eq!(remaining.candidates.len(), 1);
+        assert_eq!(
+            remaining.decision.preferred_location_id.as_deref(),
+            Some("photo-b")
+        );
+    }
+}
+
+fn check_unchanged_metadata(
+    journal: &mut SqliteFileOperationJournal,
+    auth: &AuthorizedFileOperation,
+    current: &FileOperationDestinationPublication,
+    key: &ExactDuplicateReviewKey,
+) {
+    let mut repeated = auth.clone();
+    repeated.batch_id = "already-clean".into();
+    let item = complete(
+        journal,
+        &repeated,
+        FileOperationReceipt {
+            destination: Some(repeated.request.source.clone()),
+            recovery: FileOperationRecovery::None,
+        },
+    );
+
+    let before = super::super::super::load_catalog_revision(
+        &journal.catalog.connection.unchecked_transaction().unwrap(),
+    )
+    .unwrap();
+    let published = journal
+        .publish_operation(item.id, item.checkpoint.version, Some(current), 6)
+        .unwrap();
+    assert_eq!(published.checkpoint.catalog_revision, Some(before));
+    let decision = journal
+        .catalog
+        .load_review_members(key, "")
+        .unwrap()
+        .decision;
+    assert_eq!(decision.preferred_location_id.as_deref(), Some("photo-a"));
+}
+
+#[test]
 fn file_operation_publication_moves_location_and_favorite_atomically_and_is_idempotent() {
     for notification_first in [false, true] {
         check_move_publication(notification_first);
@@ -244,8 +384,10 @@ enum RemovalObservation {
     Scan,
 }
 
-fn check_delete_publication(observation: RemovalObservation) {
-    let (_directory, mut journal, mut authorization) = fixture();
+fn prefer_original(
+    journal: &mut SqliteFileOperationJournal,
+    authorization: &AuthorizedFileOperation,
+) -> ExactDuplicateReviewKey {
     super::super::super::tests::publish_gallery_fixture(
         &mut journal.catalog,
         "scan-b",
@@ -306,6 +448,12 @@ fn check_delete_publication(observation: RemovalObservation) {
             }),
         )
         .unwrap();
+    key
+}
+
+fn check_delete_publication(observation: RemovalObservation) {
+    let (_directory, mut journal, mut authorization) = fixture();
+    let key = prefer_original(&mut journal, &authorization);
     authorization.request.action = FileAction::Recycle;
     authorization.request.destination = None;
     let pending = journal.authorize(&[authorization]).unwrap().remove(0);

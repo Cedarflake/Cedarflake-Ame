@@ -108,6 +108,7 @@ fn output(data: &[u8], change: &PhotoMetadataEdit) -> Vec<u8> {
     let result = prepare(data.to_vec(), change).unwrap();
     let bytes = result.chunks().flatten().copied().collect::<Vec<_>>();
     assert_eq!(bytes.len() as u64, result.length);
+    assert_eq!(result.unchanged, bytes == data);
     assert_eq!(
         image::load_from_memory(data).unwrap(),
         image::load_from_memory(&bytes).unwrap()
@@ -195,25 +196,27 @@ fn shift_and_set_time_have_separate_evidence_and_do_not_infer_a_zone() {
 #[test]
 fn protects_file_action_boundary_and_rejects_ambiguous_or_unreadable_input() {
     let copy = FileAction::Copy;
-    assert!(scrub().validate_copy(copy).is_ok());
+    assert!(scrub().validate_for(copy).is_ok());
+    assert!(scrub().validate_for(FileAction::UpdateMetadata).is_ok());
+    assert!(FileAction::UpdateMetadata.validate_metadata(None).is_err());
     for action in [
         FileAction::Move,
         FileAction::Rename,
         FileAction::Recycle,
         FileAction::DeletePermanently,
     ] {
-        assert!(scrub().validate_copy(action).is_err());
+        assert!(scrub().validate_for(action).is_err());
     }
     let mut edit = PhotoMetadataEdit {
         shift_minutes: Some(1),
         ..scrub()
     };
-    assert!(edit.validate_copy(copy).is_err());
+    assert!(edit.validate_for(copy).is_err());
     edit.strip_private = false;
     edit.capture_time = Some("2023-01-01T12:00:00".into());
-    assert!(edit.validate_copy(copy).is_err());
+    assert!(edit.validate_for(copy).is_err());
     edit.shift_minutes = None;
-    assert!(edit.validate_copy(copy).is_ok());
+    assert!(edit.validate_for(copy).is_ok());
     for stamp in [
         "",
         "2023-02-29T12:00:00",
@@ -222,7 +225,7 @@ fn protects_file_action_boundary_and_rejects_ambiguous_or_unreadable_input() {
         "2016-06-10T01:00:9x",
     ] {
         edit.capture_time = Some(stamp.to_owned());
-        assert!(edit.validate_copy(copy).is_err());
+        assert!(edit.validate_for(copy).is_err());
     }
     let jpeg = photo(ImageFormat::Jpeg);
     let png = photo(ImageFormat::Png);

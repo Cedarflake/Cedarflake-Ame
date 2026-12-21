@@ -199,7 +199,7 @@ class _Draft implements LibraryFileSelectionDraft {
             labels: _labels(),
             batchId: batchId,
             command: dto.FileOperationCommand(
-              action: fileActionToRust(command.action),
+              action: fileActionToRust(command),
               destinationDirectory: command.directory,
               newName: command.name,
               template: command.template,

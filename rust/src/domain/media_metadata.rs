@@ -34,7 +34,7 @@ pub struct PhotoMetadataEdit {
 }
 
 impl PhotoMetadataEdit {
-    pub(crate) fn validate_copy(
+    pub(crate) fn validate_for(
         &self,
         action: super::file_operations::FileAction,
     ) -> Result<(), ScanError> {
@@ -43,8 +43,11 @@ impl PhotoMetadataEdit {
             || self.camera_make.is_some()
             || self.camera_model.is_some()
             || self.artist.is_some();
-        if action != super::file_operations::FileAction::Copy
-            || self.strip_private == has_fields
+        if !matches!(
+            action,
+            super::file_operations::FileAction::Copy
+                | super::file_operations::FileAction::UpdateMetadata
+        ) || self.strip_private == has_fields
             || self.capture_time.is_some() && self.shift_minutes.is_some()
             || self.shift_minutes == Some(0)
             || self
@@ -58,7 +61,7 @@ impl PhotoMetadataEdit {
         {
             return Err(ScanError::new(
                 "file_metadata_edit_invalid",
-                "Review the metadata fields and choose a new copy",
+                "Review the requested metadata changes",
             ));
         }
         Ok(())

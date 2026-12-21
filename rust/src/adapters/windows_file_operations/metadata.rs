@@ -12,13 +12,36 @@ use crate::ports::file_operations::FileOperationControl;
 use super::pending_output::PendingOutput;
 
 pub(super) fn export(
-    mut source: &File,
+    source: &File,
     size: u64,
     target: &PublicationGuardedFileDiscovery,
     path: &Path,
     edit: &PhotoMetadataEdit,
     control: &FileOperationControl,
 ) -> Result<(FileIdentityEvidence, u64), FileOperationIssue> {
+    let photo = prepare(source, size, edit, control)?;
+    let mut output = PendingOutput::create(target).map_err(failed)?;
+    write(&mut output, &photo, control)?;
+    output.file().sync_all().map_err(failed)?;
+    let identity = operation_file_identity(output.file()).map_err(failed)?;
+    if control.is_cancelled() {
+        return Err(super::cancelled());
+    }
+    output.publish(path).map_err(|error| match error.kind() {
+        std::io::ErrorKind::AlreadyExists => {
+            FileOperationIssue::new(Kind::Collision, error.to_string())
+        }
+        _ => failed(error),
+    })?;
+    Ok((identity, photo.length))
+}
+
+pub(super) fn prepare(
+    mut source: &File,
+    size: u64,
+    edit: &PhotoMetadataEdit,
+    control: &FileOperationControl,
+) -> Result<metadata_copy::EditedPhoto, FileOperationIssue> {
     if size == 0 || size > metadata_copy::MAX_SOURCE {
         return Err(metadata_copy::unsupported());
     }
@@ -35,7 +58,14 @@ pub(super) fn export(
     if control.is_cancelled() {
         return Err(super::cancelled());
     }
-    let mut output = PendingOutput::create(target).map_err(failed)?;
+    Ok(photo)
+}
+
+pub(super) fn write(
+    output: &mut impl Write,
+    photo: &metadata_copy::EditedPhoto,
+    control: &FileOperationControl,
+) -> Result<(), FileOperationIssue> {
     let mut written = 0;
     for block in photo.chunks() {
         if control.is_cancelled() {
@@ -45,20 +75,9 @@ pub(super) fn export(
         written += block.len() as u64;
         control.publish_copy_progress(written, photo.length);
     }
-    output.file().sync_all().map_err(failed)?;
-    let identity = operation_file_identity(output.file()).map_err(failed)?;
-    if control.is_cancelled() {
-        return Err(super::cancelled());
-    }
-    output.publish(path).map_err(|error| match error.kind() {
-        std::io::ErrorKind::AlreadyExists => {
-            FileOperationIssue::new(Kind::Collision, error.to_string())
-        }
-        _ => failed(error),
-    })?;
-    Ok((identity, photo.length))
+    Ok(())
 }
 
-fn failed(error: std::io::Error) -> FileOperationIssue {
+pub(super) fn failed(error: std::io::Error) -> FileOperationIssue {
     FileOperationIssue::new(Kind::NativeFailure, error.to_string())
 }

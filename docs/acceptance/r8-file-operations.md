@@ -26,6 +26,29 @@ produced one edited copy and one privacy copy. Importing the destination recover
 contained neither. File and single-photo context menus opened separate dialogs. The operation
 journal distinguished three edits from three privacy copies. All sources matched their initial bytes.
 
+### Editing the original
+
+On a disposable NTFS volume in Windows Sandbox, editing a PNG changed its capture time and
+camera details without changing the file ID or adding an image. Privacy cleanup restored
+the fixture's original bytes. A cancelled request, an old selection, a conflicting open handle
+and a second hard link prevented writing. Dropping an uncommitted transaction after a partial
+write and truncation restored the full file. An interrupted edit without a receipt required
+inspection. The virtualized system volume rejected transaction access.
+
+The catalog regression publishes the edit before and after a watcher observation. In both
+orders, reopening preserved the favorite and moved the old duplicate preference to the
+remaining matching file. Repeating privacy cleanup on the same PNG kept the modification
+time, Windows file revision and catalog generation intact. The matching catalog test also
+preserved the duplicate preference and catalog revision.
+
+In the isolated x64 client, the File menu opened the edit and privacy dialogs for a JPEG
+and a PNG. Both started in copy mode. The test supplied a folder and verified two edited
+copies against the untouched sources. Choosing the original hid the folder and published both
+edits without a second dialog. The resulting files matched the edited copies byte for byte.
+After privacy cleanup both matched their original hashes. Holding the files open caused two
+failures without changes. Retry from history reopened in copy mode and cancellation added no
+operation. The source and output directories each contained two files.
+
 ## R11 - Templates
 
 A Windows Sandbox run on four disposable PNGs exercised four-level filing, including dates and

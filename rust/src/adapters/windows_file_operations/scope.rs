@@ -43,10 +43,10 @@ pub(super) fn open_source(
 
 impl OperationScope {
     pub fn open(request: &FileOperationRequest) -> Result<Self, FileOperationIssue> {
-        if let Some(edit) = &request.metadata_edit {
-            edit.validate_copy(request.action)
-                .map_err(|error| FileOperationIssue::new(Kind::InvalidRequest, error.message))?;
-        }
+        request
+            .action
+            .validate_metadata(request.metadata_edit.as_ref())
+            .map_err(|error| FileOperationIssue::new(Kind::InvalidRequest, error.message))?;
         let (source, source_name) = open_source(&request.source)?;
         let requires_destination = matches!(
             request.action,
