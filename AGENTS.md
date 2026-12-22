@@ -235,8 +235,9 @@ only where that framework is present:
 ### 10.1 Local Flutter toolchain
 
 Before local Flutter work, read and follow the [local toolchain rules](docs/acceptance/quality/execution-safety.md#local-flutter-toolchain):
-use the installed SDK and canonical lock-aware commands serially; retain scoped process ownership
-and SDK-lock safeguards. This adds no local CI stage.
+use the SDK pinned in [`.fvmrc`](.fvmrc). Prefer `fvm flutter` and `fvm dart` for direct commands.
+Run the canonical lock-aware checks serially and retain scoped process ownership and SDK-lock
+safeguards. This adds no local CI stage.
 
 Before adopting a new Flutter SDK revision, complete the
 [Flutter SDK upgrade checks](docs/acceptance/quality/verification-workflow.md#flutter-sdk-upgrade-checks).

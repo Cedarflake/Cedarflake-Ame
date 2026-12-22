@@ -70,11 +70,14 @@ Ame 采用 Material 3 设计，支持浅色、深色和跟随系统的主题，�
 
 ## 从源码运行
 
-在 Windows 11 x64 上构建需要[固定版本的 Flutter SDK](docs/architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)（`493b58a7`，Flutter `3.50.3`）、[rust-toolchain.toml](rust-toolchain.toml) 指定的 Rust 工具链，以及 Visual Studio 2022。安装 Visual Studio 时，请勾选「使用 C++ 的桌面开发」工作负载，并安装 Windows SDK 和 CMake 工具。在 Windows on Arm 设备上构建请参阅 [ARM64 构建指南](docs/acceptance/quality/commands.md#build-on-windows-arm64)。
+在 Windows 11 x64 上构建需要 [`.fvmrc`](.fvmrc) 指定的 Flutter SDK、[rust-toolchain.toml](rust-toolchain.toml) 指定的 Rust 工具链，以及 Visual Studio 2022。安装 Visual Studio 时，请勾选「使用 C++ 的桌面开发」工作负载，并安装 Windows SDK 和 CMake 工具。在 Windows on Arm 设备上构建请参阅 [ARM64 构建指南](docs/acceptance/quality/commands.md#build-on-windows-arm64)。
+
+安装 [FVM](https://fvm.app/documentation/getting-started/installation) 后，在仓库根目录依次运行以下命令。配置完成后，日常启动只需最后一条命令。
 
 ```powershell
-flutter pub get
-flutter run -d windows
+fvm use
+fvm flutter pub get --enforce-lockfile
+fvm flutter run -d windows
 ```
 
 界面使用 Flutter 和 Material 3 构建。Rust 负责图库索引、文件跟踪、预览、图片分析和文件操作，图库数据存储在 SQLite 中。

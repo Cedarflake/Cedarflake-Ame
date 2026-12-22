@@ -72,11 +72,14 @@ Material 3 を採用し、ライト、ダーク、システム設定に合わせ
 
 ## ソースから実行する
 
-Windows 11 x64 でビルドするには、[指定の Flutter SDK](docs/architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)（`493b58a7`、Flutter `3.50.3`）、[rust-toolchain.toml](rust-toolchain.toml) で指定された Rust ツールチェーン、Visual Studio 2022 が必要です。Visual Studio では「C++ によるデスクトップ開発」ワークロード、Windows SDK、CMake ツールをインストールしてください。Windows on Arm でビルドする場合は、[ARM64 のビルド手順](docs/acceptance/quality/commands.md#build-on-windows-arm64)を参照してください。
+Windows 11 x64 でビルドするには、[`.fvmrc`](.fvmrc) で指定された Flutter SDK、[rust-toolchain.toml](rust-toolchain.toml) で指定された Rust ツールチェーン、Visual Studio 2022 が必要です。Visual Studio では「C++ によるデスクトップ開発」ワークロード、Windows SDK、CMake ツールをインストールしてください。Windows on Arm でビルドする場合は、[ARM64 のビルド手順](docs/acceptance/quality/commands.md#build-on-windows-arm64)を参照してください。
+
+[FVM](https://fvm.app/documentation/getting-started/installation) をインストールし、リポジトリのルートで以下のコマンドを順に実行してください。初期設定が済んだら、最後のコマンドだけで Ame を起動できます。
 
 ```powershell
-flutter pub get
-flutter run -d windows
+fvm use
+fvm flutter pub get --enforce-lockfile
+fvm flutter run -d windows
 ```
 
 画面には Flutter と Material 3 を使用しています。Rust がカタログ、ファイルの変更追跡、プレビュー、画像解析、ファイル操作を担当し、ライブラリのデータは SQLite に保存されます。

@@ -58,11 +58,18 @@ The scratch lifecycle and a dependency-free Cargo probe run in the hosted Static
 
 ### Local Flutter toolchain
 
-- Use a prepared SDK matching the [admitted framework revision](../../architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer).
-  Repository commands resolve executable locations through `Get-AmeToolchain` in
-  `tool/quality_common.ps1`; `FLUTTER_ROOT` selects an explicit SDK for both Flutter and Dart.
-  Verify the resolved version before use; do not install a second SDK to work around path discovery.
-  Machine-specific installation paths and `PATH` settings belong in local configuration.
+- On Windows x64, [FVM](https://fvm.app/documentation/getting-started/installation) reads
+  [`.fvmrc`](../../../.fvmrc). After cloning or pulling a new pin, run `fvm use` at the repository root.
+  It links the SDK at `.fvm/flutter_sdk` for VS Code. Check `fvm flutter --version` against the
+  [admitted revision](../../architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer),
+  then run `fvm flutter pub get --enforce-lockfile`. Dependency resolution stays explicit.
+- Start Ame with `fvm flutter run -d windows`. Use `fvm dart` for direct Dart commands.
+  If the matching SDK is already on `PATH`, you can skip `fvm use` and omit the prefix.
+  For Windows on Arm, follow the [ARM64 setup](commands.md#build-on-windows-arm64).
+- Repository scripts use `Get-AmeToolchain` in `tool/quality_common.ps1`. An explicit
+  `FLUTTER_ROOT` takes priority over the project link for both Flutter and Dart. Without either,
+  scripts keep the existing local SDK and `PATH` lookup. Keep machine-specific paths local and
+  reuse a prepared SDK when available.
 - Select local Flutter work under [verification ownership](verification-workflow.md#verification-ownership); these toolchain
   rules do not add a local CI stage.
   Run selected formatting, diagnostic commands, and client-verification builds serially on this

@@ -1,4 +1,5 @@
 {
+  "dart.flutterSdkPath": ".fvm/flutter_sdk",
   "dart.lineLength": 100,
   "editor.rulers": [
     120

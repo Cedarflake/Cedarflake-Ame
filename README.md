@@ -107,16 +107,18 @@ diagnostic exports.
 
 ## Run from source
 
-To build Ame, use Windows 11 x64, the
-[pinned Flutter SDK](docs/architecture/0001-flutter-rust-desktop-stack.md#windows-sdk-and-renderer)
-(`493b58a7`, Flutter `3.50.3`), the Rust toolchain
-in [rust-toolchain.toml](rust-toolchain.toml), and Visual Studio 2022 with the **Desktop development
-with C++** workload, Windows SDK, and CMake tools.
+To build Ame, use Windows 11 x64, the Flutter SDK pinned in [`.fvmrc`](.fvmrc),
+the Rust toolchain in [rust-toolchain.toml](rust-toolchain.toml), and Visual Studio 2022 with
+the **Desktop development with C++** workload, Windows SDK, and CMake tools.
 For Windows on Arm, see the [ARM64 build instructions](docs/acceptance/quality/commands.md#build-on-windows-arm64).
 
+Install [FVM](https://fvm.app/documentation/getting-started/installation) and run these commands
+from the repository root. After setup, only the last command is needed to start Ame.
+
 ```powershell
-flutter pub get
-flutter run -d windows
+fvm use
+fvm flutter pub get --enforce-lockfile
+fvm flutter run -d windows
 ```
 
 The interface is built with Flutter and Material 3. Rust handles the catalog, file tracking,

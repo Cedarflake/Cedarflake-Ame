@@ -17,7 +17,7 @@ For the Flutter application:
    the context is ambiguous. Use ICU plurals where counts change the wording, and format numbers
    and dates in the active locale. For example, `context.l10n.photoCount(count)` lets English
    distinguish “1 photo” from “2 photos”.
-3. Run `flutter gen-l10n` with the [pinned Flutter SDK](../acceptance/quality/execution-safety.md#local-flutter-toolchain).
+3. Run `fvm flutter gen-l10n` with the [pinned Flutter SDK](../acceptance/quality/execution-safety.md#local-flutter-toolchain).
    Use the generated getter or method through `context.l10n` in widgets. Edit the ARB sources
    and commit the regenerated Dart files alongside them.
 

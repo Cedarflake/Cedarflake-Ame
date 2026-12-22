@@ -83,7 +83,8 @@ identities, unsafe payload paths, shortcut ownership and complete file/directory
 read-only package/digest/table checks without building, executing custom actions or installing.
 
 Run quality commands from PowerShell. The scripts resolve Cargo from `PATH` or the user's Rustup
-installation and resolve Flutter and Dart from `PATH` or the pinned local SDK location in [the repository contract](../../../AGENTS.md#101-local-flutter-toolchain).
+installation. Follow the [local Flutter setup](execution-safety.md#local-flutter-toolchain)
+to select the SDK for Flutter and Dart.
 
 `./tool/quality_test_update_handoff.ps1` builds the shipped native update helper and its focused
 fixture with warnings denied, then checks package leases, atomic handoff/result files, redirected

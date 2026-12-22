@@ -105,10 +105,12 @@ retains the protection that required the earlier pre-release pin. The original G
 failed on 3.50.0. The [graphics qualification](../acceptance/unsigned-windows-release.md#stable-flutter-3503)
 covers the move to stable.
 
-Hosted x64 jobs use the exact stable release. Native ARM64 jobs bootstrap the same framework
-revision. Local commands accept an explicit `FLUTTER_ROOT` and use Flutter and Dart from that SDK.
-Keep workflow pins, generated localizations and the dependency lock consistent. Flutter retains
-its BSD-3-Clause license. This change adds no renderer dependency or source-media authority.
+FVM and hosted x64 jobs share the stable release in [`.fvmrc`](../../.fvmrc).
+Native ARM64 jobs bootstrap the same framework revision by commit. Follow the
+[local toolchain rules](../acceptance/quality/execution-safety.md#local-flutter-toolchain)
+to select Flutter and its bundled Dart. Keep the pins, generated localizations and dependency
+lock consistent. Flutter retains its BSD-3-Clause license. This change adds no renderer
+dependency or source-media authority.
 
 Flutter 3.47 makes Windows Impeller available by default. Ame explicitly selects Skia using
 `DartProject::set_impeller_switch(ImpellerSwitch::Disabled)`. The earlier stable-SDK comparison

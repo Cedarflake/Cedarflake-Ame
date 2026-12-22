@@ -25,12 +25,21 @@ function Resolve-AmeExecutable {
 }
 
 function Get-AmeToolchain {
-    $flutterRoot = Join-Path $env:USERPROFILE "develop\flutter"
+    $projectSdk = Join-Path (Get-AmeRepositoryRoot) ".fvm\flutter_sdk"
     if (-not [string]::IsNullOrWhiteSpace($env:FLUTTER_ROOT)) {
         $flutterRoot = $env:FLUTTER_ROOT
+        $sdkSource = "FLUTTER_ROOT"
+    } elseif (Test-Path -LiteralPath $projectSdk -PathType Container) {
+        $flutterRoot = $projectSdk
+        $sdkSource = ".fvm/flutter_sdk"
+    } else {
+        $flutterRoot = Join-Path $env:USERPROFILE "develop\flutter"
+        $sdkSource = $null
+    }
+    if ($sdkSource) {
         foreach ($relativePath in @("bin\flutter.bat", "bin\cache\dart-sdk\bin\dart.exe")) {
             if (-not (Test-Path -LiteralPath (Join-Path $flutterRoot $relativePath) -PathType Leaf)) {
-                throw "FLUTTER_ROOT does not contain a prepared Flutter SDK: $relativePath"
+                throw "$sdkSource does not contain a prepared Flutter SDK: $relativePath"
             }
         }
     }

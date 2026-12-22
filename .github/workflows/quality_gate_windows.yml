@@ -117,6 +117,7 @@ jobs:
     uses: ./.github/workflows/quality_gate_daily_windows.yml
     with:
       checkout_ref: ${{ needs.release_unsigned_windows.outputs.source_commit }}
+      release_flutter_version: ${{ needs.release_unsigned_windows.outputs.flutter_version }}
       base_revision: ${{ inputs.base_revision }}
 
   release_synthetic_windows:
@@ -140,6 +141,7 @@ jobs:
       CI: "true"
     outputs:
       source_commit: ${{ steps.release_identity.outputs.source_commit }}
+      flutter_version: ${{ steps.flutter.outputs.VERSION }}
       unsigned_candidate_artifact: ${{ steps.unsigned_artifact.outputs.name }}
     steps:
       - name: Validate release request
@@ -250,6 +252,7 @@ jobs:
         run: ./tool/quality_lint_workflows.ps1 -ActionlintPath $env:AME_ACTIONLINT_PATH
 
       - name: Set up Flutter
+        id: flutter
         env:
           GIT_CONFIG_COUNT: "1"
           GIT_CONFIG_KEY_0: core.longpaths
@@ -257,7 +260,9 @@ jobs:
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
-          flutter-version: "3.50.3"
+          # Preserve the previous build SDK for release tags without .fvmrc.
+          flutter-version-file: ${{ hashFiles('.fvmrc') && '.fvmrc' || '' }}
+          flutter-version: ${{ !hashFiles('.fvmrc') && '3.50.3' || '' }}
           cache: true
           pub-cache: true
 
@@ -1019,7 +1024,7 @@ jobs:
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
-          flutter-version: "3.50.3"
+          flutter-version: ${{ needs.release_unsigned_windows.outputs.flutter_version }}
           cache: true
           pub-cache: true
 
@@ -1150,7 +1155,7 @@ jobs:
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
-          flutter-version: "3.50.3"
+          flutter-version: ${{ needs.release_unsigned_windows.outputs.flutter_version }}
           cache: true
           pub-cache: true
 

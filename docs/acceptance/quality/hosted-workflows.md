@@ -31,9 +31,11 @@ pending update is retained, so successive fixes cannot repeatedly discard the co
 result. Pull-request and merge-group runs still cancel a superseded run in their own group.
 Each run remains evidence for its recorded source commit, never a later queued head.
 
-Every hosted job uses `windows-2025`. Daily components and the unsigned-build and release-verifier
-jobs install the workflow-pinned Flutter SDK and use the repository Rust toolchain; the optional protected signer and
-published-artifact verifier do not. Static Daily, the unsigned-build job, and the signed-verifier job
+Windows x64 jobs use `windows-2025`. Daily and unsigned builds read [`.fvmrc`](../../../.fvmrc).
+Release builds read the tagged version of that file and pass the resolved Flutter version to
+Daily and both release verifiers. Tags without the file retain the previous 3.50.3 fallback.
+These jobs use the repository Rust toolchain. The optional protected signer and published-artifact
+verifier need neither SDK. Static Daily, the unsigned-build job, and the signed-verifier job
 download actionlint 1.7.12, verify the official Windows x64 SHA-256, and validate every workflow through
 `./tool/quality_lint_workflows.ps1` before restoring project dependencies. External actions are
 pinned to complete commit SHAs, checkout credentials are not persisted, and ordinary workflow jobs

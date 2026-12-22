@@ -98,8 +98,9 @@ Record comparisons, failures and gaps in the
 [Windows acceptance record](../unsigned-windows-release.md).
 Keep the existing pin if a required check is missing, a functional regression remains, a budget
 is exceeded or a material slowdown is reproducible. After a fix, repeat the affected checks before
-adoption. Update the SDK pin, workflow references, dependency lock and affected generated files
-together.
+adoption. Use `fvm use <version>` with an exact release at the repository root. Update
+[`.fvmrc`](../../../.fvmrc), the ARM64 framework commit, the dependency lock and affected
+generated files together.
 
 ### Required engineering workflow
 
