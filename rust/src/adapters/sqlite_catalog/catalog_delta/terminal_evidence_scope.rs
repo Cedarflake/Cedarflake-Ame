@@ -44,20 +44,8 @@ impl CompletedLeasePaths {
     }
 
     pub(super) fn accepts_terminal_path(&self, path: &str) -> bool {
-        if !is_relative_file_path(path) {
-            return false;
-        }
-        match self.scope {
-            LibraryChangeScope::Path => path == self.current,
-            LibraryChangeScope::Subtree => {
-                is_in_subtree(path, &self.current)
-                    || self
-                        .previous
-                        .as_deref()
-                        .is_some_and(|previous| is_in_subtree(path, previous))
-            }
-            LibraryChangeScope::Root => self.current.is_empty() && self.previous.is_none(),
-        }
+        self.scope
+            .admits_terminal_path(&self.current, self.previous.as_deref(), path)
     }
 
     fn exact_paths(&self) -> impl Iterator<Item = &str> {
@@ -108,19 +96,6 @@ impl CompletedLeasePaths {
         }
         Ok(paths)
     }
-}
-
-fn is_relative_file_path(path: &str) -> bool {
-    !path.contains(['\0', '\\', ':'])
-        && path.split('/').all(|part| !matches!(part, "" | "." | ".."))
-}
-
-fn is_in_subtree(path: &str, subtree: &str) -> bool {
-    is_relative_file_path(subtree)
-        && (path == subtree
-            || path
-                .strip_prefix(subtree)
-                .is_some_and(|suffix| suffix.starts_with('/')))
 }
 
 pub(super) fn invalidate_changed_paths(

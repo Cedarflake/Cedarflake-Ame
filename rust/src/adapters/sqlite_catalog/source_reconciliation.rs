@@ -2,12 +2,15 @@ use std::collections::HashMap;
 
 use rusqlite::{Transaction, params};
 
-use crate::domain::{AssetLocationView, FileIdentityEvidence, ScanError};
+use crate::domain::{AssetLocationView, FileIdentityEvidence, PreviewStatus, ScanError};
 
 use super::identity_group_state::{
     StoredIdentityGroupState, load_active_identity_group_state, load_staging_identity_group_state,
 };
-use super::{capture_time_source_text, database_error, source_revision_token, sqlite_integer};
+use super::{
+    capture_time_source_text, database_error, preview_status_text, source_revision_token,
+    sqlite_integer,
+};
 
 #[derive(Clone)]
 pub(super) enum IdentityGenerationExpectation {
@@ -257,6 +260,17 @@ fn propagate_observation(
             (None, active_projection_changed)
         }
     };
+    // A rejected source affects every hard link. A thumbnail failure for an
+    // otherwise readable image stays local to its own preview request.
+    let (status, issue_code, issue_message) =
+        match (location.width, location.height, &location.preview_status) {
+            (0, 0, PreviewStatus::Failed) => (
+                PreviewStatus::Failed,
+                location.preview_issue_code.as_deref(),
+                location.preview_issue_message.as_deref(),
+            ),
+            _ => (PreviewStatus::Pending, None, None),
+        };
     transaction
         .execute(
             "UPDATE asset_locations
@@ -270,9 +284,9 @@ fn propagate_observation(
                      capture_local_time = ?10, capture_offset_minutes = ?11,
                      capture_time_source = ?12, capture_raw_value = ?13,
                      source_revision_token = ?14, source_generation = ?15,
-                     preview_path = '', preview_status = 'pending',
-                     preview_issue_code = NULL, preview_issue_message = NULL,
-                     camera_make = ?17, camera_model = ?18
+                     camera_make = ?17, camera_model = ?18,
+                     preview_path = '', preview_status = ?19,
+                     preview_issue_code = ?20, preview_issue_message = ?21
                  WHERE file_identity_scheme = ?1 AND file_identity_value = ?2
                    AND (?16 IS NULL OR scan_id = ?16)
                    AND (
@@ -320,6 +334,9 @@ fn propagate_observation(
                 staged_scan_id,
                 location.camera.make,
                 location.camera.model,
+                preview_status_text(&status),
+                issue_code,
+                issue_message,
             ],
         )
         .map_err(database_error)?;

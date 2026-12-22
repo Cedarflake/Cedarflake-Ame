@@ -54,6 +54,19 @@ struct PreparedChange {
     revalidation: Vec<RevalidationTarget>,
 }
 
+impl PreparedChange {
+    fn append_observations(&mut self, other: Self) {
+        debug_assert_eq!(self.completion.change_id, other.completion.change_id);
+        if self.completion.issue.is_none() {
+            self.completion.issue = other.completion.issue;
+        }
+        self.mutations.extend(other.mutations);
+        self.terminal_media_evidence
+            .extend(other.terminal_media_evidence);
+        self.revalidation.extend(other.revalidation);
+    }
+}
+
 struct PathChangeContext<'a> {
     relative_path: &'a str,
     observed: Option<InspectedPath>,

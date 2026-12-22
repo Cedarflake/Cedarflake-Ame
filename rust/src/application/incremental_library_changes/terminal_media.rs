@@ -35,6 +35,18 @@ pub(super) fn terminal_media_change(
             issue: issue.clone(),
         },
     };
+    // A Windows alias can resolve to a different spelling. Retain the failed
+    // location, but leave negative evidence to the lease for its actual path.
+    let intent = &leased.change.intent;
+    let terminal_media_evidence = if intent.scope.admits_terminal_path(
+        &intent.relative_path,
+        intent.previous_relative_path.as_deref(),
+        &relative_path,
+    ) {
+        vec![evidence]
+    } else {
+        Vec::new()
+    };
     // A failed inspection cannot introduce a new image, regardless of its suffix.
     // Existing media (including another File ID alias) retains its recovery entry.
     if prior.is_none() && removals.is_empty() {
@@ -45,7 +57,7 @@ pub(super) fn terminal_media_change(
                 issue: report_issue.then_some(issue),
             },
             mutations: Vec::new(),
-            terminal_media_evidence: vec![evidence],
+            terminal_media_evidence,
             revalidation: vec![RevalidationTarget::Present {
                 relative_path,
                 expected,
@@ -102,7 +114,7 @@ pub(super) fn terminal_media_change(
             issue: report_issue.then(|| issue.clone()),
         },
         mutations: vec![mutation],
-        terminal_media_evidence: vec![evidence],
+        terminal_media_evidence,
         revalidation: vec![RevalidationTarget::Present {
             relative_path,
             expected,

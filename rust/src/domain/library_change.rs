@@ -61,6 +61,40 @@ pub enum LibraryChangeScope {
     Root,
 }
 
+impl LibraryChangeScope {
+    pub(crate) fn admits_terminal_path(
+        self,
+        current: &str,
+        previous: Option<&str>,
+        path: &str,
+    ) -> bool {
+        if !is_relative_file_path(path) {
+            return false;
+        }
+        match self {
+            Self::Path => path == current,
+            Self::Subtree => {
+                is_in_subtree(path, current)
+                    || previous.is_some_and(|previous| is_in_subtree(path, previous))
+            }
+            Self::Root => current.is_empty() && previous.is_none(),
+        }
+    }
+}
+
+fn is_relative_file_path(path: &str) -> bool {
+    !path.contains(['\0', '\\', ':'])
+        && path.split('/').all(|part| !matches!(part, "" | "." | ".."))
+}
+
+fn is_in_subtree(path: &str, subtree: &str) -> bool {
+    is_relative_file_path(subtree)
+        && (path == subtree
+            || path
+                .strip_prefix(subtree)
+                .is_some_and(|suffix| suffix.starts_with('/')))
+}
+
 #[derive(Clone, Copy, Debug, Hash, PartialEq, Eq, PartialOrd, Ord)]
 pub enum LibraryChangeObservationKind {
     Created,
