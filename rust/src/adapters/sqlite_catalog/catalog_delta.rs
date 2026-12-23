@@ -20,7 +20,7 @@ use super::{
     stored_source_revision,
 };
 
-const MAX_DELTA_MUTATIONS: usize = 256;
+pub(super) const MAX_DELTA_MUTATIONS: usize = 256;
 const MAX_REMOVALS_PER_MUTATION: usize = 4;
 const MAX_DELTA_COMPLETIONS: usize = 128;
 const MAX_CATCH_UP_LINEAGE_PER_CHANGE: usize = 64;

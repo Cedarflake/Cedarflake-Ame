@@ -3,8 +3,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use crate::domain::{
     CatalogDeltaBatch, CatalogDeltaPublicationStatus, FileIdentityEvidence,
     IncrementalLibraryChangeReport, LeasedLibraryChange, LibraryChangeCompletion,
-    LibraryChangeLane, LibraryChangeQueuePolicy, LibraryRootGeneration, ScanError,
+    LibraryChangeFailure, LibraryChangeLane, LibraryChangeQueuePolicy, LibraryRootGeneration,
+    ScanError,
 };
+use crate::ports::media_inspection::GuardedMediaInspector;
 use crate::ports::source_publication::PublicationFileSource;
 use crate::ports::{IncrementalCatalogRepository, LibraryChangeQueue, SourceReconciliationScope};
 
@@ -13,7 +15,8 @@ use super::preparation_rebase::{RebaseContext, preparation_is_current};
 use super::{
     MAX_CATALOG_REVISION_REBASE_ATTEMPTS, PathChangeContext, PreparedChange, defer_changes,
     defer_contended_publication, defer_leased_change, failure, is_publication_namespace_failure,
-    prepare_path_change, publication_failure, retry_changes, revalidate_change, validate_request,
+    prepare_path_change, publication_failure, rename_change, retry_changes, revalidate_change,
+    validate_request,
 };
 
 pub(in crate::application) struct AuthoritativePathSetContext<'a> {
@@ -120,60 +123,26 @@ where
     } else {
         PreparationCatalog::untracked(repository)
     };
-    let mut combined = PreparedChange {
-        completion: LibraryChangeCompletion {
-            change_id: request.leased.change.id,
-            lease_generation: request.leased.lease_generation,
-            issue: None,
-        },
-        mutations: Vec::new(),
-        terminal_media_evidence: Vec::new(),
-        revalidation: Vec::new(),
+    let combined = match prepare_scope(&mut preparation, &request, &inspector) {
+        Ok(Some(combined)) => combined,
+        Ok(None) => return defer_authoritative_path_set(repository, &request),
+        Err(issue) => {
+            let mut report = IncrementalLibraryChangeReport {
+                leased_count: 1,
+                catalog_revision: request.expected_catalog_revision,
+                ..IncrementalLibraryChangeReport::default()
+            };
+            retry_changes(
+                repository,
+                std::slice::from_ref(request.leased),
+                &issue,
+                request.now_unix_ms,
+                request.queue_policy,
+                &mut report,
+            )?;
+            return Ok(report);
+        }
     };
-    for relative_path in request.relative_paths {
-        if request.cancellation.load(Ordering::Relaxed) {
-            return defer_authoritative_path_set(repository, &request);
-        }
-        let prepared = match prepare_path_change(
-            &mut preparation,
-            request.discovery,
-            &inspector,
-            request.leased,
-            PathChangeContext {
-                relative_path,
-                observed: None,
-                candidate_prior: None,
-                may_remove_candidate_prior: false,
-                removals: Vec::new(),
-            },
-        ) {
-            Ok(prepared) => prepared,
-            Err(issue) => {
-                let mut report = IncrementalLibraryChangeReport {
-                    leased_count: 1,
-                    catalog_revision: request.expected_catalog_revision,
-                    ..IncrementalLibraryChangeReport::default()
-                };
-                retry_changes(
-                    repository,
-                    std::slice::from_ref(request.leased),
-                    &issue,
-                    request.now_unix_ms,
-                    request.queue_policy,
-                    &mut report,
-                )?;
-                return Ok(report);
-            }
-        };
-        if combined.completion.issue.is_none() {
-            combined.completion.issue = prepared.completion.issue;
-        }
-        combined.mutations.extend(prepared.mutations);
-        combined
-            .terminal_media_evidence
-            .extend(prepared.terminal_media_evidence);
-        combined.revalidation.extend(prepared.revalidation);
-    }
     let reads = preparation.finish();
     let mut report = IncrementalLibraryChangeReport {
         leased_count: 1,
@@ -314,6 +283,55 @@ where
         )?;
         return Ok(report);
     }
+}
+
+fn prepare_scope<Repository: IncrementalCatalogRepository>(
+    repository: &mut PreparationCatalog<'_, Repository>,
+    request: &AuthoritativePathSetRequest<'_, impl PublicationFileSource>,
+    inspector: &impl GuardedMediaInspector,
+) -> Result<Option<PreparedChange>, LibraryChangeFailure> {
+    if rename_change::is_file_rename_scope(&request.leased.change.intent, request.relative_paths) {
+        if request.cancellation.load(Ordering::Relaxed) {
+            return Ok(None);
+        }
+        return rename_change::prepare_rename_change(
+            repository,
+            request.discovery,
+            inspector,
+            request.leased,
+        )
+        .map(Some);
+    }
+    let mut combined = PreparedChange {
+        completion: LibraryChangeCompletion {
+            change_id: request.leased.change.id,
+            lease_generation: request.leased.lease_generation,
+            issue: None,
+        },
+        mutations: Vec::new(),
+        terminal_media_evidence: Vec::new(),
+        revalidation: Vec::new(),
+    };
+    for relative_path in request.relative_paths {
+        if request.cancellation.load(Ordering::Relaxed) {
+            return Ok(None);
+        }
+        let prepared = prepare_path_change(
+            repository,
+            request.discovery,
+            inspector,
+            request.leased,
+            PathChangeContext {
+                relative_path,
+                observed: None,
+                candidate_prior: None,
+                may_remove_candidate_prior: false,
+                removals: Vec::new(),
+            },
+        )?;
+        combined.append_observations(prepared);
+    }
+    Ok(Some(combined))
 }
 
 fn is_source_reconciliation(

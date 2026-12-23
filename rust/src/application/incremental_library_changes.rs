@@ -54,6 +54,19 @@ struct PreparedChange {
     revalidation: Vec<RevalidationTarget>,
 }
 
+impl PreparedChange {
+    fn append_observations(&mut self, other: Self) {
+        debug_assert_eq!(self.completion.change_id, other.completion.change_id);
+        if self.completion.issue.is_none() {
+            self.completion.issue = other.completion.issue;
+        }
+        self.mutations.extend(other.mutations);
+        self.terminal_media_evidence
+            .extend(other.terminal_media_evidence);
+        self.revalidation.extend(other.revalidation);
+    }
+}
+
 struct PathChangeContext<'a> {
     relative_path: &'a str,
     observed: Option<InspectedPath>,
@@ -1160,18 +1173,6 @@ fn retained_preview_expectation(location: &AssetLocationView) -> RetainedPreview
         preview_issue_code: location.preview_issue_code.clone(),
         preview_issue_message: location.preview_issue_message.clone(),
     }
-}
-
-#[cfg(windows)]
-fn windows_case_alias(left: &str, right: &str) -> bool {
-    left.replace('\\', "/")
-        .eq_ignore_ascii_case(&right.replace('\\', "/"))
-        && left != right
-}
-
-#[cfg(not(windows))]
-fn windows_case_alias(_left: &str, _right: &str) -> bool {
-    false
 }
 
 fn location_evidence(location: &AssetLocationView) -> ReconciliationFileEvidence {

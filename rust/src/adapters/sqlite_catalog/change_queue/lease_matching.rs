@@ -1,3 +1,4 @@
+use super::super::catalog_delta::MAX_DELTA_MUTATIONS;
 use super::*;
 
 impl SqliteCatalog {
@@ -265,7 +266,7 @@ fn lease_matching_transaction(
     let change_ids = {
         let mut statement = transaction
             .prepare(
-                "SELECT id
+                "SELECT id, previous_relative_path IS NOT NULL, origin = 'live_notification'
              FROM library_change_queue
               WHERE root_id = ?1 AND root_generation = ?2
                 AND (?8 = 0 OR NOT EXISTS(
@@ -407,12 +408,30 @@ fn lease_matching_transaction(
                     recovery_affinity_change_id,
                     defer_unlineaged,
                 ],
-                |row| row.get::<_, i64>(0),
+                |row| {
+                    Ok((
+                        row.get::<_, i64>(0)?,
+                        row.get::<_, bool>(1)?,
+                        row.get::<_, bool>(2)?,
+                    ))
+                },
             )
             .map_err(database_error)?;
         let mut ids = Vec::new();
+        let mut remaining = MAX_DELTA_MUTATIONS;
         for row in rows {
-            ids.push(row.map_err(database_error)?);
+            let (id, paired, live) = row.map_err(database_error)?;
+            // A delayed live rename may need both reused names and the original's new path.
+            let cost = match (paired, live) {
+                (false, _) => 1,
+                (true, false) => 2,
+                (true, true) => 3,
+            };
+            let Some(rest) = remaining.checked_sub(cost) else {
+                break;
+            };
+            remaining = rest;
+            ids.push(id);
         }
         ids
     };

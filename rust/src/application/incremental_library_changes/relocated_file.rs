@@ -26,9 +26,40 @@ where
     let intent = &leased.change.intent;
     if intent.origin != LibraryChangeOrigin::LiveNotification
         || intent.kind != LibraryChangeIntentKind::Reconcile
+        || intent.previous_relative_path.is_some()
     {
         return Ok(None);
     }
+    let mut removals = removals.to_vec();
+    push_unique(&mut removals, prior.location_id.clone());
+    let Some(mut prepared) =
+        prepare_displaced_file(repository, discovery, inspector, leased, prior, removals)?
+    else {
+        return Ok(None);
+    };
+    prepared
+        .revalidation
+        .push(RevalidationTarget::CatalogAbsent(
+            prior.relative_path.clone(),
+        ));
+    Ok(Some(prepared))
+}
+
+pub(super) fn prepare_displaced_file<Repository>(
+    repository: &mut PreparationCatalog<'_, Repository>,
+    discovery: &impl PublicationFileSource,
+    inspector: &impl GuardedMediaInspector,
+    leased: &LeasedLibraryChange,
+    prior: &AssetLocationView,
+    removals: Vec<String>,
+) -> Result<Option<PreparedChange>, LibraryChangeFailure>
+where
+    Repository: IncrementalCatalogRepository,
+{
+    debug_assert_eq!(
+        leased.change.intent.origin,
+        LibraryChangeOrigin::LiveNotification
+    );
     let Some(identity) = prior.file_identity.as_ref() else {
         return Ok(None);
     };
@@ -46,20 +77,19 @@ where
     }
     let observed = inspect_path(discovery, &relative_path);
     match &observed {
-        InspectedPath::File(file) if file.file_identity.as_ref() == Some(identity) => {}
+        InspectedPath::File(file) | InspectedPath::TerminalMedia { file, .. }
+            if file.file_identity.as_ref() == Some(identity) => {}
         InspectedPath::PreservedIssue(issue) | InspectedPath::Retry(issue) => {
             return Err(issue.clone());
         }
-        InspectedPath::TerminalMedia { .. } | InspectedPath::CatalogAbsent => return Ok(None),
-        InspectedPath::File(_) => {
+        InspectedPath::CatalogAbsent => return Ok(None),
+        InspectedPath::File(_) | InspectedPath::TerminalMedia { .. } => {
             return Err(failure(
                 "source_file_changed",
                 "The relocated source no longer matches its retained identity",
             ));
         }
     }
-    let mut removals = removals.to_vec();
-    push_unique(&mut removals, prior.location_id.clone());
     let mut prepared = prepare_path_change(
         repository,
         discovery,
@@ -69,18 +99,12 @@ where
             relative_path: &relative_path,
             observed: Some(observed),
             candidate_prior: Some(prior.clone()),
-            may_remove_candidate_prior: true,
+            may_remove_candidate_prior: false,
             removals,
         },
     )?;
-    // Terminal media evidence belongs to the destination's own lease, not an old-path removal.
-    if !prepared.terminal_media_evidence.is_empty() {
-        return Ok(None);
-    }
-    prepared
-        .revalidation
-        .push(RevalidationTarget::CatalogAbsent(
-            prior.relative_path.clone(),
-        ));
+    // Only the destination's own inspection may record a negative result.
+    // The old path can also be part of a subtree that excludes the destination.
+    prepared.terminal_media_evidence.clear();
     Ok(Some(prepared))
 }
