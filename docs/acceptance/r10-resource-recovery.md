@@ -800,13 +800,16 @@ The Windows x64 checks used disposable NTFS files and SQLite catalogs.
 | Two real rename notifications, with publication delayed until the second move | The first commit found the final Unicode name. Reopening after each notification preserved the asset ID and file contents. |
 | Reused names, case changes and a target reported as a possible directory | The original retained its identity. After content verification, only the original had the saved favorite and album. |
 | Incomplete file and stale filename casing | The known photo remained visible without its obsolete preview. Both hard links showed the same failure and recovered together. A healthy photo in the batch also published. |
+| Case-only rename of an incomplete file reported as a subtree | Both spellings of `été.png` resolved to `ÉTÉ.png`. The catalog initially rejected duplicate failure records. Matching the resolved name and file ID published one record and kept the original asset. Distinct hard-link names remained separate. |
 | 86 renames with both names reused | A single batch initially exceeded the 256-mutation limit. Splitting the work preserved all 258 locations with the expected identities and dimensions. |
 | Exit before SQLite commit and a full 96 MiB NTFS volume in offline Windows Sandbox | Each fault preserved the committed catalog and pending change. Recovery produced one revision and one completion. Database integrity, foreign keys and both sentinel files passed verification. |
 
-After the fault probes were removed, 352 focused native checks passed with none skipped.
-The test executable built from the changes to `44f70d3e` had SHA-256
+At `85738af2`, 352 focused native checks passed with none skipped. The test executable had SHA-256
 `9103d449aff96ae3260247bfb80734a349ba3d631b9765bb674e5e3f5b519439`.
+After the Unicode case fix, all 63 selected rename, recovery and revalidation checks passed.
+The test executable had SHA-256
+`0507fec21c3331036f980f0d7ebffd8648025c76c89569bfe9785c3c834051af`.
 
-The incremental coordinator and SQLite delta adapter contain 1,277 and 1,990 production lines,
+The incremental coordinator and SQLite delta adapter contain 1,265 and 1,990 production lines,
 respectively, with 2 and 58 lines of test support and no inline test cases. Their main test
-files contain 3,636 and 1,915 lines. The separate relocation suite contains 317 lines.
+files contain 3,636 and 1,915 lines. The separate relocation suite contains 375 lines.

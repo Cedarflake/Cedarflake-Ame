@@ -1175,18 +1175,6 @@ fn retained_preview_expectation(location: &AssetLocationView) -> RetainedPreview
     }
 }
 
-#[cfg(windows)]
-fn windows_case_alias(left: &str, right: &str) -> bool {
-    left.replace('\\', "/")
-        .eq_ignore_ascii_case(&right.replace('\\', "/"))
-        && left != right
-}
-
-#[cfg(not(windows))]
-fn windows_case_alias(_left: &str, _right: &str) -> bool {
-    false
-}
-
 fn location_evidence(location: &AssetLocationView) -> ReconciliationFileEvidence {
     ReconciliationFileEvidence {
         relative_path: location.relative_path.clone(),

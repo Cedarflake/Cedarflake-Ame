@@ -315,3 +315,61 @@ fn mixed_path_leases_leave_excess_work_pending_before_the_delta_is_full() {
     assert_eq!(second[0].change.intent.relative_path, "image89.png");
     assert_eq!(second[0].change.lease_generation, 1);
 }
+
+#[test]
+fn unicode_case_rename_records_an_incomplete_photo_once() {
+    let source = tempdir().unwrap();
+    let original = source.path().join("été.png");
+    let renamed = source.path().join("ÉTÉ.png");
+    write_png(&original, 5, 3, [80, 60, 40]);
+    let mut fixture = seed_catalog(source, &["été.png"]);
+    let before = fixture.location("été.png").unwrap();
+    let intermediate = fixture.source.path().join("temporary.png");
+    fs::rename(&original, &intermediate).unwrap();
+    fs::rename(&intermediate, &renamed).unwrap();
+    fs::write(&renamed, b"incomplete photo").unwrap();
+
+    let mut change = intent(&fixture.root_id, "ÉTÉ.png", Some("été.png"), 1);
+    change.scope = LibraryChangeScope::Subtree;
+    fixture.enqueue(&[change]);
+    let report = process_subtree(&mut fixture);
+    assert_eq!(report.completed_count, 1);
+    assert_eq!(report.applied_mutation_count, 1);
+    assert!(fixture.location("été.png").is_none());
+    let updated = fixture.location("ÉTÉ.png").unwrap();
+    assert_eq!(updated.asset_id, before.asset_id);
+    assert_eq!(updated.preview_status, PreviewStatus::Failed);
+    let names = ["été.png".to_owned(), "ÉTÉ.png".to_owned()];
+    let evidence = fixture
+        .catalog
+        .load_terminal_media_evidence_by_relative_paths(&fixture.root_id, &names)
+        .unwrap();
+    assert_eq!(evidence.len(), 1);
+    assert_eq!(evidence[0].relative_path, "ÉTÉ.png");
+    assert_eq!(fs::read(&renamed).unwrap(), b"incomplete photo");
+}
+
+#[test]
+fn subtree_rename_keeps_distinct_hard_link_names_on_inspection_failure() {
+    let source = tempdir().unwrap();
+    let original = source.path().join("original.png");
+    let renamed = source.path().join("linked.png");
+    write_png(&original, 2, 3, [10, 20, 30]);
+    let mut fixture = seed_catalog(source, &["original.png"]);
+    fs::rename(&original, &renamed).unwrap();
+    fs::hard_link(&renamed, &original).unwrap();
+    fs::write(&renamed, b"partial").unwrap();
+
+    let mut change = intent(&fixture.root_id, "linked.png", Some("original.png"), 1);
+    change.scope = LibraryChangeScope::Subtree;
+    fixture.enqueue(&[change]);
+    let report = process_subtree(&mut fixture);
+    assert_eq!(report.completed_count, 1);
+    assert_eq!(report.applied_mutation_count, 2);
+    for name in ["original.png", "linked.png"] {
+        assert_eq!(
+            fixture.location(name).unwrap().preview_status,
+            PreviewStatus::Failed
+        );
+    }
+}

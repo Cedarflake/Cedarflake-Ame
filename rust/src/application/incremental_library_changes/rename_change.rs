@@ -9,7 +9,7 @@ use crate::ports::source_publication::PublicationFileSource;
 use super::preparation_catalog::PreparationCatalog;
 use super::{
     InspectedPath, PathChangeContext, PreparedChange, failure, inspect_path, prepare_path_change,
-    push_unique, relocated_file, scan_failure, windows_case_alias,
+    push_unique, relocated_file, scan_failure,
 };
 
 // A target that already moved again can look like a directory to the watcher.
@@ -47,19 +47,24 @@ where
         .load_incremental_location_by_relative_path(&intent.root_id, previous_path)
         .map_err(scan_failure)?;
     let previous_observed = inspect_path(discovery, previous_path);
-    let previous_identity = match &previous_observed {
-        InspectedPath::File(file) => file.file_identity.clone(),
-        InspectedPath::TerminalMedia { file, .. } => file.file_identity.clone(),
-        _ => None,
-    };
-    let previous_is_absent = match &previous_observed {
-        InspectedPath::CatalogAbsent => true,
-        InspectedPath::File(_) | InspectedPath::TerminalMedia { .. } => false,
+    let previous_file = match &previous_observed {
+        InspectedPath::CatalogAbsent => None,
+        InspectedPath::File(file) | InspectedPath::TerminalMedia { file, .. } => Some(file),
         InspectedPath::PreservedIssue(issue) | InspectedPath::Retry(issue) => {
             return Err(issue.clone());
         }
     };
     let current_observed = inspect_path(discovery, &intent.relative_path);
+    // Compare the names resolved by the filesystem. Hard links share a file ID
+    // but have distinct names, even when the directory is case-sensitive.
+    let same_location = match (previous_file, &current_observed) {
+        (Some(old), InspectedPath::File(new) | InspectedPath::TerminalMedia { file: new, .. }) => {
+            old.relative_path == new.relative_path
+                && old.file_identity.is_some()
+                && old.file_identity == new.file_identity
+        }
+        _ => false,
+    };
     // A second move can leave either name empty or occupied by another file.
     // Reconcile both names independently from the original's new location.
     let relocated = if intent.origin == LibraryChangeOrigin::LiveNotification
@@ -78,7 +83,7 @@ where
     } else {
         None
     };
-    let transfer_previous = previous_is_absent && relocated.is_none();
+    let transfer_previous = previous_file.is_none() && relocated.is_none();
     let mut previous = prepare_path_change(
         repository,
         discovery,
@@ -110,12 +115,7 @@ where
             removals: Vec::new(),
         },
     )?;
-    let current_identity = current
-        .mutations
-        .iter()
-        .find_map(|mutation| mutation.upsert_location.as_ref())
-        .and_then(|location| location.file_identity.clone());
-    if transfer_previous
+    if (transfer_previous || same_location)
         && current
             .mutations
             .iter()
@@ -123,21 +123,14 @@ where
     {
         previous.mutations.clear();
     }
-    if windows_case_alias(previous_path, &intent.relative_path)
-        && previous_identity.is_some()
-        && previous_identity == current_identity
-    {
-        previous.mutations.clear();
-        previous.terminal_media_evidence.clear();
-        if let Some(prior) = &previous_prior {
-            for mutation in &mut current.mutations {
-                if mutation.upsert_location.is_some() {
-                    push_unique(&mut mutation.remove_location_ids, prior.location_id.clone());
-                }
+    if same_location && let Some(prior) = &previous_prior {
+        for mutation in &mut current.mutations {
+            if mutation.upsert_location.is_some() {
+                push_unique(&mut mutation.remove_location_ids, prior.location_id.clone());
             }
         }
     }
-    if intent.scope == LibraryChangeScope::Path {
+    if intent.scope == LibraryChangeScope::Path || same_location {
         previous.terminal_media_evidence.clear();
     }
     if let Some(moved) = relocated {
