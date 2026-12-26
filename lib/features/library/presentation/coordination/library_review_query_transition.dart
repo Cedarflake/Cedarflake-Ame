@@ -3,7 +3,7 @@ import "../../domain/library_models.dart";
 import "../../domain/library_organization.dart";
 import "../../domain/library_state.dart";
 import "library_gallery_query_transition.dart";
-import "../widgets/library_gallery_position.dart";
+import "library_gallery_position.dart";
 
 typedef LibraryReviewQueryUpdate =
     Future<bool> Function(

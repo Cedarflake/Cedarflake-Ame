@@ -1,3 +1,4 @@
+#[cfg(test)]
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::sync::OnceLock;
@@ -10,6 +11,7 @@ use crate::domain::{
     StorageSettingsUpdate, StorageStatus,
 };
 use crate::ports::preview_cache_storage::PreviewCacheStorage;
+use crate::ports::storage_files::StorageFiles;
 use crate::ports::{CatalogRepository, StorageSettingsRepository};
 
 pub(super) mod catalog_admission;
@@ -59,7 +61,10 @@ pub(crate) fn storage_paths() -> Result<StoragePaths, ScanError> {
         .get_or_init(resolve_configured_storage)
         .clone()?;
     #[cfg(not(test))]
-    if storage.catalog_path.is_file() {
+    if production::files()
+        .catalog_file_bytes(&storage.catalog_path)
+        .is_some()
+    {
         super::schedule_catalog_reclamation_recovery(storage.catalog_path.clone());
     }
     Ok(storage)
@@ -160,7 +165,7 @@ fn validate_configuration_paths(
     active_catalog_path: &Path,
     configuration: &StorageConfiguration,
 ) -> Result<(), ScanError> {
-    if !active_catalog_path.exists() {
+    if !production::files().database_exists(active_catalog_path)? {
         return Ok(());
     }
     let mut catalog =
@@ -195,7 +200,7 @@ pub(crate) fn validate_source_root_storage_paths(
             ("settings", storage.settings_path.as_path()),
         ],
     )?;
-    if !storage.settings_path.exists() {
+    if !production::files().database_exists(&storage.settings_path)? {
         return Ok(());
     }
     let defaults = StorageConfiguration {
@@ -239,7 +244,7 @@ pub(crate) fn validate_preview_root_outside_sources(
     catalog_path: &Path,
     preview_root: &Path,
 ) -> Result<(), ScanError> {
-    if !catalog_path.exists() {
+    if !production::files().database_exists(catalog_path)? {
         return Ok(());
     }
     let mut catalog =
@@ -267,7 +272,7 @@ pub(crate) fn validate_preview_root_outside_sources(
 }
 
 fn active_catalog_has_roots(path: &Path) -> Result<bool, ScanError> {
-    if !path.exists() {
+    if !production::files().database_exists(path)? {
         return Ok(false);
     }
     let mut catalog = super::catalog_session::open_catalog(path, LibraryChangeLane::Recovery)?;
@@ -320,31 +325,8 @@ fn normalized_path(path: &Path) -> String {
 }
 
 fn resolved_normalized_path(path: &Path) -> Result<String, ScanError> {
-    let mut existing = path;
-    while !existing.exists() {
-        existing = existing.parent().ok_or_else(|| {
-            ScanError::new(
-                "storage_path_resolution_failed",
-                format!("Could not resolve the storage path {}", path.display()),
-            )
-        })?;
-    }
-    let resolved = fs::canonicalize(existing).map_err(|error| {
-        ScanError::new(
-            "storage_path_resolution_failed",
-            format!(
-                "Could not resolve the storage path {}: {error}",
-                path.display()
-            ),
-        )
-    })?;
-    let suffix = path.strip_prefix(existing).map_err(|_| {
-        ScanError::new(
-            "storage_path_resolution_failed",
-            format!("Could not compare the storage path {}", path.display()),
-        )
-    })?;
-    let resolved = normalize_path_components(&resolved.join(suffix));
+    let resolved = production::files().resolve_directory_prefix(path)?;
+    let resolved = normalize_path_components(&resolved);
     Ok(normalize_path_text(&resolved.to_string_lossy()))
 }
 
@@ -398,7 +380,7 @@ fn storage_status(
             preview_root,
         })
         .collect();
-    let catalog_used_bytes = catalog_size(&active.catalog_path)?;
+    let catalog_used_bytes = production::files().catalog_usage(&active.catalog_path);
     let catalog_reclamation = super::catalog_reclamation_snapshot(&active.catalog_path)?;
     let catalog_live_bytes = if catalog_reclamation.catalog_file_bytes == 0 {
         catalog_used_bytes
@@ -428,23 +410,6 @@ fn storage_status(
         )? || active.preview_budget_bytes != configured.preview_budget_bytes,
         retired_preview_roots,
     })
-}
-
-fn catalog_size(path: &Path) -> Result<u64, ScanError> {
-    let Some(file_name) = path.file_name().and_then(|name| name.to_str()) else {
-        return Ok(0);
-    };
-    let Some(parent) = path.parent() else {
-        return Ok(0);
-    };
-    let mut size = 0_u64;
-    for suffix in ["", "-wal", "-shm"] {
-        let candidate = parent.join(format!("{file_name}{suffix}"));
-        if let Ok(metadata) = candidate.metadata() {
-            size = size.saturating_add(metadata.len());
-        }
-    }
-    Ok(size)
 }
 
 #[cfg(test)]

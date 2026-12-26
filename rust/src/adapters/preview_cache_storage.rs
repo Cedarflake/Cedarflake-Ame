@@ -1,10 +1,12 @@
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use crate::domain::ScanError;
+use crate::ports::PreviewHealthObservation;
 use crate::ports::preview_cache_storage::{
-    PreviewCacheAlgorithm, PreviewCacheDirectory, PreviewCacheEntryKind, PreviewCacheStorage,
-    PreviewRootPreparation,
+    PreviewCacheAlgorithm, PreviewCacheDirectory, PreviewCacheEntryKind, PreviewCacheFile,
+    PreviewCacheStorage, PreviewRemovalFailure, PreviewRootPreparation,
 };
 
 use super::PreviewCacheNamespace;
@@ -57,6 +59,22 @@ impl PreviewCacheStorage for LocalPreviewCacheStorage {
         Ok(size)
     }
 
+    fn observe_file(&self, path: &Path) -> Option<PreviewHealthObservation> {
+        match path.metadata() {
+            Ok(metadata) if metadata.is_file() => Some(PreviewHealthObservation::File {
+                byte_size: metadata.len(),
+            }),
+            Err(error) if error.kind() == ErrorKind::NotFound => {
+                Some(PreviewHealthObservation::Missing)
+            }
+            Ok(_) | Err(_) => None,
+        }
+    }
+
+    fn root_is_missing(&self, root: &Path) -> bool {
+        fs::symlink_metadata(root).is_err_and(|error| error.kind() == ErrorKind::NotFound)
+    }
+
     fn algorithm(&self) -> PreviewCacheAlgorithm {
         PreviewCacheAlgorithm {
             id: PREVIEW_ALGORITHM_ID,
@@ -97,4 +115,53 @@ impl PreviewCacheDirectory for PreviewCacheNamespace {
     fn root(&self) -> Option<&Path> {
         self.root()
     }
+
+    fn entries(
+        &self,
+        directory: &Path,
+    ) -> Result<impl Iterator<Item = Result<Option<PreviewCacheFile>, String>> + '_, String> {
+        if !holds_directory(self, directory) {
+            return Err("The preview directory is not held by this operation".to_owned());
+        }
+        let entries = fs::read_dir(directory).map_err(|error| error.to_string())?;
+        Ok(entries.map(|entry| {
+            let entry = entry.map_err(|error| error.to_string())?;
+            let path = entry.path();
+            let Some(kind) = LocalPreviewCacheStorage.managed_entry_kind(&path) else {
+                return Ok(None);
+            };
+            match entry.metadata() {
+                Ok(metadata) if metadata.is_file() => Ok(Some(PreviewCacheFile {
+                    path,
+                    kind,
+                    byte_size: metadata.len(),
+                })),
+                Ok(_) => Ok(None),
+                Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
+                Err(error) => Err(error.to_string()),
+            }
+        }))
+    }
+
+    fn remove_managed_file(&self, path: &Path) -> Result<(), PreviewRemovalFailure> {
+        if !path
+            .parent()
+            .is_some_and(|parent| holds_directory(self, parent))
+            || !is_ame_preview_cache_entry(path)
+        {
+            return Err(PreviewRemovalFailure {
+                missing: false,
+                message: "The file is outside the admitted preview cache".to_owned(),
+            });
+        }
+        fs::remove_file(path).map_err(|error| PreviewRemovalFailure {
+            missing: error.kind() == ErrorKind::NotFound,
+            message: error.to_string(),
+        })
+    }
+}
+
+// Cleanup uses the guarded Windows spelling, while catalog paths retain the configured spelling.
+fn holds_directory(namespace: &PreviewCacheNamespace, path: &Path) -> bool {
+    namespace.root() == Some(path) || namespace.admits(path)
 }

@@ -136,7 +136,10 @@ move preview recovery, catalog publication or source-read authority.
 ## Storage resources and layout
 
 `storage/production.rs` selects settings through `StorageSettingsRepository`, cache capabilities
-through `PreviewCacheStorage`, and shared default locations through the application-data adapter.
+through `PreviewCacheStorage`, storage paths through `StorageFiles`, and shared default locations
+through the application-data adapter. `StorageFiles` resolves existing prefixes, prepares validated
+directories and measures catalog files. A failed presence check cannot authorize cleanup, source
+registration or retirement of a pending preview switch.
 `application/application_data.rs::preferences_directory` projects that same layout for desktop
 preference persistence. These exact path queries select no additional runtime policy and retain
 the shared distribution lifecycle under ADR 0045.

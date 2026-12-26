@@ -97,6 +97,14 @@ const _stateLibraries = {
   "package:flutter_riverpod/legacy.dart",
 };
 const _designPackages = {"material_ui", "cupertino_ui"};
+const _platformServices = {
+  "Clipboard",
+  "SystemChannels",
+  "MethodChannel",
+  "BasicMessageChannel",
+  "EventChannel",
+  "OptionalMethodChannel",
+};
 const _presentationPackages = {
   ..._designPackages,
   "flutter",
@@ -210,6 +218,19 @@ List<BoundaryViolation> checkDartBoundaries(
         module.path,
       );
       violations[violation.key] = violation;
+    }
+    if (owner.layer == ModuleLayer.presentation ||
+        owner.layer == ModuleLayer.composition) {
+      for (final entry in module.serviceReferences.entries) {
+        if (!_platformServices.contains(entry.key)) continue;
+        final violation = BoundaryViolation(
+          "platform-call",
+          module.path,
+          entry.key,
+          line: entry.value,
+        );
+        violations[violation.key] = violation;
+      }
     }
     for (final edge in exposedDependencies(module, modules)) {
       if (Uri.parse(edge.target).hasScheme) {

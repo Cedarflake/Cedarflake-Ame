@@ -9,16 +9,12 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_message_text.dart";
 import "../../../../app/presentation/ame_progress.dart";
 import "../../../../app/presentation/ame_choice.dart";
-import "../../../storage/application/ports/storage_settings_gateway.dart";
 import "../../../storage/application/storage_settings.dart";
 import "../../../storage/domain/storage_models.dart";
-import "../../../storage/application/catalog_reclamation_controller.dart";
 import "settings_section.dart";
 import "data_settings_section.dart";
 import "storage_preview_cleanup_confirmation.dart";
 import "storage_settings_error.dart";
-
-enum _StorageErrorTarget { settings, catalogReclamation, previewCleanup }
 
 class StorageSettingsSection extends ConsumerStatefulWidget {
   const StorageSettingsSection({
@@ -39,181 +35,47 @@ class StorageSettingsSection extends ConsumerStatefulWidget {
 
 class _StorageSettingsSectionState
     extends ConsumerState<StorageSettingsSection> {
-  late final StorageSettingsGateway _storageGateway;
-  late final CatalogReclamationController _reclamationController;
-  PreviewCleanupUpdate? _cleanupUpdate;
-  StreamSubscription<PreviewCleanupUpdate>? _cleanupSubscription;
-  String? _cleanupTargetPreviewRoot;
-  String? _cleanupTargetDisplayPath;
-  Object? _settingsError;
-  String? _previewCleanupErrorMessage;
-  bool _isSaving = false;
-  bool _isCancellingCleanup = false;
-  int _storageLoadGeneration = 0;
-
-  CatalogReclamationViewState get _reclamation => _reclamationController.state;
-  StorageStatusModel? get _status => _reclamation.storageStatus;
-
-  @override
-  void initState() {
-    super.initState();
-    _storageGateway = ref.read(storageSettingsGatewayProvider);
-    _reclamationController = CatalogReclamationController(
-      gateway: _storageGateway,
-    )..addListener(_handleReclamationChanged);
-    unawaited(_load());
-  }
-
   @override
   void didUpdateWidget(covariant StorageSettingsSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!setEquals(oldWidget.libraryRootIds, widget.libraryRootIds)) {
-      unawaited(_load(errorTarget: _StorageErrorTarget.catalogReclamation));
-    }
-  }
-
-  @override
-  void dispose() {
-    final cleanup = _cleanupUpdate;
-    _reclamationController.dispose();
-    unawaited(_cleanupSubscription?.cancel());
-    if (cleanup != null && cleanup.isActive) {
-      unawaited(
-        _storageGateway.cancelPreviewCleanup(operationId: cleanup.operationId),
-      );
-    }
-    super.dispose();
-  }
-
-  Future<bool> _load({
-    _StorageErrorTarget errorTarget = _StorageErrorTarget.settings,
-  }) async {
-    final effectiveTarget = _status == null
-        ? _StorageErrorTarget.settings
-        : errorTarget;
-    final generation = ++_storageLoadGeneration;
-    final reclamationRequest = _reclamationController.beginStorageSnapshot();
-    setState(() => _setError(effectiveTarget, null));
-    try {
-      final status = await ref.read(storageSettingsGatewayProvider).load();
-      if (!mounted || generation != _storageLoadGeneration) {
-        return false;
-      }
-      return _applyStatus(
-        status,
-        reclamationRequest: reclamationRequest,
-        clearError: effectiveTarget,
-      );
-    } on Object catch (error) {
-      if (mounted && generation == _storageLoadGeneration) {
-        if (effectiveTarget == _StorageErrorTarget.catalogReclamation) {
-          _reclamationController.failStorageSnapshot(reclamationRequest, error);
-        } else {
-          setState(() => _setError(effectiveTarget, error));
-        }
-      }
-      return false;
-    }
-  }
-
-  bool _applyStatus(
-    StorageStatusModel status, {
-    required CatalogReclamationSnapshotRequest reclamationRequest,
-    _StorageErrorTarget? clearError,
-  }) {
-    if (!_reclamationController.acceptStorageSnapshot(
-      reclamationRequest,
-      status,
-    )) {
-      return false;
-    }
-    setState(() {
-      if (clearError != null) {
-        _setError(clearError, null);
-      }
-    });
-    return true;
-  }
-
-  void _handleReclamationChanged() {
-    if (mounted) {
-      setState(() {});
+      unawaited(ref.read(storageSettingsControllerProvider).rootsChanged());
     }
   }
 
   Future<void> _chooseCatalogDirectory() async {
-    final status = _status;
-    if (status == null || widget.hasLibraryRoots || _isSaving) {
+    final storage = ref.read(storageSettingsControllerProvider);
+    final status = storage.status;
+    if (status == null || widget.hasLibraryRoots || storage.saving) {
       return;
     }
     final directory = await ref
         .read(storageDirectoryPickerProvider)
         .pick(currentPath: status.configuredCatalogPath);
-    if (directory != null && mounted) {
-      await _update(catalogDirectory: directory);
+    if (directory != null && mounted && !widget.hasLibraryRoots) {
+      await storage.save(catalogDirectory: directory);
     }
   }
 
   Future<void> _choosePreviewDirectory() async {
-    final status = _status;
-    if (status == null || _isSaving) {
+    final storage = ref.read(storageSettingsControllerProvider);
+    final status = storage.status;
+    if (status == null || storage.saving) {
       return;
     }
     final directory = await ref
         .read(storageDirectoryPickerProvider)
         .pick(currentPath: status.configuredPreviewRoot);
     if (directory != null && mounted) {
-      await _update(previewDirectory: directory);
-    }
-  }
-
-  Future<void> _update({
-    String? catalogDirectory,
-    String? previewDirectory,
-    BigInt? previewBudgetBytes,
-  }) async {
-    final status = _status;
-    if (status == null || _isSaving) {
-      return;
-    }
-    setState(() {
-      _isSaving = true;
-      _settingsError = null;
-    });
-    final configurationRequest = _reclamationController
-        .beginConfigurationSave();
-    try {
-      final updated = await ref
-          .read(storageSettingsGatewayProvider)
-          .update(
-            catalogDirectory: catalogDirectory,
-            previewCacheDirectory: previewDirectory,
-            previewBudgetBytes: previewBudgetBytes ?? status.previewBudgetBytes,
-          );
-      if (mounted) {
-        setState(() {
-          _isSaving = false;
-        });
-        await _reclamationController.completeConfigurationSave(
-          configurationRequest,
-          updated,
-        );
-      }
-    } on Object catch (error) {
-      if (mounted) {
-        setState(() {
-          _isSaving = false;
-          _settingsError = error;
-        });
-      }
+      await storage.save(previewDirectory: directory);
     }
   }
 
   Future<void> _confirmPreviewCleanup([
     RetiredPreviewRootModel? retiredRoot,
   ]) async {
-    final cleanup = _cleanupUpdate;
-    if (_isSaving || (cleanup != null && cleanup.isActive)) {
+    final storage = ref.read(storageSettingsControllerProvider);
+    if (storage.saving || storage.previews.active) {
       return;
     }
     final confirmed = await showDialog<bool>(
@@ -226,132 +88,32 @@ class _StorageSettingsSectionState
     if (confirmed != true || !mounted) {
       return;
     }
-    _startPreviewCleanup(retiredRoot: retiredRoot);
-  }
-
-  void _startPreviewCleanup({RetiredPreviewRootModel? retiredRoot}) {
-    final operationId =
-        "preview-cleanup-${DateTime.now().microsecondsSinceEpoch}";
-    final initial = PreviewCleanupUpdate(
-      operationId: operationId,
-      phase: PreviewCleanupPhase.started,
-      processedFiles: BigInt.zero,
-      totalFiles: BigInt.zero,
-      removedFiles: BigInt.zero,
-      removedBytes: BigInt.zero,
-      issueCount: BigInt.zero,
-    );
-    setState(() {
-      _cleanupUpdate = initial;
-      _cleanupTargetPreviewRoot = retiredRoot?.previewRoot;
-      _cleanupTargetDisplayPath = retiredRoot?.displayPath;
-      _previewCleanupErrorMessage = null;
-      _isCancellingCleanup = false;
-    });
-    final gateway = ref.read(storageSettingsGatewayProvider);
-    final stream = retiredRoot == null
-        ? gateway.clearPreviews(operationId: operationId)
-        : gateway.clearRetiredPreviews(
-            previewRoot: retiredRoot.previewRoot,
-            operationId: operationId,
-          );
-    _cleanupSubscription = stream.listen(
-      _handleCleanupUpdate,
-      onError: (Object error) {
-        if (!mounted) {
-          return;
-        }
-        setState(() {
-          _cleanupUpdate = PreviewCleanupUpdate(
-            operationId: operationId,
-            phase: PreviewCleanupPhase.failed,
-            processedFiles: _cleanupUpdate?.processedFiles ?? BigInt.zero,
-            totalFiles: _cleanupUpdate?.totalFiles ?? BigInt.zero,
-            removedFiles: _cleanupUpdate?.removedFiles ?? BigInt.zero,
-            removedBytes: _cleanupUpdate?.removedBytes ?? BigInt.zero,
-            issueCount: _cleanupUpdate?.issueCount ?? BigInt.zero,
-            errorMessage: _errorText(error),
-          );
-          _previewCleanupErrorMessage = _errorText(error);
-          _isCancellingCleanup = false;
-        });
-      },
-    );
-  }
-
-  void _handleCleanupUpdate(PreviewCleanupUpdate update) {
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _cleanupUpdate = update;
-      _previewCleanupErrorMessage = null;
-      if (update.isTerminal) {
-        _isCancellingCleanup = false;
-      }
-    });
-    if (update.isTerminal) {
-      unawaited(_load(errorTarget: _StorageErrorTarget.previewCleanup));
-    }
-  }
-
-  Future<void> _cancelPreviewCleanup() async {
-    final cleanup = _cleanupUpdate;
-    if (cleanup == null || !cleanup.isActive || _isCancellingCleanup) {
-      return;
-    }
-    setState(() {
-      _isCancellingCleanup = true;
-      _previewCleanupErrorMessage = null;
-    });
-    try {
-      final accepted = await ref
-          .read(storageSettingsGatewayProvider)
-          .cancelPreviewCleanup(operationId: cleanup.operationId);
-      if (mounted && !accepted) {
-        setState(() {
-          _isCancellingCleanup = false;
-          _previewCleanupErrorMessage = context.l10n.cleanupAlreadyFinished;
-        });
-      }
-    } on Object catch (error) {
-      if (mounted) {
-        setState(() {
-          _isCancellingCleanup = false;
-          _previewCleanupErrorMessage = _errorText(error);
-        });
-      }
-    }
-  }
-
-  String _errorText(Object error) {
-    if (error case StorageSettingsFailure(:final message)) {
-      return message;
-    }
-    return error.toString();
-  }
-
-  void _setError(_StorageErrorTarget target, Object? error) {
-    switch (target) {
-      case _StorageErrorTarget.settings:
-        _settingsError = error;
-        break;
-      case _StorageErrorTarget.catalogReclamation:
-        break;
-      case _StorageErrorTarget.previewCleanup:
-        _previewCleanupErrorMessage = error == null ? null : _errorText(error);
-        break;
-    }
+    storage.cleanPreviews(retiredRoot);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final status = _status;
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: ref.watch(storageSettingsControllerProvider),
+    builder: (context, _) => _content(context),
+  );
+
+  Widget _content(BuildContext context) {
+    final storage = ref.read(storageSettingsControllerProvider);
+    final status = storage.status;
+    final reclamation = storage.catalog.state;
+    final cleanup = storage.previews;
+    final cleanupError = cleanup.alreadyFinished
+        ? context.l10n.cleanupAlreadyFinished
+        : switch (storage.cleanupError) {
+            null => null,
+            StorageSettingsFailure(:final message) => message,
+            final error => error.toString(),
+          };
     if (status == null) {
       return DataSettingsSection(
         openResults: widget.openResults,
         children: [
-          if (_settingsError == null)
+          if (storage.settingsError == null)
             SettingsRow(
               key: Key("storage-settings-loading"),
               icon: Symbols.storage_rounded,
@@ -367,9 +129,9 @@ class _StorageSettingsSectionState
               key: const Key("storage-settings-load-error"),
               icon: Symbols.error_rounded,
               title: context.l10n.storageSettingsUnavailable,
-              subtitle: StorageSettingsError(error: _settingsError!),
+              subtitle: StorageSettingsError(error: storage.settingsError!),
               trailing: FilledButton.tonal(
-                onPressed: () => unawaited(_load()),
+                onPressed: () => unawaited(storage.load()),
                 child: Text(context.l10n.retry),
               ),
             ),
@@ -378,7 +140,7 @@ class _StorageSettingsSectionState
     }
 
     final catalogReclamation =
-        _reclamation.reclamation ?? status.catalogReclamation;
+        reclamation.reclamation ?? status.catalogReclamation;
 
     return DataSettingsSection(
       openResults: widget.openResults,
@@ -388,27 +150,27 @@ class _StorageSettingsSectionState
           icon: Symbols.cleaning_services_rounded,
           title: _cleanupTitle(
             context.l10n,
-            _cleanupUpdate,
-            isRetiredRoot: _cleanupTargetPreviewRoot != null,
+            cleanup.update,
+            isRetiredRoot: cleanup.target?.previewRoot != null,
           ),
           subtitle: _cleanupSubtitle(
             context.l10n,
-            _cleanupUpdate,
-            targetDisplayPath: _cleanupTargetDisplayPath,
+            cleanup.update,
+            targetDisplayPath: cleanup.target?.displayPath,
           ),
-          trailing: _cleanupUpdate?.isActive ?? false
+          trailing: cleanup.active
               ? FilledButton.tonal(
-                  onPressed: _isCancellingCleanup
-                      ? null
-                      : _cancelPreviewCleanup,
+                  onPressed: cleanup.cancelling ? null : cleanup.cancel,
                   child: Text(
-                    _isCancellingCleanup
+                    cleanup.cancelling
                         ? context.l10n.cancellingSource
                         : context.l10n.cancel,
                   ),
                 )
               : FilledButton.tonal(
-                  onPressed: _isSaving ? null : () => _confirmPreviewCleanup(),
+                  onPressed: storage.saving
+                      ? null
+                      : () => _confirmPreviewCleanup(),
                   child: Text(context.l10n.cleanUp),
                 ),
         ),
@@ -422,22 +184,22 @@ class _StorageSettingsSectionState
           ),
           trailing: catalogReclamation.isActive
               ? FilledButton.tonal(
-                  onPressed: _reclamation.isActionPending
+                  onPressed: reclamation.isActionPending
                       ? null
-                      : _reclamationController.cancel,
+                      : storage.catalog.cancel,
                   child: Text(
-                    _reclamation.isActionPending
+                    reclamation.isActionPending
                         ? context.l10n.cancellingSource
                         : context.l10n.cancel,
                   ),
                 )
               : catalogReclamation.canRetry
               ? FilledButton.tonal(
-                  onPressed: _reclamation.isActionPending
+                  onPressed: reclamation.isActionPending
                       ? null
-                      : _reclamationController.start,
+                      : storage.catalog.start,
                   child: Text(
-                    _reclamation.isActionPending
+                    reclamation.isActionPending
                         ? context.l10n.starting
                         : catalogReclamation.phase ==
                               CatalogReclamationPhase.idle
@@ -447,27 +209,27 @@ class _StorageSettingsSectionState
                 )
               : Text(context.l10n.cleanupNotNeeded),
         ),
-        if (_reclamation.errorMessage != null)
+        if (reclamation.errorMessage != null)
           SettingsRow(
             key: const Key("catalog-reclamation-error"),
             icon: Symbols.error_rounded,
             title: context.l10n.catalogMaintenanceStatusError,
             subtitle: Text(
-              _reclamation.errorMessage!.resolve(context.l10n),
+              reclamation.errorMessage!.resolve(context.l10n),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
             trailing: FilledButton.tonal(
-              onPressed: _reclamationController.retry,
+              onPressed: storage.catalog.retry,
               child: Text(context.l10n.retry),
             ),
           ),
-        if (_previewCleanupErrorMessage != null)
+        if (cleanupError != null)
           SettingsRow(
             key: const Key("preview-cleanup-error"),
             icon: Symbols.error_rounded,
             title: context.l10n.thumbnailCleanupStatusError,
             subtitle: Text(
-              _previewCleanupErrorMessage!,
+              cleanupError,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
@@ -508,7 +270,7 @@ class _StorageSettingsSectionState
           trailing: widget.hasLibraryRoots
               ? Text(context.l10n.catalogLocationLocked)
               : FilledButton.tonal(
-                  onPressed: _isSaving ? null : _chooseCatalogDirectory,
+                  onPressed: storage.saving ? null : _chooseCatalogDirectory,
                   child: Text(context.l10n.change),
                 ),
         ),
@@ -522,7 +284,7 @@ class _StorageSettingsSectionState
             ),
           ),
           trailing: FilledButton.tonal(
-            onPressed: _isSaving ? null : _choosePreviewDirectory,
+            onPressed: storage.saving ? null : _choosePreviewDirectory,
             child: Text(context.l10n.change),
           ),
         ),
@@ -535,11 +297,11 @@ class _StorageSettingsSectionState
               context.l10n.retiredThumbnailsHelp(retiredRoot.displayPath),
             ),
             trailing:
-                (_cleanupUpdate?.isActive ?? false) &&
-                    _cleanupTargetPreviewRoot == retiredRoot.previewRoot
+                cleanup.active &&
+                    cleanup.target?.previewRoot == retiredRoot.previewRoot
                 ? Text(context.l10n.cleaning)
                 : FilledButton.tonal(
-                    onPressed: _isSaving || (_cleanupUpdate?.isActive ?? false)
+                    onPressed: storage.saving || cleanup.active
                         ? null
                         : () => _confirmPreviewCleanup(retiredRoot),
                     child: Text(context.l10n.cleanOldFolder),
@@ -571,10 +333,10 @@ class _StorageSettingsSectionState
           trailing: AmeChoice<BigInt>.menu(
             value: status.previewBudgetBytes,
             selectedLabel: _formatBytes(status.previewBudgetBytes),
-            enabled: !_isSaving,
+            enabled: !storage.saving,
             onSelected: (value) {
               if (value != null && value != status.previewBudgetBytes) {
-                _update(previewBudgetBytes: value);
+                unawaited(storage.save(previewBudgetBytes: value));
               }
             },
             entries: [
@@ -583,14 +345,14 @@ class _StorageSettingsSectionState
             ],
           ),
         ),
-        if (_settingsError case final error?)
+        if (storage.settingsError case final error?)
           SettingsRow(
             key: const Key("storage-settings-error"),
             icon: Symbols.error_rounded,
             title: context.l10n.storageSaveFailed,
             subtitle: StorageSettingsError(error: error),
           ),
-        if (_isSaving)
+        if (storage.saving)
           SettingsRow(
             key: Key("storage-settings-saving"),
             icon: Symbols.sync_rounded,

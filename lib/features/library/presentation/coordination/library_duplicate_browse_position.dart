@@ -1,6 +1,6 @@
 import "../../domain/library_models.dart";
 import "../../domain/library_state.dart";
-import "../widgets/library_gallery_position.dart";
+import "library_gallery_position.dart";
 
 /// A merged representative can have a different date from the browsed copy.
 /// Keep chronological browsing near that copy instead of following its group.

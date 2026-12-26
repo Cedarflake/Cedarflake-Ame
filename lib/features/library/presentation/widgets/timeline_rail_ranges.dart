@@ -1,6 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
-import "timeline_linear_projection.dart";
+import "../coordination/timeline_linear_projection.dart";
 import "timeline_rail_model.dart";
 import "timeline_rail_motion.dart";
 

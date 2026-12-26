@@ -1,5 +1,5 @@
+#[cfg(test)]
 use std::fs;
-use std::io::ErrorKind;
 use std::path::Path;
 
 #[cfg(test)]
@@ -8,10 +8,10 @@ use crate::adapters::{
     PREVIEW_ORIENTATION_CONTRACT, SqliteCatalog,
 };
 use crate::domain::{LibraryChangeLane, ScanError};
-use crate::ports::CatalogRepository;
 use crate::ports::preview_cache_storage::{
-    PreviewCacheAccounting, PreviewCacheEntryKind, PreviewCacheStorage,
+    PreviewCacheAccounting, PreviewCacheDirectory, PreviewCacheEntryKind, PreviewCacheStorage,
 };
+use crate::ports::{CatalogRepository, PreviewHealthObservation};
 
 #[cfg(test)]
 use super::StoragePaths;
@@ -45,6 +45,7 @@ pub(super) fn reclaim_admitted_capacity(
 ) -> Result<u64, ScanError> {
     let storage = admission.storage();
     let preview_store = admission.store();
+    let namespace = admission.directory();
     let cache = super::storage::production::preview_cache();
     let algorithm = cache.algorithm();
     let low_watermark = storage
@@ -66,6 +67,7 @@ pub(super) fn reclaim_admitted_capacity(
         preview_store,
         &catalog,
         &cache,
+        namespace,
     )?;
     for _ in 0..MAX_RECLAMATION_PASSES {
         if preview_store.used_bytes() <= target {
@@ -97,10 +99,14 @@ pub(super) fn reclaim_admitted_capacity(
             {
                 continue;
             }
-            let byte_size = path.metadata().map_or(0, |metadata| metadata.len());
-            match fs::remove_file(path) {
+            let byte_size = match cache.observe_file(path) {
+                Some(PreviewHealthObservation::File { byte_size }) => byte_size,
+                Some(PreviewHealthObservation::Missing) => 0,
+                None => continue,
+            };
+            match namespace.remove_managed_file(path) {
                 Ok(()) => {}
-                Err(error) if error.kind() == ErrorKind::NotFound => {}
+                Err(error) if error.missing => {}
                 Err(_) => continue,
             }
             if catalog.remove_reclaimed_preview(&candidate)? {
@@ -121,11 +127,9 @@ fn remove_interrupted_and_unreferenced(
     preview_store: &impl PreviewCacheAccounting,
     catalog: &impl CatalogRepository,
     cache: &impl PreviewCacheStorage,
+    namespace: &impl PreviewCacheDirectory,
 ) -> Result<(), ScanError> {
-    if !preview_root.exists() {
-        return Ok(());
-    }
-    let entries = fs::read_dir(preview_root).map_err(|error| {
+    let entries = namespace.entries(preview_root).map_err(|error| {
         ScanError::new(
             "preview_reclamation_directory_unavailable",
             format!("Could not inspect preview storage for reclamation: {error}"),
@@ -135,23 +139,19 @@ fn remove_interrupted_and_unreferenced(
         if preview_store.used_bytes() <= target {
             break;
         }
-        let Ok(entry) = entry else {
+        let Ok(Some(entry)) = entry else {
             continue;
         };
-        let path = entry.path();
-        let Some(kind) = cache.managed_entry_kind(&path) else {
-            continue;
-        };
-        let is_temporary = kind == PreviewCacheEntryKind::Temporary;
+        let path = entry.path;
+        let is_temporary = entry.kind == PreviewCacheEntryKind::Temporary;
         let artifact_key = cache.current_artifact_key(&path);
         let is_unreferenced = !is_temporary
             && !catalog.is_preview_artifact_path_indexed(&path.to_string_lossy(), artifact_key)?;
         if !is_temporary && !is_unreferenced {
             continue;
         }
-        let byte_size = path.metadata().map_or(0, |metadata| metadata.len());
-        if fs::remove_file(path).is_ok() {
-            preview_store.release(byte_size);
+        if namespace.remove_managed_file(&path).is_ok() {
+            preview_store.release(entry.byte_size);
         }
     }
     Ok(())

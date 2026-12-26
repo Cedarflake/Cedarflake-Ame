@@ -9,17 +9,23 @@ import "analysis_feature_tools.dart";
 import "../../features/library/application/library_people.dart";
 import "../../features/library/application/library_photo_index_controller.dart";
 import "../../features/library/application/library_places.dart";
-import "../../features/diagnostics/presentation/diagnostic_feedback.dart";
+import "../../features/diagnostics/presentation/widgets/diagnostic_feedback.dart";
 import "../../features/library/presentation/library_workbench_destinations.dart";
 import "../../features/library/presentation/widgets/library_album_picker.dart";
-import "../../features/library/presentation/widgets/library_photo_download.dart";
+import "../../features/library/presentation/coordination/library_photo_download.dart";
 import "../../features/settings/presentation/default_album_picker.dart";
 import "../../features/settings/presentation/pages/ame_settings_page.dart";
 import "../../features/settings/presentation/widgets/organization_record_feedback.dart";
 import "../../features/settings/presentation/widgets/analysis_settings_tool.dart";
 import "../presentation/ame_localizations.dart";
+import "../presentation/ports/ame_system_accent.dart";
+import "../window/windows_system_accent.dart";
+
+Override systemAccentBinding() =>
+    ameSystemAccentProvider.overrideWithValue(const WindowsSystemAccent());
 
 List<Override> workbenchPresentationBindings() => [
+  systemAccentBinding(),
   librarySettingsDestinationProvider.overrideWithValue(
     (context, {required hasLibraryRoots, required libraryRootIds}) =>
         AmeSettingsPage(
@@ -115,6 +121,7 @@ Future<DefaultAlbumSelection?> _pickDefaultAlbum(
 }
 
 final workbenchPresentationRequirements = <ProviderListenable<Object?>>[
+  ameSystemAccentProvider,
   librarySettingsDestinationProvider,
   libraryRecordFeedbackProvider,
   defaultAlbumPickerProvider,

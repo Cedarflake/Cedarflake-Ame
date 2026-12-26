@@ -1,4 +1,4 @@
-import "timeline_linear_projection.dart";
+import "../coordination/timeline_linear_projection.dart";
 
 class TimelineRailBucket {
   const TimelineRailBucket({

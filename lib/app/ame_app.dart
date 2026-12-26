@@ -3,7 +3,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../features/library/presentation/library_model_installation_notifications.dart";
 import "../features/library/presentation/pages/unified_library_screen.dart";
-import "../features/library/presentation/widgets/external_photo_host.dart";
+import "../features/library/presentation/pages/external_photo_host.dart";
 import "../features/library/presentation/widgets/library_analysis_activity.dart";
 import "../features/settings/application/ame_preferences.dart";
 import "../features/settings/presentation/ame_language_preference.dart";

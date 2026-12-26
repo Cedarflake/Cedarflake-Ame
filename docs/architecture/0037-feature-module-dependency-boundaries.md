@@ -87,10 +87,10 @@ composes its native adapter and restart port. The shared notification action hos
 it dispatches current admitted entries to bootstrap-bound UI callbacks without importing feature
 adapters into another feature.
 
-The Settings storage-error widget consumes the public `StorageSettingsFailure` domain contract to
-select localized feedback from its stable error code and disclose its diagnostic message. Storage
-retains path validation and configuration updates. The exact consumer-to-contract registration lives
-in the boundary policy alongside the existing storage settings entrypoints.
+The Settings data section observes `storageSettingsControllerProvider` and requests a directory
+through `storageDirectoryPickerProvider`. Storage owns reads, configuration saves, path validation,
+cleanup and reclamation. The storage-error widget uses the public `StorageSettingsFailure` code and
+diagnostic message for localized feedback.
 
 The On this day application reads album display filters through `amePreferencesControllerProvider`.
 Settings consumes only `memoryFolderChoicesProvider` for root IDs, display paths and an
@@ -179,6 +179,14 @@ post-commit publication. Required binding does not create an operation or grant 
 Classification runtime and model-installation composition follow the
 [scoped lifetime contract](workflow-ownership/dart-presentation-and-composition.md#classification-composition).
 Their port definitions and required Provider identities follow the same rules above.
+
+The workbench and startup-failure shell bind the same system-accent source. The window adapter
+owns the native channel and color conversion. The theme builder subscribes for its mounted lifetime
+and rejects a late initial read. The startup shell supplies a sanitized copy action through the
+platform contract. The diagnostics page renders that result without access to the raw failure.
+Flutter services may supply keyboard and asset APIs to views. The dependency check also inspects
+direct services imports for clipboard and native channel references in presentation and bootstrap.
+Keep those calls in the platform implementation and inject the capability at startup.
 
 ### Presentation ownership
 

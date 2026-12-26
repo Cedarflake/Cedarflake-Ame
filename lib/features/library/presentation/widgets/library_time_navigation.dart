@@ -11,9 +11,9 @@ import "../coordination/library_time_seek_scheduler.dart";
 import "../gallery_view_options.dart";
 import "library_gallery_layout.dart";
 import "library_time_rail_presentation.dart";
-import "library_time_seek_alignment.dart";
-import "library_timeline_projection.dart";
-import "library_timeline_projection_cache.dart";
+import "../coordination/library_time_seek_alignment.dart";
+import "../coordination/library_timeline_projection.dart";
+import "../coordination/library_timeline_projection_cache.dart";
 import "library_virtual_gallery_geometry.dart";
 
 typedef LibraryTimelineSeekCallback =

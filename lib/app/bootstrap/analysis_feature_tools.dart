@@ -3,7 +3,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../features/library/application/library_analysis_settings.dart";
 import "../../features/library/domain/library_analysis_settings.dart";
-import "../../features/library/presentation/widgets/library_model_setup.dart";
+import "../../features/library/presentation/coordination/library_model_setup.dart";
 import "../../features/settings/presentation/widgets/analysis_settings_tool.dart";
 import "../presentation/ame_localizations.dart";
 

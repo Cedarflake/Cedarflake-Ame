@@ -7,7 +7,7 @@ import "package:cedarflake_ame/features/library/presentation/widgets/library_exa
 import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_layout.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_layout_snapshot.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_card_metrics.dart";
-import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_reflow.dart";
+import "package:cedarflake_ame/features/library/presentation/coordination/library_gallery_reflow.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_wall.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_photo_tile.dart";
 import "package:flutter/gestures.dart";

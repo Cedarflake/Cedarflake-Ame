@@ -1,5 +1,5 @@
 import "../../domain/library_state.dart";
-import "../widgets/library_gallery_position.dart";
+import "library_gallery_position.dart";
 
 /// Bridges an admitted date result to position capture before its first layout.
 LibraryGalleryVisiblePosition? resolveLibraryTimeNavigationPosition(

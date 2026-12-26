@@ -8,7 +8,7 @@ import "../../../app/notifications/ame_notification_controller.dart";
 import "../application/library_model_installation.dart";
 import "../domain/library_classification_review.dart";
 import "../domain/library_model_installation.dart";
-import "widgets/library_model_setup.dart";
+import "coordination/library_model_setup.dart";
 
 String libraryModelInstallationNotificationKey(int sequence) =>
     "model-installation-$sequence";

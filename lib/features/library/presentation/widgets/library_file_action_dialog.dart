@@ -10,6 +10,7 @@ import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_disclosure.dart";
 import "../../../../app/presentation/ame_dialog_location.dart";
 import "../../application/library_file_operations.dart";
+import "../../application/library_file_review.dart";
 import "../../application/library_file_selection.dart";
 import "../../domain/library_file_operations.dart";
 import "../library_file_strings.dart";
@@ -18,68 +19,31 @@ import "library_file_template_field.dart";
 import "library_file_organization_fields.dart";
 import "library_metadata_editor.dart";
 
-class LibraryFileActionSubmission {
-  const LibraryFileActionSubmission(this.completion);
-  final Future<LibraryFileProgress?> completion;
-}
-
-Future<LibraryFileActionSubmission?> showLibraryFileAction({
-  required BuildContext context,
-  required WidgetRef ref,
-  required LibraryFileSelection selection,
-  required LibraryFileAction action,
-  String? initialName,
-  LibraryFileOrganizationRule initialRule = LibraryFileOrganizationRule.direct,
-}) async {
-  final commands = ref.read(libraryFileActionsProvider.notifier);
-  if (ref.read(libraryFileActionsProvider).busy) return null;
-  final session = LibraryFileSelectionSession(
-    ref.read(libraryFileOperationsProvider),
-    selection,
-  );
-  final command = await showDialog<LibraryFileCommand>(
-    context: context,
-    builder: (_) => _FileActionDialog(
-      session: session,
-      action: action,
-      initialName: initialName,
-      initialRule: initialRule,
-    ),
-  );
-  if (command == null) {
-    await session.close();
-    return null;
-  } else {
-    return LibraryFileActionSubmission(commands.execute(session, command));
-  }
-}
-
-class _FileActionDialog extends ConsumerStatefulWidget {
-  const _FileActionDialog({
+class LibraryFileActionDialog extends ConsumerStatefulWidget {
+  const LibraryFileActionDialog({
     required this.session,
     required this.action,
     this.initialName,
     required this.initialRule,
+    super.key,
   });
   final LibraryFileSelectionSession session;
   final LibraryFileAction action;
   final String? initialName;
   final LibraryFileOrganizationRule initialRule;
   @override
-  ConsumerState<_FileActionDialog> createState() => _FileActionDialogState();
+  ConsumerState<LibraryFileActionDialog> createState() =>
+      _FileActionDialogState();
 }
 
-class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
+class _FileActionDialogState extends ConsumerState<LibraryFileActionDialog> {
   late final TextEditingController _name = TextEditingController(
     text: widget.initialName,
   );
   LibraryFileSelectionSummary? _summary;
   LibraryFileFailure? _failure;
   String? _directory;
-  late LibraryMetadataEdit? _metadataEdit =
-      widget.action == LibraryFileAction.removePrivateMetadata
-      ? const LibraryMetadataEdit.removePrivate()
-      : null;
+  LibraryMetadataEdit? _metadataEdit;
   String? _reviewedTemplate;
   int _templateGeneration = 0;
   bool _permanent = false;
@@ -205,41 +169,37 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final metadata =
-        widget.action == LibraryFileAction.editMetadata ||
-        widget.action == LibraryFileAction.removePrivateMetadata;
-    final destination =
-        metadata ||
-        widget.action == LibraryFileAction.copy ||
-        widget.action == LibraryFileAction.move;
-    final rename = widget.action == LibraryFileAction.rename;
-    final deletion = widget.action == LibraryFileAction.recycle;
-    final batchRename = rename && (_summary?.files ?? 0) > 1;
-    final custom = batchRename || _rule == LibraryFileOrganizationRule.template;
-    final canSubmit =
-        !ref.watch(libraryFileActionsProvider).busy &&
-        _summary != null &&
-        _summary!.files > 0 &&
-        _failure == null &&
-        !_picking &&
-        (!destination || _updateOriginal || _directory != null) &&
-        (!metadata || _metadataEdit != null) &&
-        (custom
-            ? _reviewedTemplate != null
-            : !rename || _name.text.trim().isNotEmpty);
+    final count = _summary?.files ?? 0;
+    final review = LibraryFileReview(widget.action, count, _rule);
+    final custom = review.usesTemplate;
+    final command =
+        ref.watch(libraryFileActionsProvider).busy ||
+            _failure != null ||
+            _picking
+        ? null
+        : review.command(
+            directory: _directory,
+            name: _name.text,
+            reviewedTemplate: _reviewedTemplate,
+            metadataEdit: _metadataEdit,
+            updateOriginal: _updateOriginal,
+            permanent: _permanent,
+          );
     final label = LibraryFileStrings.action(context.l10n, widget.action);
-    final title = metadata ? label : context.l10n.photoOperation(label);
+    final title = review.isMetadata
+        ? label
+        : context.l10n.photoOperation(label);
     final confirm = switch (widget.action) {
       LibraryFileAction.editMetadata ||
       LibraryFileAction.removePrivateMetadata =>
         _updateOriginal
             ? context.l10n.metadataUpdateOriginal
             : context.l10n.metadataSaveCopy,
-      LibraryFileAction.recycle when _permanent =>
+      LibraryFileAction.recycle || LibraryFileAction.deletePermanently
+          when _permanent =>
         context.l10n.deletePermanently,
       _ => label,
     };
-    final count = _summary?.files ?? 0;
     final preparationFailed = _summary == null && _failure != null;
     final generation = _templateGeneration;
     final window = MediaQuery.sizeOf(context);
@@ -285,22 +245,9 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
       ),
       if (!preparationFailed)
         FilledButton(
-          onPressed: canSubmit
-              ? () => Navigator.pop(
-                  context,
-                  LibraryFileCommand(
-                    _permanent
-                        ? LibraryFileAction.deletePermanently
-                        : widget.action,
-                    directory: _updateOriginal ? null : _directory,
-                    updateOriginal: _updateOriginal,
-                    metadataEdit: _metadataEdit,
-                    name: rename && !batchRename ? _name.text.trim() : null,
-                    template: custom ? _reviewedTemplate : null,
-                    rule: custom ? LibraryFileOrganizationRule.template : _rule,
-                  ),
-                )
-              : null,
+          onPressed: command == null
+              ? null
+              : () => Navigator.pop(context, command),
           child: Text(confirm),
         ),
     ];
@@ -311,7 +258,7 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
       title: switch (widget.action) {
         LibraryFileAction.recycle when _summary != null =>
           LibraryFileStrings.deletionTitle(context.l10n, _summary!),
-        _ when (destination || rename) && count > 1 =>
+        _ when !review.isDeletion && count > 1 =>
           "$title · ${context.l10n.fileCount(count)}",
         _ => title,
       },
@@ -332,7 +279,7 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                   LibraryFileTemplateField(
                     key: ValueKey(_templateGeneration),
                     session: widget.session,
-                    rename: batchRename,
+                    rename: review.batchRename,
                     count: count,
                     wide: wide,
                     destination: options,
@@ -344,7 +291,7 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                   )
                 else
                   ?options,
-                if (rename && !batchRename) ...[
+                if (review.isRename && !review.batchRename) ...[
                   TextField(
                     controller: _name,
                     autofocus: true,
@@ -354,7 +301,7 @@ class _FileActionDialogState extends ConsumerState<_FileActionDialog> {
                     onChanged: (_) => setState(() {}),
                   ),
                 ],
-                if (deletion) ...[
+                if (review.isDeletion) ...[
                   if (_summary == null || _summary!.files > 0) ...[
                     Text(
                       _permanent

@@ -1,5 +1,5 @@
+#[cfg(test)]
 use std::fs;
-use std::io::ErrorKind;
 use std::path::Path;
 use std::sync::{Mutex, OnceLock};
 use std::thread;
@@ -87,7 +87,7 @@ fn run_preview_recovery(storage: &StoragePaths) -> Result<(), ScanError> {
     #[cfg(all(test, windows))]
     namespace_tests::after_namespace_observation(&storage.preview_root);
     if namespace.root().is_some() {
-        reconcile_directory(storage, &catalog, &cache)?;
+        reconcile_directory(storage, &catalog, &cache, &namespace)?;
     }
     update_snapshot(|snapshot| snapshot.phase = PreviewRecoveryPhase::Index);
     reconcile_index(storage, &mut catalog, &namespace)?;
@@ -109,11 +109,9 @@ fn reconcile_directory(
     storage: &StoragePaths,
     catalog: &impl CatalogRepository,
     cache: &impl PreviewCacheStorage,
+    namespace: &impl PreviewCacheDirectory,
 ) -> Result<(), ScanError> {
-    if !storage.preview_root.exists() {
-        return Ok(());
-    }
-    let mut entries = fs::read_dir(&storage.preview_root).map_err(|error| {
+    let mut entries = namespace.entries(&storage.preview_root).map_err(|error| {
         ScanError::new(
             "preview_recovery_directory_unavailable",
             format!("Could not inspect preview storage during recovery: {error}"),
@@ -135,7 +133,8 @@ fn reconcile_directory(
                 break;
             };
             let entry = match entry {
-                Ok(entry) => entry,
+                Ok(Some(entry)) => entry,
+                Ok(None) => continue,
                 Err(_) => {
                     update_snapshot(|snapshot| {
                         snapshot.issue_count = snapshot.issue_count.saturating_add(1);
@@ -143,17 +142,11 @@ fn reconcile_directory(
                     continue;
                 }
             };
-            let path = entry.path();
-            if !path.is_file() {
-                continue;
-            }
-            let Some(kind) = cache.managed_entry_kind(&path) else {
-                continue;
-            };
+            let path = entry.path;
             update_snapshot(|snapshot| {
                 snapshot.inspected_files = snapshot.inspected_files.saturating_add(1);
             });
-            let is_temporary = kind == PreviewCacheEntryKind::Temporary;
+            let is_temporary = entry.kind == PreviewCacheEntryKind::Temporary;
             let artifact_key = cache.current_artifact_key(&path);
             let is_unreferenced = !is_temporary
                 && !catalog
@@ -172,14 +165,14 @@ fn reconcile_directory(
             }
             #[cfg(all(test, windows))]
             namespace_tests::before_remove(&path);
-            match fs::remove_file(&path) {
+            match namespace.remove_managed_file(&path) {
                 Ok(()) => {
                     update_snapshot(|snapshot| {
                         snapshot.removed_files = snapshot.removed_files.saturating_add(1);
                     });
                     super::preview::invalidate_active_preview_store()?;
                 }
-                Err(error) if error.kind() == ErrorKind::NotFound => {}
+                Err(error) if error.missing => {}
                 Err(_) => update_snapshot(|snapshot| {
                     snapshot.issue_count = snapshot.issue_count.saturating_add(1);
                 }),

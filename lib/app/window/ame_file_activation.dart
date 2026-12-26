@@ -14,17 +14,19 @@ class AmeFileActivation {
 
   Stream<String> get paths => _paths.stream;
 
+  bool get _acceptsInitialReply => !_received && !_paths.isClosed;
+
   Future<void> _listen() async {
     try {
       final path = await _channel.invokeMethod<String>("listen");
-      if (!_paths.isClosed && !_received && path != null && path.isNotEmpty) {
+      if (_acceptsInitialReply && path != null && path.isNotEmpty) {
         _paths.add(path);
       }
     } on MissingPluginException {
       // Non-Windows test hosts have no shell activation source.
-      await _paths.close();
+      if (_acceptsInitialReply) unawaited(_paths.close());
     } on PlatformException catch (error, stack) {
-      _paths.addError(error, stack);
+      if (_acceptsInitialReply) _paths.addError(error, stack);
     }
   }
 

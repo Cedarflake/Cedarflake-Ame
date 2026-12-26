@@ -2,6 +2,8 @@ import "dart:collection";
 
 import "package:analyzer/dart/analysis/utilities.dart";
 import "package:analyzer/dart/ast/ast.dart";
+import "package:analyzer/dart/ast/token.dart";
+import "package:analyzer/dart/ast/visitor.dart";
 
 enum DependencyKind { import, export, part }
 
@@ -27,6 +29,7 @@ class DartModule {
     required this.dependencies,
     required this.lines,
     required this.declarations,
+    required this.serviceReferences,
     required this.isGeneratedBridge,
   });
 
@@ -34,6 +37,7 @@ class DartModule {
   final List<DartDependency> dependencies;
   final int lines;
   final List<String> declarations;
+  final Map<String, int> serviceReferences;
   final bool isGeneratedBridge;
 }
 
@@ -75,6 +79,7 @@ DartModule parseDartModule(
   }
   final dependencies = <DartDependency>[];
   final declarations = <String>[];
+  final serviceReferences = <String, int>{};
   if (!isGeneratedBridge) {
     final parsed = parseString(content: source, path: path);
     for (final directive in parsed.unit.directives) {
@@ -104,6 +109,27 @@ DartModule parseDartModule(
         );
       }
     }
+    final services = parsed.unit.directives
+        .whereType<ImportDirective>()
+        .where(
+          (directive) =>
+              directive.uri.stringValue == _flutterServices ||
+              directive.configurations.any(
+                (entry) => entry.uri.stringValue == _flutterServices,
+              ),
+        )
+        .toList();
+    if (services.isNotEmpty) {
+      final references = _ServiceReferences(services);
+      for (final member in parsed.unit.declarations) {
+        member.accept(references);
+      }
+      for (final entry in references.offsets.entries) {
+        serviceReferences[entry.key] = parsed.lineInfo
+            .getLocation(entry.value)
+            .lineNumber;
+      }
+    }
     for (final declaration in parsed.unit.declarations) {
       switch (declaration) {
         case ClassDeclaration():
@@ -124,8 +150,53 @@ DartModule parseDartModule(
     dependencies: dependencies,
     lines: source.split("\n").length - (source.endsWith("\n") ? 1 : 0),
     declarations: declarations,
+    serviceReferences: serviceReferences,
     isGeneratedBridge: isGeneratedBridge,
   );
+}
+
+const _flutterServices = "package:flutter/services.dart";
+
+// Keyboard shortcuts and platform dispatch share the services import. Retain
+// the first use of each visible type name, ignoring comments and string literals.
+class _ServiceReferences extends RecursiveAstVisitor<void> {
+  _ServiceReferences(this.imports);
+
+  final List<ImportDirective> imports;
+  final offsets = <String, int>{};
+  static final _typeName = RegExp(r"^[A-Z]");
+
+  void _observe(Token token) {
+    final api = token.lexeme;
+    if (!_typeName.hasMatch(api)) return;
+    final before = token.previous;
+    final prefix = before?.lexeme == "." ? before?.previous?.lexeme : null;
+    for (final directive in imports) {
+      if (directive.prefix?.token.lexeme != prefix) continue;
+      final visible = directive.combinators.every(
+        (rule) => switch (rule) {
+          ShowCombinator() => rule.shownNames.any(
+            (name) => name.token.lexeme == api,
+          ),
+          HideCombinator() => !rule.hiddenNames.any(
+            (name) => name.token.lexeme == api,
+          ),
+        },
+      );
+      if (visible) offsets.putIfAbsent(api, () => token.offset);
+    }
+  }
+
+  @override
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    _observe(node.token);
+  }
+
+  @override
+  void visitNamedType(NamedType node) {
+    _observe(node.name);
+    super.visitNamedType(node);
+  }
 }
 
 Iterable<DartDependency> exposedDependencies(

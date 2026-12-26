@@ -1,4 +1,5 @@
 import "package:cedarflake_ame/app/bootstrap/ame_bootstrap_failure.dart";
+import "package:cedarflake_ame/app/presentation/ame_localizations.dart";
 import "package:cedarflake_ame/app/window/ame_window_actions.dart";
 import "package:cedarflake_ame/app/window/ame_build_identity.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_catalog.dart";
@@ -55,10 +56,12 @@ void main() {
   ) async {
     const diagnostics = "native loader diagnostic";
     String? clipboardText;
+    var unavailable = true;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
       (call) async {
         if (call.method == "Clipboard.setData") {
+          if (unavailable) throw PlatformException(code: "busy");
           clipboardText =
               (call.arguments as Map<Object?, Object?>)["text"] as String?;
         }
@@ -88,16 +91,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(clipboardText, isNull);
 
-    await tester.tap(find.text("Copy diagnostics"));
+    final strings = tester.element(find.byType(Scaffold)).l10n;
+    final copy = find.text(strings.copyDiagnostics);
+    await tester.tap(copy);
+    await tester.pumpAndSettle();
+    expect(clipboardText, isNull);
+    expect(tester.takeException(), isNull);
+    expect(find.text(strings.photoTextCopyFailed), findsOneWidget);
+    expect(find.text(strings.diagnosticsCopied), findsNothing);
+    ScaffoldMessenger.of(tester.element(copy)).clearSnackBars();
     await tester.pumpAndSettle();
 
+    unavailable = false;
+    await tester.tap(copy);
+    await tester.pumpAndSettle();
     expect(clipboardText, contains("FormatException"));
     expect(clipboardText, isNot(contains(diagnostics)));
     expect(
       clipboardText,
       startsWith("${const AmeBuildIdentity.current().applicationLabel}\n"),
     );
-    expect(find.text("Diagnostics copied"), findsOneWidget);
+    expect(find.text(strings.diagnosticsCopied), findsOneWidget);
   });
 }
 

@@ -29,7 +29,7 @@ import "../widgets/library_duplicate_results.dart";
 import "../widgets/library_duplicate_review_header.dart";
 import "../widgets/library_duplicate_review_viewer.dart";
 import "../widgets/library_duplicate_workspace_layout.dart";
-import "../widgets/library_organize_tools.dart";
+import "../coordination/library_organize_tools.dart";
 import "../widgets/library_gallery_message.dart";
 import "../widgets/library_gallery_viewport.dart";
 import "../widgets/library_group_transition.dart";

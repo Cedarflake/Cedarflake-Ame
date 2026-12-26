@@ -945,10 +945,17 @@ void main() {
 
     expect(find.text("正在清理缩略图"), findsOneWidget);
     expect(find.textContaining("已处理 1 / 2 个文件"), findsOneWidget);
-    expect(
-      find.descendant(of: cleanupRow, matching: find.text("取消")),
-      findsOneWidget,
+    final cancel = find.descendant(
+      of: cleanupRow,
+      matching: find.text(testChinese.cancel),
     );
+    gateway.cleanupController.add(PreviewCleanupUpdate.started("unrelated"));
+    await tester.pump();
+    final cancellation = Completer<bool>();
+    gateway.pendingCleanupCancellation = cancellation.future;
+    await tester.tap(cancel.hitTestable());
+    await tester.pump();
+    expect(gateway.cancelledCleanupId, operationId);
 
     gateway.cleanupController.add(
       PreviewCleanupUpdate(
@@ -966,6 +973,10 @@ void main() {
     expect(find.text("缩略图清理完成"), findsOneWidget);
     expect(find.textContaining("已移除 2 个文件"), findsOneWidget);
     expect(cleanupButton, findsOneWidget);
+    cancellation.complete(false);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key("preview-cleanup-error")), findsNothing);
+    expect(gateway.cleanupController.hasListener, isFalse);
   });
 
   testWidgets("isolates and clears a preview cleanup transport error", (
@@ -1022,6 +1033,17 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(const Key("preview-cleanup-error")), findsNothing);
+    unawaited(gateway.cleanupController.close());
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.descendant(of: cleanupRow, matching: find.text(testChinese.cleanUp)),
+      findsOneWidget,
+    );
+    expect(
+      find.text(testChinese.cleanupSubjectFailed(testChinese.thumbnails)),
+      findsOneWidget,
+    );
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -1184,6 +1206,8 @@ class _FakeStorageSettingsGateway implements StorageSettingsGateway {
   StorageStatusModel status;
   BigInt? lastPreviewBudgetBytes;
   String? lastCleanupOperationId;
+  String? cancelledCleanupId;
+  Future<bool>? pendingCleanupCancellation;
   String? lastRetiredPreviewRoot;
   String? lastCatalogReclamationCancellation;
   CatalogReclamationModel? startedCatalogReclamation;
@@ -1230,6 +1254,8 @@ class _FakeStorageSettingsGateway implements StorageSettingsGateway {
 
   @override
   Future<bool> cancelPreviewCleanup({required String operationId}) async {
+    cancelledCleanupId = operationId;
+    if (pendingCleanupCancellation case final pending?) return pending;
     return operationId == lastCleanupOperationId;
   }
 
@@ -1261,7 +1287,9 @@ class _FakeStorageSettingsGateway implements StorageSettingsGateway {
         operationId;
   }
 
-  Future<void> dispose() => cleanupController.close();
+  Future<void> dispose() async {
+    if (!cleanupController.isClosed) await cleanupController.close();
+  }
 
   @override
   Future<StorageStatusModel> update({

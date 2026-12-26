@@ -8,7 +8,7 @@ import "package:cedarflake_ame/features/library/domain/library_state.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_gallery_query_transition.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_filmstrip_position.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_wall.dart";
-import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_reflow.dart";
+import "package:cedarflake_ame/features/library/presentation/coordination/library_gallery_reflow.dart";
 import "package:flutter_test/flutter_test.dart";
 
 void main() {

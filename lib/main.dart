@@ -244,6 +244,8 @@ Future<void> main() async {
     application = ProviderScope(
       overrides: [
         ...diagnostics.overrides,
+        systemAccentBinding(),
+        libraryPlatformActionsBinding(),
         ameWindowActionsProvider.overrideWithValue(windowActions),
       ],
       child: AmeBootstrapFailure(error: error, preferences: amePreferences),

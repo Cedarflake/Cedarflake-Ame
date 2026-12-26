@@ -43,6 +43,21 @@ fn revalidation_accepts_unchanged_evidence_without_reading_source_content() {
     discovery
         .revalidate_relative_file_state("图片.bin", &aliased)
         .expect("directory spelling may use an equivalent Windows case alias");
+    let mut mixed = expected.clone();
+    let visible = crate::domain::user_visible_path(&root);
+    let (parent, leaf) = visible.rsplit_once('\\').expect("temporary subdirectory");
+    mixed.absolute_path = format!("{parent}/{leaf}\\图片.bin");
+    discovery
+        .revalidate_relative_file_state("图片.bin", &mixed)
+        .expect("a Windows directory separator is not a file rename");
+    mixed.absolute_path = format!("{parent}/unrelated\\图片.bin");
+    assert_eq!(
+        discovery
+            .revalidate_relative_file_state("图片.bin", &mixed)
+            .expect_err("an unrelated parent cannot publish the file")
+            .code,
+        "source_changed_during_scan"
+    );
     aliased.absolute_path = path_text(source.with_file_name("图片.BIN"));
     assert_eq!(
         discovery

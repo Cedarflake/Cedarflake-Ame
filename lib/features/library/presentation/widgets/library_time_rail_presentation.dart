@@ -5,7 +5,7 @@ import "../../domain/library_models.dart";
 import "../gallery_view_options.dart";
 import "annotated_time_rail.dart";
 import "library_gallery_loading_region.dart";
-import "library_timeline_projection.dart";
+import "../coordination/library_timeline_projection.dart";
 
 enum LibraryTimeRailPositionOrigin { gallery, interaction }
 

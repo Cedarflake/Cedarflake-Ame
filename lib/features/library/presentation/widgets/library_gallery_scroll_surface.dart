@@ -3,7 +3,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
 import "annotated_time_rail.dart";
-import "library_sort_rail_projection.dart";
+import "../coordination/library_sort_rail_projection.dart";
 
 class LibraryGalleryScrollSurface extends StatefulWidget {
   const LibraryGalleryScrollSurface({

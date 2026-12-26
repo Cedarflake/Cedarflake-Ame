@@ -8,7 +8,7 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/library_file_operations.dart";
 import "../../domain/library_file_operations.dart";
 import "../coordination/library_duplicate_workspace.dart";
-import "library_file_action_dialog.dart";
+import "../coordination/library_file_action.dart";
 
 class LibraryDuplicateCleanupAction extends ConsumerStatefulWidget {
   const LibraryDuplicateCleanupAction({required this.workspace, super.key});

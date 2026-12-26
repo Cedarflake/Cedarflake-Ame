@@ -1,4 +1,3 @@
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
@@ -7,6 +6,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use crate::domain::{
     CatalogReclamationPhase, CatalogReclamationSnapshot, CatalogSpaceUsage, ScanError,
 };
+use crate::ports::storage_files::StorageFiles;
 use crate::ports::{CatalogMaintenanceAttempt, CatalogMaintenanceControl, CatalogSpaceRepository};
 
 mod execution;
@@ -87,15 +87,15 @@ pub(crate) fn catalog_reclamation_snapshot(
     if let Some(snapshot) = registry().snapshot(&key)? {
         return Ok(snapshot);
     }
-    if !path.is_file() {
+    let Some(file_bytes) = super::storage::production::files().catalog_file_bytes(path) else {
         return Ok(CatalogReclamationSnapshot::idle());
-    }
+    };
     let maintenance = production::maintenance(path.to_path_buf());
     match maintenance.inspect_catalog_space()? {
         CatalogMaintenanceAttempt::Completed(usage) => Ok(snapshot_for_usage(usage)),
         CatalogMaintenanceAttempt::Busy | CatalogMaintenanceAttempt::Interrupted => {
             let mut snapshot = CatalogReclamationSnapshot::idle();
-            snapshot.catalog_file_bytes = fs::metadata(path).map_or(0, |metadata| metadata.len());
+            snapshot.catalog_file_bytes = file_bytes;
             snapshot.live_bytes = snapshot.catalog_file_bytes;
             Ok(snapshot)
         }
@@ -297,7 +297,7 @@ fn required_vacuum_capacity(catalog_file_bytes: u64) -> Result<u64, ScanError> {
 }
 
 fn reclamation_key(path: &Path) -> PathBuf {
-    fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
+    super::storage::production::files().catalog_key(path)
 }
 
 fn automatic_operation_id() -> String {

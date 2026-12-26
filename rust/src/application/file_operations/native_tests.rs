@@ -197,7 +197,7 @@ fn file_operation_sandbox_recovers_native_move_and_publishes_copy_without_replay
                 organization_rule:
                     crate::domain::file_operation_exports::FileOrganizationRule::Direct,
                 action: FileAction::Copy,
-                destination_directory: Some(exports.to_string_lossy().into_owned()),
+                destination_directory: Some(format!("{}/exports", fixture.path().display())),
                 new_name: None,
                 template: None,
             },

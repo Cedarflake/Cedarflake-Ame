@@ -142,10 +142,8 @@ impl<'a> PreparedScanFile<'a> {
                 self.can_reuse_metadata
                     && matches!(prior.preview_status, PreviewStatus::Ready)
                     && !prior.preview_path.is_empty()
-                    && Path::new(&prior.preview_path).is_file()
                     && crate::application::storage::production::preview_cache()
-                        .current_artifact_key(Path::new(&prior.preview_path))
-                        .is_some()
+                        .is_ready_artifact(Path::new(&prior.preview_path))
             })
             .map(|prior| (prior.preview_path.clone(), PreviewStatus::Ready))
             .unwrap_or_else(|| (String::new(), PreviewStatus::Pending));

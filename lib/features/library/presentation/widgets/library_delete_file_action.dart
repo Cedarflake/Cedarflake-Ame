@@ -4,7 +4,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../application/library_file_operations.dart";
 import "../../domain/library_file_operations.dart";
 import "../../domain/library_organization.dart";
-import "library_file_action_dialog.dart";
+import "../coordination/library_file_action.dart";
 
 class LibraryDeleteFileAction extends ConsumerWidget {
   const LibraryDeleteFileAction({

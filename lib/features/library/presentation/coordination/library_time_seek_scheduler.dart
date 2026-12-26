@@ -1,6 +1,6 @@
 import "dart:async";
 
-import "../widgets/library_timeline_projection.dart";
+import "library_timeline_projection.dart";
 
 enum LibraryTimeSeekIntent { navigation, prefetch }
 

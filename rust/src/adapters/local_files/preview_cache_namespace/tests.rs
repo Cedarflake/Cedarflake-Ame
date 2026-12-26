@@ -2,6 +2,8 @@ use std::fs;
 
 use tempfile::tempdir;
 
+use crate::ports::preview_cache_storage::PreviewCacheDirectory;
+
 use super::*;
 
 #[test]
@@ -44,13 +46,24 @@ fn preview_cleanup_namespace_absence_never_acquires_later_created_files() {
     let namespace = PreviewCacheNamespace::open(&root).expect("observed missing namespace");
     assert!(namespace.root().is_none());
     fs::create_dir(&root).expect("later directory");
-    fs::write(root.join("entry"), b"later bytes").expect("later file");
-    assert!(namespace.root().is_none());
+    let name = format!("{}.jpg", "d".repeat(64));
+    let late = root.join(&name);
+    fs::write(&late, b"later bytes").expect("later file");
+    assert!(namespace.entries(&root).is_err());
+    assert!(namespace.remove_managed_file(&late).is_err());
     drop(namespace);
-    assert_eq!(
-        fs::read(root.join("entry")).expect("untouched file"),
-        b"later bytes"
-    );
+
+    let bound = PreviewCacheNamespace::open(&root).expect("fresh admission");
+    let sibling = directory.path().join(name);
+    fs::write(&sibling, b"unrelated").expect("sibling file");
+    let foreign = root.join("keep.txt");
+    fs::write(&foreign, b"foreign").expect("foreign cache file");
+    assert!(bound.entries(directory.path()).is_err());
+    assert!(bound.remove_managed_file(&sibling).is_err());
+    assert!(bound.remove_managed_file(&foreign).is_err());
+    assert_eq!(fs::read(sibling).expect("unrelated file"), b"unrelated");
+    assert_eq!(fs::read(foreign).expect("foreign file"), b"foreign");
+    assert_eq!(fs::read(late).expect("later file"), b"later bytes");
 }
 
 #[test]

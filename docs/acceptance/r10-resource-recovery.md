@@ -825,3 +825,46 @@ The test executable had SHA-256
 The incremental coordinator and SQLite delta adapter contain 1,265 and 1,990 production lines,
 respectively, with 2 and 58 lines of test support and no inline test cases. Their main test
 files contain 3,636 and 1,915 lines. The separate relocation suite contains 375 lines.
+
+## Storage, file activation and sustained use — 2026-12-27
+
+The [December 27–31 maintenance checks](../plans/nightly-maintenance.md#rotation) ran together
+on disposable files and catalogs. The Windows x64 client at `c1d6dae8` used Flutter Debug and
+an optimized native library with debug assertions. Tests supplied the target folder and clipboard.
+
+| Boundary | Result |
+| --- | --- |
+| Dependencies | All 798 Dart modules passed, including checks for direct clipboard and channel access. Rust retained 103 named bindings under 29 owners. Both migration inventories had zero active exceptions. |
+| Storage | An inconclusive catalog probe blocked cleanup. Removal stayed within the held preview directory. Late cancellation could not overwrite a newer result. |
+| Recovery | Ten checks passed across two NTFS volumes in offline Windows Sandbox. Both sentinels survived. Separate SQLite checks covered interrupted writes, offline roots, low space and retry. |
+| Copy | Mixed separators in a parent path had caused publication to fail after copying. Two mixed-path runs and a native-path control each copied 730,965 bytes exactly. Revalidation still rejected different parents and filename case changes. |
+| Windows activation | After 20 cancelled deletions at five intervals, two launches forwarded their files to the same viewer. Injected late errors neither displaced a newer open nor reached a closed stream. |
+
+The client completed 247 cycles in 60.1 minutes with 641 files (77 distinct contents), 49
+cancellations and six device changes. The first CPU pass took 64.2 s. Subsequent switches
+restored coverage in 934–962 ms. Search times run from submission until results are available.
+
+| Input | Queries | Indexed per query | Median | 95th percentile |
+| --- | ---: | ---: | ---: | ---: |
+| Changing description | 83 | 641 | 1,520 ms | 1,587 ms |
+| Repeated description | 82 | 641 | 31 ms | 37 ms |
+| Reference image | 82 | 640, excluding the reference | 464 ms | 496 ms |
+
+In the last two ten-minute windows, median private memory was 735.9 and 738.4 MiB, dedicated
+GPU memory was 201.2 and 202.9 MiB, and handle counts were 928.5 and 924. Previews peaked at
+16.4 MiB. The decoded cache stayed within 100 MiB. After 70 seconds idle, no model workers
+remained. The client exited with no live images, the original Flutter semantics handle count
+and all 641 source hashes intact. An earlier test waited for an unused activation stream at
+teardown. The completed run created the stream only for external opens.
+
+One earlier client exited with `0xc0000005` in `nvwgf2umx.dll` after declining deletion.
+A replay of that binary and later checks did not reproduce the fault. The host denied SQLite file
+creation in its default temporary directory. Client runs used isolated temporary directories.
+The same probe wrote 2,000,000 bytes in the guest's default location.
+
+The SQLite catalog and delta modules have 2,495 and 1,933 production lines, 379 and 53 lines of
+test support and no inline cases. Their test entry files have 27 and 1,915 lines. Preview cleanup
+has 589 production lines, seven lines of test support, 459 inline test lines and a 332-line
+source-admission suite. The 540-line settings section and its 122- and 156-line controllers
+have no inline tests. The settings page suite has 1,360 lines. File review and its dialog have
+83 and 420 production lines. Application, selection and dialog suites have 273, 480 and 612 lines.

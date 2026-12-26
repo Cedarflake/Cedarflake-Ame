@@ -173,6 +173,57 @@ const text = "export 'ignored.dart';";
     expect(violation.via.first, barrel);
   });
 
+  test("platform dispatch stays in adapters while views can handle keys", () {
+    const keyboard = "lib/app/presentation/keys.dart";
+    const bootstrap = "lib/app/bootstrap/startup.dart";
+    final violations = checkDartBoundaries(
+      _graph({
+        _page: """
+import 'package:flutter/services.dart' as platform;
+void copy() => platform.Clipboard.setData(data);
+""",
+        _widget: """
+import 'package:flutter/services.dart';
+const accent = MethodChannel('theme');
+final events = EventChannel('changes');
+late BasicMessageChannel<String> messages;
+""",
+        bootstrap: """
+import 'package:flutter/services.dart';
+final send = SystemChannels.platform.invokeMethod;
+""",
+        "lib/app/presentation/clipboard.dart": "class Clipboard {}",
+        keyboard: """
+import 'package:flutter/services.dart';
+import 'package:flutter/services.dart' as keys show LogicalKeyboardKey;
+import 'clipboard.dart' as keys;
+const key = LogicalKeyboardKey.escape;
+const hint = 'Clipboard.setData';
+final shortcut = keys.LogicalKeyboardKey.escape;
+final appClipboard = keys.Clipboard();
+""",
+        _adapter: """
+import 'package:flutter/services.dart';
+void copy() => Clipboard.setData(data);
+""",
+      }),
+    );
+    expect(
+      violations.map((entry) => entry.rule),
+      everyElement("platform-call"),
+    );
+    expect(
+      violations.map((entry) => (entry.source, entry.target, entry.line)),
+      unorderedEquals([
+        (_page, "Clipboard", 2),
+        (_widget, "MethodChannel", 2),
+        (_widget, "EventChannel", 3),
+        (_widget, "BasicMessageChannel", 4),
+        (bootstrap, "SystemChannels", 2),
+      ]),
+    );
+  });
+
   test("rejects widgets and coordinators that import a page", () {
     final modules = _graph({
       _page: "",

@@ -62,15 +62,7 @@ class RustStorageSettingsGateway implements StorageSettingsGateway {
     required String operationId,
     required Stream<rust_domain.PreviewCleanupEvent> events,
   }) async* {
-    var current = PreviewCleanupUpdate(
-      operationId: operationId,
-      phase: PreviewCleanupPhase.started,
-      processedFiles: BigInt.zero,
-      totalFiles: BigInt.zero,
-      removedFiles: BigInt.zero,
-      removedBytes: BigInt.zero,
-      issueCount: BigInt.zero,
-    );
+    var current = PreviewCleanupUpdate.started(operationId);
     try {
       await for (final event in events) {
         current = _mapCleanupEvent(event, current);

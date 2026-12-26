@@ -7,7 +7,7 @@ import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../application/library_page_operation.dart";
 import "../../domain/library_state.dart";
 import "../coordination/library_gallery_page_demand.dart";
-import "library_gallery_viewport_feedback.dart";
+import "../coordination/library_gallery_viewport_feedback.dart";
 import "library_virtual_gallery_geometry.dart";
 
 class LibraryGalleryInteraction extends StatefulWidget {

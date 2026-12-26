@@ -49,8 +49,7 @@ impl super::FileDiscovery {
             let current_path = std::path::PathBuf::from(crate::domain::user_visible_path(
                 &current_path.to_string_lossy(),
             ));
-            let expected_path =
-                std::path::PathBuf::from(crate::domain::user_visible_path(&expected.absolute_path));
+            let expected_path = publication_comparison_path(&expected.absolute_path);
             let same_parent = match (current_path.parent(), expected_path.parent()) {
                 (Some(current), Some(expected)) => {
                     windows_ordinal_equals(current.as_os_str(), expected.as_os_str(), true)
@@ -100,6 +99,23 @@ impl super::FileDiscovery {
             revalidate_file_state_with_metadata(expected, &path, &evidence)
         }
     }
+}
+
+#[cfg(windows)]
+fn publication_comparison_path(path: &str) -> std::path::PathBuf {
+    use std::path::{Component, PathBuf, Prefix};
+
+    // Handle paths use backslashes. Only ordinary drive paths accept either separator.
+    // Keep the recorded spelling and the exact final filename check intact.
+    if path.contains('/')
+        && matches!(
+            Path::new(path).components().next(),
+            Some(Component::Prefix(prefix)) if matches!(prefix.kind(), Prefix::Disk(_))
+        )
+    {
+        return PathBuf::from(path.replace('/', "\\"));
+    }
+    PathBuf::from(crate::domain::user_visible_path(path))
 }
 
 pub fn revalidate_file_state(expected: &ExpectedFileState) -> Result<(), ScanIssue> {

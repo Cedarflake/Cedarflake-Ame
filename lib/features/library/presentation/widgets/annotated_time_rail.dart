@@ -3,7 +3,7 @@ import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
-import "timeline_linear_projection.dart";
+import "../coordination/timeline_linear_projection.dart";
 import "timeline_rail_layout.dart";
 import "timeline_rail_model.dart";
 import "timeline_rail_motion.dart";
