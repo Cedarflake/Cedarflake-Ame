@@ -512,6 +512,28 @@ download verification. The same run produced the [Store packages](store-msix.md#
 | `CedarflakeAme-0.1.0-beta.8-arm64-full.nupkg` | `f4fe8794674ab68f9c067bf5860eef05bb515c7460de8145be5306383e4a2472` |
 | `CedarflakeAme-0.1.0-beta.8-full.nupkg` | `1b2b7a0cf97d753db3e9d5b426db43d489275c69087671a8518df9a5e2230cfe` |
 
+## Beta 9 release qualification — 2026-12-26
+
+[Windows run 51912434443](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/51912434443)
+published [Beta 9](https://github.com/Cedarflake/Cedarflake-Ame/releases/tag/v0.1.0-beta.9)
+from `56f506d4651b192ca068c4478871dd0822792eb8` with Flutter 3.50.3. The release body matches
+the [versioned notes](../releases/v0.1.0-beta.9.md) after line-ending normalization.
+Both architectures passed runtime, packaging and published download checks. The regression
+and synthetic workloads passed. Each published update manifest identifies build 12 and
+matches the sizes and SHA-256 digests of its MSI and portable update package. The same run
+produced the [Store packages](store-msix.md#beta-9-store-submission--2026-12-26).
+
+| Published asset | SHA-256 |
+| --- | --- |
+| `ame-update-windows-arm64.json` | `860c8ffbc6ace52fa72a3fd9978a13be71f6b42c4020ac7d4aa4913dae2e7ec5` |
+| `ame-update-windows-x64.json` | `1f9eebd54cd75003b9b67a0c1ce4f23abc3f3325da8c65d30be8e6a987912667` |
+| `Cedarflake-Ame-v0.1.0-beta.9-windows-arm64-portable.zip` | `2a8adffb72daa698f8ef1b2ee2a46987ef6f8e476530924d1c705874db7d4418` |
+| `Cedarflake-Ame-v0.1.0-beta.9-windows-arm64.msi` | `3045c178c9df557596a5d811b083f7225003660ec51e28594631bc62a6363820` |
+| `Cedarflake-Ame-v0.1.0-beta.9-windows-x64-portable.zip` | `95a8afc59f990adbab0bd90d5ec69b937ccde5b4cd00820fd7902504c5a3dc6c` |
+| `Cedarflake-Ame-v0.1.0-beta.9-windows-x64.msi` | `2e6aedc601b703267bc1d0a31a40a84c2535025ddccaf98c7e6e25efd7c3afa4` |
+| `CedarflakeAme-0.1.0-beta.9-arm64-full.nupkg` | `cd0a59e0205a678fecdb75c8c5cd7ddf517609eb7ec5da52278a859be1ae36df` |
+| `CedarflakeAme-0.1.0-beta.9-full.nupkg` | `9c6f1e616603f94b3bbcfe746cb22ab5b579c280c4443422a7b8d4f26e6d6043` |
+
 ## ARM64 release qualification — 2026-11-29
 
 The ARM64 distribution change retains immutable Beta 1 source

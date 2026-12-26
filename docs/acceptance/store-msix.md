@@ -315,6 +315,20 @@ Microsoft returned `CommitStarted` at submission time.
 | x64 | `17361290747` | `785d0c2959fa252d389322f6d893db45de48cd4924f801b4b15c3c5c1c6315f7` |
 | ARM64 | `17360581204` | `5f7b312f25fc2505997641cc42fb7a6cbd99bd4622a1bbf5ee38904a21247035` |
 
+## Beta 9 Store submission — 2026-12-26
+
+[Submission run 51919865602](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/51919865602)
+submitted both [Beta 9 packages](unsigned-windows-release.md#beta-9-release-qualification--2026-12-26)
+from [Windows run 51912434443](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/51912434443).
+The workflow verified the English, Japanese and Simplified Chinese notes. Receipt
+`17900996933` binds `0.1.0-beta.9+12` to Store version `1.1.12.0` and submission
+`1152921505702840650`. Microsoft returned `CommitStarted` at submission time.
+
+| Architecture | Artifact | MSIX SHA-256 |
+| --- | --- | --- |
+| x64 | `17901205641` | `89ffccb668d1d6732a886c43eb0fe3f28a0025327c66920f9e38799e7f4a4b49` |
+| ARM64 | `17900057942` | `a45ed201478742899807ccf4b91af18f17fc399a171990600476da83fd28b8bd` |
+
 ## ARM64 Store distribution — 2026-11-29
 
 Tooling `fe6b498b` extends package preparation, submission and signed-package retrieval to ARM64.
