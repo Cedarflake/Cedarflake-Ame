@@ -320,9 +320,13 @@ Microsoft returned `CommitStarted` at submission time.
 [Submission run 51919865602](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/51919865602)
 submitted both [Beta 9 packages](unsigned-windows-release.md#beta-9-release-qualification--2026-12-26)
 from [Windows run 51912434443](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/51912434443).
-The workflow verified the English, Japanese and Simplified Chinese notes. Receipt
-`17900996933` binds `0.1.0-beta.9+12` to Store version `1.1.12.0` and submission
-`1152921505702840650`. Microsoft returned `CommitStarted` at submission time.
+Receipt `17900996933` binds `0.1.0-beta.9+12` to Store version `1.1.12.0` and submission
+`1152921505702840650`.
+
+The [Microsoft Store](https://apps.microsoft.com/detail/9NRXBZ70WGVX) listed `1.1.12.0` for
+x64 and ARM64 in China, Japan and the United States. The public Simplified Chinese, Japanese
+and English release notes matched the [published text](../releases/store/v0.1.0-beta.9/).
+Microsoft's delivery service returned one matching package per architecture.
 
 | Architecture | Artifact | MSIX SHA-256 |
 | --- | --- | --- |
