@@ -3,11 +3,16 @@ use std::path::{Path, PathBuf};
 use crate::domain::{ScanError, StorageConfiguration};
 use crate::ports::StorageSettingsRepository;
 use crate::ports::preview_cache_storage::PreviewCacheStorage;
+use crate::ports::storage_files::StorageFiles;
 
 pub(in crate::application) fn settings(
     path: &Path,
 ) -> Result<impl StorageSettingsRepository + use<>, ScanError> {
     crate::adapters::SqliteStorageSettings::open(path.to_path_buf())
+}
+
+pub(in crate::application) fn files() -> impl StorageFiles {
+    crate::adapters::storage_files::LocalStorageFiles
 }
 
 pub(in crate::application) fn preview_cache() -> impl PreviewCacheStorage {

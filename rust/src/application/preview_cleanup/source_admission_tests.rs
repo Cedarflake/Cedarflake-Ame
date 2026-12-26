@@ -10,6 +10,29 @@ use crate::domain::{GalleryQuery, ScanEvent, ScanRequest, StorageConfiguration};
 mod namespace_tests;
 
 #[test]
+fn retired_cleanup_stops_when_catalog_presence_cannot_be_verified() {
+    let _serial = crate::application::PREVIEW_LIFECYCLE_TEST_LOCK
+        .lock()
+        .expect("preview lifecycle lock");
+    let mut fixture = Fixture::new();
+    fixture.paths.catalog_path = fixture.directory.path().join("catalog\0invalid.sqlite3");
+    let result = clear_preview_scope("unavailable-catalog".to_owned(), |_| true, fixture.scope());
+    assert_eq!(
+        fs::read(&fixture.artifact).expect("preserved preview"),
+        fixture.bytes
+    );
+    assert_eq!(
+        result.expect_err("indeterminate catalog").code,
+        "storage_path_resolution_failed"
+    );
+
+    fixture.paths.catalog_path = fixture.directory.path().join("not-created.sqlite3");
+    clear_preview_scope("missing-catalog".to_owned(), |_| true, fixture.scope())
+        .expect("a verified missing catalog has no registered sources");
+    assert!(!fixture.artifact.exists());
+}
+
+#[test]
 fn retired_cleanup_rejects_overlapping_source_registration_until_deletion_finishes() {
     let _serial = crate::application::PREVIEW_LIFECYCLE_TEST_LOCK
         .lock()

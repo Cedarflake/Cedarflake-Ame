@@ -109,7 +109,7 @@
       ]
     },
     "storage-composition": {
-      "responsibility": "Select settings persistence, preview-cache capabilities and shared application-data locations",
+      "responsibility": "Select settings persistence, filesystem observations, preview-cache capabilities and shared application-data locations",
       "reason": "Only these factories select native implementations; application retains validation, transition admission, budgets and activation policy.",
       "lifetime": "Settings callers own the original connection scope; cleanup and recovery retain observed namespace guards through completion, while default-path selection acquires no resource.",
       "replacement": "Replace the settings/cache ports and OS directory selection without changing restart policy, overlap checks or pending-root retirement.",
@@ -696,6 +696,16 @@
         "source": "rust/src/application/storage/production.rs",
         "symbol": "crate::application::storage::production::settings",
         "target": "crate::adapters::storage_settings::SqliteStorageSettings",
+        "rule": "concrete-adapter"
+      }
+    },
+    {
+      "id": "storage-files",
+      "owner": "storage-composition",
+      "dependency": {
+        "source": "rust/src/application/storage/production.rs",
+        "symbol": "crate::application::storage::production::files",
+        "target": "crate::adapters::storage_files::LocalStorageFiles",
         "rule": "concrete-adapter"
       }
     },

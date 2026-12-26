@@ -1,9 +1,9 @@
-use std::fs;
 use std::path::Path;
 
 use crate::domain::{ScanError, StorageConfiguration, StorageSettingsUpdate};
 use crate::ports::StorageSettingsRepository;
 use crate::ports::preview_cache_storage::PreviewCacheStorage;
+use crate::ports::storage_files::StorageFiles;
 
 use super::catalog_admission::reserve_catalog_transition;
 use super::{
@@ -48,20 +48,7 @@ pub(super) fn save_configuration(
     }
     validate_configuration_paths(&active.catalog_path, &configured)?;
 
-    if let Some(parent) = Path::new(&configured.catalog_path).parent() {
-        fs::create_dir_all(parent).map_err(|error| {
-            ScanError::new(
-                "configured_catalog_directory_unavailable",
-                format!("Could not prepare the configured catalog directory: {error}"),
-            )
-        })?;
-    }
-    fs::create_dir_all(&configured.preview_root).map_err(|error| {
-        ScanError::new(
-            "configured_preview_directory_unavailable",
-            format!("Could not prepare the configured preview directory: {error}"),
-        )
-    })?;
+    production::files().prepare_directories(&configured)?;
     let mut settings = production::settings(&active.settings_path)?;
     let active_preview_root = active.preview_root.to_string_lossy();
     let pending_preview_root =

@@ -4,6 +4,8 @@ use crate::domain::{LibraryChangeLane, ScanError, StorageConfiguration};
 use crate::ports::preview_cache_storage::{PreviewCacheStorage, PreviewRootPreparation};
 use crate::ports::{CatalogRepository, StorageSettingsRepository};
 
+use crate::ports::storage_files::StorageFiles;
+
 use super::validate_preview_root_outside_sources;
 
 pub(super) fn activate_configured_preview_root(
@@ -78,14 +80,21 @@ pub(super) fn activate_configured_preview_root_with_preparation(
         }
     }
 
-    if !pending_roots.is_empty() && catalog_path.exists() {
-        let reset_result =
-            super::super::catalog_session::open_catalog(catalog_path, LibraryChangeLane::Recovery)
-                .and_then(|mut catalog| {
-                    catalog
-                        .reset_previews_outside_root(&preview_root_prefix(&target))
-                        .map(|_| ())
-                });
+    if !pending_roots.is_empty() {
+        let reset_result = super::production::files()
+            .database_exists(catalog_path)
+            .and_then(|present| {
+                if !present {
+                    return Ok(());
+                }
+                let mut catalog = super::super::catalog_session::open_catalog(
+                    catalog_path,
+                    LibraryChangeLane::Recovery,
+                )?;
+                catalog
+                    .reset_previews_outside_root(&preview_root_prefix(&target))
+                    .map(|_| ())
+            });
         if let Err(reset_error) = reset_result {
             return initialize_previous_preview_root(
                 catalog_path,

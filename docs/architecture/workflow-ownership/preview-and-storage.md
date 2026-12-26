@@ -45,10 +45,12 @@ shared principles; the roadmap owns current delivery order and acceptance status
   retains publication revalidation until drop. Classification translates typed admission failures
   into its existing errors and keeps its own pixel normalization; neither decoder nor caller gains
   path-reopen, hydration or source-write authority.
-- `ports/preview_cache_storage.rs` exposes cache identity, recognition, preparation and held-directory
-  capabilities. Cleanup/recovery consume these contracts and the catalog port; format details and
-  native namespace proofs remain adapter-owned. Store borrowing exposes materialization and atomic
-  accounting ports without changing access-first selection or capacity-handoff lifetime.
+- `ports/preview_cache_storage.rs` exposes cache identity, recognition, file observations and
+  held-directory capabilities. The adapter yields one slot per directory entry, including unmanaged
+  files, so filtering cannot defeat application batch limits. Only an observed directory can
+  enumerate or remove its own managed files. Application owners select candidates, revalidate
+  references and retain exclusion until completion. Store borrowing keeps the same access-first
+  selection and capacity-handoff lifetime.
 - `application/storage/preview_activation.rs` owns the cross-database restart obligation for
   switch-and-regenerate. Target initialization and idempotent catalog reset precede pending-intent
   retirement. The storage facade selects this use case; it does not carry compensating SQL or a

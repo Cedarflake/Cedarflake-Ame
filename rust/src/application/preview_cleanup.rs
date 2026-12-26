@@ -1,3 +1,4 @@
+#[cfg(test)]
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -235,7 +236,7 @@ fn clear_preview_scope(
         scope.catalog_path(),
         scope.preview_root(),
     )?;
-    let Some(summary) = summarize_managed_files(&namespace, &cache, &cancellation)? else {
+    let Some(summary) = summarize_managed_files(&namespace, &cancellation)? else {
         publish(cancelled_event(&operation_id, 0, 0, 0));
         return Ok(());
     };
@@ -258,7 +259,7 @@ fn clear_preview_scope(
     let mut removed_bytes = 0_u64;
     let mut issue_count = 0_u64;
     if let Some(preview_root) = namespace.root() {
-        let entries = fs::read_dir(preview_root).map_err(|error| {
+        let entries = namespace.entries(preview_root).map_err(|error| {
             ScanError::new(
                 "preview_cleanup_directory_unavailable",
                 format!("Could not inspect the preview cache for cleanup: {error}"),
@@ -275,7 +276,8 @@ fn clear_preview_scope(
                 return Ok(());
             }
             let entry = match entry {
-                Ok(entry) => entry,
+                Ok(Some(entry)) => entry,
+                Ok(None) => continue,
                 Err(error) => {
                     issue_count = issue_count.saturating_add(1);
                     if !publish(PreviewCleanupEvent::Issue {
@@ -283,7 +285,7 @@ fn clear_preview_scope(
                         issue: ScanIssue {
                             path: None,
                             code: "preview_cleanup_entry_unavailable".to_owned(),
-                            message: error.to_string(),
+                            message: error,
                         },
                     }) {
                         return Ok(());
@@ -291,25 +293,20 @@ fn clear_preview_scope(
                     continue;
                 }
             };
-            let path = entry.path();
-            if !path.is_file() || cache.managed_entry_kind(&path).is_none() {
-                continue;
-            }
             processed_files = processed_files.saturating_add(1);
-            let byte_size = entry.metadata().map_or(0, |metadata| metadata.len());
-            match fs::remove_file(&path) {
+            match namespace.remove_managed_file(&entry.path) {
                 Ok(()) => {
                     removed_files = removed_files.saturating_add(1);
-                    removed_bytes = removed_bytes.saturating_add(byte_size);
+                    removed_bytes = removed_bytes.saturating_add(entry.byte_size);
                 }
                 Err(error) => {
                     issue_count = issue_count.saturating_add(1);
                     if !publish(PreviewCleanupEvent::Issue {
                         operation_id: operation_id.clone(),
                         issue: ScanIssue {
-                            path: Some(user_visible_path(&path.to_string_lossy())),
+                            path: Some(user_visible_path(&entry.path.to_string_lossy())),
                             code: "preview_cleanup_remove_failed".to_owned(),
-                            message: error.to_string(),
+                            message: error.message,
                         },
                     }) {
                         return Ok(());
@@ -350,7 +347,7 @@ fn clear_preview_scope(
         ));
         return Ok(());
     }
-    let Some(remaining) = summarize_managed_files(&namespace, &cache, &cancellation)? else {
+    let Some(remaining) = summarize_managed_files(&namespace, &cancellation)? else {
         publish(cancelled_event(
             &operation_id,
             removed_files,
@@ -385,13 +382,12 @@ fn clear_preview_scope(
 
 fn summarize_managed_files(
     namespace: &impl PreviewCacheDirectory,
-    cache: &impl PreviewCacheStorage,
     cancellation: &AtomicBool,
 ) -> Result<Option<CleanupSummary>, ScanError> {
     let Some(preview_root) = namespace.root() else {
         return Ok(Some(CleanupSummary { files: 0, bytes: 0 }));
     };
-    let entries = fs::read_dir(preview_root).map_err(|error| {
+    let entries = namespace.entries(preview_root).map_err(|error| {
         ScanError::new(
             "preview_cleanup_directory_unavailable",
             format!("Could not inspect the preview cache for cleanup: {error}"),
@@ -402,16 +398,11 @@ fn summarize_managed_files(
         if cancellation.load(Ordering::Acquire) {
             return Ok(None);
         }
-        let entry = entry.map_err(|error| {
-            ScanError::new("preview_cleanup_entry_unavailable", error.to_string())
-        })?;
-        let path = entry.path();
-        if !path.is_file() || cache.managed_entry_kind(&path).is_none() {
-            continue;
-        }
-        summary.files = summary.files.saturating_add(1);
-        if let Ok(metadata) = entry.metadata() {
-            summary.bytes = summary.bytes.saturating_add(metadata.len());
+        if let Some(file) =
+            entry.map_err(|error| ScanError::new("preview_cleanup_entry_unavailable", error))?
+        {
+            summary.files = summary.files.saturating_add(1);
+            summary.bytes = summary.bytes.saturating_add(file.byte_size);
         }
     }
     Ok(Some(summary))

@@ -8,7 +8,7 @@ use crate::application::preview_cleanup::{PreviewGenerationGuard, PreviewReclama
 use crate::application::{StoragePaths, acquire_preview_generation, acquire_preview_reclamation};
 use crate::domain::ScanError;
 use crate::ports::PreviewStore;
-use crate::ports::preview_cache_storage::PreviewCacheAccounting;
+use crate::ports::preview_cache_storage::{PreviewCacheAccounting, PreviewCacheDirectory};
 
 use super::PreviewStageTimings;
 
@@ -157,6 +157,12 @@ impl<'a> PreviewOperationSource<'a> {
             _access: access,
             namespace: Arc::clone(&self.namespace),
         })
+    }
+}
+
+impl PreviewReclamationAdmission<'_> {
+    pub(in crate::application) fn directory(&self) -> &impl PreviewCacheDirectory {
+        self.namespace.as_ref()
     }
 }
 

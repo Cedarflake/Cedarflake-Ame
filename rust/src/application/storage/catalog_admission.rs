@@ -4,6 +4,7 @@ use std::sync::{Arc, Condvar, Mutex, OnceLock, Weak};
 use std::time::{Duration, Instant};
 
 use crate::domain::ScanError;
+use crate::ports::storage_files::StorageFiles;
 
 use super::{
     StoragePaths, load_configured_storage, resolved_normalized_path, resolved_paths_same,
@@ -90,7 +91,7 @@ pub(crate) fn with_scan_start<T>(
     let _permit = reserve_catalog_transition(storage)?;
     let _source = super::source_cleanup_admission::reserve_source_registration(source_root)?;
     validate_source_root_storage_paths(source_root, storage)?;
-    if storage.settings_path.exists() {
+    if super::production::files().database_exists(&storage.settings_path)? {
         let configured = load_configured_storage(storage)?;
         if !resolved_paths_same(Path::new(&configured.catalog_path), &storage.catalog_path)? {
             return Err(ScanError::new(

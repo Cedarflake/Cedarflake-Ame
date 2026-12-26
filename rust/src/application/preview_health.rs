@@ -1,4 +1,3 @@
-use std::io::ErrorKind;
 use std::path::Path;
 
 use crate::domain::{CatalogSnapshot, PreviewStatus, ScanError};
@@ -45,10 +44,7 @@ pub(super) fn reconcile_snapshot_previews(
 
 pub(super) fn is_active_location_file(path: &str, root: &Path) -> Result<bool, ScanError> {
     Ok(!path.is_empty()
-        && super::storage::production::preview_cache()
-            .current_artifact_key(Path::new(path))
-            .is_some()
-        && Path::new(path).is_file()
+        && super::storage::production::preview_cache().is_ready_artifact(Path::new(path))
         && super::storage::resolved_path_is_within(Path::new(path), root)?)
 }
 
@@ -65,9 +61,8 @@ pub(super) fn reconcile_missing_root(
         Err(error) => return Err(error),
     };
     // Revalidate absence under publication exclusion; never inspect a later replacement root.
-    match std::fs::symlink_metadata(root) {
-        Err(error) if error.kind() == ErrorKind::NotFound => {}
-        Ok(_) | Err(_) => return Ok(PreviewHealthOutcome::Unavailable),
+    if !super::storage::production::preview_cache().root_is_missing(root) {
+        return Ok(PreviewHealthOutcome::Unavailable);
     }
     let outcome =
         catalog.try_reconcile_preview_health(target, PreviewHealthObservation::Missing)?;
@@ -106,13 +101,10 @@ pub(super) fn reconcile(
     let observation = if !is_compatible {
         PreviewHealthObservation::Missing
     } else {
-        match path.metadata() {
-            Ok(metadata) if metadata.is_file() => PreviewHealthObservation::File {
-                byte_size: metadata.len(),
-            },
-            Err(error) if error.kind() == ErrorKind::NotFound => PreviewHealthObservation::Missing,
-            Ok(_) | Err(_) => return Ok(PreviewHealthOutcome::Unavailable),
-        }
+        let Some(observation) = cache.observe_file(path) else {
+            return Ok(PreviewHealthOutcome::Unavailable);
+        };
+        observation
     };
     if matches!(target, PreviewHealthTarget::Location(_))
         && matches!(observation, PreviewHealthObservation::File { .. })

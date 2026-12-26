@@ -60,6 +60,7 @@ mod similar_image_reader;
 mod sqlite_catalog;
 pub(crate) use similar_image_reader::GuardedSimilarImageReader;
 pub(crate) use sqlite_catalog::SqliteFileOperationSelection;
+pub(crate) mod storage_files;
 mod storage_settings;
 #[cfg(windows)]
 mod windows_identity_journal;

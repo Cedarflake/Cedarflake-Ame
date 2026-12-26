@@ -72,6 +72,7 @@ pub(crate) mod similar_images;
 pub(crate) mod source_identity;
 pub(crate) mod source_publication;
 pub(crate) mod source_state;
+pub(crate) mod storage_files;
 #[cfg(windows)]
 pub(crate) mod viewer_directory;
 pub use gallery_query::GalleryQueryRepository;
