@@ -247,7 +247,7 @@ impl PhotoIndexStore for SqliteCatalog {
     }
 
     fn place_summaries(&self, cursor: u64, offset: u32) -> Result<Vec<PlaceSummary>, ScanError> {
-        use super::gallery::ASSET_COLUMNS;
+        use super::location_row_read::ASSET_COLUMNS;
         use crate::domain::photo_place::PAGE_SIZE;
 
         // Resolve the cover in this statement so counts and thumbnails share one

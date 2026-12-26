@@ -7,6 +7,31 @@ use super::{
     stored_source_revision, user_visible_path,
 };
 
+// The first four columns identify the asset. Handoffs recover a source location
+// and substitute the caller's scan ID. All other columns match read_stored_asset.
+macro_rules! stored_asset_columns {
+    ($table:literal) => {
+        stored_asset_columns!($table, "location_id", concat!($table, ".scan_id"))
+    };
+    ($table:literal, $location:literal, $scan:expr) => {
+        stored_asset_columns!(@fields $table, $location, $scan;
+            absolute_path, relative_path, preview_path, file_size, created_unix_ms,
+            modified_unix_ms, width, height, preview_status, preview_issue_code,
+            preview_issue_message, metadata_engine_id, metadata_engine_version,
+            capture_local_time, capture_offset_minutes, capture_time_source, capture_raw_value,
+            file_identity_scheme, file_identity_value, source_revision_token, source_generation,
+            camera_make, camera_model
+        )
+    };
+    (@fields $table:literal, $location:literal, $scan:expr; $($field:ident),+) => {
+        concat!($table, ".asset_id, ", $table, ".", $location, ", ", $table, ".root_id, ",
+                $scan, $(", ", $table, ".", stringify!($field)),+)
+    };
+}
+
+pub(super) use stored_asset_columns;
+pub(super) const ASSET_COLUMNS: &str = stored_asset_columns!("locations");
+
 pub(super) struct StoredAssetRow {
     asset_id: String,
     location_id: String,

@@ -11,12 +11,13 @@ use crate::domain::{
 };
 
 use super::gallery::{
-    ASSET_COLUMNS, build_gallery_layout_manifest_query, load_source_count, project_name_sections,
+    build_gallery_layout_manifest_query, load_source_count, project_name_sections,
     uses_grouped_organization,
 };
 use super::gallery_layout_manifest::{
     MAX_INLINE_LAYOUT_ITEMS, StoredLayoutManifestItem, continuation, encode_chunk,
 };
+use super::location_row_read::ASSET_COLUMNS;
 use super::{
     MAX_CATALOG_PAGE_ITEMS, MAX_LAYOUT_MANIFEST_CHUNK_ITEMS, database_error, load_root_views,
     read_stored_asset, sqlite_u32, sqlite_unsigned, stored_asset_view,

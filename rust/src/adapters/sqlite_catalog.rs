@@ -51,7 +51,7 @@ mod location_row_write;
 mod rule_album;
 mod semantic_catalog;
 mod similar_images;
-use location_row_read::{read_stored_asset, stored_asset_view};
+use location_row_read::{read_stored_asset, stored_asset_columns, stored_asset_view};
 mod classification;
 mod media_admission_rechecks;
 mod metadata_filter_payload;
@@ -1401,24 +1401,15 @@ impl CatalogRepository for SqliteCatalog {
     ) -> Result<Option<AssetLocationView>, ScanError> {
         self.connection
             .query_row(
-                "SELECT locations.asset_id, locations.location_id, locations.root_id,
-                        locations.scan_id,
-                        locations.absolute_path, locations.relative_path,
-                        locations.preview_path, locations.file_size,
-                        locations.created_unix_ms, locations.modified_unix_ms,
-                        locations.width, locations.height,
-                        locations.preview_status, locations.preview_issue_code,
-                        locations.preview_issue_message, locations.metadata_engine_id,
-                        locations.metadata_engine_version, locations.capture_local_time,
-                        locations.capture_offset_minutes, locations.capture_time_source,
-                        locations.capture_raw_value, locations.file_identity_scheme,
-                        locations.file_identity_value, locations.source_revision_token,
-                        locations.source_generation, locations.camera_make, locations.camera_model
-                 FROM library_roots AS roots
-                 JOIN asset_locations AS locations
-                   ON locations.scan_id = roots.active_scan_id
-                 WHERE locations.location_id = ?1
-                 LIMIT 1",
+                concat!(
+                    "SELECT ",
+                    stored_asset_columns!("locations"),
+                    " FROM library_roots AS roots
+                      JOIN asset_locations AS locations
+                        ON locations.scan_id = roots.active_scan_id
+                      WHERE locations.location_id = ?1
+                      LIMIT 1",
+                ),
                 [location_id],
                 read_stored_asset,
             )
@@ -1435,26 +1426,17 @@ impl CatalogRepository for SqliteCatalog {
     ) -> Result<Option<AssetLocationView>, ScanError> {
         self.connection
             .query_row(
-                "SELECT locations.asset_id, locations.location_id, locations.root_id,
-                        locations.scan_id,
-                        locations.absolute_path, locations.relative_path,
-                        locations.preview_path, locations.file_size,
-                        locations.created_unix_ms, locations.modified_unix_ms,
-                        locations.width, locations.height,
-                        locations.preview_status, locations.preview_issue_code,
-                        locations.preview_issue_message, locations.metadata_engine_id,
-                        locations.metadata_engine_version, locations.capture_local_time,
-                        locations.capture_offset_minutes, locations.capture_time_source,
-                        locations.capture_raw_value, locations.file_identity_scheme,
-                        locations.file_identity_value, locations.source_revision_token,
-                        locations.source_generation, locations.camera_make, locations.camera_model
-                 FROM library_roots AS roots
-                 JOIN asset_locations AS locations
-                   ON locations.scan_id = roots.active_scan_id
-                 WHERE locations.asset_id = ?1
-                 ORDER BY CASE WHEN locations.location_id = ?2 THEN 0 ELSE 1 END,
-                          locations.root_id, locations.location_id
-                 LIMIT 1",
+                concat!(
+                    "SELECT ",
+                    stored_asset_columns!("locations"),
+                    " FROM library_roots AS roots
+                      JOIN asset_locations AS locations
+                        ON locations.scan_id = roots.active_scan_id
+                      WHERE locations.asset_id = ?1
+                      ORDER BY CASE WHEN locations.location_id = ?2 THEN 0 ELSE 1 END,
+                               locations.root_id, locations.location_id
+                      LIMIT 1",
+                ),
                 params![asset_id, preferred_location_id.unwrap_or_default()],
                 read_stored_asset,
             )

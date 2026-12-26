@@ -4,9 +4,9 @@ use rusqlite::{OptionalExtension, Transaction, params_from_iter};
 use crate::domain::{CatalogCursor, GalleryQuery, GallerySortKey, GalleryTimeAnchor, ScanError};
 
 use super::{
-    database_error, gallery_cursor_for_asset, gallery_direction_sql, gallery_order_expressions,
-    push_gallery_filters, read_stored_asset, sqlite_integer, stored_asset_view,
-    validate_month_key_text,
+    ASSET_COLUMNS, database_error, gallery_cursor_for_asset, gallery_direction_sql,
+    gallery_order_expressions, push_gallery_filters, read_stored_asset, sqlite_integer,
+    stored_asset_view, validate_month_key_text,
 };
 
 pub(in super::super) fn resolve_gallery_anchor_cursor(
@@ -75,20 +75,7 @@ pub(in super::super) fn resolve_gallery_anchor_cursor(
     parameters.push(Value::Integer(preceding_offset));
     let direction = gallery_direction_sql(query.order_direction());
     let sql = format!(
-        "SELECT locations.asset_id, locations.location_id, locations.root_id,
-                locations.scan_id,
-                locations.absolute_path, locations.relative_path,
-                locations.preview_path, locations.file_size,
-                locations.created_unix_ms, locations.modified_unix_ms,
-                locations.width, locations.height,
-                locations.preview_status, locations.preview_issue_code,
-                locations.preview_issue_message, locations.metadata_engine_id,
-                locations.metadata_engine_version, locations.capture_local_time,
-                locations.capture_offset_minutes, locations.capture_time_source,
-                locations.capture_raw_value, locations.file_identity_scheme,
-                locations.file_identity_value, locations.source_revision_token,
-                locations.source_generation, locations.camera_make, locations.camera_model,
-                {group_columns}
+        "SELECT {ASSET_COLUMNS}, {group_columns}
          {source}
          WHERE {where_clause}
          ORDER BY {missing}, {text} {direction}, {number} {direction},

@@ -14,6 +14,7 @@ use crate::domain::{
 use crate::ports::IncrementalCatalogRepository;
 
 use super::change_queue::{PERSISTENT_JOURNAL_CATCH_UP_SOURCE, admission_lane_for_change_ids};
+use super::location_row_read::{ASSET_COLUMNS, stored_asset_columns};
 use super::{
     SqliteCatalog, allocate_source_generation, database_error, load_catalog_revision,
     read_stored_asset, source_revision_token, sqlite_integer, sqlite_unsigned, stored_asset_view,
@@ -286,19 +287,7 @@ impl IncrementalCatalogRepository for SqliteCatalog {
             .collect::<Vec<_>>()
             .join(", ");
         let query = format!(
-            "SELECT locations.asset_id, locations.location_id, locations.root_id,
-                    locations.scan_id,
-                    locations.absolute_path, locations.relative_path,
-                    locations.preview_path, locations.file_size,
-                    locations.created_unix_ms, locations.modified_unix_ms,
-                    locations.width, locations.height,
-                    locations.preview_status, locations.preview_issue_code,
-                    locations.preview_issue_message, locations.metadata_engine_id,
-                    locations.metadata_engine_version, locations.capture_local_time,
-                    locations.capture_offset_minutes, locations.capture_time_source,
-                    locations.capture_raw_value, locations.file_identity_scheme,
-                    locations.file_identity_value, locations.source_revision_token,
-                    locations.source_generation, locations.camera_make, locations.camera_model
+            "SELECT {ASSET_COLUMNS}
              FROM library_roots AS roots
              JOIN asset_locations AS locations ON locations.scan_id = roots.active_scan_id
              WHERE locations.root_id = ?
@@ -478,22 +467,11 @@ impl IncrementalCatalogRepository for SqliteCatalog {
         // order the byte after '/' is '0', so a sibling such as 'album-old' is excluded.
         let mut statement = self
             .connection
-            .prepare(
+            .prepare(concat!(
                 "WITH active AS NOT MATERIALIZED (
-                   SELECT locations.asset_id, locations.location_id, locations.root_id,
-                          locations.scan_id,
-                          locations.absolute_path, locations.relative_path,
-                          locations.preview_path, locations.file_size,
-                          locations.created_unix_ms, locations.modified_unix_ms,
-                          locations.width, locations.height,
-                          locations.preview_status, locations.preview_issue_code,
-                          locations.preview_issue_message, locations.metadata_engine_id,
-                          locations.metadata_engine_version, locations.capture_local_time,
-                          locations.capture_offset_minutes, locations.capture_time_source,
-                          locations.capture_raw_value, locations.file_identity_scheme,
-                          locations.file_identity_value, locations.source_revision_token,
-                          locations.source_generation, locations.camera_make, locations.camera_model
-                   FROM library_roots AS roots
+                   SELECT ",
+                stored_asset_columns!("locations"),
+                " FROM library_roots AS roots
                    JOIN asset_locations AS locations ON locations.scan_id = roots.active_scan_id
                    WHERE roots.id = ?1 AND locations.root_id = ?1
                  )
@@ -505,7 +483,7 @@ impl IncrementalCatalogRepository for SqliteCatalog {
                    AND relative_path >= (?2 || '/') AND relative_path < (?2 || '0')
                  ORDER BY relative_path, location_id
                  LIMIT ?3",
-            )
+            ))
             .map_err(database_error)?;
         let rows = statement
             .query_map(
@@ -1215,19 +1193,7 @@ where
     P: rusqlite::Params,
 {
     let query = format!(
-        "SELECT locations.asset_id, locations.location_id, locations.root_id,
-                locations.scan_id,
-                locations.absolute_path, locations.relative_path,
-                locations.preview_path, locations.file_size,
-                locations.created_unix_ms, locations.modified_unix_ms,
-                locations.width, locations.height,
-                locations.preview_status, locations.preview_issue_code,
-                locations.preview_issue_message, locations.metadata_engine_id,
-                locations.metadata_engine_version, locations.capture_local_time,
-                locations.capture_offset_minutes, locations.capture_time_source,
-                locations.capture_raw_value, locations.file_identity_scheme,
-                locations.file_identity_value, locations.source_revision_token,
-                locations.source_generation, locations.camera_make, locations.camera_model
+        "SELECT {ASSET_COLUMNS}
          FROM library_roots AS roots
          JOIN asset_locations AS locations ON locations.scan_id = roots.active_scan_id
          WHERE {predicate}
@@ -1260,32 +1226,24 @@ pub(super) fn load_scan_location_by_file_identity(
     }
     let normalized = catalog
         .connection
-        .prepare_cached(
-            "SELECT items.asset_id, items.source_location_id, items.root_id, ?1 AS scan_id,
-                    items.absolute_path, items.relative_path, items.preview_path,
-                    items.file_size, items.created_unix_ms, items.modified_unix_ms,
-                    items.width, items.height, items.preview_status,
-                    items.preview_issue_code, items.preview_issue_message,
-                    items.metadata_engine_id, items.metadata_engine_version,
-                    items.capture_local_time, items.capture_offset_minutes,
-                    items.capture_time_source, items.capture_raw_value,
-                    items.file_identity_scheme, items.file_identity_value,
-                    items.source_revision_token, items.source_generation, items.camera_make, items.camera_model
-             FROM scan_run_catch_up_lineage AS current_lineage
-             JOIN library_change_scan_handoff_lineage AS handoff_lineage
-               ON handoff_lineage.catch_up_source = current_lineage.catch_up_source
-              AND handoff_lineage.catch_up_watermark = current_lineage.catch_up_watermark
-             JOIN library_change_scan_handoff_batches AS batches
-               ON batches.id = handoff_lineage.batch_id
-             JOIN library_change_scan_handoff_items AS items
-               ON items.batch_id = batches.id
-             WHERE current_lineage.scan_id = ?1
-               AND items.file_identity_scheme = ?2
-               AND items.file_identity_value = ?3
-             ORDER BY current_lineage.enrolled_unix_ms DESC,
-                      batches.updated_unix_ms DESC, batches.id
-             LIMIT 1",
-        )
+        .prepare_cached(concat!(
+            "SELECT ",
+            stored_asset_columns!("items", "source_location_id", "?1 AS scan_id"),
+            " FROM scan_run_catch_up_lineage AS current_lineage
+                  JOIN library_change_scan_handoff_lineage AS handoff_lineage
+                    ON handoff_lineage.catch_up_source = current_lineage.catch_up_source
+                   AND handoff_lineage.catch_up_watermark = current_lineage.catch_up_watermark
+                  JOIN library_change_scan_handoff_batches AS batches
+                    ON batches.id = handoff_lineage.batch_id
+                  JOIN library_change_scan_handoff_items AS items
+                    ON items.batch_id = batches.id
+                  WHERE current_lineage.scan_id = ?1
+                    AND items.file_identity_scheme = ?2
+                    AND items.file_identity_value = ?3
+                  ORDER BY current_lineage.enrolled_unix_ms DESC,
+                           batches.updated_unix_ms DESC, batches.id
+                  LIMIT 1",
+        ))
         .map_err(database_error)?
         .query_row(
             params![scan_id, identity.scheme, identity.value],
@@ -1300,30 +1258,20 @@ pub(super) fn load_scan_location_by_file_identity(
     }
     catalog
         .connection
-        .prepare_cached(
-            "SELECT handoffs.asset_id, handoffs.source_location_id, handoffs.root_id,
-                    ?1 AS scan_id,
-                    handoffs.absolute_path, handoffs.relative_path, handoffs.preview_path,
-                    handoffs.file_size, handoffs.created_unix_ms,
-                    handoffs.modified_unix_ms, handoffs.width, handoffs.height,
-                    handoffs.preview_status, handoffs.preview_issue_code,
-                    handoffs.preview_issue_message, handoffs.metadata_engine_id,
-                    handoffs.metadata_engine_version, handoffs.capture_local_time,
-                    handoffs.capture_offset_minutes, handoffs.capture_time_source,
-                    handoffs.capture_raw_value, handoffs.file_identity_scheme,
-                    handoffs.file_identity_value, handoffs.source_revision_token,
-                    handoffs.source_generation, handoffs.camera_make, handoffs.camera_model
-             FROM scan_run_catch_up_lineage AS lineage
-             JOIN library_change_catch_up_handoffs AS handoffs
-               ON handoffs.catch_up_source = lineage.catch_up_source
-              AND handoffs.catch_up_watermark = lineage.catch_up_watermark
-             WHERE lineage.scan_id = ?1
-               AND handoffs.file_identity_scheme = ?2
-               AND handoffs.file_identity_value = ?3
-             ORDER BY lineage.enrolled_unix_ms DESC, handoffs.updated_unix_ms DESC,
-                      lineage.catch_up_source, lineage.catch_up_watermark
-             LIMIT 1",
-        )
+        .prepare_cached(concat!(
+            "SELECT ",
+            stored_asset_columns!("handoffs", "source_location_id", "?1 AS scan_id"),
+            " FROM scan_run_catch_up_lineage AS lineage
+                  JOIN library_change_catch_up_handoffs AS handoffs
+                    ON handoffs.catch_up_source = lineage.catch_up_source
+                   AND handoffs.catch_up_watermark = lineage.catch_up_watermark
+                  WHERE lineage.scan_id = ?1
+                    AND handoffs.file_identity_scheme = ?2
+                    AND handoffs.file_identity_value = ?3
+                  ORDER BY lineage.enrolled_unix_ms DESC, handoffs.updated_unix_ms DESC,
+                           lineage.catch_up_source, lineage.catch_up_watermark
+                  LIMIT 1",
+        ))
         .map_err(database_error)?
         .query_row(
             params![scan_id, identity.scheme, identity.value],
@@ -1343,23 +1291,17 @@ fn load_catch_up_handoff_location(
     let normalized = catalog
         .connection
         .query_row(
-            "SELECT items.asset_id, items.source_location_id, items.root_id, '' AS scan_id,
-                    items.absolute_path, items.relative_path, items.preview_path,
-                    items.file_size, items.created_unix_ms, items.modified_unix_ms,
-                    items.width, items.height, items.preview_status,
-                    items.preview_issue_code, items.preview_issue_message,
-                    items.metadata_engine_id, items.metadata_engine_version,
-                    items.capture_local_time, items.capture_offset_minutes,
-                    items.capture_time_source, items.capture_raw_value,
-                    items.file_identity_scheme, items.file_identity_value,
-                    items.source_revision_token, items.source_generation, items.camera_make, items.camera_model
-             FROM library_change_scan_handoff_lineage AS lineage
-             JOIN library_change_scan_handoff_batches AS batches ON batches.id = lineage.batch_id
-             JOIN library_change_scan_handoff_items AS items ON items.batch_id = batches.id
-             WHERE lineage.catch_up_source = ?1 AND lineage.catch_up_watermark = ?2
-               AND items.file_identity_scheme = ?3 AND items.file_identity_value = ?4
-             ORDER BY lineage.enrolled_unix_ms DESC, batches.updated_unix_ms DESC, batches.id
-             LIMIT 1",
+            concat!(
+                "SELECT ",
+                stored_asset_columns!("items", "source_location_id", "'' AS scan_id"),
+                " FROM library_change_scan_handoff_lineage AS lineage
+                  JOIN library_change_scan_handoff_batches AS batches ON batches.id = lineage.batch_id
+                  JOIN library_change_scan_handoff_items AS items ON items.batch_id = batches.id
+                  WHERE lineage.catch_up_source = ?1 AND lineage.catch_up_watermark = ?2
+                    AND items.file_identity_scheme = ?3 AND items.file_identity_value = ?4
+                  ORDER BY lineage.enrolled_unix_ms DESC, batches.updated_unix_ms DESC, batches.id
+                  LIMIT 1",
+            ),
             params![
                 evidence.source,
                 evidence.watermark,
@@ -1378,17 +1320,13 @@ fn load_catch_up_handoff_location(
     catalog
         .connection
         .query_row(
-            "SELECT asset_id, source_location_id, root_id, '' AS scan_id,
-                    absolute_path, relative_path,
-                    preview_path, file_size, created_unix_ms, modified_unix_ms,
-                    width, height, preview_status, preview_issue_code,
-                    preview_issue_message, metadata_engine_id, metadata_engine_version,
-                    capture_local_time, capture_offset_minutes, capture_time_source,
-                    capture_raw_value, file_identity_scheme, file_identity_value,
-                    source_revision_token, source_generation, camera_make, camera_model
-             FROM library_change_catch_up_handoffs
-             WHERE catch_up_source = ?1 AND catch_up_watermark = ?2
-               AND file_identity_scheme = ?3 AND file_identity_value = ?4",
+            concat!(
+                "SELECT ",
+                stored_asset_columns!("handoffs", "source_location_id", "'' AS scan_id"),
+                " FROM library_change_catch_up_handoffs AS handoffs
+                  WHERE catch_up_source = ?1 AND catch_up_watermark = ?2
+                    AND file_identity_scheme = ?3 AND file_identity_value = ?4",
+            ),
             params![
                 evidence.source,
                 evidence.watermark,

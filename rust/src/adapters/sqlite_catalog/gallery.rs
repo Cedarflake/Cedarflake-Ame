@@ -52,6 +52,7 @@ use crate::domain::{
     CatalogCursor, GalleryQuery, GallerySortDirection, GallerySortKey, GalleryTimeAnchor, ScanError,
 };
 
+use super::location_row_read::ASSET_COLUMNS;
 use super::{
     database_error, normalize_relative_folder, read_stored_asset, sqlite_integer, stored_asset_view,
 };
@@ -60,15 +61,6 @@ pub(super) struct BuiltGalleryQuery {
     pub(super) sql: String,
     pub(super) parameters: Vec<Value>,
 }
-
-pub(super) const ASSET_COLUMNS: &str = "locations.asset_id, locations.location_id, locations.root_id,
-    locations.scan_id, locations.absolute_path, locations.relative_path,
-    locations.preview_path, locations.file_size, locations.created_unix_ms, locations.modified_unix_ms,
-    locations.width, locations.height, locations.preview_status, locations.preview_issue_code,
-    locations.preview_issue_message, locations.metadata_engine_id, locations.metadata_engine_version,
-    locations.capture_local_time, locations.capture_offset_minutes, locations.capture_time_source,
-    locations.capture_raw_value, locations.file_identity_scheme, locations.file_identity_value,
-    locations.source_revision_token, locations.source_generation, locations.camera_make, locations.camera_model";
 
 pub(super) fn validate_gallery_query(query: &GalleryQuery) -> Result<(), ScanError> {
     classification::validate(query)?;

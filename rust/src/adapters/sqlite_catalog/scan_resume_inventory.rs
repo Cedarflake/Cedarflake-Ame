@@ -2,6 +2,7 @@ use rusqlite::{OptionalExtension, Transaction, params};
 
 use crate::domain::{AssetLocationView, ScanError};
 
+use super::location_row_read::stored_asset_columns;
 use super::scan_staging::{StagingRetirement, discard_scan_staging};
 use super::{SqliteCatalog, database_error, read_stored_asset, stored_asset_view};
 
@@ -42,26 +43,20 @@ impl SqliteCatalog {
     ) -> Result<Option<AssetLocationView>, ScanError> {
         self.connection
             .prepare_cached(
-                "SELECT location.asset_id, location.location_id, location.root_id, location.scan_id,
-                        location.absolute_path, location.relative_path, location.preview_path,
-                        location.file_size, location.created_unix_ms, location.modified_unix_ms,
-                        location.width, location.height, location.preview_status,
-                        location.preview_issue_code, location.preview_issue_message,
-                        location.metadata_engine_id, location.metadata_engine_version,
-                        location.capture_local_time, location.capture_offset_minutes,
-                        location.capture_time_source, location.capture_raw_value,
-                        location.file_identity_scheme, location.file_identity_value,
-                        location.source_revision_token, location.source_generation, location.camera_make, location.camera_model
-                 FROM scan_resume_pending_locations AS pending
-                 JOIN asset_locations AS location
-                   ON location.scan_id = pending.scan_id AND location.location_id = pending.location_id
-                 JOIN scan_runs AS scan ON scan.id = pending.scan_id
-                 JOIN library_roots AS root ON root.id = scan.root_id
-                 JOIN library_change_root_state AS state ON state.root_id = root.id
-                 WHERE pending.scan_id = ?1 AND pending.location_id = ?2
-                   AND scan.status = 'running' AND scan.scan_owner = 'foreground'
-                   AND root.active_scan_id IS NULL AND state.is_active = 1
-                   AND state.generation = scan.root_generation_at_start",
+                concat!(
+                    "SELECT ",
+                    stored_asset_columns!("location"),
+                    " FROM scan_resume_pending_locations AS pending
+                      JOIN asset_locations AS location
+                        ON location.scan_id = pending.scan_id AND location.location_id = pending.location_id
+                      JOIN scan_runs AS scan ON scan.id = pending.scan_id
+                      JOIN library_roots AS root ON root.id = scan.root_id
+                      JOIN library_change_root_state AS state ON state.root_id = root.id
+                      WHERE pending.scan_id = ?1 AND pending.location_id = ?2
+                        AND scan.status = 'running' AND scan.scan_owner = 'foreground'
+                        AND root.active_scan_id IS NULL AND state.is_active = 1
+                        AND state.generation = scan.root_generation_at_start",
+                ),
             )
             .map_err(database_error)?
             .query_row(params![scan_id, location_id], read_stored_asset)

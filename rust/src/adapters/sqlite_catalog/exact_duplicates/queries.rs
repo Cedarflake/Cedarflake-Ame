@@ -1,16 +1,13 @@
 use super::super::analysis_settings::VISIBLE_DUPLICATE;
 use rusqlite::{Connection, OptionalExtension, params};
 
+use super::super::location_row_read::stored_asset_columns;
 use super::*;
 
-pub(in crate::adapters::sqlite_catalog) const CANDIDATE_COLUMNS: &str =
-    "l.asset_id, l.location_id, l.root_id, l.scan_id,
-    l.absolute_path, l.relative_path, l.preview_path, l.file_size, l.created_unix_ms,
-    l.modified_unix_ms, l.width, l.height, l.preview_status, l.preview_issue_code,
-    l.preview_issue_message, l.metadata_engine_id, l.metadata_engine_version,
-    l.capture_local_time, l.capture_offset_minutes, l.capture_time_source, l.capture_raw_value,
-    l.file_identity_scheme, l.file_identity_value, l.source_revision_token, l.source_generation, l.camera_make, l.camera_model,
-    r.path, state.generation, namespace.identity_scheme, namespace.identity_value";
+pub(in crate::adapters::sqlite_catalog) const CANDIDATE_COLUMNS: &str = concat!(
+    stored_asset_columns!("l"),
+    ", r.path, state.generation, namespace.identity_scheme, namespace.identity_value"
+);
 
 macro_rules! current_locations {
     ($locations:literal) => {

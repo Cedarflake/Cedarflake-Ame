@@ -55,7 +55,7 @@ impl SqliteCatalog {
             .prepare(&format!(
                 "SELECT {}, content_scheme, content_digest, content_bytes, preferred
              {source} AND location_id > ? ORDER BY location_id LIMIT 81",
-                super::gallery::ASSET_COLUMNS,
+                super::location_row_read::ASSET_COLUMNS,
             ))
             .map_err(database_error)?;
         let mut rows = statement
