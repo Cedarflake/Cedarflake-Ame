@@ -52,6 +52,10 @@ immediately. It owns no query, catalog cache or navigation authority.
 
 ## Presentation and application owners
 
+- `StorageSettingsController` coordinates configuration saves and storage reads for Settings.
+  `PreviewCleanupController` owns the active directory, progress subscription and cancellation.
+  Only the current operation can publish a result. A terminal event retires its subscription and
+  refreshes usage. A stream ending without a result releases the controls and reports failure.
 - `CatalogReclamationController` owns application-facing reclamation state, polling, command epochs,
   ordered full-storage snapshots, and terminal usage refresh. A snapshot started before or during a
   newer command cannot replace that command's result. Settings persistence and preview cleanup

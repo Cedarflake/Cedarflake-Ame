@@ -126,6 +126,17 @@ class PreviewCleanupUpdate {
     this.errorMessage,
   });
 
+  factory PreviewCleanupUpdate.started(String operationId) =>
+      PreviewCleanupUpdate(
+        operationId: operationId,
+        phase: PreviewCleanupPhase.started,
+        processedFiles: BigInt.zero,
+        totalFiles: BigInt.zero,
+        removedFiles: BigInt.zero,
+        removedBytes: BigInt.zero,
+        issueCount: BigInt.zero,
+      );
+
   final String operationId;
   final PreviewCleanupPhase phase;
   final BigInt processedFiles;
@@ -141,4 +152,15 @@ class PreviewCleanupUpdate {
       phase == PreviewCleanupPhase.running;
 
   bool get isTerminal => !isActive;
+
+  PreviewCleanupUpdate failed() => PreviewCleanupUpdate(
+    operationId: operationId,
+    phase: PreviewCleanupPhase.failed,
+    processedFiles: processedFiles,
+    totalFiles: totalFiles,
+    removedFiles: removedFiles,
+    removedBytes: removedBytes,
+    issueCount: issueCount,
+    issueMessage: issueMessage,
+  );
 }
