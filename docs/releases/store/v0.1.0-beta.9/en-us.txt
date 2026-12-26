@@ -1,0 +1,16 @@
+Added
+• Scroll continuously through file records and operation reports on the File operation history page or in the bottom panel. Each list remembers its scroll position.
+• Edit metadata and Remove private data now let you edit original files without keeping copies. Saving a copy remains the default.
+
+Improved
+• Opening high-resolution images from the gallery now has a smoother zoom animation.
+
+Fixed
+• Photos keep their favorite status and album memberships after rapid renames in Windows, even when another file takes the old name.
+• An interrupted move between drives is no longer marked as complete if another app moves the source file.
+• Albums now open correctly even if you change analysis settings while they load.
+• Background refreshes no longer overwrite a person's new name. Retrying a failed Places page now opens the requested page.
+• Ame no longer queues completed analyses again after the PC wakes up or recovers from low memory.
+• Smart albums now recognize more landscape paintings, still lifes and painted portraits as illustrations.
+• Titles stay visible while you scroll through notifications or their details.
+• Batch progress now follows the display language's formatting.

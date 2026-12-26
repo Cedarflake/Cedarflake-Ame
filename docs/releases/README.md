@@ -63,6 +63,7 @@ body while retaining already verified package attachments. There is no generated
 
 ## Versions
 
+- [v0.1.0-beta.9](v0.1.0-beta.9.md)
 - [v0.1.0-beta.8](v0.1.0-beta.8.md)
 - [v0.1.0-beta.7](v0.1.0-beta.7.md)
 - [v0.1.0-beta.6](v0.1.0-beta.6.md)
