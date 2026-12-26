@@ -1,7 +1,6 @@
 import "dart:async";
 
 import "package:material_ui/material_ui.dart";
-import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
@@ -11,6 +10,7 @@ import "../../application/library_platform_actions.dart";
 import "../../application/library_controller.dart";
 import "../../application/library_places.dart";
 import "../../domain/library_models.dart";
+import "../coordination/library_viewer_path_actions.dart";
 import "library_asset_information_sheet.dart";
 import "library_image_viewer.dart";
 import "library_viewer_transition.dart";
@@ -52,7 +52,15 @@ class _LibraryDuplicateReviewViewerState
   Future<void> _navigate(int index) async {
     if (_navigating || _closing) return;
     setState(() => _navigating = true);
-    final asset = await widget.loadAsset(index);
+    final LibraryAsset? asset;
+    try {
+      asset = await widget.loadAsset(index);
+    } on Object {
+      if (!mounted || _closing) return;
+      setState(() => _navigating = false);
+      _navigationFailed();
+      return;
+    }
     if (!mounted || _closing) return;
     setState(() {
       _navigating = false;
@@ -61,14 +69,16 @@ class _LibraryDuplicateReviewViewerState
         _index = index;
       }
     });
-    if (asset == null) {
-      showAmeTransientFeedback(
-        context,
-        message: context.l10n.resultsUnavailable,
-        severity: AmeNotificationSeverity.error,
-      );
-    }
+    if (asset == null) _navigationFailed();
     _library.updateViewerPreviewDemand(_asset);
+  }
+
+  void _navigationFailed() {
+    showAmeTransientFeedback(
+      context,
+      message: context.l10n.resultsUnavailable,
+      severity: AmeNotificationSeverity.error,
+    );
   }
 
   @override
@@ -91,29 +101,19 @@ class _LibraryDuplicateReviewViewerState
     super.dispose();
   }
 
-  Future<void> _reveal() async {
-    try {
-      await ref
-          .read(libraryPlatformActionsProvider)
-          .revealFile(_asset.displayPath);
-    } on Object {
-      if (mounted) {
-        showAmeTransientFeedback(
-          context,
-          message: context.l10n.openInExplorerFailed,
-          severity: AmeNotificationSeverity.error,
-        );
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final preferences = ref.watch(amePreferencesControllerProvider);
     return StreamBuilder<void>(
       stream: _library.watchPreview(_asset.locationId),
       builder: (context, snapshot) {
-        final asset = _library.resolvePreview(_asset);
+        final current = _asset;
+        final asset = _library.resolvePreview(current);
+        final paths = LibraryViewerPathActions(
+          ref.read(libraryPlatformActionsProvider),
+          asset,
+          () => !_closing && identical(current, _asset),
+        );
         return LibraryViewerActivity(
           isActive: !_closing,
           child: LibraryImageViewer(
@@ -136,10 +136,8 @@ class _LibraryDuplicateReviewViewerState
                 places: ref.read(libraryPlacesProvider),
               ),
             ),
-            onCopyPath: () => unawaited(
-              Clipboard.setData(ClipboardData(text: asset.displayPath)),
-            ),
-            onRevealFile: () => unawaited(_reveal()),
+            onCopyPath: () => unawaited(paths.copy(context)),
+            onRevealFile: () => unawaited(paths.reveal(context)),
           ),
         );
       },

@@ -14,7 +14,7 @@ import "../library_preview_images.dart";
 import "library_conflict_label.dart";
 import "library_cover_preview_size.dart";
 import "library_image_reveal.dart";
-import "library_photo_context_menu.dart";
+import "../coordination/library_photo_context_menu.dart";
 import "library_photo_tile_actions.dart";
 import "library_preview_feedback.dart";
 import "library_viewer_launch.dart";

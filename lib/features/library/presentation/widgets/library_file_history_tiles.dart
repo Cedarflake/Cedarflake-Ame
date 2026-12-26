@@ -8,7 +8,7 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/library_file_operations.dart";
 import "../../domain/library_file_operations.dart";
 import "../library_file_strings.dart";
-import "library_file_action_dialog.dart";
+import "../coordination/library_file_action.dart";
 import "library_file_export_details.dart";
 import "library_path_text.dart";
 

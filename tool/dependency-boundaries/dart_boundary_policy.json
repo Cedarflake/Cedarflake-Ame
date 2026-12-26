@@ -67,7 +67,7 @@
       "contract": "memoryFolderChoicesProvider returns root identifiers, display paths and optional Explorer actions"
     },
     {
-      "source": "lib/features/library/presentation/widgets/external_photo_host.dart",
+      "source": "lib/features/library/presentation/widgets/external_photo_viewer.dart",
       "target": "lib/features/settings/application/ame_preferences.dart",
       "contract": "amePreferencesControllerProvider viewer zoom and mouse-wheel preferences"
     },

@@ -4,7 +4,7 @@ import "package:cedarflake_ame/features/library/domain/library_organization.dart
 import "package:cedarflake_ame/features/library/domain/library_state.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_gallery_query_transition.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_review_query_transition.dart";
-import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_position.dart";
+import "package:cedarflake_ame/features/library/presentation/coordination/library_gallery_position.dart";
 import "package:flutter_test/flutter_test.dart";
 
 import "../support/library_screen_fixture.dart";

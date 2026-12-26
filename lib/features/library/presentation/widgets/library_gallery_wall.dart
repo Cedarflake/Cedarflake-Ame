@@ -13,21 +13,22 @@ import "../gallery_view_options.dart";
 import "library_cover_preview_size.dart";
 import "library_exact_extent_sliver.dart";
 import "library_gallery_interaction.dart";
-import "library_gallery_viewport_feedback.dart";
+import "../coordination/library_gallery_viewport_feedback.dart";
 import "library_gallery_layout.dart";
 import "library_gallery_card_metrics.dart";
 import "library_gallery_grouping.dart";
 import "library_gallery_layout_snapshot.dart";
 import "library_gallery_layout_motion.dart";
 import "library_gallery_motion_entries.dart";
-import "library_gallery_position.dart";
-import "library_gallery_reflow.dart";
+import "../coordination/library_gallery_position.dart";
+import "../coordination/library_gallery_reflow.dart";
 import "library_photo_tile.dart";
 import "library_virtual_gallery_geometry.dart";
 import "library_workbench_metrics.dart";
 
-export "library_gallery_position.dart";
-export "library_gallery_viewport_feedback.dart" show LibraryGalleryVisibleRange;
+export "../coordination/library_gallery_position.dart";
+export "../coordination/library_gallery_viewport_feedback.dart"
+    show LibraryGalleryVisibleRange;
 
 class _LibraryGalleryScrollViewKey extends GlobalObjectKey {
   const _LibraryGalleryScrollViewKey(super.value);

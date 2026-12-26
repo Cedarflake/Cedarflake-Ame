@@ -9,7 +9,7 @@ import "../../../settings/application/ame_preferences.dart";
 import "../../../settings/domain/ame_preferences.dart";
 import "../../application/library_workbench_controller.dart";
 import "../coordination/library_duplicate_workspace.dart";
-import "library_organize_tools.dart";
+import "../coordination/library_organize_tools.dart";
 import "library_sidebar_section_header.dart";
 import "library_sidebar_transition.dart";
 import "library_workbench_metrics.dart";

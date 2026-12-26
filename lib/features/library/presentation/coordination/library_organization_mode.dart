@@ -14,7 +14,7 @@ import "../../domain/library_rule_albums.dart";
 import "../../domain/library_state.dart";
 import "gallery_selection.dart";
 import "library_organization_transition.dart";
-import "../widgets/library_gallery_position.dart";
+import "library_gallery_position.dart";
 
 class LibraryReviewBrowseState {
   const LibraryReviewBrowseState({

@@ -180,6 +180,11 @@ Classification runtime and model-installation composition follow the
 [scoped lifetime contract](workflow-ownership/dart-presentation-and-composition.md#classification-composition).
 Their port definitions and required Provider identities follow the same rules above.
 
+The workbench and startup-failure shell bind the same system-accent source. The window adapter
+owns the native channel and color conversion. The theme builder subscribes for its mounted lifetime
+and rejects a late initial read. The startup shell supplies a sanitized copy action through the
+platform contract. The diagnostics page renders that result without access to the raw failure.
+
 ### Presentation ownership
 
 Pages compose surfaces and connect user intent to application entrypoints. Widgets render bounded

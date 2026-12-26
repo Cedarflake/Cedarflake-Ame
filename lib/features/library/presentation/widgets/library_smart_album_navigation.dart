@@ -13,7 +13,7 @@ import "../../application/library_model_installation.dart";
 import "../../domain/library_classification_configuration.dart";
 import "../../domain/library_gallery_collection.dart";
 import "../library_category_label.dart";
-import "library_model_setup.dart";
+import "../coordination/library_model_setup.dart";
 import "library_album_icon.dart";
 import "library_classification_icon.dart";
 import "library_classification_terms_sheet.dart";

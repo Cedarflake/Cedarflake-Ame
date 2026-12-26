@@ -1,7 +1,7 @@
 import "package:flutter/widgets.dart";
 
-import "../widgets/library_gallery_position.dart";
-import "../widgets/library_gallery_reflow.dart";
+import "library_gallery_position.dart";
+import "library_gallery_reflow.dart";
 
 /// Keeps one image through consecutive layout choices until browsing moves on.
 class LibraryGalleryLayoutContinuity {

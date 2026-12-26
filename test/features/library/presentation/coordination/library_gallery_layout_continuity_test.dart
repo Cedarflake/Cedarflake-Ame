@@ -1,6 +1,6 @@
 import "package:cedarflake_ame/features/library/presentation/coordination/library_gallery_layout_continuity.dart";
-import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_position.dart";
-import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_reflow.dart";
+import "package:cedarflake_ame/features/library/presentation/coordination/library_gallery_position.dart";
+import "package:cedarflake_ame/features/library/presentation/coordination/library_gallery_reflow.dart";
 import "package:flutter/widgets.dart";
 import "package:flutter_test/flutter_test.dart";
 

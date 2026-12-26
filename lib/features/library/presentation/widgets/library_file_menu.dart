@@ -10,7 +10,7 @@ import "../../domain/library_file_operations.dart";
 import "../../domain/library_organization_batch.dart";
 import "../../domain/library_gallery_group.dart";
 import "../library_file_strings.dart";
-import "library_file_action_dialog.dart";
+import "../coordination/library_file_action.dart";
 
 class LibraryFileMenu extends ConsumerWidget {
   const LibraryFileMenu({

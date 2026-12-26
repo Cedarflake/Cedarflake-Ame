@@ -24,7 +24,7 @@ import "../../domain/library_exact_duplicates.dart";
 import "library_duplicate_location_tile.dart";
 import "library_duplicate_review_viewer.dart";
 import "library_duplicate_update_status.dart";
-import "library_file_action_dialog.dart";
+import "../coordination/library_file_action.dart";
 import "library_viewer_fade.dart";
 
 class LibraryDuplicateLocationsSheet extends ConsumerStatefulWidget {

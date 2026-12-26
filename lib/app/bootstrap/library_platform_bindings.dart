@@ -16,6 +16,10 @@ import "../../features/library/application/ports/library_view_preference_store.d
 import "../../features/library/domain/library_view_preferences.dart";
 import "platform_dialog_language.dart";
 
+Override libraryPlatformActionsBinding([
+  LibraryPlatformActions actions = const WindowsLibraryPlatformActions(),
+]) => libraryPlatformActionsProvider.overrideWithValue(actions);
+
 List<Override> libraryPlatformBindings({
   required LibraryViewPreferenceStore preferenceStore,
   required LibraryFileTemplateStore templateStore,
@@ -32,7 +36,7 @@ List<Override> libraryPlatformBindings({
           () => platformDialogLanguage(ref).chooseFolder,
         ),
   ),
-  libraryPlatformActionsProvider.overrideWithValue(platformActions),
+  libraryPlatformActionsBinding(platformActions),
   libraryImageClipboardProvider.overrideWithValue(imageClipboard),
   libraryViewPreferenceStoreProvider.overrideWithValue(preferenceStore),
   libraryFileTemplateStoreProvider.overrideWithValue(templateStore),

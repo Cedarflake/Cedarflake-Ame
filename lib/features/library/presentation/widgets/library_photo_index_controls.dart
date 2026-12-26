@@ -6,7 +6,7 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_progress.dart";
 import "../../application/library_photo_index_controller.dart";
 import "../../domain/library_photo_index.dart";
-import "library_photo_download.dart";
+import "../coordination/library_photo_download.dart";
 
 typedef LibraryIndexLabels = ({
   String id,

@@ -8,6 +8,7 @@ class LibraryFileSelectionSession {
   LibraryFileSelectionDraft? _draft;
   Future<LibraryFileSelectionSummary>? _preparing;
   Future<void>? _closing;
+  Future<void>? _cancellation;
   bool _cancelled = false;
 
   void _check() {
@@ -25,10 +26,7 @@ class LibraryFileSelectionSession {
     _check();
     final draft = await service.open(selection);
     _draft = draft;
-    if (_cancelled) {
-      await draft.close();
-      _check();
-    }
+    _check();
     switch (selection) {
       case LibraryDuplicateCleanup(:final groups):
         for (var start = 0; start < groups.length; start += 256) {
@@ -58,7 +56,9 @@ class LibraryFileSelectionSession {
         }
     }
     _check();
-    return draft.prepare();
+    final summary = await draft.prepare();
+    _check();
+    return summary;
   }
 
   Future<List<LibraryFileNamingExample>> namingExamples(
@@ -90,7 +90,9 @@ class LibraryFileSelectionSession {
 
   Future<LibraryFileProgress?> progress() async => _draft?.progress();
 
-  Future<void> cancel() async {
+  Future<void> cancel() => _cancellation ??= _cancel();
+
+  Future<void> _cancel() async {
     _cancelled = true;
     await _draft?.cancel();
   }
@@ -98,12 +100,17 @@ class LibraryFileSelectionSession {
   Future<void> close() => _closing ??= _close();
 
   Future<void> _close() async {
-    await cancel();
     try {
-      await _preparing;
-    } on Object {
-      /* Preparation owns its failure. */
+      await cancel();
+    } finally {
+      try {
+        await _preparing;
+      } on Object {
+        // The caller of prepare receives the original failure.
+      }
+      final draft = _draft;
+      _draft = null;
+      await draft?.close();
     }
-    await _draft?.close();
   }
 }

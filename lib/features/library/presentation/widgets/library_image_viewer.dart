@@ -15,7 +15,7 @@ import "../../application/library_photo_index_controller.dart";
 import "../../application/library_platform_actions.dart";
 import "../coordination/library_photo_text_selection.dart";
 import "library_photo_text_layer.dart";
-import "viewer_text_download.dart";
+import "../coordination/viewer_text_download.dart";
 import "../../domain/library_models.dart";
 import "../../domain/library_organization.dart";
 import "../library_preview_images.dart";

@@ -1,31 +1,17 @@
 import "dart:async";
 
 import "package:material_ui/material_ui.dart";
-import "package:flutter/services.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "ame_localizations.dart";
+import "ports/ame_system_accent.dart";
 
 const ameFallbackSeedColor = Color(0xFF0B57D0);
-
-const _systemThemeChannel = MethodChannel("cedarflake_ame/system_theme");
-const _getAccentColorMethod = "getAccentColor";
-const _accentColorChangedMethod = "accentColorChanged";
 
 typedef AmeSystemThemeWidgetBuilder =
     Widget Function(BuildContext context, Color seedColor, Locale locale);
 
-Future<Color> loadAmeSystemSeedColor() async {
-  try {
-    final packedColor = await _systemThemeChannel.invokeMethod<Object?>(
-      _getAccentColorMethod,
-    );
-    return _readAccentColor(packedColor) ?? ameFallbackSeedColor;
-  } on Object {
-    return ameFallbackSeedColor;
-  }
-}
-
-class AmeSystemThemeBuilder extends StatefulWidget {
+class AmeSystemThemeBuilder extends ConsumerStatefulWidget {
   const AmeSystemThemeBuilder({
     this.preferredLocale,
     required this.builder,
@@ -36,12 +22,14 @@ class AmeSystemThemeBuilder extends StatefulWidget {
   final AmeSystemThemeWidgetBuilder builder;
 
   @override
-  State<AmeSystemThemeBuilder> createState() => _AmeSystemThemeBuilderState();
+  ConsumerState<AmeSystemThemeBuilder> createState() =>
+      _AmeSystemThemeBuilderState();
 }
 
-class _AmeSystemThemeBuilderState extends State<AmeSystemThemeBuilder>
+class _AmeSystemThemeBuilderState extends ConsumerState<AmeSystemThemeBuilder>
     with WidgetsBindingObserver {
   late Locale _systemLocale;
+  late final StreamSubscription<Color?> _changes;
   Color _seedColor = ameFallbackSeedColor;
   int _accentRevision = 0;
 
@@ -54,14 +42,15 @@ class _AmeSystemThemeBuilderState extends State<AmeSystemThemeBuilder>
       ameSupportedLocales,
     );
     binding.addObserver(this);
-    _systemThemeChannel.setMethodCallHandler(_handleMethodCall);
-    unawaited(_loadSeedColor());
+    final accent = ref.read(ameSystemAccentProvider);
+    _changes = accent.changes.listen(_accentChanged);
+    unawaited(_loadSeedColor(accent));
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _systemThemeChannel.setMethodCallHandler(null);
+    unawaited(_changes.cancel());
     super.dispose();
   }
 
@@ -78,9 +67,9 @@ class _AmeSystemThemeBuilderState extends State<AmeSystemThemeBuilder>
     if (locale != _systemLocale) setState(() => _systemLocale = locale);
   }
 
-  Future<void> _loadSeedColor() async {
+  Future<void> _loadSeedColor(AmeSystemAccent accent) async {
     final requestedRevision = _accentRevision;
-    final seedColor = await loadAmeSystemSeedColor();
+    final seedColor = await accent.read() ?? ameFallbackSeedColor;
     if (!mounted ||
         requestedRevision != _accentRevision ||
         seedColor == _seedColor) {
@@ -89,32 +78,9 @@ class _AmeSystemThemeBuilderState extends State<AmeSystemThemeBuilder>
     setState(() => _seedColor = seedColor);
   }
 
-  Future<Object?> _handleMethodCall(MethodCall call) async {
-    if (call.method != _accentColorChangedMethod) {
-      return null;
-    }
+  void _accentChanged(Color? color) {
     _accentRevision += 1;
-    final seedColor = _readAccentColor(call.arguments);
-    if (!mounted || seedColor == null || seedColor == _seedColor) {
-      return null;
-    }
-    setState(() => _seedColor = seedColor);
-    return null;
+    if (!mounted || color == null || color == _seedColor) return;
+    setState(() => _seedColor = color);
   }
-}
-
-Color? _readAccentColor(Object? packedColor) {
-  if (packedColor is! num || !packedColor.isFinite) {
-    return null;
-  }
-  final value = packedColor.toInt();
-  if (value < 0 || value > 0xFFFFFFFF) {
-    return null;
-  }
-  return Color.fromARGB(
-    255,
-    (value >> 16) & 0xFF,
-    (value >> 8) & 0xFF,
-    value & 0xFF,
-  );
 }

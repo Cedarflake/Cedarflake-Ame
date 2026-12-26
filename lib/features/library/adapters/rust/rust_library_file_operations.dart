@@ -225,8 +225,11 @@ class _Draft implements LibraryFileSelectionDraft {
   @override
   Future<void> close() => _closing ??= _close();
   Future<void> _close() async {
-    await fileOperationCall(value.close);
-    value.dispose();
+    try {
+      await fileOperationCall(value.close);
+    } finally {
+      value.dispose();
+    }
   }
 }
 
@@ -244,7 +247,10 @@ class _Task implements LibraryFileTask {
   @override
   Future<void> close() => _closing ??= _close();
   Future<void> _close() async {
-    await fileOperationCall(value.close);
-    value.dispose();
+    try {
+      await fileOperationCall(value.close);
+    } finally {
+      value.dispose();
+    }
   }
 }

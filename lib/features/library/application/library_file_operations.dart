@@ -155,10 +155,7 @@ class LibraryFileActions extends Notifier<LibraryFileActivity> {
       } finally {
         preparationTimer.cancel();
         try {
-          await _task?.close();
-          _task = null;
-          await _selection?.close();
-          _selection = null;
+          await _retireHandles();
         } finally {
           if (completed != null && completed.published > 0) {
             _accept(completed.withPhase(LibraryFileTaskPhase.refreshing));
@@ -201,6 +198,17 @@ class LibraryFileActions extends Notifier<LibraryFileActivity> {
     return completed;
   }
 
+  Future<void> _retireHandles() async {
+    try {
+      await _task?.close();
+    } finally {
+      _task = null;
+      final selection = _selection;
+      _selection = null;
+      await selection?.close();
+    }
+  }
+
   void _accept(LibraryFileProgress progress) {
     if (_disposed) return;
     state = LibraryFileActivity(
@@ -216,8 +224,12 @@ class LibraryFileActions extends Notifier<LibraryFileActivity> {
     _stopping = true;
     _startControl?.cancel();
     if (!_disposed && state.progress != null) _accept(state.progress!);
-    await _task?.cancel();
-    await _selection?.cancel();
+    final selection = _selection;
+    try {
+      await _task?.cancel();
+    } finally {
+      await selection?.cancel();
+    }
   }
 
   void dismiss() {
@@ -226,7 +238,11 @@ class LibraryFileActions extends Notifier<LibraryFileActivity> {
 
   Future<void> close() async {
     _closing = true;
-    await cancel();
-    await _running;
+    final running = _running;
+    try {
+      await cancel();
+    } finally {
+      await running;
+    }
   }
 }

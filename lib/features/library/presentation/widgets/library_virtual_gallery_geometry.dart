@@ -4,7 +4,7 @@ import "../../domain/library_models.dart";
 import "../gallery_view_options.dart";
 import "library_gallery_layout.dart";
 import "library_gallery_grouping.dart";
-import "library_timeline_projection.dart";
+import "../coordination/library_timeline_projection.dart";
 
 class LibraryVirtualGalleryGeometry {
   const LibraryVirtualGalleryGeometry({
