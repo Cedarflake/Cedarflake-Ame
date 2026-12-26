@@ -59,17 +59,9 @@ void observeLibraryAnalysis(
       if (previous == null || previous == next) return;
 
       final current = workspaces.surface.library.query;
-      final LibraryGalleryQuery query;
-      if (index.kind == LibraryPhotoIndex.people) {
-        workspaces.forgetPeople();
-        if (current.collection is! LibraryPersonCollection) return;
-        query = LibraryGalleryQuery(
-          collection: const LibraryPeopleCollection(),
-          duplicateMode: current.duplicateMode,
-        );
-      } else {
-        query = workspaces.forgetIndex(index.kind);
-      }
+      final query = index.kind == LibraryPhotoIndex.people
+          ? workspaces.forgetPeople()
+          : workspaces.forgetIndex(index.kind);
       if (query != current) {
         unawaited(
           publish(query, preserveGalleryPosition: false, forceRefresh: false),

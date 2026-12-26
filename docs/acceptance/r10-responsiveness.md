@@ -584,3 +584,19 @@ Input hashes matched before and after the runs.
 The source provider and viewer image have 176 and 324 production lines and no inline tests.
 The 704-line read-lifetime suite checks file release, cancellation before decode, interrupted
 motion and the upper bound on a stalled transition.
+
+## Album navigation during analysis changes
+
+Rebuilding saved workspaces while an album read was pending left the destination loading after
+the read finished. Three controlled cases reproduced this with an unrelated index reset, an active
+text filter and a cleared person. The workspace now accepts an unchanged query, reads a changed
+scope once more and returns a cleared person to the People overview. Retry targets the updated
+scope even when both reads fail.
+
+On 2026-12-26 the Windows x64 Debug client held a completed Favorites read while a simulated
+analysis setting changed. Favorites opened without a second read. Switching back to Library
+before releasing the next read restored all 641 photos and re-enabled search. The test used
+SQLite and isolated test images. Source hashes matched after shutdown.
+
+The navigation and analysis projection owners have 388 and 72 production lines, no inline tests,
+and 664 lines in the workspace suite.

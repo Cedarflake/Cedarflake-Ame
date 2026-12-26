@@ -490,6 +490,93 @@ void main() {
     },
   );
 
+  for (final withText in [false, true]) {
+    test(
+      "clearing text during album restoration only replaces affected reads, text=$withText",
+      () async {
+        await visitAlbum();
+        final album = surface.library.query;
+        if (withText) {
+          surface.library = surface.library.copyWith(
+            query: album.copyWith(
+              metadataFilter: const LibraryMetadataFilter(
+                imageText: "spring",
+                imageTextCursor: 4,
+              ),
+            ),
+          );
+        }
+        await navigation.select(LibraryWorkspace.gallery);
+        final gallery = surface.library.query;
+        await navigation.select(LibraryWorkspace.settings);
+        final pending = Completer<bool>();
+        surface.publishing = () => pending.future;
+        final before = surface.queries.length;
+        final switching = navigation.select(LibraryWorkspace.albums);
+        expect(surface.queries.length, before + 1);
+        navigation.forgetIndex(LibraryPhotoIndex.text);
+        surface.publishing = null;
+        pending.complete(true);
+        await switching;
+
+        expect(navigation.pendingQuery, isNull);
+        expect(surface.library.query, album);
+        expect(surface.queries.length - before, withText ? 2 : 1);
+        await navigation.select(LibraryWorkspace.gallery);
+        expect(surface.library.query, gallery);
+      },
+    );
+  }
+
+  test("a cleared person cannot return through a pending album read", () async {
+    await navigation.select(LibraryWorkspace.albums);
+    surface.library = surface.library.copyWith(
+      query: const LibraryGalleryQuery(
+        collection: LibraryPersonCollection(personId: 2, cursor: 9),
+      ),
+    );
+    await navigation.select(LibraryWorkspace.gallery);
+    final pending = Completer<bool>();
+    surface.publishing = () => pending.future;
+    final switching = navigation.select(LibraryWorkspace.albums);
+    expect(surface.queries.last.collection, isA<LibraryPersonCollection>());
+    navigation.forgetPeople();
+    surface.publishing = null;
+    pending.complete(true);
+    await switching;
+
+    expect(navigation.pendingQuery, isNull);
+    expect(surface.library.query.collection, isA<LibraryPeopleCollection>());
+  });
+
+  test("retry after an index reset only restores the updated scope", () async {
+    await visitAlbum();
+    final album = surface.library.query;
+    final old = album.copyWith(
+      metadataFilter: const LibraryMetadataFilter(
+        imageText: "spring",
+        imageTextCursor: 4,
+      ),
+    );
+    surface.library = surface.library.copyWith(query: old);
+    await navigation.select(LibraryWorkspace.gallery);
+    final pending = Completer<bool>();
+    surface.publishing = () => pending.future;
+    final switching = navigation.select(LibraryWorkspace.albums);
+    expect(surface.queries.last, old);
+    navigation.forgetIndex(LibraryPhotoIndex.text);
+    pending.complete(false);
+    await switching;
+
+    expect(surface.queries.last, album);
+    expect(navigation.pendingQuery, album);
+    expect(await navigation.retry(old), isFalse);
+    surface.publishing = null;
+    expect(await navigation.retry(album), isTrue);
+    expect(navigation.pendingQuery, isNull);
+    expect(surface.library.query, album);
+  });
+
   void wrapAlbum() {
     surface.library = surface.library.copyWith(
       query: surface.library.query.copyWith(

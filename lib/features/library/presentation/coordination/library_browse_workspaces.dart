@@ -226,10 +226,10 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     final source = (entering || fromQuality) && !_saved.containsKey(destination)
         ? LibraryWorkspace.gallery
         : destination;
-    final saved = destination == LibraryWorkspace.quality
+    var saved = destination == LibraryWorkspace.quality
         ? _qualityBrowse()
         : _saved[source];
-    if (saved != null) {
+    while (saved != null) {
       final returning =
           _browsing == LibraryWorkspace.review &&
           destination == LibraryWorkspace.gallery;
@@ -243,23 +243,17 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
             position: saved.browse.position,
           );
       if (_disposed) return;
-      if (destination != LibraryWorkspace.quality &&
-          !identical(_saved[source], saved)) {
-        final collection = saved.browse.query.collection.source;
-        if (collection is LibraryAlbumCollection &&
-            !_saved.containsKey(source)) {
-          final retired = await review.retireAlbum(collection.albumId);
-          if (_disposed) return;
-          if (retired) {
-            _browsing = destination;
-            _settled = destination;
-          } else if (surface.library.queryActivity case LibraryQueryFailed(
-            :final requestedQuery,
-          )) {
-            _failed = (destination: destination, query: requestedQuery);
-          }
+      if (destination != LibraryWorkspace.quality) {
+        final latest = _saved[source];
+        if (latest == null) {
+          await _restoreAfterRemoval(destination, saved.browse.query);
+          return;
         }
-        return;
+        // Settings can rebuild every snapshot during a read. Only a changed
+        // query needs new rows. Keep the outgoing workspace captured once.
+        final changed = latest.browse.query != saved.browse.query;
+        saved = latest;
+        if (changed) continue;
       }
       if (!restored) {
         _failed = (destination: destination, query: saved.browse.query);
@@ -274,11 +268,30 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
           return;
         }
       }
+      break;
     }
     if (_disposed) return;
     surface.restoreReviewBrowse(saved?.browse ?? _captureBrowse().browse);
     _browsing = destination;
     _settled = destination;
+  }
+
+  Future<void> _restoreAfterRemoval(
+    LibraryWorkspace destination,
+    LibraryGalleryQuery removed,
+  ) async {
+    final collection = removed.collection.source;
+    if (collection is! LibraryAlbumCollection) return;
+    final retired = await review.retireAlbum(collection.albumId);
+    if (_disposed) return;
+    if (retired) {
+      _browsing = destination;
+      _settled = destination;
+    } else if (surface.library.queryActivity case LibraryQueryFailed(
+      :final requestedQuery,
+    )) {
+      _failed = (destination: destination, query: requestedQuery);
+    }
   }
 
   _WorkspaceBrowse _captureBrowse() {
@@ -340,12 +353,13 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     return adjust(_browsing, surface.library.query);
   }
 
-  void forgetPeople() {
-    _saved.removeWhere(
-      (_, saved) => saved.browse.query.collection is LibraryPersonCollection,
+  LibraryGalleryQuery forgetPeople() => updateScopes((query) {
+    if (query.collection is! LibraryPersonCollection) return query;
+    return LibraryGalleryQuery(
+      collection: const LibraryPeopleCollection(),
+      duplicateMode: query.duplicateMode,
     );
-    if (_failed?.query.collection is LibraryPersonCollection) _failed = null;
-  }
+  });
 
   @override
   Future<bool> retireAlbum(String albumId) async {
