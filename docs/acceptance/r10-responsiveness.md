@@ -585,6 +585,26 @@ The source provider and viewer image have 176 and 324 production lines and no in
 The 704-line read-lifetime suite checks file release, cancellation before decode, interrupted
 motion and the upper bound on a stalled transition.
 
+### Windows x64 repeat on 2026-12-26
+
+Two fresh catalogs at `59c38b05` imported the same 10,000 mixed-size files in 21.27 and
+21.81 s in Release. The first thousand took 1.97 and 2.03 s, the last 1.85 and 1.90 s.
+Twelve new processes showed gallery pixels in 0.82–1.66 s with the OS cache intact. Across
+280 warm switches the slowest path at P95 was Albums to Library at 337 ms. The longest
+switch took 346 ms. Scroll times below show P95 build and raster durations in that order.
+
+| Run | Scroll frames | Equal-height layout | Square layout | Frames over 50 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Release, first run | 1,953 | 9.54 / 2.06 ms | 15.25 / 1.76 ms | 6 |
+| Profile | 3,149 | 5.71 / 1.64 ms | 5.13 / 1.53 ms | 0 |
+| Release, same binary | 3,109 | 4.05 / 1.39 ms | 3.99 / 1.38 ms | 0 |
+
+All six long scroll frames were in rasterization. The second Release run had one 78 ms
+build frame during navigation. Across six fresh Profile openings, raster time during the
+thumbnail flight peaked at 16.57 ms. The 8K original still took up to 76.4 ms to rasterize
+after motion ended. Twelve first-time filmstrip selections from 41 distinct JPEGs kept
+pixels visible in all 339 Release and 340 Profile samples. All fixture hashes matched.
+
 ## Album navigation during analysis changes
 
 Rebuilding saved workspaces while an album read was pending left the destination loading after

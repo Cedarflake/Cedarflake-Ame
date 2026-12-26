@@ -709,6 +709,18 @@ Preview storage settled at 17.4 MiB. Both runs kept the decoded cache within 100
 every eligible location in all 422 searches, released all model workers within 70 seconds idle
 and preserved all input hashes.
 
+On 2026-12-26 the Windows x64 Debug client at `59c38b05` completed 230 cycles in one
+uninterrupted hour with 641 files (77 distinct contents). All 154 text searches covered 641
+files and all 76 image searches covered 640 after excluding the reference. The run included
+46 cancellations and six switches between CPU, a specific GPU and automatic GPU selection.
+The first CPU pass took 104.8 s. The other five switches reused features in 955–1,053 ms.
+
+The final two ten-minute medians were 720 and 725 MiB of private memory, 201 MiB of dedicated
+GPU memory and 944 and 941 handles. Previews occupied 17.3 MiB. The decoded cache stayed within
+100 MiB. At most two model workers ran together and none remained during the 70-second idle
+period. Shutdown released all live images and restored the initial Flutter handle count.
+All input hashes matched.
+
 ## Gallery deletion and folder recovery — 2026-12-15
 
 A live folder change exhausted all eight attempts during competing catalog writes, blocking

@@ -94,6 +94,13 @@ threshold and a lower candidate had the following effects on this second set.
 Both false-positive queries at 0.09 described a motorcycle painting. Lowering the
 cutoff would admit four more unrelated queries. The search policy remains unchanged.
 
+On 2026-12-26, fresh Windows x64 catalogs at `59c38b05` reproduced both sets of rankings.
+With the [revised illustration category](r5-calibration.md#paintings-in-the-illustration-category),
+78 of 83 labels differed from the earlier run. All 81 text queries and 24 reference images
+returned the same ordered lists as before in both scopes. Reopening preserved all 83 labels
+and the results of the nine repeated searches. The separate illustration album showed 98 of
+100 paintings before and after reopening, including 40 of the 41 held-out works.
+
 ## Model delivery and defaults
 
 The x64 offline Windows Sandbox ran the application with the verified OCR and People files in
