@@ -184,6 +184,9 @@ The workbench and startup-failure shell bind the same system-accent source. The 
 owns the native channel and color conversion. The theme builder subscribes for its mounted lifetime
 and rejects a late initial read. The startup shell supplies a sanitized copy action through the
 platform contract. The diagnostics page renders that result without access to the raw failure.
+Flutter services may supply keyboard and asset APIs to views. The dependency check also inspects
+direct services imports for clipboard and native channel references in presentation and bootstrap.
+Keep those calls in the platform implementation and inject the capability at startup.
 
 ### Presentation ownership
 

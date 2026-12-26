@@ -52,6 +52,12 @@ immediately. It owns no query, catalog cache or navigation authority.
 
 ## Presentation and application owners
 
+- `LibraryFileReview` derives the available actions and builds a command from the frozen selection
+  and reviewed inputs. The dialog owns fields and confirmation. `LibraryFileSelectionSession` owns
+  draft preparation and closes late drafts. `LibraryFileActions` retires the task and its selection
+  even if cancellation fails. A delayed cancellation only targets the batch that requested it.
+- `LibraryViewerPathActions` routes copy and reveal through the injected platform contract. The
+  viewer supplies the active asset and owns feedback while that asset is still current.
 - `StorageSettingsController` coordinates configuration saves and storage reads for Settings.
   `PreviewCleanupController` owns the active directory, progress subscription and cancellation.
   Only the current operation can publish a result. A terminal event retires its subscription and
