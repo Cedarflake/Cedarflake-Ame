@@ -12,6 +12,8 @@ use super::{
 };
 use super::{live_gap_contract, source_revision_contract};
 
+mod relationships;
+
 #[derive(Clone, Copy)]
 pub(super) enum ContractValidationDepth {
     StructureOnly,
@@ -52,7 +54,8 @@ pub(super) fn validate_schema_version(
     }
     if connection.is_autocommit() {
         let transaction = connection.unchecked_transaction().map_err(database_error)?;
-        validate_in_snapshot(&transaction, schema_version)?;
+        validate_schema_structure(&transaction, schema_version)?;
+        relationships::validate_open_rows(&transaction)?;
         transaction.commit().map_err(database_error)
     } else {
         validate_in_snapshot(connection, schema_version)
@@ -65,13 +68,19 @@ pub(super) fn validate_in_snapshot(
 ) -> Result<(), ScanError> {
     validate_schema_structure(connection, schema_version)?;
 
-    // The process session owns reuse. Only its initial validation (or explicit stale renewal)
-    // reaches this full proof; ordinary connections retain bounded identity/schema checks.
-    validate_pre_live_gap_schema_contract(connection, schema_version)?;
+    relationships::validate_all(connection)?;
+    validate_rows(connection, schema_version)
+}
+
+fn validate_rows(connection: &Connection, schema_version: i64) -> Result<(), ScanError> {
+    validate_pre_live_gap_schema_contract_with_depth(
+        connection,
+        schema_version,
+        ContractValidationDepth::Full,
+    )?;
     live_gap_contract::validate(connection)?;
     super::compact_gallery_search::validate_rows(connection)?;
     super::organization_review_filters::validate_rows(connection)?;
-    // The journal proof above checked all foreign keys in this same snapshot.
     super::classification::validate_content_rows(connection)?;
     super::classification_work::validate_content_rows(connection)?;
     super::classification_setup::validate_rows(connection)?;
@@ -79,12 +88,12 @@ pub(super) fn validate_in_snapshot(
     super::classification_publications::validate_rows(connection)?;
     super::classification_maintenance::validate_rows(connection)?;
     if schema_version >= 84 {
-        super::classification_display::validate_rows(connection)?;
+        super::classification_display::validate_content_rows(connection)?;
     }
     if schema_version >= 86 {
         super::classification_icons::validate_rows(connection)?;
     }
-    super::similar_images::validate_rows(connection)?;
+    super::similar_images::validate_content_rows(connection)?;
     super::album_icons::validate_rows(connection)?;
     super::file_operations::validate_rows(connection)?;
     super::scan_resume_inventory::validate_rows(connection)?;
@@ -252,6 +261,8 @@ pub(super) fn validate_pre_live_gap_schema_contract(
     connection: &Connection,
     schema_version: i64,
 ) -> Result<(), ScanError> {
+    // Retained-source repair can write before the complete content audit.
+    relationships::validate_all(connection)?;
     validate_pre_live_gap_schema_contract_with_depth(
         connection,
         schema_version,

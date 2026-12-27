@@ -304,3 +304,49 @@ fn cancellation_superseded_sources_and_expired_owners_cannot_publish_or_release_
         1
     );
 }
+
+#[test]
+fn admission_rejects_missing_extra_and_mismatched_reference_variants() {
+    let (_directory, mut catalog) = fixture();
+    let run = run("references");
+    catalog.begin_similarity(&run).unwrap();
+    let transaction = catalog.begin_write().unwrap();
+    for number in 1..=2 {
+        evidence::publish(
+            &transaction,
+            &run,
+            &content(number, 20),
+            &SimilarEvidence::Ready {
+                variants: vec![SimilarVariant {
+                    candidate: [255, 0, 0, 0],
+                    confirmation: [0x55; 32],
+                }],
+            },
+        )
+        .unwrap();
+    }
+    transaction.commit().unwrap();
+    drain(&mut catalog, &run);
+    assert_eq!(
+        scalar(
+            &catalog,
+            "SELECT COUNT(*) FROM similarity_reference_variants"
+        ),
+        1
+    );
+    let connection = &mut catalog.connection;
+    super::super::migrations::initialize_schema(connection).unwrap();
+    for mutation in [
+        "DELETE FROM similarity_reference_variants",
+        "INSERT INTO similarity_reference_variants
+         SELECT group_id, 7, word0, word1, word2, word3, confirmation FROM similarity_reference_variants",
+        "UPDATE similarity_reference_variants SET word0 = 1",
+        "UPDATE similarity_reference_variants SET confirmation = zeroblob(32)",
+    ] {
+        connection.execute_batch("SAVEPOINT retained").unwrap();
+        assert_eq!(connection.execute(mutation, []).unwrap(), 1);
+        let error = super::super::migrations::initialize_schema(connection).unwrap_err();
+        assert_eq!(error.code, "catalog_similarity_contract_invalid", "{mutation}");
+        connection.execute_batch("ROLLBACK TO retained; RELEASE retained").unwrap();
+    }
+}

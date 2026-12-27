@@ -136,35 +136,37 @@ fn validate_objects(connection: &Connection, stable: bool) -> Result<(), ScanErr
     Ok(())
 }
 
-pub(super) fn validate_rows(connection: &Connection) -> Result<(), ScanError> {
+pub(super) fn validate_content_rows(connection: &Connection) -> Result<(), ScanError> {
+    // Compare encoder identities once per run. Each displayed ranking still uses
+    // the projection's SQL precision, refined scores and binary tie break.
     let valid: bool = connection.query_row(
         "SELECT (SELECT COUNT(*) FROM classification_display_state) = 1
-          AND NOT EXISTS(SELECT 1 FROM pragma_foreign_key_check('classification_display_state'))
-          AND NOT EXISTS(SELECT 1 FROM pragma_foreign_key_check('classification_display_predictions'))
-          AND NOT EXISTS(SELECT 1 FROM pragma_foreign_key_check('classification_display_category_floors'))
           AND NOT EXISTS(
             SELECT 1 FROM classification_display_predictions AS display
-            JOIN classification_predictions AS prediction USING(publication_id)
+            LEFT JOIN classification_predictions AS prediction USING(publication_id)
+            LEFT JOIN classification_categories AS category ON category.category_id = display.category_id
             CROSS JOIN classification_display_state AS state
-            JOIN classification_runs AS run ON run.run_id = prediction.run_id
-            LEFT JOIN classification_runs AS origin ON origin.run_id = state.run_id
-            WHERE display.fingerprint_scheme <> prediction.fingerprint_scheme
+            WHERE prediction.publication_id IS NULL OR category.category_id IS NULL
+              OR display.fingerprint_scheme <> prediction.fingerprint_scheme
               OR display.digest <> prediction.digest OR display.byte_length <> prediction.byte_length
               OR display.generation > state.generation
               OR display.category_id IS NOT (
                 SELECT json_extract(score.value, '$.category')
-                FROM json_each(COALESCE(json_extract(prediction.payload, '$.refined.categories'),
-                  json_extract(prediction.payload, '$.initial.categories'))) AS score
+                FROM jsonb_each(COALESCE(
+                  jsonb_extract(prediction.payload, '$.refined.categories'),
+                  jsonb_extract(prediction.payload, '$.initial.categories'))) AS score
                 ORDER BY json_extract(score.value, '$.similarity') DESC,
                   json_extract(score.value, '$.category') COLLATE BINARY LIMIT 1)
               OR display.review <> CASE json_extract(prediction.payload, '$.review')
                 WHEN 'routine_sampling' THEN 'suggested' ELSE 'needs_review' END
-              OR (display.generation = state.generation AND (
-                origin.run_id IS NULL
-                OR json_extract(run.payload, '$.embedding_space') IS NOT json_extract(origin.payload, '$.embedding_space')
-                OR json_extract(run.payload, '$.image_pipeline') IS NOT json_extract(origin.payload, '$.image_pipeline')
-                OR json_extract(run.payload, '$.text_pipeline') IS NOT json_extract(origin.payload, '$.text_pipeline')
-                OR json_extract(run.payload, '$.dimensions') IS NOT json_extract(origin.payload, '$.dimensions')
+              OR (display.generation = state.generation AND prediction.run_id NOT IN (
+                SELECT run.run_id FROM classification_display_state AS retained
+                JOIN classification_runs AS origin ON origin.run_id = retained.run_id
+                JOIN classification_runs AS run
+                  ON json_extract(run.payload, '$.embedding_space') IS json_extract(origin.payload, '$.embedding_space')
+                 AND json_extract(run.payload, '$.image_pipeline') IS json_extract(origin.payload, '$.image_pipeline')
+                 AND json_extract(run.payload, '$.text_pipeline') IS json_extract(origin.payload, '$.text_pipeline')
+                 AND json_extract(run.payload, '$.dimensions') IS json_extract(origin.payload, '$.dimensions')
               ))
           )", [], |row| row.get(0),
     ).map_err(database_error)?;

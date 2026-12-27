@@ -113,8 +113,9 @@ shared principles; the roadmap owns current delivery order and acceptance status
 - `sqlite_catalog/gallery/organization_groups.rs` owns scoped organization-group selection,
   preferred representatives and group-anchor resolution. Its group query retains physical member
   counts for chronological timeline aggregation; page filters and continuation reuse the same
-  scope and representative rules. Compatible bindings and canonical record expressions remain in
-  `gallery/organization.rs`. All reads retain the caller's snapshot and published-source boundary.
+  scope and representative rules. Rows and counts use the same canonical record joins and grouping
+  key from `gallery/organization.rs`. Each query resolves a copy once for both group identity and
+  queue disposition. All reads retain the caller's snapshot and published-source boundary.
 - `sqlite_catalog/gallery/organization_counts.rs` owns shared progress aggregation across queue
   states inside the caller's collection and physical scope. It reuses canonical record joins for
   both group identity and disposition without resolving a preferred representative. Queue filtering
@@ -180,9 +181,15 @@ shared principles; the roadmap owns current delivery order and acceptance status
   audit. Historical v19/pre-live-gap proof sequences and test-only audit counters belong to that
   owner as well; version steps and individual contracts call it directly. Process-owned validated
   sessions reuse that proof; schema markers alone are not row authority.
-  The journal row proof already checks all catalog foreign keys in that snapshot. Classification
-  and dispatch content validators reuse that relationship proof without repeating table traversals;
-  their content, singleton, dispatch and lease checks remain mandatory. Spool-row proof lives in
+  On a clean open, `current_schema/relationships.rs` checks every table in the same read snapshot.
+  The three classification history scans check prediction run/configuration, work origin and both
+  display parents while validating the rows. A table with any other link, including an extension,
+  receives SQLite's full foreign-key check.
+  On failure it checks the full graph before returning a content error. Repair and upgrade paths use
+  the complete SQLite check before interpreting content. Similarity validation checks reference
+  variants in both directions.
+  Display ranking uses SQLite scores and binary category order, including ties below model precision.
+  Spool-row proof lives in
   `migrations/inventory_spool_rows.rs`: ordered per-run ordinals and
   once-grouped per-directory entry counts replace correlated recounting, without omitting parent,
   lifecycle, or foreign-key evidence. Structural proof and snapshot ownership remain upstream.

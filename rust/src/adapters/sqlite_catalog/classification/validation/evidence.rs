@@ -6,38 +6,80 @@ use crate::domain::ScanError;
 use crate::domain::classification::{CategoryId, ClassificationRun};
 
 use super::super::super::exact_duplicates::read_unsigned;
+use super::super::predictions;
 use super::{codec, configuration, database_error, invalid_record};
+
+mod batches;
 
 pub(super) fn validate(connection: &Connection) -> Result<(), ScanError> {
     validate_runs(connection)?;
-    let mut statement = connection.prepare(
-        "SELECT prediction.prediction_id, prediction.configuration_revision, fingerprint_scheme, digest, byte_length,
-                prediction.payload, run.run_id, run.payload FROM classification_predictions AS prediction
-         JOIN classification_runs AS run USING(run_id)",
-    ).map_err(database_error)?;
-    let mut rows = statement.query([]).map_err(database_error)?;
-    let mut previous: Option<PredictionRun> = None;
-    while let Some(row) = rows.next().map_err(database_error)? {
-        let run_id: String = row.get(6).map_err(database_error)?;
-        // Reuse only within this validation snapshot, with one bounded run/rule set.
-        let current = match previous.take() {
-            Some(current) if current.run.id().as_str() == run_id => current,
-            _ => PredictionRun::load(connection, row)?,
-        };
-        current.validate(row)?;
-        previous = Some(current);
+    let mut statement = connection
+        .prepare(
+            "SELECT prediction_id, configuration_revision, fingerprint_scheme,
+                digest, byte_length, payload, run_id FROM classification_predictions",
+        )
+        .map_err(database_error)?;
+    let mut rows = statement
+        .query_map([], StoredPrediction::read)
+        .map_err(database_error)?
+        .map(|row| row.map_err(database_error))
+        .peekable();
+    while let Some(first) = rows.next().transpose()? {
+        let context = PredictionRun::load(connection, &first.run_id)?;
+        context.validate(&first)?;
+        let rest = std::iter::from_fn(|| {
+            rows.next_if(|row| {
+                row.as_ref()
+                    .is_ok_and(|item| item.run_id == context.run.id().as_str())
+            })
+        });
+        batches::validate(&context, rest)?;
     }
     Ok(())
+}
+
+struct StoredPrediction {
+    id: String,
+    configuration: String,
+    scheme: String,
+    digest: String,
+    length: u64,
+    payload: String,
+    run_id: String,
+}
+
+impl StoredPrediction {
+    fn read(row: &Row<'_>) -> rusqlite::Result<Self> {
+        Ok(Self {
+            id: row.get(0)?,
+            configuration: row.get(1)?,
+            scheme: row.get(2)?,
+            digest: row.get(3)?,
+            length: read_unsigned(row, 4)?,
+            payload: row.get(5)?,
+            run_id: row.get(6)?,
+        })
+    }
+
+    fn size(&self) -> usize {
+        self.payload.len()
+            + self.id.len()
+            + self.configuration.len()
+            + self.scheme.len()
+            + self.digest.len()
+            + self.run_id.len()
+    }
 }
 
 struct PredictionRun {
     run: ClassificationRun,
     categories: BTreeSet<CategoryId>,
+    configuration: String,
 }
 
 impl PredictionRun {
-    fn load(connection: &Connection, row: &Row<'_>) -> Result<Self, ScanError> {
-        let run = codec::decode_run(&row.get::<_, String>(7).map_err(database_error)?)?;
+    fn load(connection: &Connection, run_id: &str) -> Result<Self, ScanError> {
+        let run = predictions::load_run(connection, run_id)?;
         let taxonomy =
             configuration::load_rules(connection, &codec::revision(run.primary_rules()))?;
         let categories = taxonomy
@@ -45,28 +87,27 @@ impl PredictionRun {
             .iter()
             .map(|category| category.id().clone())
             .collect();
-        Ok(Self { run, categories })
+        Ok(Self {
+            configuration: codec::revision(run.configuration()),
+            run,
+            categories,
+        })
     }
 
-    fn validate(&self, row: &Row<'_>) -> Result<(), ScanError> {
-        let evidence = codec::prediction::load(
-            &row.get::<_, String>(5).map_err(database_error)?,
-            self.run.clone(),
-        )?;
+    fn validate(&self, row: &StoredPrediction) -> Result<(), ScanError> {
+        let evidence = codec::prediction::load(&row.payload, self.run.clone())?;
         let content = evidence.content();
-        let actual: BTreeSet<_> = evidence
-            .initial()
-            .categories()
-            .iter()
-            .map(|value| &value.category_id)
-            .collect();
-        if !self.categories.iter().eq(actual)
-            || evidence.id().as_str() != row.get::<_, String>(0).map_err(database_error)?
-            || codec::revision(evidence.run().configuration())
-                != row.get::<_, String>(1).map_err(database_error)?
-            || content.scheme.as_str() != row.get::<_, String>(2).map_err(database_error)?
-            || codec::digest(&content.digest) != row.get::<_, String>(3).map_err(database_error)?
-            || content.byte_length != read_unsigned(row, 4).map_err(database_error)?
+        // RankedPrediction has already rejected duplicate category identities.
+        let scores = evidence.initial().categories();
+        if scores.len() != self.categories.len()
+            || !scores
+                .iter()
+                .all(|score| self.categories.contains(&score.category_id))
+            || evidence.id().as_str() != row.id
+            || self.configuration != row.configuration
+            || content.scheme.as_str() != row.scheme
+            || codec::digest(&content.digest) != row.digest
+            || content.byte_length != row.length
         {
             return Err(invalid_record());
         }

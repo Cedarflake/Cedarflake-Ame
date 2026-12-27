@@ -39,7 +39,7 @@ pub(in crate::adapters::sqlite_catalog::migrations) fn validate(
     Ok(())
 }
 
-pub(in crate::adapters::sqlite_catalog::migrations) fn validate_rows(
+pub(in crate::adapters::sqlite_catalog::migrations) fn validate_content_rows(
     connection: &Connection,
 ) -> Result<(), ScanError> {
     let confirmed = super::super::schema_shape::schema_version(connection)? >= 75;
@@ -53,11 +53,7 @@ pub(in crate::adapters::sqlite_catalog::migrations) fn validate_rows(
          OR EXISTS(SELECT 1 FROM similarity_groups WHERE NOT (scheme = ?3 OR (?5 AND scheme = ?1)))
          OR (SELECT COUNT(*) FROM similarity_dispatch) <> 1
          OR EXISTS(SELECT 1 FROM similarity_dispatch AS active
-             JOIN similarity_outcomes AS outcome ON outcome.run_id = active.active_run_id)
-         OR EXISTS(
-             SELECT 1 FROM sqlite_master AS schema
-             CROSS JOIN pragma_foreign_key_check(schema.name)
-             WHERE schema.type = 'table' AND schema.name LIKE 'similarity_%')",
+             JOIN similarity_outcomes AS outcome ON outcome.run_id = active.active_run_id)",
             params![SIMILARITY_SCHEME, SIMILARITY_PARAMETERS, LEGACY_SCHEME, LEGACY_PARAMETERS, confirmed],
             |row| row.get(0),
         )
@@ -70,6 +66,8 @@ pub(in crate::adapters::sqlite_catalog::migrations) fn validate_rows(
     if confirmed {
         super::confirmation::validate_rows(connection)?;
     }
+    // Drive both directions from the smaller reference set. Each reference owns
+    // at most eight variants, all indexed by their parent.
     let inconsistent: bool = connection
         .query_row(
             "SELECT EXISTS(
@@ -80,15 +78,15 @@ pub(in crate::adapters::sqlite_catalog::migrations) fn validate_rows(
               OR e.fingerprint_scheme <> g.reference_scheme
               OR e.digest <> g.reference_digest OR e.byte_length <> g.reference_byte_length)
          OR EXISTS(
-            SELECT 1 FROM similarity_reference_variants AS v
-            JOIN similarity_references AS r USING(group_id)
+            SELECT 1 FROM similarity_references AS r
+            CROSS JOIN similarity_reference_variants AS v USING(group_id)
             LEFT JOIN similarity_variants AS original
               ON original.evidence_id = r.evidence_id AND original.variant = v.variant
             WHERE original.word0 IS NOT v.word0 OR original.word1 IS NOT v.word1
               OR original.word2 IS NOT v.word2 OR original.word3 IS NOT v.word3)
          OR EXISTS(
             SELECT 1 FROM similarity_references AS r
-            JOIN similarity_variants AS original USING(evidence_id)
+            CROSS JOIN similarity_variants AS original USING(evidence_id)
             LEFT JOIN similarity_reference_variants AS v
               ON v.group_id = r.group_id AND v.variant = original.variant
             WHERE v.group_id IS NULL)

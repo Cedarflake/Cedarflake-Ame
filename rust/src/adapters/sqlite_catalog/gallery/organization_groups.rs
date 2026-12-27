@@ -8,7 +8,7 @@ use super::classification::PredictionReadStrategy;
 use super::duplicates::{DISPLAY_FINGERPRINTS, compatible_fingerprint};
 use super::filters::{push_location_filters, push_membership_filters};
 use super::organization::{
-    collection_condition, compatible_binding, group_expression, resolved_record_joins,
+    compatible_binding, group_expression, push_resolved_collection, resolved_record_joins,
 };
 use super::{BuiltGalleryQuery, database_error, gallery_source, push_source_filters};
 
@@ -33,57 +33,35 @@ fn build_record_group_query(query: &GalleryQuery, record_id: Option<&str>) -> Bu
             parameters,
         };
     }
-    if let Some(grouped) = build_collection_group_query(query, record_id) {
-        return grouped;
-    }
-    let mut clauses = Vec::new();
     let mut parameters = Vec::new();
     let source = gallery_source(query, &mut parameters);
+    let mut clauses = Vec::new();
+    let group = push_resolved_collection(query, &mut clauses, &mut parameters);
     push_record_identity(record_id, &mut clauses, &mut parameters);
-    push_source_filters(query, &mut clauses, &mut parameters);
+    super::organization_queue::push_resolved_filter(query, &mut clauses, &mut parameters);
+    super::classification::push_filter(
+        query,
+        PredictionReadStrategy::for_collection(query),
+        &mut clauses,
+        &mut parameters,
+    );
+    push_location_filters(query, &mut clauses, &mut parameters);
     let scope = if clauses.is_empty() {
         "1".to_owned()
     } else {
         clauses.join(" AND ")
     };
-    let joins = representative_joins();
-    let representative = representative_expression("locations");
-    let group = group_expression("locations");
-    BuiltGalleryQuery {
-        sql: format!(
-            "SELECT {representative} AS location_id, COUNT(*) AS source_items
-             {source} {joins} WHERE {scope} GROUP BY {group}"
-        ),
-        parameters,
-    }
-}
-
-fn build_collection_group_query(
-    query: &GalleryQuery,
-    record_id: Option<&str>,
-) -> Option<BuiltGalleryQuery> {
-    let mut parameters = Vec::new();
-    let source = gallery_source(query, &mut parameters);
-    let condition = collection_condition(&query.collection, &mut parameters)?;
-    let mut clauses = vec![condition.to_owned()];
-    push_record_identity(record_id, &mut clauses, &mut parameters);
-    super::organization_queue::push_filter(query, &mut clauses, &mut parameters);
-    push_location_filters(query, &mut clauses, &mut parameters);
     let representative = representative_expression("locations");
     let membership = resolved_record_joins("locations");
     let joins = representative_fingerprint_joins();
-    // Collection members always resolve to a durable record. Reuse that resolved
-    // canonical record for both membership and grouping, including unbound copies.
-    Some(BuiltGalleryQuery {
+    BuiltGalleryQuery {
         sql: format!(
             "SELECT {representative} AS location_id, COUNT(*) AS source_items
-             {source} {membership}
-             {joins}
-             WHERE {scope} GROUP BY record.record_id",
-            scope = clauses.join(" AND "),
+             {source} {membership} {joins}
+             WHERE {scope} GROUP BY {group}"
         ),
         parameters,
-    })
+    }
 }
 
 pub(super) fn push_group_filter(
@@ -119,9 +97,8 @@ fn push_record_identity(
     parameters: &mut Vec<Value>,
 ) {
     if let Some(record_id) = record_id {
-        // Both branches of record_expression are covered: an exact version binding
-        // or published/retained content shared with a bound version. The expression
-        // below still verifies the full binding and resolved group.
+        // Candidate versions can be bound directly or share display evidence.
+        // The joined record still has to match the canonical group.
         clauses.push(format!(
             "locations.source_generation IN (
                WITH wanted AS MATERIALIZED (
@@ -141,10 +118,10 @@ fn push_record_identity(
              )"
         ));
         parameters.push(Value::Text(record_id.to_owned()));
-        clauses.push(format!(
-            "{} = (SELECT group_id FROM organization_record_groups WHERE record_id = ?)",
-            super::organization::record_expression("locations")
-        ));
+        clauses.push(
+            "record.record_id = (SELECT group_id FROM organization_record_groups WHERE record_id = ?)"
+                .to_owned(),
+        );
         parameters.push(Value::Text(record_id.to_owned()));
     }
 }
