@@ -1,11 +1,9 @@
-import "dart:async";
-
 import "package:material_ui/material_ui.dart";
 import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
-import "../../../../app/presentation/ame_motion.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
+import "../../../../app/presentation/ame_scroll_motion.dart";
 
 /// Keeps end buttons outside the native thumb and track hit regions.
 class LibraryViewerFilmstripScrollbar extends StatefulWidget {
@@ -29,26 +27,12 @@ class LibraryViewerFilmstripScrollbar extends StatefulWidget {
 
 class _LibraryViewerFilmstripScrollbarState
     extends State<LibraryViewerFilmstripScrollbar> {
-  void _scroll(int direction) {
-    final controller = widget.controller;
-    if (!controller.hasClients) return;
-    final position = controller.position;
-    final target = (position.pixels + direction * widget.step).clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
-    );
-    if (AmeMotion.reducedOf(context)) {
-      controller.jumpTo(target);
-    } else {
-      unawaited(
-        controller.animateTo(
-          target,
-          duration: const Duration(milliseconds: 120),
-          curve: Curves.easeOutCubic,
-        ),
-      );
-    }
-  }
+  void _scroll(int direction) => AmeScrollMotion.stepBy(
+    context,
+    widget.controller,
+    distance: direction * widget.step,
+    duration: const Duration(milliseconds: 120),
+  );
 
   @override
   Widget build(BuildContext context) {

@@ -13,6 +13,45 @@ import "../../../support/localized_test_app.dart";
 
 void main() {
   testWidgets(
+    "row buttons follow live motion preferences without a pending scroll",
+    (tester) async {
+      final fixture = _PublicationFixture(tester);
+      await fixture.show(isQueryWide: true);
+      await tester.pumpAndSettle();
+      final controller = fixture.controller;
+      final next = find.byKey(const Key("timeline-next"));
+      final previous = find.byKey(const Key("timeline-previous"));
+      await tester.tap(next);
+      await tester.pump();
+      expect(controller.position.isScrollingNotifier.value, isTrue);
+      await tester.pumpAndSettle();
+      expect(fixture.cancellations, 1);
+      final row = controller.offset;
+      expect(row, 100 + LibraryGalleryLayoutEntry.spacing);
+
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      for (final preference in const [
+        FakeAccessibilityFeatures(reduceMotion: true),
+        FakeAccessibilityFeatures(disableAnimations: true),
+      ]) {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = preference;
+        await tester.pump();
+        final prior = fixture.cancellations;
+        await tester.tap(previous);
+        expect(controller.offset, 0);
+        await tester.tap(next);
+        expect(controller.offset, row);
+        expect(controller.position.isScrollingNotifier.value, isFalse);
+        expect(fixture.cancellations, prior + 2);
+        await tester.pumpAndSettle();
+        expect(controller.offset, row);
+      }
+    },
+  );
+
+  testWidgets(
     "live timeline refresh keeps assistive focus on the current slider",
     (tester) async {
       final fixture = _PublicationFixture(tester);
@@ -520,6 +559,7 @@ class _PublicationFixture {
   final WidgetTester tester;
   ScrollController controller = ScrollController();
   int seeks = 0;
+  int cancellations = 0;
   String? lastMonth;
   int? lastItemOffset;
 
@@ -599,6 +639,7 @@ class _PublicationFixture {
                 layoutShape: shape,
                 windowStartItemOffset: 0,
                 loadedItemCount: loadedItemCount,
+                onCancelSeek: () => cancellations++,
                 onSeek: (bucket, itemOffset) async {
                   seeks += 1;
                   lastMonth = bucket.monthKey;
