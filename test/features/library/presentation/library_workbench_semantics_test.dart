@@ -56,6 +56,21 @@ void main() {
           return node.id;
         }
 
+        void checkReachablePhoto(String trace) {
+          final visible = find.byType(LibraryPhotoTile).hitTestable();
+          if (visible.evaluate().isEmpty) return;
+          final photo = tester.widget<LibraryPhotoTile>(visible.first).asset;
+          expect(
+            tester.semantics.simulatedAccessibilityTraversal().any(
+              (node) =>
+                  node.label.contains(photo.relativePath) &&
+                  node.getSemanticsData().hasAction(SemanticsAction.tap),
+            ),
+            isTrue,
+            reason: "A clickable photo must also be accessible during $trace",
+          );
+        }
+
         Future<void> checkFrames(
           String key, {
           Set<int> retired = const <int>{},
@@ -67,6 +82,18 @@ void main() {
             RetainedSemanticsUpdateValidator.instance.verifyLatestUpdate(
               trace: trace,
             );
+            if (key == "workbench-gallery" || key == "gallery-after-hover") {
+              checkReachablePhoto(trace);
+            }
+            const choice = "library-review-queue-deferred";
+            if (key == "library-review-queues" &&
+                find
+                    .byKey(const Key(choice))
+                    .hitTestable()
+                    .evaluate()
+                    .isNotEmpty) {
+              accessibleAction(choice);
+            }
             if (retired.isNotEmpty) {
               expect(traversal().intersection(retired), isEmpty, reason: trace);
             }
@@ -96,6 +123,8 @@ void main() {
           return id;
         }
 
+        expect(find.byType(LibraryPhotoTile).hitTestable(), findsOneWidget);
+        checkReachablePhoto("initial gallery");
         final gallery = accessibleAction("library-select-button");
         await switchTo("workbench-albums", {gallery}, interrupt: true);
         final albums = accessibleAction("library-sidebar-favorites");

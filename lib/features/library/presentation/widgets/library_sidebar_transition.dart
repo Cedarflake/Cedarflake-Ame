@@ -98,6 +98,7 @@ class _LibrarySidebarTransitionState extends State<LibrarySidebarTransition>
           ignoring: !widget.expanded,
           child: FadeTransition(
             opacity: _sidebarOpacity,
+            alwaysIncludeSemantics: true,
             child: Material(
               type: MaterialType.transparency,
               child: widget.sidebar,

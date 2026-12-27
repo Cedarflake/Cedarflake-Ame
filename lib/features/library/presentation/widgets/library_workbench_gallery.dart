@@ -95,17 +95,21 @@ class LibraryWorkbenchGallery extends ConsumerWidget {
         workspace == LibraryWorkspace.quality && quality != null;
     final collection = state.query.collection;
     final review = tools.navigation.review;
+    final hasPresentation = hasWorkspacePresentation(workspace, state);
     return LibraryGalleryActivity(
       controller: queries.geometry.controller,
       child: LibraryWorkspaceResultTransition(
         destination: workspace,
         handoff: queries.geometry.handoff,
-        hasResults: hasWorkspacePresentation(workspace, state),
+        hasResults: hasPresentation,
+        // The handoff retires outgoing controls. Incoming controls accept
+        // input even in the first transparent frames of their entry.
         builder: (context, resultOpacity) {
           if (workspace == LibraryWorkspace.fileHistory) {
             return FadeTransition(
               key: const Key("library-file-history-page-transition"),
               opacity: resultOpacity,
+              alwaysIncludeSemantics: true,
               child: fileHistory,
             );
           }
@@ -122,6 +126,7 @@ class LibraryWorkbenchGallery extends ConsumerWidget {
             return FadeTransition(
               key: const Key("library-albums-landing-page-transition"),
               opacity: resultOpacity,
+              alwaysIncludeSemantics: true,
               child: LibrarySidebarContent(
                 alignment: Alignment.topCenter,
                 child: failure == null
@@ -185,6 +190,7 @@ class LibraryWorkbenchGallery extends ConsumerWidget {
                 ignoring: awaitingWorkspace,
                 child: FadeTransition(
                   opacity: galleryOpacity,
+                  alwaysIncludeSemantics: hasPresentation && !awaitingWorkspace,
                   child: state.catalogRevision != null || !awaitingWorkspace
                       ? LibraryWorkbenchCanvas(
                           state: state,
@@ -204,6 +210,7 @@ class LibraryWorkbenchGallery extends ConsumerWidget {
             return FadeTransition(
               key: const Key("quality-page-transition"),
               opacity: resultOpacity,
+              alwaysIncludeSemantics: true,
               child: LibraryQualityPage(
                 index: quality,
                 gallery: gallery,
@@ -247,6 +254,7 @@ class LibraryWorkbenchGallery extends ConsumerWidget {
             return FadeTransition(
               key: const Key("memory-page-transition"),
               opacity: resultOpacity,
+              alwaysIncludeSemantics: true,
               child: LibraryMemoryAlbum(
                 state: state,
                 collection: collection,
@@ -259,6 +267,7 @@ class LibraryWorkbenchGallery extends ConsumerWidget {
             return FadeTransition(
               key: const Key("people-page-transition"),
               opacity: resultOpacity,
+              alwaysIncludeSemantics: true,
               child: LibraryPeopleAlbum(
                 people: people,
                 collection: collection,
@@ -279,6 +288,7 @@ class LibraryWorkbenchGallery extends ConsumerWidget {
           return FadeTransition(
             key: const Key("places-page-transition"),
             opacity: resultOpacity,
+            alwaysIncludeSemantics: true,
             child: LibraryPlacesAlbum(
               places: places,
               query: state.query,

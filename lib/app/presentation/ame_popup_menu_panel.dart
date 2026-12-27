@@ -153,6 +153,7 @@ class AmePopupMenuPanel extends StatelessWidget {
               ),
               child: Opacity(
                 opacity: const Interval(0, 1 / 3).transform(progress),
+                alwaysIncludeSemantics: true,
                 child: Material(
                   type: MaterialType.card,
                   color: theme.color ?? colors.surfaceContainer,
