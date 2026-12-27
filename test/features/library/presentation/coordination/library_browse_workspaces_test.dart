@@ -4,8 +4,10 @@ import "package:cedarflake_ame/features/library/application/library_browse_admis
 import "package:cedarflake_ame/features/library/application/library_quality_scope.dart";
 import "package:cedarflake_ame/features/library/application/library_workbench_controller.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
+import "package:cedarflake_ame/features/library/domain/library_organization.dart";
 import "package:cedarflake_ame/features/library/domain/library_photo_index.dart";
 import "package:cedarflake_ame/features/library/domain/library_query_activity.dart";
+import "package:cedarflake_ame/features/library/domain/library_review.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_browse_workspaces.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_organization_mode.dart";
 import "package:flutter_test/flutter_test.dart";
@@ -171,6 +173,8 @@ void main() {
         expect(LibraryBrowseAdmission(pending).canBrowse, isFalse);
         expect(pending.assets, same(surface.library.assets));
         if (waitingOnBoundary) {
+          await switching;
+          expect(surface.queries, isEmpty);
           boundary.complete(BigInt.from(7));
         } else {
           surface.publishing = null;
@@ -198,11 +202,206 @@ void main() {
         expect(review.isActive, isFalse);
         await navigation.select(LibraryWorkspace.review);
         expect(review.isActive, isTrue);
+        expect(surface.restored!.isSelecting, isFalse);
+        // Only a queue that actually became active owns a return position.
+        await navigation.select(LibraryWorkspace.gallery);
+        await navigation.select(LibraryWorkspace.review);
         expect(surface.restored!.isSelecting, isTrue);
         expect(surface.positions.last!.globalItemIndex, 23);
       },
     );
   }
+
+  for (final replacesLoading in [false, true]) {
+    test(
+      "a reversal cancels only its own workspace read, replaced=$replacesLoading",
+      () async {
+        navigation.dispose();
+        final read = Completer<bool>();
+        var cancelled = false;
+        navigation = LibraryBrowseWorkspaces(
+          surface: surface,
+          review: review,
+          readLocaleName: () => localeName,
+          publish: (workspace) => visible = workspace,
+          cancelPendingRead: () {
+            cancelled = true;
+            read.complete(false);
+          },
+        );
+        void startRead() {
+          surface.library = surface.library.copyWith(
+            queryActivity: LibraryQueryLoading(surface.queries.last),
+          );
+        }
+
+        surface.publishing = () {
+          startRead();
+          return read.future;
+        };
+        final checking = navigation.select(LibraryWorkspace.quality);
+        if (replacesLoading) startRead();
+        final leaving = navigation.select(LibraryWorkspace.duplicates);
+        expect(cancelled, !replacesLoading);
+        if (replacesLoading) read.completeError(StateError("old quality read"));
+        await checking;
+        await leaving;
+        expect(visible, LibraryWorkspace.duplicates);
+        expect(navigation.pendingQuery, isNull);
+        expect(surface.restored, isNull);
+      },
+    );
+  }
+
+  for (final failsAtBoundary in [false, true]) {
+    test(
+      "first review failure retries the complete entry, boundary=$failsAtBoundary",
+      () async {
+        const ordinary = LibraryGalleryQuery(
+          rootId: "library-source",
+          folderRelativePath: "Trip",
+          includeDescendants: false,
+        );
+        surface.library = surface.library.copyWith(query: ordinary);
+        if (failsAtBoundary) {
+          service.boundary = Future.error(StateError("boundary unavailable"));
+        } else {
+          surface.publishing = () async => false;
+        }
+        await navigation.select(LibraryWorkspace.review);
+        expect(visible, LibraryWorkspace.review);
+        expect(review.isActive, isFalse);
+        expect(review.busy, isFalse);
+        final failed = navigation.presentGallery(surface.library);
+        expect(failed.assets, isEmpty);
+        expect(failed.catalogRevision, isNull);
+        final failure = failed.queryActivity as LibraryQueryFailed;
+        expect(
+          failure.requestedQuery.organizationQueue,
+          LibraryOrganizationQueue.pending,
+        );
+        expect(await navigation.retry(ordinary), isFalse);
+        service.boundary = Future.value(BigInt.from(43));
+        surface.publishing = null;
+        expect(await navigation.retry(failure.requestedQuery), isTrue);
+        expect(navigation.pendingQuery, isNull);
+        expect(review.isActive, isTrue);
+        expect(review.ordinaryQuery, ordinary);
+        expect(
+          review.session!.query,
+          ordinary.copyWith(
+            organizationQueue: LibraryOrganizationQueue.pending,
+            newSinceAdmission: BigInt.from(43),
+          ),
+        );
+        expect(surface.library.query, review.session!.query);
+        expect(await navigation.retry(failure.requestedQuery), isFalse);
+        expect(service.starts, isEmpty);
+      },
+    );
+  }
+
+  test(
+    "review and quality restore directly without borrowing each other's scope",
+    () async {
+      const ordinary = LibraryGalleryQuery(
+        rootId: "gallery",
+        searchText: "winter",
+      );
+      surface.library = surface.library.copyWith(query: ordinary);
+      service.arrivalBoundary = BigInt.from(12);
+      await navigation.select(LibraryWorkspace.review);
+      await review.changeQuery(
+        surface.library.query.copyWith(
+          rootId: "review",
+          searchText: "spring",
+          organizationQueue: LibraryOrganizationQueue.deferred,
+        ),
+      );
+      final queue = surface.library.query;
+      final current = review.session!;
+      review.open(surface.library.assets.single);
+      final entry = current.current!;
+      final before = surface.queries.length;
+      await navigation.select(LibraryWorkspace.quality);
+      expect(current.owns(entry), isFalse);
+      expect(review.isActive, isFalse);
+      expect(surface.library.query.metadataFilter.quality, isNotNull);
+      expect(surface.library.query.organizationQueue, isNull);
+      expect(surface.library.query.searchText, isEmpty);
+      expect(surface.queries.skip(before), [surface.library.query]);
+      expect(navigation.galleryQuery, ordinary);
+      service.arrivalBoundary = BigInt.from(28);
+      navigation.updateScopes((query) => query.copyWith());
+      await navigation.select(LibraryWorkspace.review);
+      expect(review.session, isNot(same(current)));
+      expect(review.session!.query, queue);
+      expect(surface.library.query, queue);
+      expect(surface.restored!.isSelecting, isTrue);
+      expect(surface.positions.last!.globalItemIndex, 23);
+      expect(review.ordinaryQuery, ordinary);
+      await navigation.select(LibraryWorkspace.gallery);
+      expect(surface.library.query, ordinary);
+      expect(surface.restored!.selection.isEmpty, isTrue);
+    },
+  );
+
+  test("only removing the scoped folder retires a suspended queue", () async {
+    const gallery = LibraryGalleryQuery(rootId: "kept");
+    surface.library = surface.library.copyWith(query: gallery);
+    service.arrivalBoundary = BigInt.from(12);
+    await navigation.select(LibraryWorkspace.review);
+    await review.changeQuery(
+      surface.library.query.copyWith(
+        rootId: "removed",
+        folderRelativePath: "trip",
+        organizationQueue: LibraryOrganizationQueue.deferred,
+      ),
+    );
+    final saved = surface.library.query;
+    await navigation.select(LibraryWorkspace.gallery);
+    await navigation.retireRoot("unrelated");
+    await navigation.select(LibraryWorkspace.review);
+    expect(surface.library.query, saved);
+    await navigation.select(LibraryWorkspace.gallery);
+    service.arrivalBoundary = BigInt.from(19);
+    await navigation.retireRoot("removed");
+    await navigation.select(LibraryWorkspace.review);
+    final opened = surface.library.query;
+    expect(opened.rootId, "kept");
+    expect(opened.folderRelativePath, isNull);
+    expect(opened.organizationQueue, LibraryOrganizationQueue.pending);
+    expect(opened.newSinceAdmission, BigInt.from(19));
+    expect(surface.restored!.selection.isEmpty, isTrue);
+    expect(review.ordinaryQuery, gallery);
+  });
+
+  test(
+    "leaving before a continuation resolves cannot open its viewer or checkpoint",
+    () async {
+      await navigation.select(LibraryWorkspace.review);
+      final saved = Completer<LibraryReviewContinuation>();
+      service.reading = () => saved.future;
+      final resume = review.resume();
+      final leaving = navigation.select(LibraryWorkspace.gallery);
+      saved.complete(
+        LibraryReviewContinuation(
+          LibraryContinuationStatus.ready,
+          query: surface.library.query,
+          target: LibraryOrganizationTarget.fromAsset(
+            surface.library.assets.single,
+          ),
+        ),
+      );
+      await resume;
+      await leaving;
+      expect(visible, LibraryWorkspace.gallery);
+      expect(surface.opened, isEmpty);
+      expect(service.starts, isEmpty);
+      expect(service.checkpoints, isEmpty);
+      expect(surface.library.query.organizationQueue, isNull);
+    },
+  );
 
   test(
     "a workspace restoration excludes new mode entry until it publishes",
@@ -524,6 +723,52 @@ void main() {
         expect(surface.queries.length - before, withText ? 2 : 1);
         await navigation.select(LibraryWorkspace.gallery);
         expect(surface.library.query, gallery);
+      },
+    );
+  }
+
+  for (final returning in [false, true]) {
+    test(
+      "erasing text while leaving a pending review read keeps the latest scope, return=$returning",
+      () async {
+        const filtered = LibraryMetadataFilter(
+          imageText: "spring",
+          imageTextCursor: 4,
+          cameraText: "camera",
+        );
+        surface.library = surface.library.copyWith(
+          query: const LibraryGalleryQuery(metadataFilter: filtered),
+        );
+        await navigation.select(LibraryWorkspace.review);
+        final pending = Completer<bool>();
+        surface.publishing = () => pending.future;
+        final change = review.changeQuery(
+          surface.library.query.copyWith(
+            searchText: "summer",
+            organizationQueue: LibraryOrganizationQueue.deferred,
+          ),
+        );
+        final settings = navigation.select(LibraryWorkspace.settings);
+        final current = navigation.forgetIndex(LibraryPhotoIndex.text);
+        if (current != surface.library.query) {
+          unawaited(review.changeQuery(current));
+        }
+        surface.publishing = null;
+        pending.complete(true);
+        await change;
+        await settings;
+        if (returning) await navigation.select(LibraryWorkspace.quality);
+        await navigation.select(LibraryWorkspace.review);
+
+        final query = surface.library.query;
+        expect(query.searchText, "summer");
+        expect(query.organizationQueue, LibraryOrganizationQueue.deferred);
+        expect(query.metadataFilter.imageText, isEmpty);
+        expect(query.metadataFilter.imageTextCursor, isNull);
+        expect(query.metadataFilter.cameraText, "camera");
+        expect(review.session?.query, query);
+        expect(review.ordinaryQuery!.metadataFilter.imageText, isEmpty);
+        expect(navigation.pendingQuery, isNull);
       },
     );
   }

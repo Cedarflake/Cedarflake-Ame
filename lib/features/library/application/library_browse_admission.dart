@@ -1,50 +1,42 @@
 import "../domain/library_state.dart";
 
-/// Reads use the published catalog independently of an active scan's staging.
-/// Publication leases and result generations remain with the viewport owner.
+/// Switching destinations replaces a read. Commands on the displayed rows
+/// require a settled query, and paging needs exclusive cursor ownership.
 class LibraryBrowseAdmission {
   const LibraryBrowseAdmission(this._state);
 
   final LibraryState _state;
 
-  bool get _isUnpublishedScan =>
-      _state.isScanning &&
-      !_state.roots.any((root) => root.activeScanId != null);
+  bool get _hasPublishedCatalog =>
+      _state.roots.any((root) => root.activeScanId != null);
 
-  bool get _isTaskBlocking => switch (_state.status) {
-    LibraryStatus.choosingDirectory ||
-    LibraryStatus.removing ||
-    LibraryStatus.refreshing => true,
-    LibraryStatus.scanning ||
-    LibraryStatus.pausing ||
-    LibraryStatus.cancelling => _isUnpublishedScan,
-    _ => false,
-  };
+  bool get _canReadCatalog {
+    if (_state.isCommittedRemovalReloadPending) return false;
+    return switch (_state.taskStatus) {
+      LibraryStatus.choosingDirectory || LibraryStatus.removing => false,
+      LibraryStatus.scanning ||
+      LibraryStatus.pausing ||
+      LibraryStatus.cancelling => _hasPublishedCatalog,
+      LibraryStatus.refreshing =>
+        _state.primaryScan?.hasUnresolvedPublication == true &&
+            _hasPublishedCatalog,
+      _ => true,
+    };
+  }
 
-  bool get canBrowse =>
-      !_isTaskBlocking &&
-      !_state.isRefreshingQuery &&
-      !_state.isLoadingTimeAnchor &&
-      !_state.isCommittedRemovalReloadPending;
+  bool get canChangeScope =>
+      _canReadCatalog && _state.timeRead != LibraryTimeRead.seek;
+
+  bool get canBrowse => canChangeScope && !_state.isRefreshingQuery;
 
   bool get canReadPage =>
-      canBrowse && !_state.isLoadingPage && !_state.isLoadingPreviousPage;
-
-  bool get canNavigateTime =>
-      !_isTaskBlocking &&
-      !_state.isRefreshingQuery &&
+      canBrowse &&
+      !_state.isLoadingTimeAnchor &&
       !_state.isLoadingPage &&
-      !_state.isLoadingPreviousPage &&
-      !_state.isLoadingTimeAnchor;
+      !_state.isLoadingPreviousPage;
 
-  bool canStartQuery({required bool hasVisibleRangeRequest}) {
-    if (_state.status == LibraryStatus.choosingDirectory ||
-        _isUnpublishedScan) {
-      return false;
-    }
-    if (_state.isLoadingTimeAnchor && !hasVisibleRangeRequest) {
-      return false;
-    }
-    return true;
-  }
+  bool get canRefreshInBackground =>
+      canReadPage && !_state.isLoadingVisibleRange;
+
+  bool get canNavigateTime => canReadPage;
 }

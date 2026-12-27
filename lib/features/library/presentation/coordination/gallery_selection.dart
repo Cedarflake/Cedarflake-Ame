@@ -1,11 +1,17 @@
+/// A saved workspace may retain the same choice across catalog revisions.
+/// Retiring a choice never changes the IDs submitted to a running command.
+class _SelectionIntent {
+  bool committed = false;
+}
+
 class GallerySelection {
   GallerySelection._({
     required this.queryId,
     required this.isAllMatching,
     required this.includedAssetIds,
     required this.excludedAssetIds,
-    Object? intent,
-  }) : _intent = intent ?? Object();
+    _SelectionIntent? intent,
+  }) : _intent = intent ?? _SelectionIntent();
 
   factory GallerySelection.empty(String queryId) {
     return GallerySelection._(
@@ -20,7 +26,11 @@ class GallerySelection {
   final bool isAllMatching;
   final Set<String> includedAssetIds;
   final Set<String> excludedAssetIds;
-  final Object _intent;
+  final _SelectionIntent _intent;
+
+  bool get committed => _intent.committed;
+
+  void markCommitted() => _intent.committed = true;
 
   bool sharesIntentWith(GallerySelection other) =>
       identical(_intent, other._intent);

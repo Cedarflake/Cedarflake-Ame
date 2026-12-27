@@ -1,4 +1,5 @@
 import "dart:async";
+import "dart:collection";
 
 import "library_catalog_publication.dart";
 import "library_query_projection.dart";
@@ -7,10 +8,10 @@ import "library_query_update.dart";
 export "library_query_update.dart";
 
 class LibraryQueryIntent {
-  LibraryQueryIntent._(this._owner, this._generation);
+  LibraryQueryIntent._();
 
-  final LibraryQueryRefreshCoordinator _owner;
-  final int _generation;
+  bool _current = true;
+  bool get isCurrent => _current;
 }
 
 class _ActiveQueryAttempt {
@@ -18,6 +19,14 @@ class _ActiveQueryAttempt {
 
   final int generation;
   final Completer<LibraryQueryUpdateOutcome> completion = Completer();
+}
+
+class _Refresh {
+  _Refresh(this.attempt, this.intent);
+
+  final LibraryQueryAttempt attempt;
+  final LibraryQueryIntent? intent;
+  final completion = Completer<bool>();
 }
 
 /// User queries may replace a projection; committed refresh obligations survive
@@ -31,18 +40,27 @@ class LibraryQueryRefreshCoordinator {
   final LibraryCatalogPublicationCoordinator _publications;
   final LibraryQueryProjections _projections;
   _ActiveQueryAttempt? _active;
-  final Set<_ActiveQueryAttempt> _inFlight = {};
-  Future<void> _committedTail = Future<void>.value();
-  int _committedRequests = 0;
+  final _waiting = Queue<_Refresh>();
+  bool _draining = false;
   int _generation = 0;
-  int _userGeneration = 0;
+  LibraryQueryIntent _selection = LibraryQueryIntent._();
+  LibraryQueryIntent _scope = LibraryQueryIntent._();
   bool _isDisposed = false;
 
-  LibraryQueryIntent captureUserIntent() =>
-      LibraryQueryIntent._(this, _userGeneration);
+  bool get defersPrefetch => _draining;
+
+  LibraryQueryIntent captureUserIntent() => _selection;
+  LibraryQueryIntent captureScope() => _scope;
+
+  // Choosing the displayed scope again supersedes a folder picker, but
+  // leaves reads and cursor repairs for that scope in charge.
+  void retireDeferredSelection() {
+    _selection._current = false;
+    if (!_isDisposed) _selection = LibraryQueryIntent._();
+  }
 
   Future<LibraryQueryUpdateOutcome> runUser(LibraryQueryAttempt attempt) {
-    _userGeneration += 1;
+    _advanceIntent();
     return _start(attempt).completion.future;
   }
 
@@ -50,9 +68,7 @@ class LibraryQueryRefreshCoordinator {
     LibraryQueryIntent intent,
     LibraryQueryAttempt attempt,
   ) {
-    if (_isDisposed ||
-        !identical(intent._owner, this) ||
-        intent._generation != _userGeneration) {
+    if (!identical(intent, _selection) || !intent.isCurrent) {
       return Future.value(LibraryQueryUpdateOutcome.superseded);
     }
     return runUser(attempt);
@@ -62,83 +78,104 @@ class LibraryQueryRefreshCoordinator {
     if (_isDisposed) {
       return Future.value(LibraryQueryUpdateOutcome.superseded);
     }
-    if (_active != null || _committedRequests != 0) {
+    if (_active != null || _draining || _publications.isReserved) {
       return Future.value(LibraryQueryUpdateOutcome.busy);
     }
     return _start(attempt).completion.future;
   }
 
   Future<bool> refreshCommitted(LibraryQueryAttempt attempt) =>
-      _refresh(attempt);
+      _enqueue(attempt);
 
   Future<bool> recoverCurrent(LibraryQueryAttempt attempt) =>
-      _refresh(attempt, intent: captureUserIntent());
+      _enqueue(attempt, intent: captureScope());
 
-  Future<bool> _refresh(
+  Future<bool> _enqueue(
     LibraryQueryAttempt attempt, {
     LibraryQueryIntent? intent,
-  }) async {
-    bool isCurrent() =>
-        !_isDisposed &&
-        (intent == null || intent._generation == _userGeneration);
-    _committedRequests += 1;
-    final previous = _committedTail;
-    final released = Completer<void>();
-    _committedTail = released.future;
+  }) {
+    if (_isDisposed) return Future.value(false);
+    final request = _Refresh(attempt, intent);
+    _waiting.add(request);
+    if (!_draining) unawaited(_drain());
+    return request.completion.future;
+  }
+
+  // A stale page can be waiting behind a committed change when the user
+  // selects a date. Release that page immediately; the seek needs its cursor.
+  // Committed changes keep their place and follow the user's next result.
+  void _advanceIntent() {
+    retireDeferredSelection();
+    _scope._current = false;
+    if (!_isDisposed) _scope = LibraryQueryIntent._();
+    _waiting.removeWhere((request) {
+      if (!_isDisposed && request.intent == null) return false;
+      request.completion.complete(false);
+      return true;
+    });
+  }
+
+  Future<void> _drain() async {
+    _draining = true;
     try {
-      await previous;
-      while (isCurrent()) {
-        final active = _active;
-        if (active != null) {
-          await active.completion.future;
-          continue;
+      while (_waiting.isNotEmpty) {
+        final request = _waiting.removeFirst();
+        try {
+          final result = await _refresh(request);
+          request.completion.complete(result);
+        } on Object catch (error, stack) {
+          request.completion.completeError(error, stack);
         }
-        if (!await _publications.waitUntilAvailable() || !isCurrent()) {
-          return false;
-        }
-        if (_active != null || _publications.isReserved) {
-          continue;
-        }
-        final publicationGeneration = _publications.generation;
-        final positionGeneration = _projections.generation;
-        final request = _start(attempt);
-        final outcome = await request.completion.future;
-        if (outcome == LibraryQueryUpdateOutcome.applied) {
-          return true;
-        }
-        final wasReplaced =
-            request.generation != _generation ||
-            publicationGeneration != _publications.generation ||
-            positionGeneration != _projections.generation;
-        if (wasReplaced &&
-            (outcome == LibraryQueryUpdateOutcome.superseded ||
-                outcome == LibraryQueryUpdateOutcome.busy)) {
-          continue;
-        }
+      }
+    } finally {
+      _draining = false;
+    }
+  }
+
+  Future<bool> _refresh(_Refresh refresh) async {
+    bool isCurrent() => !_isDisposed && (refresh.intent?.isCurrent ?? true);
+    while (isCurrent()) {
+      final active = _active;
+      if (active != null) {
+        await active.completion.future;
+        continue;
+      }
+      if (!await _publications.waitUntilAvailable() || !isCurrent()) {
         return false;
       }
+      if (_active != null || _publications.isReserved) {
+        continue;
+      }
+      final publicationGeneration = _publications.generation;
+      final positionGeneration = _projections.generation;
+      final request = _start(refresh.attempt);
+      final outcome = await request.completion.future;
+      if (outcome == LibraryQueryUpdateOutcome.applied) {
+        return true;
+      }
+      final wasReplaced =
+          request.generation != _generation ||
+          publicationGeneration != _publications.generation ||
+          positionGeneration != _projections.generation;
+      if (wasReplaced &&
+          (outcome == LibraryQueryUpdateOutcome.superseded ||
+              outcome == LibraryQueryUpdateOutcome.busy)) {
+        continue;
+      }
       return false;
-    } finally {
-      _committedRequests -= 1;
-      released.complete();
     }
+    return false;
   }
 
   void invalidate() {
     _generation += 1;
-    _userGeneration += 1;
+    _advanceIntent();
     _retireActive();
   }
 
   void dispose() {
     _isDisposed = true;
     invalidate();
-    for (final request in _inFlight) {
-      if (!request.completion.isCompleted) {
-        request.completion.complete(LibraryQueryUpdateOutcome.superseded);
-      }
-    }
-    _inFlight.clear();
   }
 
   _ActiveQueryAttempt _start(LibraryQueryAttempt attempt) {
@@ -149,7 +186,6 @@ class LibraryQueryRefreshCoordinator {
     }
     _retireActive();
     _active = request;
-    _inFlight.add(request);
     unawaited(_execute(request, attempt));
     return request;
   }
@@ -177,7 +213,6 @@ class LibraryQueryRefreshCoordinator {
         request.completion.completeError(error, stackTrace);
       }
     } finally {
-      _inFlight.remove(request);
       if (identical(_active, request)) {
         _active = null;
       }

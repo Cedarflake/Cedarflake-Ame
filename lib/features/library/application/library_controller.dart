@@ -16,6 +16,7 @@ import "library_preview_store.dart";
 import "library_previewer.dart";
 import "library_query_projection.dart";
 import "library_query_refresh.dart";
+import "library_result_change.dart";
 import "library_root_removal_controller.dart";
 import "library_scan_execution.dart";
 import "library_primary_scan_lifecycle.dart";
@@ -191,7 +192,6 @@ class LibraryController extends Notifier<LibraryState>
     LibraryGalleryGroupKey? anchorGroupKey,
     int? fallbackGlobalItemIndex,
     bool forceRefresh = false,
-    BigInt? minimumCatalogRevision,
     bool showRefreshingStatus = true,
   }) {
     return _viewport.updateQuery(
@@ -201,7 +201,6 @@ class LibraryController extends Notifier<LibraryState>
       anchorGroupKey: anchorGroupKey,
       fallbackGlobalItemIndex: fallbackGlobalItemIndex,
       forceRefresh: forceRefresh,
-      minimumCatalogRevision: minimumCatalogRevision,
       showRefreshingStatus: showRefreshingStatus,
     );
   }
@@ -213,6 +212,11 @@ class LibraryController extends Notifier<LibraryState>
       catalogRevision: catalogRevision,
     );
   }
+
+  Future<LibraryQueryUpdateOutcome> followResults(
+    LibraryResultChange change, {
+    required bool Function() stillWanted,
+  }) => _viewport.followResults(change, stillWanted: stillWanted);
 
   Future<bool> refreshCurrentQuery() => _viewport.refreshCurrentQuery();
 

@@ -2,9 +2,11 @@ import "dart:async";
 
 import "package:cedarflake_ame/features/library/application/library_catalog.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_catalog.dart";
+import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_folder_controller.dart";
 import "package:cedarflake_ame/features/library/domain/library_folder_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
+import "package:cedarflake_ame/features/library/domain/library_state.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 
@@ -33,7 +35,9 @@ void main() {
       final container = ProviderContainer(
         overrides: applicationTestOverrides([
           libraryFolderCatalogProvider.overrideWithValue(catalog),
-          libraryFolderConfiguredRootsProvider.overrideWithValue(_roots),
+          initialLibraryStateProvider.overrideWithValue(
+            const LibraryState(roots: _roots),
+          ),
         ]),
       );
       addTearDown(container.dispose);
@@ -110,7 +114,9 @@ void main() {
       final container = ProviderContainer(
         overrides: applicationTestOverrides([
           libraryFolderCatalogProvider.overrideWithValue(catalog),
-          libraryFolderConfiguredRootsProvider.overrideWithValue(_roots),
+          initialLibraryStateProvider.overrideWithValue(
+            const LibraryState(roots: _roots),
+          ),
         ]),
       );
       addTearDown(container.dispose);
@@ -170,7 +176,9 @@ void main() {
       final container = ProviderContainer(
         overrides: applicationTestOverrides([
           libraryFolderCatalogProvider.overrideWithValue(catalog),
-          libraryFolderConfiguredRootsProvider.overrideWithValue(_roots),
+          initialLibraryStateProvider.overrideWithValue(
+            const LibraryState(roots: _roots),
+          ),
         ]),
       );
       addTearDown(container.dispose);
@@ -217,7 +225,9 @@ void main() {
       final container = ProviderContainer(
         overrides: applicationTestOverrides([
           libraryFolderCatalogProvider.overrideWithValue(catalog),
-          libraryFolderConfiguredRootsProvider.overrideWithValue(_roots),
+          initialLibraryStateProvider.overrideWithValue(
+            const LibraryState(roots: _roots),
+          ),
         ]),
       );
       addTearDown(container.dispose);
@@ -261,7 +271,9 @@ void main() {
       final container = ProviderContainer(
         overrides: applicationTestOverrides([
           libraryFolderCatalogProvider.overrideWithValue(catalog),
-          libraryFolderConfiguredRootsProvider.overrideWithValue(_roots),
+          initialLibraryStateProvider.overrideWithValue(
+            const LibraryState(roots: _roots),
+          ),
         ]),
       );
       addTearDown(container.dispose);
@@ -330,7 +342,9 @@ void main() {
       final container = ProviderContainer(
         overrides: applicationTestOverrides([
           libraryFolderCatalogProvider.overrideWithValue(catalog),
-          libraryFolderConfiguredRootsProvider.overrideWithValue(_roots),
+          initialLibraryStateProvider.overrideWithValue(
+            const LibraryState(roots: _roots),
+          ),
         ]),
       );
       addTearDown(container.dispose);
@@ -382,7 +396,9 @@ void main() {
     final container = ProviderContainer(
       overrides: applicationTestOverrides([
         libraryFolderCatalogProvider.overrideWithValue(catalog),
-        libraryFolderConfiguredRootsProvider.overrideWithValue(_roots),
+        initialLibraryStateProvider.overrideWithValue(
+          const LibraryState(roots: _roots),
+        ),
       ]),
     );
     addTearDown(container.dispose);
@@ -451,7 +467,9 @@ void main() {
       final container = ProviderContainer(
         overrides: applicationTestOverrides([
           libraryFolderCatalogProvider.overrideWithValue(catalog),
-          libraryFolderConfiguredRootsProvider.overrideWithValue(_roots),
+          initialLibraryStateProvider.overrideWithValue(
+            const LibraryState(roots: _roots),
+          ),
         ]),
       );
       addTearDown(container.dispose);
@@ -516,7 +534,9 @@ void main() {
       final container = ProviderContainer(
         overrides: applicationTestOverrides([
           libraryFolderCatalogProvider.overrideWithValue(catalog),
-          libraryFolderConfiguredRootsProvider.overrideWithValue(_roots),
+          initialLibraryStateProvider.overrideWithValue(
+            const LibraryState(roots: _roots),
+          ),
         ]),
       );
       addTearDown(container.dispose);
@@ -580,7 +600,9 @@ void main() {
         final container = ProviderContainer(
           overrides: applicationTestOverrides([
             libraryFolderCatalogProvider.overrideWithValue(catalog),
-            libraryFolderConfiguredRootsProvider.overrideWithValue(_roots),
+            initialLibraryStateProvider.overrideWithValue(
+              const LibraryState(roots: _roots),
+            ),
           ]),
         );
         addTearDown(container.dispose);
@@ -667,7 +689,9 @@ void main() {
     final container = ProviderContainer(
       overrides: applicationTestOverrides([
         libraryFolderCatalogProvider.overrideWithValue(catalog),
-        libraryFolderConfiguredRootsProvider.overrideWithValue(_roots),
+        initialLibraryStateProvider.overrideWithValue(
+          const LibraryState(roots: _roots),
+        ),
       ]),
     );
     addTearDown(container.dispose);

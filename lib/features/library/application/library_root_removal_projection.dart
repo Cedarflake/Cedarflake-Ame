@@ -41,7 +41,7 @@ LibraryState projectCommittedRootRemoval(
     isLoadingPage: false,
     isLoadingPreviousPage: false,
     isLoadingTimeline: !retainsScope && roots.isNotEmpty,
-    isLoadingTimeAnchor: false,
+    timeRead: LibraryTimeRead.none,
     isLoadingVisibleRange: false,
     pageErrorMessage: null,
     previousPageErrorMessage: null,

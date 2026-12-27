@@ -154,6 +154,7 @@ LibraryState publishLibraryTimeSnapshot(
   previousCursor: result.snapshot.previousCursor,
   nextCursor: result.snapshot.nextCursor,
   activeTimeAnchor: result.anchor,
-  isLoadingTimeAnchor: false,
+  timeRead: LibraryTimeRead.none,
   pageErrorMessage: null,
+  previousPageErrorMessage: null,
 );

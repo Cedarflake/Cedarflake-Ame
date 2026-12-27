@@ -105,6 +105,8 @@ Future<void> _pumpPage(
           revision: BigInt.one,
           locked: false,
           onChanged: onChanged ?? (_) {},
+          onRefresh: (_, {required stillWanted}) =>
+              fail("No new quality results are available"),
         ),
       ),
     ),

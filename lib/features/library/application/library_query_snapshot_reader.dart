@@ -1,3 +1,5 @@
+import "package:flutter/foundation.dart";
+
 import "../domain/library_models.dart";
 import "library_catalog.dart";
 import "library_foreground_reads.dart";
@@ -15,6 +17,18 @@ class LibraryQuerySnapshotReader {
 
   final LibraryCatalog _catalog;
   final LibraryQueryProjectionRead? _refresh;
+
+  static void reportFailure(Object error, {required bool wasSuperseded}) {
+    if (!kDebugMode) {
+      return;
+    }
+    final code = error is LibraryCatalogFailure
+        ? error.code
+        : error.runtimeType.toString();
+    debugPrint(
+      "[Ame query] outcome=${wasSuperseded ? 'superseded' : 'failed'} code=$code",
+    );
+  }
 
   bool canPublishTo(LibraryQueryProjections projections) =>
       _refresh == null || projections.accepts(_refresh);

@@ -2,9 +2,11 @@ import "dart:async";
 
 import "package:cedarflake_ame/features/library/application/library_catalog.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_catalog.dart";
+import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_folder_controller.dart";
 import "package:cedarflake_ame/features/library/domain/library_folder_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
+import "package:cedarflake_ame/features/library/domain/library_state.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 
@@ -113,7 +115,8 @@ void main() {
       await _load(controller, "Album");
       await _load(controller, "", rootId: "root-2");
       final older = _load(controller, "Album", force: true);
-      container.read(_rootsProvider.notifier).removeFirst();
+      (container.read(libraryControllerProvider.notifier) as _Roots)
+          .removeFirst();
       await container.pump();
       expect(
         container
@@ -169,9 +172,7 @@ Future<void> _load(
 ProviderContainer _container(_Catalog catalog) => ProviderContainer(
   overrides: applicationTestOverrides([
     libraryFolderCatalogProvider.overrideWithValue(catalog),
-    libraryFolderConfiguredRootsProvider.overrideWith(
-      (ref) => ref.watch(_rootsProvider),
-    ),
+    libraryControllerProvider.overrideWith(_Roots.new),
   ]),
 );
 
@@ -179,24 +180,25 @@ const _albumKey = LibraryFolderBranchKey(
   rootId: "root-1",
   parentRelativePath: "Album",
 );
-final _rootsProvider = NotifierProvider<_Roots, List<LibraryRoot>>(_Roots.new);
 
-class _Roots extends Notifier<List<LibraryRoot>> {
+class _Roots extends LibraryController {
   @override
-  List<LibraryRoot> build() => [
-    for (final id in ["root-1", "root-2"])
-      LibraryRoot(
-        id: id,
-        path: "C:\\Fixtures\\$id",
-        displayPath: "C:\\Fixtures\\$id",
-        createdUnixMs: 1,
-        assetCount: 2,
-        issueCount: 0,
-        availability: LibraryRootAvailability.available,
-      ),
-  ];
+  LibraryState build() => LibraryState(
+    roots: [
+      for (final id in ["root-1", "root-2"])
+        LibraryRoot(
+          id: id,
+          path: "C:\\Fixtures\\$id",
+          displayPath: "C:\\Fixtures\\$id",
+          createdUnixMs: 1,
+          assetCount: 2,
+          issueCount: 0,
+          availability: LibraryRootAvailability.available,
+        ),
+    ],
+  );
 
-  void removeFirst() => state = [state.last];
+  void removeFirst() => state = state.copyWith(roots: [state.roots.last]);
 }
 
 LibraryFolder _folder(

@@ -1106,7 +1106,7 @@ void main() {
           windowEnd: rowEnd - 1,
           hasPrevious: false,
           hasNext: true,
-        ).copyWith(isLoadingTimeAnchor: true),
+        ).copyWith(timeRead: LibraryTimeRead.seek),
         controller: nextController,
         scrollController: nextScrollController,
       );

@@ -1,5 +1,7 @@
 import "library_models.dart";
 
+enum LibraryTimeRead { none, prefetch, seek }
+
 sealed class LibraryQueryActivity {
   const LibraryQueryActivity();
 }

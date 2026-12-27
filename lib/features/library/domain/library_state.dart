@@ -49,7 +49,7 @@ class LibraryState {
     this.isLoadingPage = false,
     this.isLoadingPreviousPage = false,
     this.isLoadingTimeline = false,
-    this.isLoadingTimeAnchor = false,
+    this.timeRead = LibraryTimeRead.none,
     this.isLoadingVisibleRange = false,
     this.queryActivity = const LibraryQueryIdle(),
     this.primaryScan,
@@ -62,6 +62,9 @@ class LibraryState {
   static const Object _unchanged = Object();
 
   final LibraryStatus _status;
+  LibraryStatus get taskStatus =>
+      _usesPrimaryProjection ? primaryScan!.status : _status;
+
   LibraryStatus get status {
     if (_taskKind == LibraryTaskKind.remove) {
       return _status;
@@ -161,7 +164,8 @@ class LibraryState {
   final bool isLoadingPage;
   final bool isLoadingPreviousPage;
   final bool isLoadingTimeline;
-  final bool isLoadingTimeAnchor;
+  final LibraryTimeRead timeRead;
+  bool get isLoadingTimeAnchor => timeRead != LibraryTimeRead.none;
   final bool isLoadingVisibleRange;
   final LibraryQueryActivity queryActivity;
   bool get isRefreshingQuery => queryActivity is LibraryQueryLoading;
@@ -308,7 +312,7 @@ class LibraryState {
     bool? isLoadingPage,
     bool? isLoadingPreviousPage,
     bool? isLoadingTimeline,
-    bool? isLoadingTimeAnchor,
+    LibraryTimeRead? timeRead,
     bool? isLoadingVisibleRange,
     LibraryQueryActivity? queryActivity,
     Object? primaryScan = _unchanged,
@@ -325,7 +329,7 @@ class LibraryState {
         ? (sameCatalog ? this.layoutManifest : null)
         : layoutManifest as LibraryGalleryLayoutManifest?;
     return LibraryState(
-      status: status ?? this.status,
+      status: status ?? _status,
       scanId: scanId == _unchanged ? this.scanId : scanId as String?,
       rootPath: rootPath == _unchanged ? this.rootPath : rootPath as String?,
       displayRootPath: displayRootPath == _unchanged
@@ -394,7 +398,7 @@ class LibraryState {
       isLoadingPreviousPage:
           isLoadingPreviousPage ?? this.isLoadingPreviousPage,
       isLoadingTimeline: isLoadingTimeline ?? this.isLoadingTimeline,
-      isLoadingTimeAnchor: isLoadingTimeAnchor ?? this.isLoadingTimeAnchor,
+      timeRead: timeRead ?? this.timeRead,
       isLoadingVisibleRange:
           isLoadingVisibleRange ?? this.isLoadingVisibleRange,
       queryActivity: queryActivity ?? this.queryActivity,

@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:cedarflake_ame/features/library/application/library_catalog.dart";
+import "package:cedarflake_ame/features/library/application/library_foreground_reads.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_catalog.dart";
 import "package:cedarflake_ame/features/library/domain/library_query_snapshot.dart";
 import "package:cedarflake_ame/features/library/application/library_viewport_controller.dart";
@@ -22,6 +23,7 @@ void main() {
               ? fixture.viewport.loadPreviousPage().then<void>((_) {})
               : fixture.viewport.loadNextPage();
           expect(fixture.catalog.beforeLoads + fixture.catalog.afterLoads, 1);
+          expect(libraryForegroundReads.isBusy, isTrue);
 
           expect(await fixture.viewport.refreshCurrentQuery(), isTrue);
           expect(fixture.state.assets.single.locationId, "location-1");
@@ -39,6 +41,7 @@ void main() {
             read.complete(fixture.catalog.page(previous ? 0 : 2));
           }
           await pendingPage;
+          expect(libraryForegroundReads.isBusy, isFalse);
 
           expect(fixture.state.assets.map((asset) => asset.locationId), [
             "location-1",

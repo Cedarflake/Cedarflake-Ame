@@ -374,6 +374,31 @@ void main() {
     },
   );
 
+  test("a replacement query cannot take over a continuation lookup", () async {
+    await mode.enter();
+    final queue = surface.library.query;
+    final saved = Completer<LibraryReviewContinuation>();
+    service.reading = () => saved.future;
+    final resume = mode.resume();
+    final replacement = mode.changeQuery(queue.copyWith(searchText: "cat"));
+    expect(await replacement, isFalse);
+    expect(mode.busy, isTrue);
+    final target = LibraryOrganizationTarget.fromAsset(
+      surface.library.assets.single,
+    );
+    saved.complete(
+      LibraryReviewContinuation(
+        LibraryContinuationStatus.ready,
+        query: queue,
+        target: target,
+      ),
+    );
+    await resume;
+    expect(surface.library.query, queue);
+    expect(surface.opened.single.assetId, target.assetId);
+    expect(mode.busy, isFalse);
+  });
+
   test(
     "resume restores the saved queue and identity within the current folder",
     () async {

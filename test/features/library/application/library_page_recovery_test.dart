@@ -32,7 +32,267 @@ void main() {
       expect(fixture.state.isLoadingPage, isFalse);
       expect(fixture.state.isLoadingPreviousPage, isFalse);
     });
+
+    test("a seek and a stale $direction cursor release each other", () async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      Future<bool> seek() => fixture.viewport.jumpToTime(
+        fixture.state.timeline!.buckets.first,
+        itemOffset: 57,
+      );
+      // Both orders happen before the timeline's first scheduled read.
+      final early = previous ? seek() : null;
+      final loading = fixture.loadPage(previous);
+      final navigation = early ?? seek();
+      await Future<void>.delayed(Duration.zero);
+      expect(fixture.catalog.pageReads, 1);
+      expect(fixture.catalog.timeReads, 0);
+
+      fixture.catalog.page.completeError(_staleCursor);
+      await Future<void>.delayed(Duration.zero);
+      expect(fixture.state.isLoadingPage, isFalse);
+      expect(fixture.state.isLoadingPreviousPage, isFalse);
+      await loading;
+      expect(await navigation, isTrue);
+      expect(fixture.state.activeTimeAnchor?.itemOffset, 57);
+      expect(fixture.state.catalogRevision, BigInt.two);
+      expect(fixture.catalog.anchors, isEmpty);
+    });
+
+    test("a failed $direction edge waits for an explicit retry", () async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      void showEdge() => fixture.viewport.ensureVisibleRange(
+        startItemOffset: previous ? 4099 : 4101,
+        endItemOffsetExclusive: previous ? 4102 : 4104,
+      );
+      showEdge();
+      await Future<void>.delayed(Duration.zero);
+      showEdge();
+      fixture.catalog.page.completeError(
+        const LibraryCatalogFailure(code: "read_failed", message: "offline"),
+      );
+      await Future<void>.delayed(Duration.zero);
+      showEdge();
+      expect(fixture.state.isLoadingVisibleRange, isFalse);
+      await Future<void>.delayed(Duration.zero);
+      expect(fixture.catalog.pageReads, 1);
+      final failed = fixture.state;
+      expect(
+        previous ? failed.previousPageErrorMessage : failed.pageErrorMessage,
+        contains("offline"),
+      );
+      fixture.catalog.page = Completer<LibrarySnapshot>();
+      final retry = fixture.loadPage(previous);
+      expect(fixture.catalog.pageReads, 2);
+      fixture.catalog.page.complete(_snapshot(1));
+      await retry;
+      expect(fixture.state.previousPageErrorMessage, isNull);
+      expect(fixture.state.pageErrorMessage, isNull);
+    });
   }
+
+  test("a failed distant read is not reissued by layout at rest", () async {
+    final fixture = _Fixture();
+    addTearDown(fixture.dispose);
+    fixture.catalog.timeFailure = const LibraryCatalogFailure(
+      code: "read_failed",
+      message: "unavailable",
+    );
+    void visit(int offset) => fixture.viewport.ensureVisibleRange(
+      startItemOffset: offset,
+      endItemOffsetExclusive: offset + 2,
+    );
+    visit(18);
+    await Future<void>.delayed(Duration.zero);
+    expect(fixture.state.timeNavigationErrorMessage, contains("unavailable"));
+    visit(18);
+    await Future<void>.delayed(Duration.zero);
+    expect(fixture.state.isLoadingVisibleRange, isFalse);
+    expect(fixture.catalog.timeReads, 1);
+    visit(24);
+    await Future<void>.delayed(Duration.zero);
+    expect(fixture.catalog.timeReads, 2);
+    fixture.catalog.timeFailure = null;
+    expect(
+      await fixture.viewport.jumpToTime(
+        fixture.state.timeline!.buckets.first,
+        itemOffset: 24,
+      ),
+      isTrue,
+    );
+    expect(fixture.state.timeNavigationErrorMessage, isNull);
+    expect(fixture.state.windowStartItemOffset, 24);
+  });
+
+  test(
+    "a date seek releases a stale page waiting behind a committed refresh",
+    () async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      final old = Completer<LibraryQuerySnapshot>();
+      fixture.catalog.firstRefresh = old;
+      final commit = fixture.viewport.refreshCurrentQuery();
+      await fixture.catalog.refreshStarted.future;
+      final page = fixture.loadPage(false);
+      fixture.catalog.page.completeError(_staleCursor);
+      await Future<void>.delayed(Duration.zero);
+      expect(fixture.state.isLoadingPage, isTrue);
+
+      final seek = fixture.viewport.jumpToTime(
+        fixture.state.timeline!.buckets.first,
+        itemOffset: 57,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(fixture.state.isLoadingPage, isFalse);
+      await page;
+      expect(await seek, isTrue);
+      expect(await commit, isTrue);
+      expect(fixture.catalog.timeReads, 1);
+      expect(fixture.catalog.anchors, hasLength(2));
+      final published = fixture.state;
+      old.completeError(StateError("retired refresh"));
+      await Future<void>.delayed(Duration.zero);
+      expect(fixture.state, same(published));
+      expect(fixture.state.catalogRevision, BigInt.two);
+    },
+  );
+
+  test(
+    "a date from a departing timeline cannot retire an admitted search",
+    () async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      final timeline = fixture.state.timeline!;
+      final pending = Completer<LibraryQuerySnapshot>();
+      fixture.catalog.firstRefresh = pending;
+      const query = LibraryGalleryQuery(searchText: "new scope");
+      final search = fixture.viewport.updateQuery(query);
+      await fixture.catalog.refreshStarted.future;
+      final jump = fixture.viewport.jumpToTime(timeline.buckets.first);
+      pending.complete(_querySnapshot(null));
+      expect(await search, isTrue);
+      expect(await jump, isFalse);
+      expect(fixture.state.query, query);
+      expect(fixture.state.isLoadingTimeAnchor, isFalse);
+      expect(fixture.catalog.timeReads, 0);
+    },
+  );
+
+  test(
+    "repeatedly overtaken commits stay bounded and service the latest query",
+    () async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      final reads = <Completer<void>>[];
+      fixture.catalog.holdAnchoredReads = reads;
+      final commit = fixture.viewport.refreshCurrentQuery();
+      await fixture.catalog.refreshStarted.future;
+      for (var i = 0; i < 12; i++) {
+        final query = LibraryGalleryQuery(searchText: "draft $i");
+        expect(await fixture.viewport.updateQuery(query), isTrue);
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(reads, hasLength(2));
+      reads.first.complete();
+      await Future<void>.delayed(Duration.zero);
+      expect(reads, hasLength(3));
+      reads.last.complete();
+      expect(await commit, isTrue);
+      expect(fixture.state.query.searchText, "draft 11");
+      final finalPage = fixture.state;
+      reads[1].completeError(StateError("retired read"));
+      await Future<void>.delayed(Duration.zero);
+      expect(fixture.state, same(finalPage));
+    },
+  );
+
+  test(
+    "retired windows cap physical pages without blocking the latest edge",
+    () async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      final pages = <Future<void>>[];
+      for (var i = 0; i < 12; i++) {
+        pages.add(fixture.loadPage(false));
+        if (i < 11) fixture.viewport.supersedeExternalRequests();
+      }
+      expect(fixture.catalog.pageReads, 2);
+      fixture.catalog.page.complete(_snapshot(1));
+      await Future.wait(pages);
+      expect(fixture.catalog.pageReads, 3);
+      expect(fixture.state.isLoadingPage, isFalse);
+      expect(fixture.state.pageErrorMessage, isNull);
+    },
+  );
+
+  test(
+    "retiring a draft preserves failed edge feedback and retry ownership",
+    () async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      final page = fixture.loadPage(false);
+      fixture.catalog.page.completeError(StateError("offline"));
+      await page;
+      expect(fixture.state.pageErrorMessage, contains("offline"));
+      final pending = Completer<LibraryQuerySnapshot>();
+      fixture.catalog.firstRefresh = pending;
+      final draft = fixture.viewport.updateQuery(
+        const LibraryGalleryQuery(searchText: "draft"),
+      );
+      await fixture.catalog.refreshStarted.future;
+      fixture.viewport.supersedeExternalRequests();
+      expect(await draft, isFalse);
+      pending.completeError(StateError("retired query"));
+      fixture.viewport.ensureVisibleRange(
+        startItemOffset: 4101,
+        endItemOffsetExclusive: 4104,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(fixture.catalog.pageReads, 1);
+      expect(fixture.state.pageErrorMessage, contains("offline"));
+      expect(fixture.state.isRefreshingQuery, isFalse);
+    },
+  );
+
+  test("a disjoint passive range cannot revoke a committed import", () async {
+    final fixture = _Fixture();
+    addTearDown(fixture.dispose);
+    final pending = Completer<LibraryQuerySnapshot>();
+    fixture.catalog.firstRefresh = pending;
+    final commit = fixture.viewport.refreshPrimaryScanCatalog();
+    await fixture.catalog.refreshStarted.future;
+    fixture.viewport.ensureVisibleRange(
+      startItemOffset: 26,
+      endItemOffsetExclusive: 38,
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(fixture.catalog.timeReads, 0);
+    pending.complete(_querySnapshot(fixture.catalog.anchors.single));
+    expect(await commit, isTrue);
+    await Future<void>.delayed(Duration.zero);
+    expect(fixture.state.catalogRevision, BigInt.two);
+    expect(fixture.state.isLoadingVisibleRange, isFalse);
+    expect(fixture.publications.single.position?.locationId, "middle");
+  });
+
+  test("pages started during a committed read retire on publication", () async {
+    final fixture = _Fixture();
+    addTearDown(fixture.dispose);
+    final pending = Completer<LibraryQuerySnapshot>();
+    fixture.catalog.firstRefresh = pending;
+    final commit = fixture.viewport.refreshCurrentQuery();
+    await fixture.catalog.refreshStarted.future;
+    final loading = fixture.loadPage(false);
+    expect(fixture.catalog.pageReads, 1);
+    pending.complete(_querySnapshot(fixture.catalog.anchors.single));
+    expect(await commit, isTrue);
+    fixture.catalog.page.completeError(StateError("retired cursor"));
+    await loading;
+    expect(fixture.state.catalogRevision, BigInt.two);
+    expect(fixture.state.pageErrorMessage, isNull);
+    expect(fixture.state.isLoadingPage, isFalse);
+  });
 
   test(
     "page recovery waits for scrolling and captures its final position",
@@ -142,12 +402,47 @@ void main() {
     () async {
       final fixture = _Fixture();
       addTearDown(fixture.dispose);
-      final outcome = await fixture.viewport.refreshFromSynchronization(
+      final retained = fixture.state;
+      final pending = Completer<LibraryQuerySnapshot>();
+      fixture.catalog.firstRefresh = pending;
+      final refresh = fixture.viewport.refreshFromSynchronization(
         catalogRevision: BigInt.two,
       );
-      expect(outcome, LibraryQueryUpdateOutcome.applied);
+      await fixture.catalog.refreshStarted.future;
+      expect(fixture.state.isLoadingTimeline, isFalse);
+      expect(fixture.state.isRefreshingQuery, isFalse);
+      expect(fixture.state.timeline, same(retained.timeline));
+      expect(fixture.state.assets, same(retained.assets));
+      pending.complete(_querySnapshot(fixture.catalog.anchors.single));
+      expect(await refresh, LibraryQueryUpdateOutcome.applied);
       expect(fixture.catalog.anchors.single?.requestedLocationId, "middle");
       expect(fixture.publications.single.position?.globalItemIndex, 4201);
+    },
+  );
+
+  test(
+    "a page requested during synchronization keeps its read and recovery",
+    () async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      final pending = Completer<LibraryQuerySnapshot>();
+      fixture.catalog.firstRefresh = pending;
+      final refresh = fixture.viewport.refreshFromSynchronization(
+        catalogRevision: BigInt.two,
+      );
+      await fixture.catalog.refreshStarted.future;
+      final loading = fixture.loadPage(true);
+      expect(fixture.state.isLoadingPreviousPage, isTrue);
+      pending.complete(_querySnapshot(fixture.catalog.anchors.single));
+      expect(await refresh, LibraryQueryUpdateOutcome.superseded);
+      expect(fixture.state.isLoadingPreviousPage, isTrue);
+      expect(fixture.state.catalogRevision, BigInt.one);
+      fixture.moveToAfter();
+      fixture.catalog.page.completeError(_staleCursor);
+      await loading;
+      expect(fixture.publications.single.position?.locationId, "after");
+      expect(fixture.state.catalogRevision, BigInt.two);
+      expect(fixture.state.isLoadingPreviousPage, isFalse);
     },
   );
 
@@ -286,10 +581,14 @@ class _Fixture {
 }
 
 class _Catalog implements LibraryCatalog {
-  final page = Completer<LibrarySnapshot>();
+  var page = Completer<LibrarySnapshot>();
+  int pageReads = 0;
+  int timeReads = 0;
+  LibraryCatalogFailure? timeFailure;
   final anchors = <LibraryQueryAnchor?>[];
   final refreshStarted = Completer<void>();
   Completer<LibraryQuerySnapshot>? firstRefresh;
+  List<Completer<void>>? holdAnchoredReads;
 
   @override
   Future<LibrarySnapshot> load({
@@ -297,7 +596,10 @@ class _Catalog implements LibraryCatalog {
     required LibraryGalleryQuery query,
     LibraryCatalogCursor? after,
     LibraryCatalogCursor? before,
-  }) => page.future;
+  }) {
+    pageReads++;
+    return page.future;
+  }
 
   @override
   Future<LibraryQuerySnapshot> loadQuerySnapshot({
@@ -315,6 +617,11 @@ class _Catalog implements LibraryCatalog {
     if (!refreshStarted.isCompleted) {
       refreshStarted.complete();
     }
+    if (anchor != null && holdAnchoredReads != null) {
+      final gate = Completer<void>();
+      holdAnchoredReads!.add(gate);
+      await gate.future;
+    }
     if (anchors.length == 1 && firstRefresh != null) {
       return firstRefresh!.future;
     }
@@ -330,14 +637,30 @@ class _Catalog implements LibraryCatalog {
     required int maxItems,
     required LibraryGalleryQuery query,
     required LibraryTimeAnchor anchor,
-  }) => throw UnimplementedError("This fixture starts at a loaded middle date");
+  }) async {
+    timeReads++;
+    throw timeFailure ?? _staleCursor;
+  }
 
   @override
   Future<LibraryTimeSnapshot> resolveTimeIntent({
     required int maxItems,
     required LibraryGalleryQuery query,
     required LibraryTimeIntent intent,
-  }) => throw UnimplementedError("This fixture starts at a loaded middle date");
+  }) async {
+    final timeline = _timeline(2);
+    return LibraryTimeSnapshot(
+      snapshot: _snapshot(2),
+      timeline: timeline,
+      anchor: LibraryTimeAnchor(
+        revision: timeline.revision,
+        queryId: timeline.queryId,
+        monthKey: intent.monthKey,
+        itemOffset: intent.itemOffset,
+      ),
+      windowStartItemOffset: intent.itemOffset,
+    );
+  }
 
   @override
   Future<bool> unregisterRoot(String rootId) =>

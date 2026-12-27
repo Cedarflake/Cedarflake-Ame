@@ -1,22 +1,21 @@
+import "dart:async";
+
+import "../../application/library_index_filters.dart";
 import "../../application/library_organization_publication.dart";
 import "../../application/library_photo_index_controller.dart";
-import "../../application/library_quality_scope.dart";
-import "gallery_selection.dart";
 import "../../application/library_workbench_controller.dart";
 import "../../domain/library_models.dart";
 import "../../domain/library_photo_index.dart";
-import "../../application/library_index_filters.dart";
 import "../../domain/library_state.dart";
+import "gallery_selection.dart";
+import "library_browse_session.dart";
 import "library_duplicate_workspace.dart";
 import "library_organization_mode.dart";
 import "library_settings_visit.dart";
+import "library_workspace_visit.dart";
 
-typedef _WorkspaceBrowse = ({
-  LibraryReviewBrowseState browse,
-  LibraryReviewBrowseState? ordinary,
-});
-
-/// Shares one gallery while retaining each browsing destination's context.
+/// Publishes the selected shell immediately. Only the latest visit can attach a
+/// session to the viewport after search cleanup and review retirement.
 class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
   LibraryBrowseWorkspaces({
     required this.surface,
@@ -24,6 +23,7 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     required this.publish,
     required this.readLocaleName,
     this.prepareNavigation,
+    this.cancelPendingRead,
     this.quality,
   });
 
@@ -33,62 +33,73 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
   final void Function(LibraryWorkspace) publish;
   final String Function() readLocaleName;
   final Future<void> Function(LibraryWorkspace)? prepareNavigation;
-  final Map<LibraryWorkspace, _WorkspaceBrowse> _saved = {};
-  LibraryWorkspace _browsing = LibraryWorkspace.gallery;
+  final void Function()? cancelPendingRead;
+  final _gallery = LibraryBrowseSession(LibraryWorkspace.gallery);
+  final _albums = LibraryBrowseSession(LibraryWorkspace.albums);
+  final _quality = LibraryBrowseSession(LibraryWorkspace.quality);
+  final _reviewSession = LibraryBrowseSession(LibraryWorkspace.review);
+  late final _sessions = [_gallery, _albums, _quality, _reviewSession];
+  late LibraryBrowseSession? _attached = _gallery;
   LibraryWorkspace _settled = LibraryWorkspace.gallery;
   LibraryWorkspace _selected = LibraryWorkspace.gallery;
   LibrarySettingsVisit? _settingsVisit;
-  LibraryWorkspace? _requested;
-  ({LibraryWorkspace destination, LibraryGalleryQuery query})? _failed;
-  Future<void>? _switching;
+  LibraryWorkspaceVisit? _pending;
+  Completer<void>? _switching;
   bool _disposed = false;
 
   LibraryWorkspace get selected => _selected;
 
-  LibraryGalleryQuery get galleryQuery => _browsing == LibraryWorkspace.gallery
-      ? surface.library.query
-      : _saved[LibraryWorkspace.gallery]?.browse.query ??
-            const LibraryGalleryQuery();
+  LibraryBrowseSession? _session(LibraryWorkspace workspace) =>
+      switch (workspace) {
+        LibraryWorkspace.gallery => _gallery,
+        LibraryWorkspace.albums => _albums,
+        LibraryWorkspace.quality => _quality,
+        LibraryWorkspace.review => _reviewSession,
+        LibraryWorkspace.duplicates ||
+        LibraryWorkspace.settings ||
+        LibraryWorkspace.fileHistory => null,
+      };
 
-  _WorkspaceBrowse _qualityBrowse() {
-    final previous = _saved[LibraryWorkspace.quality]?.browse;
-    final query = LibraryQualityScope.open(
-      base: galleryQuery,
-      progress:
-          quality?.status ?? const LibraryIndexProgress(LibraryIndexStage.off),
-      previous: previous?.query,
-    );
-    return (
-      browse: LibraryReviewBrowseState(
-        query: query,
-        selection: GallerySelection.empty(""),
-        isSelecting: false,
-        position: previous?.query == query ? previous?.position : null,
-      ),
-      ordinary: null,
+  LibraryGalleryQuery get galleryQuery {
+    if (_attached == _gallery) {
+      return review.ordinaryQuery ?? surface.library.query;
+    }
+    return _gallery.ordinary?.query ?? const LibraryGalleryQuery();
+  }
+
+  LibraryBrowseTarget _target(LibraryBrowseSession session) {
+    final gallery =
+        _gallery.ordinary ??
+        LibraryReviewBrowseState(
+          query: galleryQuery,
+          selection: GallerySelection.empty(""),
+          isSelecting: false,
+        );
+    return session.destination(
+      gallery,
+      quality?.status ?? const LibraryIndexProgress(LibraryIndexStage.off),
     );
   }
 
   LibraryGalleryQuery? get pendingQuery {
-    if (!_selected.isBrowsing ||
-        (_selected == _settled && _failed == null && _requested == null)) {
+    final session = _session(_selected);
+    if (session == null) return null;
+    final failed = session.failure;
+    if (failed != null) return failed.requestedQuery;
+    if (_pending == null) return null;
+    if (session == _attached && (_selected == _settled || review.isActive)) {
       return null;
     }
-    return _failed?.destination == _selected
-        ? _failed!.query
-        : _selected == LibraryWorkspace.quality
-        ? _qualityBrowse().browse.query
-        : _saved[_selected]?.browse.query ??
-              (_selected == LibraryWorkspace.review
-                  ? galleryQuery
-                  : surface.library.query);
+    return _target(session).query;
   }
 
   LibraryState presentGallery(LibraryState current) {
     final query = pendingQuery;
     if (query == null) return current;
-    final failed = _failed?.destination == _selected;
-    if (query == current.query && !failed) {
+    final failed = _session(_selected)?.failure;
+    final enteringReview =
+        _selected == LibraryWorkspace.review && current.query == galleryQuery;
+    if (failed == null && (query == current.query || enteringReview)) {
       return current.copyWith(queryActivity: LibraryQueryLoading(query));
     }
     return current.copyWith(
@@ -106,22 +117,16 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
       windowStartItemOffset: 0,
       isLoadingPage: false,
       isLoadingPreviousPage: false,
-      isLoadingTimeAnchor: false,
+      timeRead: LibraryTimeRead.none,
       isLoadingVisibleRange: false,
-      queryActivity: failed
-          ? LibraryQueryFailed(
-              requestedQuery: query,
-              message: current.queryActivity is LibraryQueryFailed
-                  ? (current.queryActivity as LibraryQueryFailed).message
-                  : "The requested workspace could not be restored",
-            )
-          : LibraryQueryLoading(query),
+      queryActivity: failed ?? LibraryQueryLoading(query),
     );
   }
 
   bool keepsBrowseForSettings(LibraryWorkspace destination) =>
       destination == LibraryWorkspace.settings ||
-      (destination == _browsing && _settingsVisit?.languageChanged == true);
+      (destination == _attached?.workspace &&
+          _settingsVisit?.languageChanged == true);
 
   void observeLocale(String localeName) {
     if (_selected == LibraryWorkspace.settings) {
@@ -148,34 +153,55 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
       _settingsVisit = LibrarySettingsVisit(readLocaleName());
     }
     if (destination != LibraryWorkspace.duplicates) _groupChoice = null;
-    _requested = destination;
+    final previous = _pending;
+    final running = _switching;
+    if (running != null && previous?.destination == destination) {
+      return running.future;
+    }
+    final completion = running ?? Completer<void>();
+    _switching = completion;
+    _session(_selected)?.cancel();
+    _pending = LibraryWorkspaceVisit(destination, _session(destination));
     _selected = destination;
     publish(destination);
-    return _switching ??= _drain();
+    previous?.retire(surface, cancelPendingRead);
+    if (running == null) completion.complete(_drain());
+    return completion.future;
   }
 
   Future<void> _drain() async {
     try {
-      while (!_disposed && _requested != null) {
-        final next = _requested!;
-        _requested = null;
+      while (!_disposed && _pending != null) {
+        final visit = _pending!;
+        final settings = _settingsVisit;
         final prepare = prepareNavigation;
-        if (next != _settled && prepare != null) await prepare(next);
-        if (_disposed) return;
-        if (_requested != null) continue;
-        final settingsVisit = _settingsVisit;
-        await review.switchWorkspace(
-          () => _disposed || _requested != null ? Future.value() : _show(next),
-        );
-        if (!_disposed &&
-            _requested == null &&
-            next == LibraryWorkspace.review &&
-            _failed == null &&
-            !review.isActive) {
-          await review.enter();
+        String? preparationFailure;
+        if (visit.destination != _settled && prepare != null) {
+          try {
+            await visit.prepare(surface, prepare);
+          } on Object catch (error) {
+            if (visit.retired) continue;
+            if (visit.session == null) rethrow;
+            preparationFailure = error.toString();
+          }
         }
-        if (next != LibraryWorkspace.settings &&
-            identical(_settingsVisit, settingsVisit)) {
+        if (visit.retired) continue;
+        await review.switchWorkspace(() async {
+          if (visit.retired) return;
+          final session = visit.session;
+          final failure = preparationFailure;
+          if (failure != null && session != null) {
+            session.begin(_target(session));
+            session.fail(failure);
+          } else {
+            await _show(visit);
+          }
+          if (visit.retired) return;
+          _pending = null;
+          if (session?.failure == null) _settled = visit.destination;
+        });
+        if (visit.destination != LibraryWorkspace.settings &&
+            identical(_settingsVisit, settings)) {
           _settingsVisit = null;
         }
       }
@@ -184,140 +210,101 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     }
   }
 
-  Future<void> _show(LibraryWorkspace destination) async {
-    _failed = null;
-    if (!destination.isBrowsing) {
-      _settled = destination;
+  Future<void> _show(LibraryWorkspaceVisit visit) async {
+    final session = visit.session;
+    if (session == null) return;
+    final destination = visit.destination;
+    if (session == _attached &&
+        (destination == _settled ||
+            review.isActive ||
+            keepsBrowseForSettings(destination))) {
       return;
     }
-    final retainsActiveGallery =
-        destination == _browsing &&
-        (review.isActive || keepsBrowseForSettings(destination));
-    if (destination == _settled || retainsActiveGallery) {
-      _settled = destination;
-      return;
-    }
-    final leaving = _captureBrowse();
-    if (review.isActive) {
-      await review.leaveWorkspace();
-      if (_disposed) return;
-      if (review.isActive) {
-        final ordinary = review.ordinaryQuery;
-        if (ordinary != null) {
-          _failed = (destination: destination, query: ordinary);
-        }
-        return;
-      }
-    }
-    if (_browsing == LibraryWorkspace.gallery ||
-        _browsing == LibraryWorkspace.quality ||
-        leaving.ordinary != null ||
-        surface.library.query.collection is! LibraryAllCollection) {
-      _saved[_browsing] = leaving;
-    } else {
-      _saved.remove(_browsing);
-    }
-    // First entry borrows the gallery's folder scope. Later visits resume the
-    // separate review queue without replacing the ordinary gallery snapshot.
-    final entering = destination == LibraryWorkspace.review;
-    final fromQuality =
-        _browsing == LibraryWorkspace.quality &&
-        destination == LibraryWorkspace.albums;
-    final source = (entering || fromQuality) && !_saved.containsKey(destination)
-        ? LibraryWorkspace.gallery
-        : destination;
-    var saved = destination == LibraryWorkspace.quality
-        ? _qualityBrowse()
-        : _saved[source];
-    while (saved != null) {
-      final returning =
-          _browsing == LibraryWorkspace.review &&
-          destination == LibraryWorkspace.gallery;
-      final reusing =
-          (entering || returning) &&
-          saved.browse.query == surface.library.query;
-      final restored =
-          reusing ||
-          await surface.showReviewQuery(
-            saved.browse.query,
-            position: saved.browse.position,
-          );
-      if (_disposed) return;
-      if (destination != LibraryWorkspace.quality) {
-        final latest = _saved[source];
-        if (latest == null) {
-          await _restoreAfterRemoval(destination, saved.browse.query);
-          return;
-        }
-        // Settings can rebuild every snapshot during a read. Only a changed
-        // query needs new rows. Keep the outgoing workspace captured once.
-        final changed = latest.browse.query != saved.browse.query;
-        saved = latest;
-        if (changed) continue;
-      }
-      if (!restored) {
-        _failed = (destination: destination, query: saved.browse.query);
-        return;
-      }
-      if (saved.ordinary case final ordinary?) {
-        final restore = entering
-            ? _saved[LibraryWorkspace.gallery]?.browse ?? ordinary
-            : ordinary;
-        if (!review.restoreWorkspace(restore)) {
-          _failed = (destination: destination, query: saved.browse.query);
-          return;
-        }
-      }
-      break;
-    }
-    if (_disposed) return;
-    surface.restoreReviewBrowse(saved?.browse ?? _captureBrowse().browse);
-    _browsing = destination;
-    _settled = destination;
-  }
 
-  Future<void> _restoreAfterRemoval(
-    LibraryWorkspace destination,
-    LibraryGalleryQuery removed,
-  ) async {
-    final collection = removed.collection.source;
-    if (collection is! LibraryAlbumCollection) return;
-    final retired = await review.retireAlbum(collection.albumId);
-    if (_disposed) return;
-    if (retired) {
-      _browsing = destination;
-      _settled = destination;
-    } else if (surface.library.queryActivity case LibraryQueryFailed(
-      :final requestedQuery,
-    )) {
-      _failed = (destination: destination, query: requestedQuery);
-    }
-  }
-
-  _WorkspaceBrowse _captureBrowse() {
-    final current = surface.captureBrowse();
-    if (review.isActive) {
-      return (browse: current, ordinary: review.ordinaryBrowse);
-    }
-    return (
-      browse: LibraryReviewBrowseState(
-        query: current.query,
-        selection: current.selection.clear(),
-        isSelecting: false,
-        position:
-            _selected == LibraryWorkspace.quality ||
-                _browsing == LibraryWorkspace.quality
-            ? current.position
-            : null,
-      ),
-      ordinary: null,
+    // Detach once. A failed, retired or replaced read must never recapture
+    // another session's provisional rows as the outgoing workspace.
+    _attached?.suspend(
+      surface.captureBrowse(),
+      ordinary: review.ordinaryBrowse,
+      destination: destination,
     );
+    _attached = null;
+    if (review.isActive) review.suspendWorkspace();
+
+    while (!visit.retired) {
+      final target = _target(session);
+      session.begin(target);
+      if (target.needsAdmission) {
+        try {
+          final boundary = await visit.admissionBoundary(
+            review.service.admissionBoundary,
+          );
+          if (visit.retired || boundary == null) return;
+          session.admit(boundary);
+        } on Object catch (error) {
+          if (!visit.retired) session.fail(error.toString());
+          return;
+        }
+        continue;
+      }
+
+      bool restored;
+      try {
+        restored =
+            _canReuse(target, destination) ||
+            await visit.restore(surface, target.browse);
+      } on Object catch (error) {
+        if (visit.retired) return;
+        if (session.opening?.query != target.query) continue;
+        session.fail(error.toString());
+        return;
+      }
+      if (visit.retired) return;
+      // Settings or an album retirement can replace the requested scope while
+      // the read is underway. Only a different scope requires another read.
+      final latest = session.opening;
+      if (latest == null || latest.query != target.query) continue;
+      if (!restored || surface.library.query != latest.query) {
+        final activity = surface.library.queryActivity;
+        session.fail(
+          activity is LibraryQueryFailed &&
+                  activity.requestedQuery == latest.query
+              ? activity.message
+              : "The requested workspace could not be restored",
+        );
+        return;
+      }
+      if (latest.ordinary case final ordinary?) {
+        if (!review.restoreWorkspace(ordinary)) {
+          session.fail("The requested review queue could not be restored");
+          return;
+        }
+      }
+      _attached = session;
+      surface.restoreReviewBrowse(latest.browse);
+      session.clear();
+      return;
+    }
+  }
+
+  bool _canReuse(LibraryBrowseTarget target, LibraryWorkspace destination) {
+    final current = surface.library;
+    if (current.query != target.query ||
+        current.queryActivity is! LibraryQueryIdle) {
+      return false;
+    }
+    if (destination == LibraryWorkspace.albums &&
+        target.query.collection is LibraryAllCollection) {
+      return true;
+    }
+    return _settingsVisit?.languageChanged == true && target.ordinary == null;
   }
 
   Future<bool> retry(LibraryGalleryQuery query) async {
-    final failed = _failed;
-    if (_disposed || failed == null || failed.query != query) return false;
-    await select(failed.destination);
+    if (_disposed || _session(_selected)?.failure?.requestedQuery != query) {
+      return false;
+    }
+    await select(_selected);
     return true;
   }
 
@@ -327,30 +314,13 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
   LibraryGalleryQuery updateScopes(
     LibraryGalleryQuery Function(LibraryGalleryQuery) update,
   ) {
-    LibraryGalleryQuery adjust(
-      LibraryWorkspace destination,
-      LibraryGalleryQuery query,
-    ) {
-      final next = update(query);
-      return destination == LibraryWorkspace.quality
-          ? LibraryQualityScope.retain(query, next)
-          : next;
+    for (final session in _sessions) {
+      session.updateScopes(update);
     }
-
-    _saved.updateAll(
-      (workspace, saved) => (
-        browse: saved.browse.adjusted((query) => adjust(workspace, query)),
-        ordinary: saved.ordinary?.adjusted(update),
-      ),
-    );
-    review.adjustOrdinary(update);
-    if (_failed case final failed?) {
-      _failed = (
-        destination: failed.destination,
-        query: adjust(failed.destination, failed.query),
-      );
-    }
-    return adjust(_browsing, surface.library.query);
+    final updatingReview = review.adjustScopes(update);
+    final current = surface.library.query;
+    if (updatingReview) return current;
+    return _attached?.adjustQuery(current, update) ?? current;
   }
 
   LibraryGalleryQuery forgetPeople() => updateScopes((query) {
@@ -361,28 +331,36 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     );
   });
 
+  Future<void> retireRoot(String rootId) =>
+      _retireWhere((query) => query.rootId == rootId);
+
   @override
   Future<bool> retireAlbum(String albumId) async {
-    final source = LibraryGalleryCollection.album(albumId);
-    _saved.removeWhere(
-      (_, saved) =>
-          saved.browse.query.collection.source == source ||
-          saved.ordinary?.query.collection.source == source,
-    );
-    final failed = _failed;
-    if (failed != null && failed.query.collection.source == source) {
-      _failed = null;
-      if (!_disposed && _selected == failed.destination) {
-        await select(failed.destination);
-      }
-    }
+    if (_disposed) return false;
+    final album = LibraryAlbumCollection(albumId);
+    await _retireWhere((query) => query.collection.source == album);
     return !_disposed && await review.retireAlbum(albumId);
+  }
+
+  Future<void> _retireWhere(bool Function(LibraryGalleryQuery) matches) async {
+    if (_disposed) return;
+    final selected = _session(_selected);
+    final failed = selected?.failure;
+    for (final session in _sessions) {
+      session.retireWhere(matches);
+    }
+    if (failed != null && selected?.failure == null) {
+      await select(_selected);
+    }
   }
 
   void dispose() {
     _disposed = true;
-    _requested = null;
-    _failed = null;
-    _saved.clear();
+    _pending?.retire(surface, null);
+    _pending = null;
+    _attached = null;
+    for (final session in _sessions) {
+      session.clear();
+    }
   }
 }

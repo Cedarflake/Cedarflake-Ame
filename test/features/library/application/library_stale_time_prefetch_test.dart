@@ -13,6 +13,27 @@ import "../support/retained_scan_fixture.dart";
 
 void main() {
   test(
+    "repeated startup replacement bounds outstanding timeline reads",
+    () async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      fixture.state = fixture.state.copyWith(timeline: null);
+      final held = Completer<LibraryTimeline>();
+      fixture.catalog.heldTimeline = held;
+      for (var i = 0; i < 12; i++) {
+        fixture.viewport.supersedeExternalRequests();
+        expect(await fixture.viewport.updateQuery(_Fixture.query), isTrue);
+      }
+      expect(fixture.catalog.timelines, 2);
+      held.complete(fixture.catalog.timeline(BigInt.one));
+      await _drain();
+      expect(fixture.catalog.timelines, 3);
+      expect(fixture.state.isLoadingTimeline, isFalse);
+      expect(fixture.state.timeline?.revision, BigInt.one);
+    },
+  );
+
+  test(
     "startup repairs a stale timeline before a passive refresh reads",
     () async {
       final fixture = _Fixture();
@@ -32,6 +53,27 @@ void main() {
       expect(fixture.state.timeline?.revision, BigInt.two);
       expect(fixture.state.catalogRevision, BigInt.two);
       expect(fixture.state.windowStartItemOffset, 52500);
+      expect(fixture.state.isLoadingTimeline, isFalse);
+    },
+  );
+
+  test(
+    "reselecting the retained query keeps its startup timeline recovery",
+    () async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      fixture.state = fixture.state.copyWith(timeline: null);
+      final startup = fixture.viewport.loadInitialTimeline();
+      await _drain();
+      expect(fixture.catalog.reads, hasLength(1));
+
+      expect(await fixture.viewport.updateQuery(_Fixture.query), isTrue);
+      fixture.catalog.completeQuery(0);
+      await startup;
+      await _drain();
+      expect(fixture.catalog.reads, hasLength(1));
+      expect(fixture.state.timeline?.revision, BigInt.two);
+      expect(fixture.state.catalogRevision, BigInt.two);
       expect(fixture.state.isLoadingTimeline, isFalse);
     },
   );
@@ -295,8 +337,13 @@ class _Catalog extends RetainedScanCatalog {
   Completer<LibraryTimeSnapshot>? pendingResolution;
 
   @override
-  Future<LibraryTimeline> loadTimeline(LibraryGalleryQuery query) async =>
-      timeline(BigInt.two);
+  Future<LibraryTimeline> loadTimeline(LibraryGalleryQuery query) async {
+    timelines++;
+    return heldTimeline?.future ?? Future.value(timeline(BigInt.two));
+  }
+
+  int timelines = 0;
+  Completer<LibraryTimeline>? heldTimeline;
 
   LibraryTimeline timeline(BigInt revision) => LibraryTimeline(
     revision: revision,

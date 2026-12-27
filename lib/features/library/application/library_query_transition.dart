@@ -1,14 +1,33 @@
 import "../domain/library_state.dart";
 
+/// Only query feedback is provisional. The retained window still receives
+/// current scan status, task dismissals and preview updates during a read.
 class LibraryQueryTransitionRead {
-  const LibraryQueryTransitionRead._(this.generation, this.baseState);
+  LibraryQueryTransitionRead._(this.generation, LibraryState state)
+    : activity = state.queryActivity,
+      _pageError = state.pageErrorMessage,
+      _previousPageError = state.previousPageErrorMessage,
+      _timeError = state.timeNavigationErrorMessage;
 
   final int generation;
-  final LibraryState baseState;
+  final LibraryQueryActivity activity;
+  final String? _pageError;
+  final String? _previousPageError;
+  final String? _timeError;
+
+  LibraryState restore(
+    LibraryState current, {
+    LibraryQueryActivity? activity,
+  }) => current.copyWith(
+    queryActivity: activity ?? this.activity,
+    isLoadingTimeline: false,
+    pageErrorMessage: _pageError,
+    previousPageErrorMessage: _previousPageError,
+    timeNavigationErrorMessage: _timeError,
+  );
 }
 
-/// Retains the last published state across consecutive query replacements.
-/// Only the active read can release its baseline and loading ownership.
+/// Only the current request owns the provisional feedback.
 class LibraryQueryTransition {
   LibraryQueryTransitionRead? _active;
 
@@ -22,8 +41,12 @@ class LibraryQueryTransition {
     required int previousGeneration,
     required LibraryState currentState,
   }) {
-    final baseState = currentFor(previousGeneration)?.baseState ?? currentState;
-    final read = LibraryQueryTransitionRead._(generation, baseState);
+    final previous = currentFor(previousGeneration);
+    final read = LibraryQueryTransitionRead._(
+      generation,
+      previous?.restore(currentState) ?? currentState,
+    );
+    retire();
     _active = read;
     return read;
   }
@@ -32,8 +55,7 @@ class LibraryQueryTransition {
     if (!identical(_active, read)) {
       return false;
     }
-    _active = null;
-    return true;
+    return retire();
   }
 
   bool retire() {

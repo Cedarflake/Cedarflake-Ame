@@ -32,7 +32,7 @@ class LibraryReviewBrowseState {
     LibraryGalleryQuery Function(LibraryGalleryQuery) update,
   ) {
     final next = update(query);
-    if (identical(query, next)) return this;
+    if (query == next) return this;
     return LibraryReviewBrowseState(
       query: next,
       selection: selection.clear(),
@@ -88,10 +88,9 @@ class LibraryOrganizationMode extends ChangeNotifier
       surface.library.query.organizationQueue ??
       LibraryOrganizationQueue.pending;
 
-  void adjustOrdinary(
-    LibraryGalleryQuery Function(LibraryGalleryQuery) update,
-  ) {
+  bool adjustScopes(LibraryGalleryQuery Function(LibraryGalleryQuery) update) {
     _ordinary = _ordinary?.adjusted(update);
+    return _transition.adjustQuery(update);
   }
 
   @override
@@ -135,7 +134,11 @@ class LibraryOrganizationMode extends ChangeNotifier
       newSinceAdmission: boundary,
     );
     unawaited(_continuationReader.refresh(query));
-    if (!await surface.showReviewQuery(query) || !_owns(intent)) return;
+    final applied = await surface.showReviewQuery(query);
+    if (!_owns(intent)) return;
+    if (!applied || surface.library.query != query) {
+      throw StateError("The review queue could not be opened");
+    }
     _ordinary = saved;
     _session = LibraryReviewSession(service, query);
     _acceptContinuation();
@@ -144,7 +147,7 @@ class LibraryOrganizationMode extends ChangeNotifier
   Future<void> exit() => _run(
     _exit,
     failureMessage: AmeLabel.galleryReturnFailed,
-    supersede: true,
+    command: LibraryOrganizationAction.exit,
   );
 
   Future<void> _exit(int intent) async {
@@ -157,10 +160,7 @@ class LibraryOrganizationMode extends ChangeNotifier
         !_owns(intent)) {
       return;
     }
-    _replaceSession(null);
-    _ordinary = null;
-    _continuation = null;
-    _continuationReader.invalidate();
+    _retireQueue();
     surface.restoreReviewBrowse(saved);
   }
 
@@ -174,12 +174,24 @@ class LibraryOrganizationMode extends ChangeNotifier
     if (!_disposed) notifyListeners();
   }
 
-  Future<void> leaveWorkspace() {
+  /// Workspace navigation has its own return target. Retire save authority
+  /// without publishing an intermediate ordinary gallery on the way there.
+  void suspendWorkspace() {
     assert(_transition.isNavigating && !_transition.isRunning);
-    return _guard(_exit, AmeLabel.galleryReturnFailed);
+    _viewerIntent++;
+    _retireQueue();
+  }
+
+  void _retireQueue() {
+    _replaceSession(null);
+    _ordinary = null;
+    _continuation = null;
+    _problem = null;
+    _continuationReader.invalidate();
   }
 
   bool restoreWorkspace(LibraryReviewBrowseState ordinary) {
+    assert(_transition.isNavigating);
     final query = surface.library.query;
     if (_disposed ||
         _transition.isRunning ||
@@ -192,37 +204,50 @@ class LibraryOrganizationMode extends ChangeNotifier
     _session = LibraryReviewSession(service, query);
     _problem = null;
     unawaited(refreshContinuation());
-    notifyListeners();
     return true;
   }
 
   Future<bool> changeQuery(LibraryGalleryQuery requested) async {
-    var applied = false;
-    await _run((intent) async {
-      if (!isActive || requested.collection is! LibraryAllCollection) return;
-      final query = requested.copyWith(
+    if (_disposed ||
+        !isActive ||
+        requested.collection is! LibraryAllCollection) {
+      return false;
+    }
+    final change = LibraryReviewQuery(
+      requested.copyWith(
         organizationQueue: requested.organizationQueue ?? queue,
         newSinceAdmission: surface.library.query.newSinceAdmission,
-      );
-      final browse = surface.captureBrowse();
-      final onlyOrderingChanged =
-          browse.query.copyWith(
-            sortKey: query.sortKey,
-            sortDirection: query.sortDirection,
-          ) ==
-          query;
-      unawaited(_continuationReader.refresh(query));
-      if (!await surface.showReviewQuery(
+      ),
+    );
+    var applied = false;
+    await _run(
+      (intent) async {
+        final browse = surface.captureBrowse();
+        while (_owns(intent)) {
+          final query = change.query;
+          final onlyOrderingChanged =
+              browse.query.copyWith(
+                sortKey: query.sortKey,
+                sortDirection: query.sortDirection,
+              ) ==
+              query;
+          unawaited(_continuationReader.refresh(query));
+          final shown = await surface.showReviewQuery(
             query,
             position: onlyOrderingChanged ? browse.position : null,
-          ) ||
-          !_owns(intent)) {
-        return;
-      }
-      applied = true;
-      _replaceSession(query);
-      _acceptContinuation();
-    }, failureMessage: AmeLabel.organizationScopeFailed);
+          );
+          if (!_owns(intent)) return;
+          if (query != change.query) continue;
+          if (!shown) return;
+          applied = true;
+          _replaceSession(query);
+          _acceptContinuation();
+          return;
+        }
+      },
+      failureMessage: AmeLabel.organizationScopeFailed,
+      command: change,
+    );
     return applied;
   }
 
@@ -312,8 +337,11 @@ class LibraryOrganizationMode extends ChangeNotifier
 
   Future<void> resume() => _run((intent) async {
     if (!isActive) return;
+    final viewer = _viewerIntent;
     final saved = await service.continuation(query: surface.library.query);
-    if (!_owns(intent)) return;
+    if (!_owns(intent) || _transition.isNavigating || viewer != _viewerIntent) {
+      return;
+    }
     final result = saved.forScope(surface.library.query);
     _continuation = result;
     if (result.canResume) await _showContinuation(result, intent);
@@ -323,7 +351,9 @@ class LibraryOrganizationMode extends ChangeNotifier
     final session = _session;
     if (session == null || !session.owns(entry) || !entry.committed) return;
     final saved = await service.continuation(query: surface.library.query);
-    if (!_owns(intent) || !session.owns(entry)) return;
+    if (!_owns(intent) || _transition.isNavigating || !session.owns(entry)) {
+      return;
+    }
     final result = saved.forScope(surface.library.query);
     _continuation = result;
     if (result.canResume) {
@@ -345,12 +375,12 @@ class LibraryOrganizationMode extends ChangeNotifier
     final target = result.target!;
     final applied = await surface.showReviewQuery(query, target: target);
     if (!_owns(command)) return;
-    if (!applied) {
+    final restored = applied && surface.library.query == query;
+    if (restored && _session?.query != query) _replaceSession(query);
+    if (_transition.isNavigating || intent != _viewerIntent) return;
+    if (!restored) {
       throw StateError("The review query could not be restored");
     }
-    if (intent != _viewerIntent) return;
-    if (_session?.query != query) _replaceSession(query);
-    if (_disposed || intent != _viewerIntent) return;
     final asset = surface.library.assets
         .where((asset) => LibraryOrganizationTarget.fromAsset(asset) == target)
         .firstOrNull;
@@ -413,12 +443,12 @@ class LibraryOrganizationMode extends ChangeNotifier
   Future<void> _run(
     Future<void> Function(int) operation, {
     required AmeMessage failureMessage,
-    bool supersede = false,
+    LibraryOrganizationCommand command = LibraryOrganizationAction.exclusive,
   }) async {
     if (_disposed) return;
     await _transition.run(
-      () => _guard(operation, failureMessage),
-      supersede: supersede,
+      () => _guard(operation, failureMessage, command),
+      command: command,
     );
     if (!_disposed) notifyListeners();
   }
@@ -426,6 +456,7 @@ class LibraryOrganizationMode extends ChangeNotifier
   Future<void> _guard(
     Future<void> Function(int) operation,
     AmeMessage failureMessage,
+    LibraryOrganizationCommand command,
   ) async {
     final intent = _transition.generation;
     _problem = null;
@@ -436,7 +467,8 @@ class LibraryOrganizationMode extends ChangeNotifier
       if (_owns(intent)) {
         _problem = (
           message: failureMessage,
-          retry: () => _run(operation, failureMessage: failureMessage),
+          retry: () =>
+              _run(operation, failureMessage: failureMessage, command: command),
         );
       }
     } finally {

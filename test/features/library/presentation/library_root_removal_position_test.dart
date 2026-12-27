@@ -18,6 +18,7 @@ import "../support/concurrent_library_scanner.dart";
 import "../support/library_query_snapshot_fixture.dart";
 
 import "../../../support/application_test_bindings.dart";
+import "../../../support/localized_test_app.dart";
 
 const _query = LibraryGalleryQuery(rootId: "peer");
 const _removedRoot = LibraryRoot(
@@ -31,6 +32,61 @@ const _removedRoot = LibraryRoot(
 );
 
 void main() {
+  testWidgets(
+    "opening albums during a committed removal finishes the same command",
+    (tester) async {
+      final (:catalog, :container) = await _showPeerGallery(tester);
+      final sequence = container
+          .read(libraryControllerProvider)
+          .rootRemovalCompletionSequence;
+      await tester.tap(find.byKey(const Key("source-more-removed")));
+      await _pumpFrames(tester);
+      await tester.tap(find.text(testChinese.removeFromAme));
+      await _pumpFrames(tester);
+
+      final pendingRead = Completer<void>();
+      catalog.pendingRead = pendingRead.future;
+      final albums = find.byKey(
+        const Key("library-albums-landing-page-transition"),
+      );
+      try {
+        await tester.tap(find.text(testChinese.removeFromAme));
+        await _pumpFrames(tester);
+        final pending = container.read(libraryControllerProvider);
+        expect(catalog.removalCount, 1);
+        expect(pending.isRemovalCommitted, isTrue);
+        expect(pending.removingRootId, _removedRoot.id);
+        expect(pending.rootRemovalCompletionSequence, sequence);
+        expect(pending.catalogRevision, BigInt.one);
+
+        await tester.tap(find.byKey(const Key("workbench-albums")));
+        await _pumpFrames(tester);
+        expect(albums, findsOneWidget);
+      } finally {
+        pendingRead.complete();
+        await _pumpFrames(tester);
+      }
+
+      final completed = container.read(libraryControllerProvider);
+      expect(catalog.removalCount, 1);
+      expect(completed.rootRemovalCompletionSequence, sequence + 1);
+      expect(completed.completedRemovalRootId, _removedRoot.id);
+      expect(completed.status, LibraryStatus.completed);
+      expect(completed.taskKind, isNull);
+      expect(completed.removingRootId, isNull);
+      expect(completed.isRemovalCommitted, isFalse);
+      expect(completed.catalogRevision, BigInt.from(2));
+      expect(
+        completed.roots.map((root) => root.id),
+        isNot(contains(_removedRoot.id)),
+      );
+      expect(albums, findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
+  );
+
   for (final scenario in [
     (name: "normal reload", fails: false, scrolls: false, holdsCommit: false),
     (
@@ -53,124 +109,130 @@ void main() {
       holdsCommit: true,
     ),
   ]) {
-    testWidgets("peer removal preserves images and position: ${scenario.name}", (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(1280, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final directory = Directory.systemTemp.createTempSync(
-        "ame-removal-position-",
-      );
-      final preview = File("${directory.path}/preview.png")
-        ..writeAsBytesSync(
-          base64Decode(
-            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-          ),
-        );
-      addTearDown(() {
-        preview.deleteSync();
-        directory.deleteSync();
-      });
-      final catalog = _Catalog(preview.path);
-      final scanner = ConcurrentLibraryScanner();
-      addTearDown(scanner.dispose);
-      final container = ProviderContainer(
-        overrides: applicationTestOverrides([
-          libraryCatalogProvider.overrideWithValue(catalog),
-          libraryScannerProvider.overrideWithValue(scanner),
-          initialLibraryStateProvider.overrideWithValue(
-            LibraryState.fromSnapshot(
-              catalog.snapshot(startItemOffset: 480),
-              query: _query,
-            ).copyWith(
-              timeline: catalog.timeline(),
-              windowStartItemOffset: 480,
-            ),
-          ),
-        ]),
-      );
-      addTearDown(container.dispose);
-      await tester.pumpWidget(
-        UncontrolledProviderScope(container: container, child: const AmeApp()),
-      );
-      await _pumpFrames(tester);
-      final controller = container.read(libraryControllerProvider.notifier);
-      expect(
-        container.read(libraryControllerProvider).windowStartItemOffset,
-        480,
-      );
-      var before = _visibleImages(tester);
-      expect(before.length, greaterThan(2));
-
-      final pendingRead = Completer<void>();
-      if (scenario.holdsCommit) {
-        catalog.pendingRemoval = pendingRead.future;
-      } else {
-        catalog.pendingRead = pendingRead.future;
-      }
-      if (scenario.fails) {
-        catalog.nextPageError = StateError("injected removal page failure");
-      }
-      final removal = container
-          .read(libraryControllerProvider.notifier)
-          .unregisterRoot(_removedRoot);
-      await _pumpFrames(tester);
-      try {
+    testWidgets(
+      "peer removal preserves images and position: ${scenario.name}",
+      (tester) async {
+        final (:catalog, :container) = await _showPeerGallery(tester);
+        final controller = container.read(libraryControllerProvider.notifier);
         expect(
-          container.read(libraryControllerProvider).isRemovalCommitted,
-          !scenario.holdsCommit,
+          container.read(libraryControllerProvider).windowStartItemOffset,
+          480,
+        );
+        var before = _visibleImages(tester);
+        expect(before.length, greaterThan(2));
+
+        final pendingRead = Completer<void>();
+        if (scenario.holdsCommit) {
+          catalog.pendingRemoval = pendingRead.future;
+        } else {
+          catalog.pendingRead = pendingRead.future;
+        }
+        if (scenario.fails) {
+          catalog.nextPageError = StateError("injected removal page failure");
+        }
+        final removal = container
+            .read(libraryControllerProvider.notifier)
+            .unregisterRoot(_removedRoot);
+        await _pumpFrames(tester);
+        try {
+          expect(
+            container.read(libraryControllerProvider).isRemovalCommitted,
+            !scenario.holdsCommit,
+          );
+          expect(
+            _visibleImages(tester),
+            before,
+            reason: "Pending removal refresh moved the peer gallery",
+          );
+          if (scenario.scrolls) {
+            await tester.drag(
+              find.byKey(const Key("library-photo-wall")),
+              const Offset(0, -144),
+            );
+            await _pumpFrames(tester);
+            final afterScroll = _visibleImages(tester);
+            expect(afterScroll, isNot(before));
+            before = afterScroll;
+          }
+        } finally {
+          pendingRead.complete();
+          await _pumpFrames(tester);
+          await removal;
+        }
+        if (scenario.fails && !scenario.scrolls) {
+          expect(
+            container.read(libraryControllerProvider).status,
+            LibraryStatus.failed,
+          );
+          expect(
+            container.read(libraryControllerProvider).isRemovalCommitted,
+            isTrue,
+          );
+          final retry = controller.retry();
+          await _pumpFrames(tester);
+          await retry;
+        }
+        expect(
+          container.read(libraryControllerProvider).status,
+          LibraryStatus.completed,
+          reason: container.read(libraryControllerProvider).errorMessage,
         );
         expect(
           _visibleImages(tester),
           before,
-          reason: "Pending removal refresh moved the peer gallery",
+          reason: "Completed removal refresh moved the peer gallery",
         );
-        if (scenario.scrolls) {
-          await tester.drag(
-            find.byKey(const Key("library-photo-wall")),
-            const Offset(0, -144),
-          );
-          await _pumpFrames(tester);
-          final afterScroll = _visibleImages(tester);
-          expect(afterScroll, isNot(before));
-          before = afterScroll;
-        }
-      } finally {
-        pendingRead.complete();
-        await _pumpFrames(tester);
-        await removal;
-      }
-      if (scenario.fails && !scenario.scrolls) {
-        expect(
-          container.read(libraryControllerProvider).status,
-          LibraryStatus.failed,
-        );
-        expect(
-          container.read(libraryControllerProvider).isRemovalCommitted,
-          isTrue,
-        );
-        final retry = controller.retry();
-        await _pumpFrames(tester);
-        await retry;
-      }
-      expect(
-        container.read(libraryControllerProvider).status,
-        LibraryStatus.completed,
-        reason: container.read(libraryControllerProvider).errorMessage,
-      );
-      expect(
-        _visibleImages(tester),
-        before,
-        reason: "Completed removal refresh moved the peer gallery",
-      );
-      expect(catalog.removalCount, 1);
-      expect(container.read(libraryControllerProvider).query, _query);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+        expect(catalog.removalCount, 1);
+        expect(container.read(libraryControllerProvider).query, _query);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    );
   }
+}
+
+Future<({_Catalog catalog, ProviderContainer container})> _showPeerGallery(
+  WidgetTester tester,
+) async {
+  tester.view.physicalSize = const Size(1280, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  final directory = Directory.systemTemp.createTempSync(
+    "ame-removal-position-",
+  );
+  final preview = File("${directory.path}/preview.png")
+    ..writeAsBytesSync(
+      base64Decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+      ),
+    );
+  addTearDown(() {
+    preview.deleteSync();
+    directory.deleteSync();
+  });
+  final catalog = _Catalog(preview.path);
+  final scanner = ConcurrentLibraryScanner();
+  addTearDown(scanner.dispose);
+  final container = ProviderContainer(
+    overrides: applicationTestOverrides([
+      libraryCatalogProvider.overrideWithValue(catalog),
+      libraryScannerProvider.overrideWithValue(scanner),
+      initialLibraryStateProvider.overrideWithValue(
+        LibraryState.fromSnapshot(
+          catalog.snapshot(startItemOffset: 480),
+          query: _query,
+        ).copyWith(timeline: catalog.timeline(), windowStartItemOffset: 480),
+      ),
+    ]),
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(container: container, child: const AmeApp()),
+  );
+  await _pumpFrames(tester);
+  return (catalog: catalog, container: container);
 }
 
 Map<String, Rect> _visibleImages(WidgetTester tester) {

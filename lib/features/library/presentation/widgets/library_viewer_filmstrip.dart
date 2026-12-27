@@ -9,6 +9,7 @@ import "../../../../app/presentation/ame_progress.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../../../app/presentation/ame_workbench_surfaces.dart";
 import "../../application/library_browse_admission.dart";
+import "../../application/library_browse_frame.dart";
 import "../../application/library_controller.dart";
 import "../../domain/library_models.dart";
 import "../../domain/library_state.dart";
@@ -127,7 +128,7 @@ class _LibraryViewerFilmstripState
 
   @override
   Widget build(BuildContext context) {
-    final current = ref.watch(libraryControllerProvider);
+    final current = ref.watch(libraryBrowseFrameProvider);
     if (_isActive) _displayState = current;
     final state = _displayState ?? current;
     return Material(

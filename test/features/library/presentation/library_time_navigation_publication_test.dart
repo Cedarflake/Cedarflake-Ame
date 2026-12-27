@@ -4,12 +4,54 @@ import "package:cedarflake_ame/features/library/presentation/widgets/annotated_t
 import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_layout.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_time_navigation.dart";
 import "package:flutter/gestures.dart";
+import "package:flutter/semantics.dart" show SemanticsAction;
+import "package:flutter/services.dart" show LogicalKeyboardKey;
 import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 
 import "../../../support/localized_test_app.dart";
 
 void main() {
+  testWidgets(
+    "live timeline refresh keeps assistive focus on the current slider",
+    (tester) async {
+      final fixture = _PublicationFixture(tester);
+      await fixture.show(isQueryWide: true);
+      await fixture.show(isQueryWide: true);
+      await tester.pumpAndSettle();
+      final slider = find.semantics.byPredicate(
+        (node) => node.flagsCollection.isSlider,
+      );
+      final id = slider.evaluate().single.id;
+      final focus = tester.widget<Slider>(find.byType(Slider)).focusNode!;
+      tester.semantics.performAction(slider, SemanticsAction.focus);
+      await tester.pumpAndSettle();
+      expect(focus.hasPrimaryFocus, isTrue);
+
+      for (final complete in [false, true]) {
+        await fixture.show(
+          revision: 2,
+          hasGeometry: complete,
+          isQueryWide: complete,
+        );
+        await tester.pump();
+        final node = slider.evaluate().single;
+        expect(node.id, id);
+        expect(focus.hasPrimaryFocus, isTrue);
+        expect(node.value, isNotEmpty);
+      }
+
+      tester.semantics.decrease(slider);
+      await tester.pumpAndSettle();
+      final moved = fixture.controller.offset;
+      expect(moved, greaterThan(0));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(fixture.controller.offset, greaterThan(moved));
+      expect(fixture.seeks, 0);
+    },
+  );
+
   testWidgets("single pointer clicks reach both rail endpoints", (
     tester,
   ) async {

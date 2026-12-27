@@ -78,7 +78,9 @@ void main() {
   }
 
   test("an active explicit time seek retains its admission gate", () async {
-    final fixture = _Fixture(const LibraryState(isLoadingTimeAnchor: true));
+    final fixture = _Fixture(
+      const LibraryState(timeRead: LibraryTimeRead.seek),
+    );
     addTearDown(fixture.dispose);
     expect(await fixture.review.show(fixture.state.query), isFalse);
     expect(fixture.catalog.loadQueries, isEmpty);

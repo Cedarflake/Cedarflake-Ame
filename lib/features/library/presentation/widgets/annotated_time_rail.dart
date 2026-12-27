@@ -69,6 +69,9 @@ class _AnnotatedTimeRailState extends State<AnnotatedTimeRail> {
 
   @override
   Widget build(BuildContext context) {
+    // Bind callbacks to the projection that created them. A late event must
+    // pass that projection's own admission check, even when the Slider persists.
+    final input = widget;
     final colorScheme = Theme.of(context).colorScheme;
     final projection =
         widget.projection ??
@@ -150,17 +153,13 @@ class _AnnotatedTimeRailState extends State<AnnotatedTimeRail> {
                             key: widget.interactionKey,
                             value: widget.value,
                             endpointInset: _endpointInset,
-                            onChangeStart: widget.onChanged == null
+                            onChangeStart: input.onChanged == null
                                 ? null
-                                : (visualValue) =>
-                                      _startInteraction(visualValue),
-                            onChanged: widget.onChanged == null
+                                : (value) => _startInteraction(input, value),
+                            onChanged: input.onChanged,
+                            onChangeEnd: input.onChanged == null
                                 ? null
-                                : (visualValue) =>
-                                      widget.onChanged?.call(visualValue),
-                            onChangeEnd: widget.onChanged == null
-                                ? null
-                                : (visualValue) => _commit(visualValue),
+                                : (value) => _commit(input, value),
                             semanticLabelFor: (sliderValue) => anchors.isEmpty
                                 ? context.l10n.scrollPosition(
                                     (sliderValue * 100).round(),
@@ -458,22 +457,22 @@ class _AnnotatedTimeRailState extends State<AnnotatedTimeRail> {
     );
   }
 
-  void _commit(double nextValue) {
+  void _commit(AnnotatedTimeRail input, double nextValue) {
     if (_isDragging || _hoverValue != null) {
       setState(() {
         _isDragging = false;
         _hoverValue = null;
       });
     }
-    widget.onChangeEnd?.call(nextValue);
+    input.onChangeEnd?.call(nextValue);
   }
 
-  void _startInteraction(double value) {
+  void _startInteraction(AnnotatedTimeRail input, double value) {
     setState(() {
       _isDragging = true;
       _hoverValue = null;
     });
-    widget.onChangeStart?.call(value);
+    input.onChangeStart?.call(value);
   }
 
   static double _topForValue(double value, double railHeight) {

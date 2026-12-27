@@ -266,7 +266,9 @@ void main() {
       final fixture = _RefreshFixture();
       addTearDown(fixture.refresh.dispose);
       fixture.state = fixture.state.copyWith(
-        isLoadingTimeAnchor: waiting == "date",
+        timeRead: waiting == "date"
+            ? LibraryTimeRead.seek
+            : LibraryTimeRead.none,
         isLoadingPage: waiting == "next page",
         isLoadingPreviousPage: waiting == "previous page",
       );
@@ -274,7 +276,7 @@ void main() {
       await tester.pump(Duration.zero);
       expect(fixture.revisions, isEmpty);
       fixture.state = fixture.state.copyWith(
-        isLoadingTimeAnchor: false,
+        timeRead: LibraryTimeRead.none,
         isLoadingPage: false,
         isLoadingPreviousPage: false,
       );

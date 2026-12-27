@@ -33,7 +33,9 @@ class LibraryReviewScope extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final roots = ref.watch(libraryFolderConfiguredRootsProvider);
+    final roots = ref.watch(
+      libraryControllerProvider.select((library) => library.roots),
+    );
     final tree = ref.watch(libraryFolderControllerProvider);
     final menu = _ScopeMenu(context, query);
     final labels = [

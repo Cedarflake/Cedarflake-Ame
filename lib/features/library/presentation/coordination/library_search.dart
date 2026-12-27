@@ -53,6 +53,7 @@ class LibrarySearch extends ChangeNotifier {
   Object? error;
   LibrarySemanticInput? _input;
   LibraryGalleryQuery? _scope;
+  Object? _publication;
   Timer? _debounce;
   Timer? _poll;
   bool _polling = false;
@@ -97,7 +98,7 @@ class LibrarySearch extends ChangeNotifier {
       await _search(query);
     } else {
       adopt(query);
-      await publish(query, preservePosition: false);
+      await _publish(query, preservePosition: false);
     }
   }
 
@@ -203,7 +204,7 @@ class LibrarySearch extends ChangeNotifier {
       }
       final retainsLiteralSearch =
           query.semanticResults == null && readQuery().semanticResults == null;
-      final outcome = await publish(
+      final outcome = await _publish(
         query,
         preservePosition: preservePosition || retainsLiteralSearch,
       );
@@ -279,7 +280,7 @@ class LibrarySearch extends ChangeNotifier {
     wholeLibrary = false;
     return active
         ? _search(_scope!)
-        : publish(_scope!, preservePosition: false);
+        : _publish(_scope!, preservePosition: false);
   }
 
   Future<LibraryQueryUpdateOutcome> changeFilters(LibraryGalleryQuery query) {
@@ -293,7 +294,22 @@ class LibrarySearch extends ChangeNotifier {
     );
     return active
         ? _search(_effectiveScope(), preservePosition: true)
-        : publish(_effectiveScope(), preservePosition: true);
+        : _publish(_effectiveScope(), preservePosition: true);
+  }
+
+  /// A review read can finish after the user has started editing. Search's
+  /// own publication already owns its text, original scope and polling.
+  VoidCallback prepareAdoption(LibraryGalleryQuery query) {
+    final generation = _generation;
+    return () {
+      if (!_isCurrent(generation) ||
+          _publication != null ||
+          _debounce?.isActive == true ||
+          (text.value.composing.isValid && !text.value.composing.isCollapsed)) {
+        return;
+      }
+      adopt(query);
+    };
   }
 
   void adopt(LibraryGalleryQuery query) {
@@ -370,7 +386,7 @@ class LibrarySearch extends ChangeNotifier {
     _scope = null;
     _replaceText("");
     try {
-      await publish(
+      await _publish(
         scope.copyWith(searchText: "", semanticResults: null),
         preservePosition: readQuery().semanticResults == null,
       );
@@ -384,12 +400,50 @@ class LibrarySearch extends ChangeNotifier {
     }
   }
 
-  void cancelPending() {
+  /// Navigation can be reversed before the replacement page is ready. Keep
+  /// the current search attached to its published results until then.
+  Future<LibraryQueryUpdateOutcome> leaveContent() async {
+    cancelPending();
+    final generation = _generation;
+    final query = _effectiveScope().copyWith(
+      searchText: "",
+      semanticResults: null,
+    );
+    try {
+      final result = await _publish(
+        query,
+        preservePosition: readQuery().semanticResults == null,
+      );
+      if (!_isCurrent(generation)) return LibraryQueryUpdateOutcome.superseded;
+      if (result == LibraryQueryUpdateOutcome.applied) adopt(query);
+      return result;
+    } finally {
+      if (_isCurrent(generation) && readQuery().semanticResults != null) {
+        _watchIndex();
+      }
+    }
+  }
+
+  Future<LibraryQueryUpdateOutcome> _publish(
+    LibraryGalleryQuery query, {
+    required bool preservePosition,
+  }) async {
+    final owner = _publication = Object();
+    try {
+      return await publish(query, preservePosition: preservePosition);
+    } finally {
+      if (identical(_publication, owner)) _publication = null;
+    }
+  }
+
+  void cancelPending({bool retireViewport = false}) {
     _generation += 1;
     _debounce?.cancel();
     _poll?.cancel();
     _session?.cancel();
-    supersedePublication();
+    final publishing = _publication != null;
+    _publication = null;
+    if (publishing || retireViewport) supersedePublication();
     loading = false;
   }
 
