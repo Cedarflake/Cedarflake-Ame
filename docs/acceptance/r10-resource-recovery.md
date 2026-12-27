@@ -868,3 +868,34 @@ has 589 production lines, seven lines of test support, 459 inline test lines and
 source-admission suite. The 540-line settings section and its 122- and 156-line controllers
 have no inline tests. The settings page suite has 1,360 lines. File review and its dialog have
 83 and 420 production lines. Application, selection and dialog suites have 273, 480 and 612 lines.
+
+## Library session recovery
+
+[Navigation measurements](r10-responsiveness.md#library-sessions-and-background-work) cover the
+same revisions. The Windows x64 Debug client ran for 60.2 minutes after indexing. It completed
+234 browse and search cycles, 46 cancellations and six device changes over 641 photos with 77
+distinct contents. All 156 description queries covered 641 photos. All 78 image searches covered
+640, excluding the reference. The first switch to CPU reached full coverage in 63.2 s. Five
+later switches between automatic selection, a specific GPU and CPU took 938–956 ms.
+
+The candidate entered Review 79 times. P95 was 50 ms for the page and 310 ms for results.
+The reference entered Review 63 times with P95 of 110 and 489 ms. The reference window was
+minimized for part of its run, so cycle counts do not establish a throughput improvement.
+
+In the last two ten-minute intervals median private memory was 736 and 737 MiB and median handle
+counts were 924 and 927. The decoded cache stayed below 100 MiB. After 70 seconds idle, no
+model workers remained. Shutdown released all live images and returned to the initial semantics
+handle count. Reopening restored all 641 entries. With reduced motion and disabled animations
+tested separately, the first timeline step moved 198 logical pixels immediately. The reverse
+step returned to the original offset without ongoing scrolling.
+
+On isolated copies, four declined deletions left the files intact, one approved copy matched
+its source and two shell activations replaced the current viewer image. Hover exposed the
+truncated folder path. Cancelling a two-folder update started no scan. Leaving during removal
+of a secondary source kept Albums active. The 641 original files and their hashes matched after
+reopening.
+
+A shared foreign-key audit initially masked two existing catch-up errors. Normal open, pre-repair
+and pre-commit checks now preserve the specific lineage failure. Tests also rejected a missing
+parent for each deferred classification link, an orphan in an extension table and a broken
+payload combined with an orphan.

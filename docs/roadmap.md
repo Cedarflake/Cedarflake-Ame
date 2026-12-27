@@ -2,7 +2,7 @@
 
 Status: canonical active delivery plan
 
-Last planning update: 2026-12-27
+Last planning update: 2026-12-28
 
 Ame is a local-first Windows photo library for everyday browsing, intelligent search,
 automatic classification, and duplicate cleanup.
@@ -45,12 +45,6 @@ candidate gates and downloaded packages passed their owning checks. The
 
 ## Current execution queue
 
-### Library architecture
-
-Rebuild browsing sessions, background scheduling and result publication in the
-[library architecture plan](plans/library-architecture.md). Keep existing data and workflows usable
-throughout. Retire the old paths after desktop, recovery, large-library and regression checks.
-
 <a id="nightly-maintenance"></a>
 Ongoing stability and performance work follows the [nightly maintenance plan](plans/nightly-maintenance.md).
 
@@ -91,6 +85,7 @@ details, verification and limitations.
 
 | Capability | Record |
 | --- | --- |
+| <a id="library-architecture"></a>Independent browsing sessions and background analysis | [Responsiveness](acceptance/r10-responsiveness.md#library-sessions-and-background-work), [recovery](acceptance/r10-resource-recovery.md#library-session-recovery) |
 | [Material 3 Expressive controls and group navigation](plans/material-expressive.md) | [Interaction and rendering](acceptance/r10-responsiveness.md#material-3-expressive-controls) |
 | Beta 2 folder-relocation recovery and specific blocked-folder notices | [Recovery](acceptance/r10-resource-recovery.md#interrupted-folder-relocation-2026-11-29), [release qualification](acceptance/unsigned-windows-release.md#beta-2-release-qualification--2026-11-29) |
 | <a id="arm64-release-distribution"></a>x64 and ARM64 MSI, portable ZIP and update packages | [Beta 2 distribution](acceptance/unsigned-windows-release.md#beta-2-release-qualification--2026-11-29) |
