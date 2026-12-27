@@ -2,7 +2,7 @@
 
 Status: canonical active delivery plan
 
-Last planning update: 2026-12-17
+Last planning update: 2026-12-27
 
 Ame is a local-first Windows photo library for everyday browsing, intelligent search,
 automatic classification, and duplicate cleanup.
@@ -44,6 +44,12 @@ candidate gates and downloaded packages passed their owning checks. The
 [release notes](releases/v0.1.0-beta.1.md) describe the delivered functionality and accepted limits.
 
 ## Current execution queue
+
+### Library architecture
+
+Rebuild browsing sessions, background scheduling and result publication in the
+[library architecture plan](plans/library-architecture.md). Keep existing data and workflows usable
+throughout. Retire the old paths after desktop, recovery, large-library and regression checks.
 
 <a id="nightly-maintenance"></a>
 Ongoing stability and performance work follows the [nightly maintenance plan](plans/nightly-maintenance.md).
