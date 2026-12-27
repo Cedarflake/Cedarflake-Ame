@@ -2,7 +2,7 @@ use rusqlite::{Connection, Transaction};
 
 use crate::domain::ScanError;
 
-use super::{SCHEMA_VERSION, database_error, journal_contract};
+use super::{database_error, journal_contract};
 
 pub(super) fn validate_all(connection: &Connection) -> Result<(), ScanError> {
     check(
@@ -15,7 +15,7 @@ pub(super) fn validate_all(connection: &Connection) -> Result<(), ScanError> {
 /// decoder checks each (run, configuration) pair, the lease audit resolves each
 /// creating run, and the display audit resolves both the publication and category.
 /// Any additional link opts its entire table back into SQLite's own check.
-pub(super) fn validate_open_rows(snapshot: &Transaction<'_>) -> Result<(), ScanError> {
+pub(super) fn validate_remaining(snapshot: &Transaction<'_>) -> Result<(), ScanError> {
     check(
         snapshot,
         "WITH verified(child, field, parent, target) AS (
@@ -40,15 +40,7 @@ pub(super) fn validate_open_rows(snapshot: &Transaction<'_>) -> Result<(), ScanE
          SELECT EXISTS(
             SELECT 1 FROM remaining CROSS JOIN pragma_foreign_key_check(remaining.name, 'main')
          )",
-    )?;
-
-    if let Err(error) = super::validate_rows(snapshot, SCHEMA_VERSION) {
-        // A malformed payload can fail before the remaining links have been
-        // visited. Preserve SQLite's relationship error precedence in that case.
-        validate_all(snapshot)?;
-        return Err(error);
-    }
-    Ok(())
+    )
 }
 
 fn check(connection: &Connection, sql: &str) -> Result<(), ScanError> {

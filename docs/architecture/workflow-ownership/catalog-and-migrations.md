@@ -181,12 +181,14 @@ shared principles; the roadmap owns current delivery order and acceptance status
   audit. Historical v19/pre-live-gap proof sequences and test-only audit counters belong to that
   owner as well; version steps and individual contracts call it directly. Process-owned validated
   sessions reuse that proof; schema markers alone are not row authority.
-  On a clean open, `current_schema/relationships.rs` checks every table in the same read snapshot.
+  Scan, catch-up, inventory and terminal media checks precede the journal's foreign-key audit,
+  preserving their specific recovery errors. On a clean open, `current_schema/relationships.rs`
+  checks the remaining links in the same read snapshot.
   The three classification history scans check prediction run/configuration, work origin and both
   display parents while validating the rows. A table with any other link, including an extension,
   receives SQLite's full foreign-key check.
-  On failure it checks the full graph before returning a content error. Repair and upgrade paths use
-  the complete SQLite check before interpreting content. Similarity validation checks reference
+  A later failure triggers a full graph check before returning a content error. Repair and upgrade
+  paths use the complete SQLite check at the journal boundary. Similarity validation checks reference
   variants in both directions.
   Display ranking uses SQLite scores and binary category order, including ties below model precision.
   Spool-row proof lives in
