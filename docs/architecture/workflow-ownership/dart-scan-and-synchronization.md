@@ -27,9 +27,19 @@ shared principles; the roadmap owns current delivery order and acceptance status
   retained task uses the asynchronous application command and clears its task snapshot only after
   commit; the active-run cancellation token cannot substitute for durable checkpoint cancellation.
 - Source navigation consumes import/update and directory synchronization state directly; duplicate
-  analysis and its publication cannot extend a completed source operation. The analysis activity
-  widget owns scheduler inputs and listener disposal. Analysis publication retains its independent
-  completion and query-refresh authority, including a retired run awaiting its listener.
+  analysis and its publication cannot extend a completed source operation. `LibraryAnalysisCatalog`
+  projects the latest committed revision, source availability and foreground work. Its subscribers
+  see published changes even when the visible query still trails the catalog.
+- `LibraryAnalysisWorkers` routes these inputs to exact, similar and classification scheduling.
+  `LibraryAnalysisAdmission` coalesces exact and similar generations, preserves idle time through
+  cooldown and fences retirement to the admitted generation. `LibraryPhotoIndexSchedule` keeps
+  index-specific startup, suspension and resume separate. Power and memory events reach the same
+  worker instances through `LibraryAnalysisBindings`. A queued native source read rechecks demand
+  after acquiring its turn and releases it before yielding, without advancing its cursor.
+- `LibraryResultRefreshQueue` keeps one in-flight read and the latest outstanding request per
+  producer. Synchronization, exact analysis and quality each decide what qualifies as completion.
+  `LibraryQualityPublication` batches active progress and expedites the final cursor. A selected
+  photo or an open viewer defers changing the displayed quality set.
 - `library_preview_root_failures.dart` owns admission and lifetime of scan-scoped root failures.
   Admission rejects a retired source before it can release a root failure or supersede current
   queue ownership. Deferred photo repairs revalidate their operation, source and artifact before admission.

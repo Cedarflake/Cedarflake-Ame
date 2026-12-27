@@ -3,8 +3,10 @@ import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../domain/library_photo_index.dart";
+import "library_analysis_catalog.dart";
 import "library_analysis_control.dart";
 import "library_foreground_reads.dart";
+import "library_photo_index_schedule.dart";
 import "ports/library_photo_index_service.dart";
 
 final libraryTextIndexProvider = Provider<LibraryPhotoIndexController?>(
@@ -16,11 +18,22 @@ final libraryQualityIndexProvider = Provider<LibraryPhotoIndexController?>(
 );
 
 class LibraryPhotoIndexController extends ChangeNotifier
-    implements LibraryAnalysisControl {
-  LibraryPhotoIndexController(this._service, this.kind, this._foreground);
+    implements LibraryAnalysisControl, LibraryBackgroundAnalysis {
+  LibraryPhotoIndexController(
+    this._service,
+    this.kind,
+    LibraryForegroundReads foreground,
+  ) {
+    _admission = LibraryPhotoIndexSchedule(
+      foreground,
+      start: () => _operations.run(_start),
+      read: (job) => unawaited(_operations.run(() => _read(job))),
+    );
+  }
+
   final LibraryPhotoIndexService _service;
   final LibraryPhotoIndex kind;
-  final LibraryForegroundReads _foreground;
+  late final LibraryPhotoIndexSchedule _admission;
   LibraryIndexJob? _job;
   LibraryIndexProgress _status = const LibraryIndexProgress(
     LibraryIndexStage.off,
@@ -28,7 +41,6 @@ class LibraryPhotoIndexController extends ChangeNotifier
   @override
   LibraryIndexProgress get status => _status;
   late final _operations = _IndexOperations(_execute);
-  Timer? _timer;
   Timer? _cooldown;
   String? _priority;
   bool _enabled = false;
@@ -135,7 +147,9 @@ class LibraryPhotoIndexController extends ChangeNotifier
     await _loadConfiguration();
     final value = await _service.counts(kind);
     _publish(value.at(status.stage));
-    if (_enabled && _timer == null && status.stage == LibraryIndexStage.off) {
+    if (_enabled &&
+        !_admission.hasPending &&
+        status.stage == LibraryIndexStage.off) {
       _schedule(Duration.zero);
     }
   });
@@ -145,7 +159,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
     _packageCheck = null;
     return _operations.run(() async {
       if (_job != null) return;
-      _timer?.cancel();
+      _admission.cancel();
       _download = download && !bundled;
       _install = true;
       _retry = retry;
@@ -159,8 +173,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
   Future<void> disable({bool clear = false}) {
     _packageCheck = null;
     return _operations.run(() async {
-      _timer?.cancel();
-      _timer = null;
+      _admission.cancel();
       _install = false;
       _retry = false;
       _priority = null;
@@ -191,15 +204,26 @@ class LibraryPhotoIndexController extends ChangeNotifier
   Future<LibraryPhotoText?> text(String location, BigInt generation) =>
       _service.text(location, generation);
 
+  void acceptCatalog(LibraryAnalysisWork? previous, LibraryAnalysisWork next) {
+    if (_closed) return;
+    _admission.setCatalogBusy(next.isBusy);
+    if (previous != null && previous.revision != next.revision) {
+      catalogChanged();
+    }
+  }
+
   void catalogChanged() {
     _operations.invalidateInspection();
     if (_closed || !_requested || status.stage == LibraryIndexStage.failed) {
       return;
     }
     _changed = true;
-    if (_job == null && _timer == null) _schedule(const Duration(seconds: 2));
+    if (_job == null && !_admission.hasPending) {
+      _schedule(const Duration(seconds: 2));
+    }
   }
 
+  @override
   void setSuspended(bool value) {
     if (_suspended == value || _closed) return;
     _suspended = value;
@@ -210,6 +234,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
     }
   }
 
+  @override
   void memoryPressure() {
     if (_closed) return;
     _cooldown?.cancel();
@@ -220,8 +245,7 @@ class LibraryPhotoIndexController extends ChangeNotifier
   }
 
   void _pause() {
-    _timer?.cancel();
-    _timer = null;
+    _admission.cancel();
     unawaited(
       _operations.run(() async {
         if (!_needsResume) return;
@@ -234,18 +258,14 @@ class LibraryPhotoIndexController extends ChangeNotifier
 
   void _schedule(Duration delay) {
     if (_closed || _blocked || !_requested || _job != null) return;
-    _timer?.cancel();
-    _timer = Timer(delay, () {
-      _timer = null;
-      unawaited(_operations.run(_start));
-    });
+    _admission.startAfter(delay);
   }
 
   Future<void> _start() async {
-    if (!_requested || _job != null || _closed) return;
-    if (_blocked || _foreground.isBusy) {
+    if (!_needsResume || _job != null || _closed) return;
+    if (_blocked || _admission.foregroundBusy) {
       _publish(status.at(LibraryIndexStage.waiting));
-      _schedule(const Duration(milliseconds: 600));
+      if (!_blocked && !_closed) _admission.waitForIdle();
       return;
     }
     _changed = false;
@@ -266,7 +286,8 @@ class LibraryPhotoIndexController extends ChangeNotifier
 
   Future<void> _read(LibraryIndexJob job) async {
     if (_closed || !identical(job, _job)) return;
-    var progress = await job.progress(foregroundBusy: _foreground.isBusy);
+    final busy = _admission.foregroundBusy;
+    var progress = await job.progress(foregroundBusy: busy);
     if (_closed) return;
     if (progress.stage == LibraryIndexStage.preparing && progress.total == 0) {
       progress = status.at(LibraryIndexStage.preparing);
@@ -278,11 +299,8 @@ class LibraryPhotoIndexController extends ChangeNotifier
       _install = false;
     }
     if (progress.active && progress.stage != LibraryIndexStage.waiting) {
-      _publish(progress);
-      _timer = Timer(
-        const Duration(milliseconds: 400),
-        () => unawaited(_operations.run(() => _read(job))),
-      );
+      if (!_sameProgress(status, progress)) _publish(progress);
+      if (!_closed && !_blocked) _admission.poll(job, yielded: busy);
       return;
     }
     await _retire();
@@ -297,20 +315,34 @@ class LibraryPhotoIndexController extends ChangeNotifier
   }
 
   Future<void> _retire() async {
-    _timer?.cancel();
-    _timer = null;
+    _admission.cancel();
     final job = _job;
-    _job = null;
-    await job?.close();
+    if (job == null) return;
+    try {
+      await job.close();
+    } finally {
+      _job = null;
+    }
   }
 
   Future<void> close() {
     _packageCheck = null;
     _cooldown?.cancel();
-    _timer?.cancel();
+    _admission.dispose();
     return _operations.close(_retire);
   }
 }
+
+bool _sameProgress(LibraryIndexProgress previous, LibraryIndexProgress next) =>
+    previous.stage == next.stage &&
+    previous.completed == next.completed &&
+    previous.skipped == next.skipped &&
+    previous.total == next.total &&
+    previous.cursor == next.cursor &&
+    previous.hasRecords == next.hasRecords &&
+    previous.downloaded == next.downloaded &&
+    previous.packageSize == next.packageSize &&
+    mapEquals(previous.qualityCounts, next.qualityCounts);
 
 typedef _IndexWork = Future<void> Function();
 

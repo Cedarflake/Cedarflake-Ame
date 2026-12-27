@@ -28,7 +28,6 @@ import "app/bootstrap/diagnostics_bindings.dart";
 import "app/bootstrap/settings_bindings.dart";
 import "app/bootstrap/storage_bindings.dart";
 import "app/bootstrap/workbench_presentation_bindings.dart";
-import "app/window/ame_analysis_environment.dart";
 import "app/window/ame_file_activation.dart";
 import "app/window/ame_shutdown_coordinator.dart";
 import "app/window/ame_window_actions.dart";
@@ -131,37 +130,19 @@ Future<void> main() async {
           services: const LibraryClassificationServices.production(),
           foregroundReads: libraryForegroundReads,
         );
-        analysis.attach(
-          exact: exactAnalysisBindings,
-          similar: similarAnalysisBindings,
-          classification: classificationBindings,
-        );
         final classificationOwner = classificationBindings.lifecycle;
         classificationLifecycle = classificationOwner;
         shutdownCoordinator.register(classificationOwner.close);
         final indexes = LibraryPhotoIndexBindings();
         shutdownCoordinator.register(indexes.close);
-        final classificationEnvironment = AmeAnalysisEnvironment(
-          onSuspendedChanged: (suspended) {
-            classificationOwner.setSuspended(suspended);
-            indexes.setSuspended(suspended);
-            similarAnalysisBindings.scheduler.setSuspended(suspended);
-          },
-          onMemoryPressure: () {
-            classificationOwner.memoryPressure();
-            indexes.memoryPressure();
-            similarAnalysisBindings.scheduler.memoryPressure();
-          },
-          onError: (error, stack) {
-            classificationOwner.reportEnvironmentError(error, stack);
-            similarAnalysisBindings.scheduler.reportEnvironmentError(
-              error,
-              stack,
-            );
-          },
+        analysis.attach(
+          exact: exactAnalysisBindings,
+          similar: similarAnalysisBindings,
+          classification: classificationBindings,
+          indexes: indexes,
         );
-        shutdownCoordinator.register(classificationEnvironment.dispose);
-        unawaited(classificationEnvironment.start());
+        shutdownCoordinator.register(analysis.environment.dispose);
+        unawaited(analysis.environment.start());
         shutdownCoordinator.register(
           classificationBindings.modelInstallation.close,
         );

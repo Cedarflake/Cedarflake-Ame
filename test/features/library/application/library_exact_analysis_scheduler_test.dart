@@ -79,6 +79,59 @@ void main() {
     expect(fixture.service.runs, hasLength(2));
   });
 
+  testWidgets(
+    "resource constraints preserve pending work but never enable paused analysis",
+    (tester) async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      fixture.update(1);
+      await tester.pump(const Duration(seconds: 3));
+      expect(fixture.service.runs, hasLength(1));
+      fixture.scheduler.memoryPressure();
+      await tester.pump();
+      expect(fixture.service.cancellations, hasLength(1));
+      expect(fixture.scheduler.isPaused, isFalse);
+
+      fixture.scheduler.setSuspended(true);
+      fixture.update(2);
+      await tester.pump(const Duration(minutes: 1));
+      expect(fixture.service.runs, hasLength(1));
+      fixture.scheduler.setPaused(true);
+      fixture.scheduler.setSuspended(false);
+      await tester.pump(const Duration(seconds: 4));
+      expect(fixture.service.runs, hasLength(1));
+      fixture.scheduler.setPaused(false);
+      await tester.pump(const Duration(seconds: 3));
+      expect(fixture.service.runs, hasLength(2));
+
+      fixture.service.finish(LibraryExactAnalysisPhase.completed);
+      await tester.pump();
+      fixture.scheduler.memoryPressure();
+      await tester.pump(const Duration(minutes: 2));
+      expect(fixture.service.runs, hasLength(2));
+    },
+  );
+
+  testWidgets("recent browsing stays protected as memory pressure expires", (
+    tester,
+  ) async {
+    final fixture = _Fixture();
+    addTearDown(fixture.dispose);
+    fixture.update(1);
+    fixture.scheduler.memoryPressure();
+    await tester.pump(const Duration(seconds: 59));
+    fixture.scheduler.browsingActivity();
+    fixture.update(2);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(fixture.service.runs, isEmpty);
+    await tester.pump(const Duration(seconds: 2));
+    expect(fixture.service.runs, hasLength(1));
+    fixture.service.finish(LibraryExactAnalysisPhase.completed);
+    await tester.pump();
+    expect(fixture.scheduler.hasPendingChanges, isFalse);
+  });
+
   testWidgets("a newer publication survives completion of an older run", (
     tester,
   ) async {
@@ -144,6 +197,10 @@ void main() {
   ) async {
     final fixture = _Fixture();
     addTearDown(fixture.dispose);
+    final waiting = <bool>[];
+    fixture.scheduler.addListener(
+      () => waiting.add(fixture.scheduler.isWaiting),
+    );
     fixture.update(1);
     final preview = fixture.foreground.acquire();
     final original = fixture.foreground.acquire();
@@ -155,6 +212,7 @@ void main() {
     expect(fixture.service.runs, isEmpty);
     original.close();
     await tester.pump();
+    expect(waiting, [true]);
     await tester.pump(const Duration(seconds: 3));
     expect(fixture.service.runs, hasLength(1));
     final nextImage = fixture.foreground.acquire();
@@ -162,8 +220,10 @@ void main() {
     expect(fixture.service.cancellations, hasLength(1));
     nextImage.close();
     await tester.pump();
+    expect(waiting, [true, false, true]);
     await tester.pump(const Duration(seconds: 3));
     expect(fixture.service.runs, hasLength(2));
+    expect(waiting, [true, false, true, false]);
   });
 
   testWidgets("root changes schedule work without a new catalog revision", (

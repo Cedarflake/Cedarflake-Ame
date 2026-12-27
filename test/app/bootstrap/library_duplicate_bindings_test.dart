@@ -70,7 +70,7 @@ void main() {
         same(runtime.scheduler),
       );
       expect(runtime.scheduler.analysis, same(runtime.analysis));
-      expect(runtime.scheduler.foregroundReads, same(foreground));
+      expect(foreground.isObserved, isTrue);
       expect(runtime.scheduler.isPaused, isTrue);
       child.dispose();
       await shutdown.shutdown();

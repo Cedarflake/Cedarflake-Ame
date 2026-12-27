@@ -5,200 +5,118 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../domain/library_models.dart";
 import "../domain/library_similar_analysis.dart";
+import "library_analysis_admission.dart";
+import "library_analysis_control.dart";
 import "library_foreground_reads.dart";
 import "library_similar_analysis_controller.dart";
 
-class LibrarySimilarAnalysisScheduler extends ChangeNotifier {
+/// Similarity can suspend an open session for a read. Sleep or memory pressure
+/// retires the session, and skipped sources retain their retry interval.
+class LibrarySimilarAnalysisScheduler extends ChangeNotifier
+    implements LibraryBackgroundAnalysis {
   LibrarySimilarAnalysisScheduler(
     this.analysis, {
-    required this.foregroundReads,
+    required LibraryForegroundReads foregroundReads,
   }) {
+    _schedule = LibraryAnalysisAdmission(
+      foreground: foregroundReads,
+      automatic: true,
+      suspended: true,
+      isRunning: () => analysis.isRunning,
+      eligible: (root) =>
+          root == LibraryRootAvailability.available ||
+          root == LibraryRootAvailability.unknown,
+      start: _start,
+      onDemand: _onDemand,
+    );
     analysis.addListener(_analysisChanged);
-    foregroundReads.addListener(_foregroundChanged);
   }
 
   final LibrarySimilarAnalysisController analysis;
-  final LibraryForegroundReads foregroundReads;
-  static const _idleDelay = Duration(seconds: 3);
-  static const _retryDelay = Duration(minutes: 1);
-  BigInt? _revision;
-  Map<String, LibraryRootAvailability> _roots = const {};
-  int _requestedGeneration = 0;
-  int? _activeGeneration;
-  bool _pending = false;
-  bool _catalogBusy = true;
-  bool _suspended = true;
-  bool _automatic = true;
-  bool _closed = false;
+  late final LibraryAnalysisAdmission _schedule;
+  ({bool waiting, Object? error}) _reported = (waiting: false, error: null);
   Object? _environmentError;
-  Timer? _timer;
-  Timer? _retryTimer;
   Future<void>? _closing;
 
   Object? get error => _environmentError ?? analysis.error;
-  bool get isWaiting => _automatic && _pending && !analysis.isRunning;
+  bool get isWaiting => _schedule.waiting;
 
-  void setAutomatic(bool enabled) {
-    if (_closed || _automatic == enabled) return;
-    _automatic = enabled;
-    _retryTimer?.cancel();
-    _retryTimer = null;
-    if (enabled) {
-      _pending = true;
-      _requestedGeneration++;
-    } else if (analysis.isRunning) {
-      unawaited(analysis.stop());
-    }
-    _applyForeground();
+  void _publish() {
+    final status = (waiting: isWaiting, error: error);
+    if (status == _reported) return;
+    _reported = status;
     notifyListeners();
   }
+
+  void setAutomatic(bool enabled) =>
+      _schedule.setAutomatic(enabled, requestOnEnable: true);
 
   void updateCatalog({
     required BigInt revision,
     required Map<String, LibraryRootAvailability> roots,
     required bool isBusy,
-  }) {
-    if (_closed) return;
-    final changed = revision != _revision || !mapEquals(roots, _roots);
-    final busyChanged = _catalogBusy != isBusy;
-    _catalogBusy = isBusy;
-    if (changed) {
-      _revision = revision;
-      _roots = Map.unmodifiable(roots);
-      _requestedGeneration++;
-      _pending = true;
-      _cancelTimer();
-    }
-    if (changed || busyChanged) {
-      _applyForeground();
-      notifyListeners();
-    }
-  }
+  }) =>
+      _schedule.updateCatalog(revision: revision, roots: roots, isBusy: isBusy);
 
-  void setSuspended(bool suspended) {
-    if (_closed || _suspended == suspended) return;
-    _suspended = suspended;
-    if (suspended) {
-      _cancelTimer();
-      if (analysis.isRunning) unawaited(analysis.stop());
-    }
-    _applyForeground();
-    notifyListeners();
-  }
+  @override
+  void setSuspended(bool value) =>
+      _schedule.setSuspended(value || _environmentError != null);
 
-  void memoryPressure() {
-    if (_closed) return;
-    _cancelTimer();
-    if (analysis.isRunning) unawaited(analysis.stop());
-    _pending = true;
-    _deferRetry();
-  }
+  @override
+  void memoryPressure() => _schedule.memoryPressure();
 
   void reportEnvironmentError(Object error, StackTrace stack) {
-    if (_closed) return;
+    if (_schedule.closed) return;
     _environmentError = error;
     setSuspended(true);
-    notifyListeners();
+    _publish();
   }
 
-  void browsingActivity() {
-    if (_closed || analysis.isRunning) return;
-    _cancelTimer();
-    _schedule(_idleDelay);
+  void browsingActivity() => _schedule.browsingActivity();
+
+  void _start() {
+    analysis.start();
+    _publish();
   }
 
-  bool get _canStart =>
-      !_closed &&
-      _automatic &&
-      !_suspended &&
-      _environmentError == null &&
-      !_catalogBusy &&
-      !foregroundReads.isBusy &&
-      _pending &&
-      _retryTimer == null &&
-      _revision != null &&
-      _roots.values.any(
-        (value) =>
-            value == LibraryRootAvailability.available ||
-            value == LibraryRootAvailability.unknown,
-      ) &&
-      !analysis.isRunning;
-
-  void _schedule(Duration delay) {
-    if (!_canStart || _timer != null) return;
-    _timer = Timer(delay, () {
-      _timer = null;
-      if (!_canStart) return;
-      _activeGeneration = _requestedGeneration;
-      analysis.start();
-      notifyListeners();
-    });
-  }
-
-  void _applyForeground() {
-    final blocked =
-        !_automatic || _suspended || _catalogBusy || foregroundReads.isBusy;
-    analysis.setSuspended(blocked);
-    if (blocked) {
-      _cancelTimer();
-    } else {
-      _schedule(_idleDelay);
+  void _onDemand(LibraryAnalysisDemand demand) {
+    if (demand == LibraryAnalysisDemand.suspended && analysis.isRunning) {
+      unawaited(analysis.stop());
     }
-  }
-
-  void _foregroundChanged() {
-    if (_closed) return;
-    _applyForeground();
-    notifyListeners();
+    analysis.setSuspended(demand != LibraryAnalysisDemand.available);
+    _publish();
   }
 
   void _analysisChanged() {
-    final generation = _activeGeneration;
-    if (_closed || generation == null || analysis.isRunning) return;
-    _activeGeneration = null;
-    final newerPublication = generation != _requestedGeneration;
-    final retry =
-        analysis.hasFailure || (analysis.progress?.skippedSources ?? 0) > 0;
-    final cancelled =
-        analysis.progress?.phase == LibrarySimilarAnalysisPhase.cancelled;
-    _pending = newerPublication || retry || cancelled;
-    if (retry && !newerPublication) _deferRetry();
-    _schedule(_idleDelay);
-    notifyListeners();
-  }
-
-  void _cancelTimer() {
-    _timer?.cancel();
-    _timer = null;
-  }
-
-  void _deferRetry() {
-    if (!_automatic || _retryTimer != null) return;
-    _retryTimer = Timer(_retryDelay, () {
-      _retryTimer = null;
-      _schedule(Duration.zero);
-    });
+    if (!_schedule.ownsRun || analysis.isRunning) return;
+    final progress = analysis.progress;
+    final retry = analysis.hasFailure || (progress?.skippedSources ?? 0) > 0;
+    final disposition = switch (progress?.phase) {
+      _ when retry => LibraryRunDisposition.retryLater,
+      LibrarySimilarAnalysisPhase.cancelled =>
+        LibraryRunDisposition.interrupted,
+      _ => LibraryRunDisposition.settled,
+    };
+    _schedule.retire(disposition);
+    _publish();
   }
 
   Future<void> close() => _closing ??= _close();
+
   Future<void> _close() async {
-    _closed = true;
-    _cancelTimer();
-    _retryTimer?.cancel();
-    _retryTimer = null;
-    analysis.removeListener(_analysisChanged);
-    foregroundReads.removeListener(_foregroundChanged);
+    _detach();
     await analysis.close();
+  }
+
+  void _detach() {
+    if (_schedule.closed) return;
+    _schedule.dispose();
+    analysis.removeListener(_analysisChanged);
   }
 
   @override
   void dispose() {
-    _closed = true;
-    _cancelTimer();
-    _retryTimer?.cancel();
-    _retryTimer = null;
-    analysis.removeListener(_analysisChanged);
-    foregroundReads.removeListener(_foregroundChanged);
+    _detach();
     super.dispose();
   }
 }

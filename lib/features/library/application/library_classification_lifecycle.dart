@@ -1,6 +1,7 @@
 import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/legacy.dart";
 
+import "library_analysis_control.dart";
 import "library_classification_environment.dart";
 import "library_classification_session_lifetime.dart";
 import "library_foreground_reads.dart";
@@ -13,7 +14,8 @@ final libraryClassificationLifecycleProvider =
       ),
     );
 
-class LibraryClassificationLifecycle extends ChangeNotifier {
+class LibraryClassificationLifecycle extends ChangeNotifier
+    implements LibraryBackgroundAnalysis {
   LibraryClassificationLifecycle(
     LibraryClassification classification, {
     required LibraryForegroundReads foregroundReads,
@@ -59,7 +61,9 @@ class LibraryClassificationLifecycle extends ChangeNotifier {
     isBusy: isBusy,
   );
 
+  @override
   void setSuspended(bool suspended) => _environment.setSuspended(suspended);
+  @override
   void memoryPressure() => _environment.memoryPressure();
   void browsingActivity() => _environment.browsingActivity();
   Future<void> close() => _sessions.close();

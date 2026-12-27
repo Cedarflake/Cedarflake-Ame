@@ -1,9 +1,9 @@
-import "dart:async";
-
 import "package:flutter/foundation.dart";
 
 import "../domain/library_models.dart";
 import "library_exact_analysis_controller.dart";
+import "library_query_update.dart";
+import "library_result_refresh_queue.dart";
 import "ports/library_catalog.dart";
 
 /// Reconciles gallery membership after native analysis has retired its stream.
@@ -21,14 +21,17 @@ class LibraryExactAnalysisPublication extends ChangeNotifier {
   final LibraryExactAnalysisController _analysis;
   final LibraryCatalog _catalog;
   final BigInt? Function() readPublishedRevision;
-  final Future<bool> Function() refresh;
+  final Future<LibraryQueryUpdateOutcome> Function({
+    required BigInt catalogRevision,
+  })
+  refresh;
   final bool Function() canRefresh;
-  Timer? _retryTimer;
+  late final _queue = LibraryResultRefreshQueue<_AnalysisRetirement>(
+    _publish,
+    onSettled: notifyListeners,
+  );
   String? _lastRunId;
-  bool _pending = false;
-  bool _refreshing = false;
   bool _isDisposed = false;
-  bool _hasFailure = false;
 
   bool get isPublishing {
     final progress = _analysis.progress;
@@ -37,18 +40,15 @@ class LibraryExactAnalysisPublication extends ChangeNotifier {
         !_analysis.isRunning &&
         progress != null &&
         progress.runId != _lastRunId;
-    return _pending || _refreshing || awaitingRetirement;
+    return _queue.active || awaitingRetirement;
   }
 
-  bool get hasFailure => _hasFailure;
+  bool get hasFailure => _queue.failed;
 
   void retry() {
-    if (_isDisposed || _refreshing || !_hasFailure) {
-      return;
-    }
-    _hasFailure = false;
-    _pending = true;
-    unawaited(_drain());
+    if (_isDisposed || !hasFailure) return;
+    _queue.retry();
+    notifyListeners();
   }
 
   void _onAnalysisChanged() {
@@ -60,73 +60,39 @@ class LibraryExactAnalysisPublication extends ChangeNotifier {
       return;
     }
     _lastRunId = progress.runId;
-    // A zero-read run can publish complete evidence retained by an interrupted
-    // process. Check every retirement against the catalog; a synchronization read
-    // may already have published that revision while the native stream retired.
-    _pending = true;
-    _hasFailure = false;
-    if (!_refreshing) {
-      unawaited(_drain());
-    }
+    _queue.request(_AnalysisRetirement(), delay: null);
+    notifyListeners();
   }
 
-  Future<void> _drain() async {
-    _refreshing = true;
-    notifyListeners();
+  Future<LibraryQueryUpdateOutcome> _publish(_AnalysisRetirement event) async {
+    if (!canRefresh()) return LibraryQueryUpdateOutcome.busy;
     try {
-      while (_pending && !_isDisposed) {
-        if (!canRefresh()) {
-          _retryTimer ??= Timer(const Duration(milliseconds: 250), () {
-            _retryTimer = null;
-            if (!_isDisposed && !_refreshing && _pending) {
-              unawaited(_drain());
-            }
-          });
-          return;
-        }
-        _pending = false;
-        try {
-          final snapshot = await _catalog.load(
-            maxItems: 1,
-            query: const LibraryGalleryQuery(),
-          );
-          if (_isDisposed) {
-            return;
-          }
-          final publishedRevision = readPublishedRevision();
-          if (publishedRevision != null &&
-              publishedRevision >= snapshot.revision) {
-            _hasFailure = false;
-            continue;
-          }
-          if (!canRefresh()) {
-            _pending = true;
-            continue;
-          }
-          final applied = await refresh();
-          if (!_isDisposed) {
-            _hasFailure = !applied;
-          }
-        } on Object {
-          if (!_isDisposed) {
-            _hasFailure = true;
-          }
-        }
+      // A zero-read run can make evidence retained across a restart visible.
+      final required = event.revision ??= (await _catalog.load(
+        maxItems: 1,
+        query: const LibraryGalleryQuery(),
+      )).revision;
+      if (_isDisposed) return LibraryQueryUpdateOutcome.superseded;
+      final published = readPublishedRevision();
+      if (published != null && published >= required) {
+        return LibraryQueryUpdateOutcome.applied;
       }
-    } finally {
-      _refreshing = false;
-      if (!_isDisposed) {
-        notifyListeners();
-      }
+      if (!canRefresh()) return LibraryQueryUpdateOutcome.busy;
+      return await refresh(catalogRevision: required);
+    } on Object {
+      return LibraryQueryUpdateOutcome.failed;
     }
   }
 
   @override
   void dispose() {
     _isDisposed = true;
-    _retryTimer?.cancel();
-    _pending = false;
+    _queue.dispose();
     _analysis.removeListener(_onAnalysisChanged);
     super.dispose();
   }
+}
+
+class _AnalysisRetirement {
+  BigInt? revision;
 }
