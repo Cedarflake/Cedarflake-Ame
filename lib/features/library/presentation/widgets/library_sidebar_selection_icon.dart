@@ -20,22 +20,19 @@ class LibrarySidebarSelectionIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      child: AmeTooltip(
-        message: selected
-            ? context.l10n.deselectNamed(name)
-            : context.l10n.selectNamed(name),
-        child: IconButton(
-          isSelected: selected,
-          onPressed: onPressed,
-          style: IconButton.styleFrom(
-            minimumSize: const Size.square(40),
-            maximumSize: const Size.square(40),
-            padding: const EdgeInsets.all(8),
-          ),
-          icon: AmeSelectionFlip(icon: icon, selected: selected),
+    return AmeTooltip(
+      message: selected
+          ? context.l10n.deselectNamed(name)
+          : context.l10n.selectNamed(name),
+      child: IconButton(
+        isSelected: selected,
+        onPressed: onPressed,
+        style: IconButton.styleFrom(
+          minimumSize: const Size.square(40),
+          maximumSize: const Size.square(40),
+          padding: const EdgeInsets.all(8),
         ),
+        icon: AmeSelectionFlip(icon: icon, selected: selected),
       ),
     );
   }

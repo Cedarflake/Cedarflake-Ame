@@ -160,11 +160,7 @@ class _MemorySettingsState extends ConsumerState<_MemorySettings> {
               ),
             ),
           ),
-          if (_failed)
-            Text(
-              strings.settingsSaveRetry,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
+          AmeDialogError.transition(_failed ? strings.settingsSaveRetry : null),
           const SizedBox(height: 12),
           OverflowBar(
             alignment: MainAxisAlignment.end,
@@ -238,6 +234,7 @@ class _FolderChoiceState extends State<_FolderChoice> {
                 checked: widget.selected,
                 child: ListTile(
                   key: ValueKey("memory-folder-${folder.id}"),
+                  enabled: widget.onToggle != null,
                   shape: AmeChoiceTileStyle.shape,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                   horizontalTitleGap: 12,
@@ -270,14 +267,18 @@ class _FolderChoiceState extends State<_FolderChoice> {
             ),
             Padding(
               padding: const EdgeInsets.only(left: 6, right: 22),
-              child: IconButton(
-                key: ValueKey("memory-reveal-${folder.id}"),
-                tooltip: context.l10n.openInExplorer,
-                onPressed:
-                    widget.onToggle == null || _opening || folder.reveal == null
-                    ? null
-                    : _reveal,
-                icon: const Icon(Symbols.folder_open_rounded, size: 20),
+              child: AmeTooltip(
+                message: context.l10n.openInExplorer,
+                child: IconButton(
+                  key: ValueKey("memory-reveal-${folder.id}"),
+                  onPressed:
+                      widget.onToggle == null ||
+                          _opening ||
+                          folder.reveal == null
+                      ? null
+                      : _reveal,
+                  icon: const Icon(Symbols.folder_open_rounded, size: 20),
+                ),
               ),
             ),
           ],

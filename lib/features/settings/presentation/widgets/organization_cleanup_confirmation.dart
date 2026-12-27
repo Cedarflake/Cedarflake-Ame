@@ -68,66 +68,61 @@ class _OrganizationCleanupConfirmation extends ConsumerWidget {
       _ => initialMinimumAgeDays,
     };
     final ready = state is LibraryCleanupReady ? state : null;
-    return AlertDialog(
+    return AmeDialog(
       key: const Key("organization-cleanup-confirmation"),
-      title: Text(context.l10n.clearUnlinkedRecords),
-      scrollable: true,
-      content: SizedBox(
-        width: 420,
-        child: AmeDialogContent(
-          isLoading: state is LibraryCleanupWorking,
-          loadingLabel: state is LibraryCleanupWorking && state.stopping
-              ? context.l10n.stopping
-              : context.l10n.checkingRecords,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AmeDialogField(
-                label: context.l10n.cleanupScope,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AmeChoice<int>.menu(
-                    key: const Key("settings-cleanup-age"),
-                    value: minimumAgeDays,
-                    enabled: state is! LibraryCleanupWorking,
-                    entries: [
-                      AmeChoiceEntry(
-                        value: 90,
-                        label: context.l10n.unlinkedNinetyDays,
-                      ),
-                      AmeChoiceEntry(
-                        value: 30,
-                        label: context.l10n.unlinkedThirtyDays,
-                      ),
-                      AmeChoiceEntry(
-                        value: 0,
-                        label: context.l10n.allUnlinkedRecords,
-                      ),
-                    ],
-                    onSelected: (value) {
-                      if (value == null || value == minimumAgeDays) return;
-                      unawaited(controller.inspect(value == 0 ? null : value));
-                    },
+      title: context.l10n.clearUnlinkedRecords,
+      contentWidth: 420,
+      isLoading: state is LibraryCleanupWorking,
+      loadingLabel: state is LibraryCleanupWorking && state.stopping
+          ? context.l10n.stopping
+          : context.l10n.checkingRecords,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AmeDialogField(
+            label: context.l10n.cleanupScope,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AmeChoice<int>.menu(
+                key: const Key("settings-cleanup-age"),
+                value: minimumAgeDays,
+                enabled: state is! LibraryCleanupWorking,
+                entries: [
+                  AmeChoiceEntry(
+                    value: 90,
+                    label: context.l10n.unlinkedNinetyDays,
                   ),
-                ),
+                  AmeChoiceEntry(
+                    value: 30,
+                    label: context.l10n.unlinkedThirtyDays,
+                  ),
+                  AmeChoiceEntry(
+                    value: 0,
+                    label: context.l10n.allUnlinkedRecords,
+                  ),
+                ],
+                onSelected: (value) {
+                  if (value == null || value == minimumAgeDays) return;
+                  unawaited(controller.inspect(value == 0 ? null : value));
+                },
               ),
-              const SizedBox(height: 16),
-              switch (state) {
-                LibraryCleanupReady(:final inspection) => _inspection(
-                  context.l10n,
-                  inspection,
-                ),
-                LibraryCleanupWorking() => const SizedBox.shrink(),
-                LibraryCleanupFailed() => AmeDialogError(
-                  context.l10n.checkFailedRetry,
-                ),
-                LibraryCleanupFinished() => Text(context.l10n.checkCancelled),
-                LibraryCleanupIdle() => const SizedBox.shrink(),
-              },
-            ],
+            ),
           ),
-        ),
+          const SizedBox(height: 16),
+          switch (state) {
+            LibraryCleanupReady(:final inspection) => _inspection(
+              context.l10n,
+              inspection,
+            ),
+            LibraryCleanupWorking() => const SizedBox.shrink(),
+            LibraryCleanupFailed() => AmeDialogError(
+              context.l10n.checkFailedRetry,
+            ),
+            LibraryCleanupFinished() => Text(context.l10n.checkCancelled),
+            LibraryCleanupIdle() => const SizedBox.shrink(),
+          },
+        ],
       ),
       actions: [
         TextButton(

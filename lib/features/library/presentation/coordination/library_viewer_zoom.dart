@@ -28,6 +28,7 @@ class LibraryViewerZoom extends ChangeNotifier {
   double _scale = 1;
   bool _isConstraining = false;
   bool _isUpdatingLayout = false;
+  bool _reducedMotion = false;
 
   LibraryViewerZoomGeometry get _geometry => LibraryViewerZoomGeometry(
     imageSize: _imageSize,
@@ -54,7 +55,9 @@ class LibraryViewerZoom extends ChangeNotifier {
     required Size imageSize,
     required Size viewport,
     required ImageViewerOpenBehavior opening,
+    required bool reducedMotion,
   }) {
+    _reducedMotion = reducedMotion;
     if (_image == image && _imageSize == imageSize && _viewport == viewport) {
       return;
     }
@@ -144,7 +147,7 @@ class LibraryViewerZoom extends ChangeNotifier {
   void animatePointerZoom() {
     final start = _interactionStart;
     _interactionStart = null;
-    if (start == null) return;
+    if (start == null || _reducedMotion) return;
     final end = transform.value.clone();
     transform.value = start;
     _setTransform(end, animate: true);
@@ -188,7 +191,7 @@ class LibraryViewerZoom extends ChangeNotifier {
 
   void _setTransform(Matrix4 value, {required bool animate}) {
     _animation.stop();
-    if (!animate) {
+    if (!animate || _reducedMotion) {
       transform.value = value;
       return;
     }
@@ -201,6 +204,11 @@ class LibraryViewerZoom extends ChangeNotifier {
     final start = _animationStart;
     final end = _animationEnd;
     if (start == null || end == null) return;
+    if (_reducedMotion) {
+      _animation.stop();
+      transform.value = end;
+      return;
+    }
     final progress = Curves.easeOutCubic.transform(_animation.value);
     final startPosition = start.getTranslation();
     final endPosition = end.getTranslation();

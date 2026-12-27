@@ -5126,6 +5126,18 @@ abstract class AppLocalizations {
   /// **'正在加载图片'**
   String get loadingPhotosShort;
 
+  /// No description provided for @loadingNavigationMarkers.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载导航刻度'**
+  String get loadingNavigationMarkers;
+
+  /// No description provided for @loadingThumbnails.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载缩略图'**
+  String get loadingThumbnails;
+
   /// No description provided for @cancelled.
   ///
   /// In zh, this message translates to:
@@ -5603,8 +5615,14 @@ abstract class AppLocalizations {
   /// No description provided for @loadingAlbums.
   ///
   /// In zh, this message translates to:
-  /// **'正在读取相册'**
+  /// **'正在加载相册'**
   String get loadingAlbums;
+
+  /// No description provided for @loadingRuleAlbums.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载规则相册'**
+  String get loadingRuleAlbums;
 
   /// No description provided for @albumsLoadFailed.
   ///

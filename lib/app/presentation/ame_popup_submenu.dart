@@ -1,6 +1,7 @@
 import "dart:ui" show SemanticsRole;
 
 import "package:material_ui/material_ui.dart";
+import "package:material_symbols_icons/symbols.dart";
 
 import "ame_menu_style.dart";
 import "ame_overlay_semantics.dart";
@@ -58,7 +59,10 @@ class _AmePopupSubmenuItemState<T>
       Expanded(child: widget.child!),
       if (widget.value == null) ...[
         const SizedBox(width: AmeMenuMetrics.iconLabelGap),
-        const Icon(Icons.chevron_right, size: AmeMenuMetrics.iconSize),
+        const Icon(
+          Symbols.chevron_right_rounded,
+          size: AmeMenuMetrics.iconSize,
+        ),
       ] else
         ExcludeFocus(
           child: AmeTooltip(
@@ -70,7 +74,7 @@ class _AmePopupSubmenuItemState<T>
                   ? AmePopupSubmenuScope.of(context).open
                   : null,
               icon: const Icon(
-                Icons.chevron_right,
+                Symbols.chevron_right_rounded,
                 size: AmeMenuMetrics.iconSize,
               ),
             ),

@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
+import "../../../../app/presentation/ame_motion.dart";
 import "../../application/library_source_read_scheduler.dart";
 import "../../domain/library_models.dart";
 import "../library_preview_images.dart";
@@ -156,7 +157,7 @@ class _LibraryViewerImageState extends State<LibraryViewerImage> {
         placeholder: _hasPreview ? _buildPreview() : null,
         deferReveal:
             _hasPreview &&
-            !MediaQuery.disableAnimationsOf(context) &&
+            !AmeMotion.reducedOf(context) &&
             (!_isActive ||
                 (_flight?.status == AnimationStatus.forward &&
                     (_flight?.value ?? 1) < 1) ||
@@ -178,9 +179,7 @@ class _LibraryViewerImageState extends State<LibraryViewerImage> {
                   child: IgnorePointer(
                     child: LibraryLoadingIndicator(
                       key: Key("viewer-image-loading"),
-                      maximumDimension: 36,
                       minimumInset: 0,
-                      strokeWidth: 4,
                     ),
                   ),
                 ),

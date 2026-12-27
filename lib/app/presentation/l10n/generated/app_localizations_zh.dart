@@ -2761,6 +2761,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loadingPhotosShort => '正在加载图片';
 
   @override
+  String get loadingNavigationMarkers => '正在加载导航刻度';
+
+  @override
+  String get loadingThumbnails => '正在加载缩略图';
+
+  @override
   String get cancelled => '已取消';
 
   @override
@@ -3042,7 +3048,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createFirstAlbum => '还没有相册，请先新建一个。';
 
   @override
-  String get loadingAlbums => '正在读取相册';
+  String get loadingAlbums => '正在加载相册';
+
+  @override
+  String get loadingRuleAlbums => '正在加载规则相册';
 
   @override
   String get albumsLoadFailed => '相册暂时无法加载。';

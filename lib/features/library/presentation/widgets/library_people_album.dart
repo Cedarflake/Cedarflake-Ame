@@ -197,7 +197,12 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
         Expanded(
           child: _selected != null
               ? widget.gallery
-              : widget.failure ?? const Center(child: AmeCircularProgress()),
+              : widget.failure ??
+                    Center(
+                      child: AmeLoadingProgress(
+                        semanticsLabel: strings.loadingPhotosShort,
+                      ),
+                    ),
         ),
       ],
     );
@@ -213,12 +218,14 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
       child: Row(
         children: [
           if (_pages.hasPrevious)
-            IconButton(
-              tooltip: strings.previousPage,
-              onPressed: _pages.reading || widget.selecting
-                  ? null
-                  : () => _pages.previous(),
-              icon: const Icon(Symbols.chevron_left_rounded),
+            AmeTooltip(
+              message: strings.previousPage,
+              child: IconButton(
+                onPressed: _pages.reading || widget.selecting
+                    ? null
+                    : () => _pages.previous(),
+                icon: const Icon(Symbols.chevron_left_rounded),
+              ),
             ),
           Expanded(
             child: AmeScrollMotion(
@@ -249,12 +256,14 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
             ),
           ),
           if (next != null)
-            IconButton(
-              tooltip: strings.nextPage,
-              onPressed: _pages.reading || widget.selecting
-                  ? null
-                  : () => _pages.next(next),
-              icon: const Icon(Symbols.chevron_right_rounded),
+            AmeTooltip(
+              message: strings.nextPage,
+              child: IconButton(
+                onPressed: _pages.reading || widget.selecting
+                    ? null
+                    : () => _pages.next(next),
+                icon: const Icon(Symbols.chevron_right_rounded),
+              ),
             ),
         ],
       ),

@@ -3,6 +3,7 @@ import "dart:math" as math;
 import "package:flutter/rendering.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../../app/presentation/ame_motion.dart";
 import "library_viewer_launch.dart";
 
 /// Paints the existing image from its thumbnail bounds without another decode.
@@ -22,7 +23,7 @@ class LibraryViewerImageFlight extends SingleChildRenderObjectWidget {
   final int quarterTurns;
 
   bool _canFly(BuildContext context) =>
-      !MediaQuery.disableAnimationsOf(context) && quarterTurns == 0;
+      !AmeMotion.reducedOf(context) && quarterTurns == 0;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>

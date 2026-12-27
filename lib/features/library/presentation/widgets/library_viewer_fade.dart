@@ -30,7 +30,7 @@ class LibraryViewerRoute extends PageRouteBuilder<void> {
     required BuildContext context,
     required WidgetBuilder builder,
     this.origin,
-  }) : _initialReducedMotion = MediaQuery.disableAnimationsOf(context),
+  }) : _initialReducedMotion = AmeMotion.reducedOf(context),
        super(
          transitionDuration: Duration.zero,
          reverseTransitionDuration: Duration.zero,
@@ -48,7 +48,7 @@ class LibraryViewerRoute extends PageRouteBuilder<void> {
   Simulation? createSimulation({required bool forward}) {
     final reducedMotion = navigator == null
         ? _initialReducedMotion
-        : MediaQuery.disableAnimationsOf(navigator!.context);
+        : AmeMotion.reducedOf(navigator!.context);
     if (reducedMotion) return null;
     final AmeMotion motion;
     if (origin == null) {

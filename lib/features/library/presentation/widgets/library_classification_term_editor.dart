@@ -285,28 +285,31 @@ class _LibraryClassificationTermEditorState
                           decoration: InputDecoration(
                             filled: true,
                             suffixIcon: _descriptions.length > 1
-                                ? IconButton(
-                                    tooltip: context
+                                ? AmeTooltip(
+                                    message: context
                                         .l10n
                                         .removeSmartAlbumDescription,
-                                    onPressed: _saving
-                                        ? null
-                                        : () {
-                                            final removed =
-                                                _descriptions[index];
-                                            setState(
-                                              () =>
-                                                  _descriptions.removeAt(index),
-                                            );
-                                            WidgetsBinding.instance
-                                                .addPostFrameCallback(
-                                                  (_) => removed.dispose(),
-                                                );
-                                            _changed();
-                                          },
-                                    icon: const Icon(
-                                      Symbols.close_rounded,
-                                      size: 20,
+                                    child: IconButton(
+                                      onPressed: _saving
+                                          ? null
+                                          : () {
+                                              final removed =
+                                                  _descriptions[index];
+                                              setState(
+                                                () => _descriptions.removeAt(
+                                                  index,
+                                                ),
+                                              );
+                                              WidgetsBinding.instance
+                                                  .addPostFrameCallback(
+                                                    (_) => removed.dispose(),
+                                                  );
+                                              _changed();
+                                            },
+                                      icon: const Icon(
+                                        Symbols.close_rounded,
+                                        size: 20,
+                                      ),
                                     ),
                                   )
                                 : null,

@@ -137,6 +137,30 @@ void main() {
           anchor,
           restored,
         });
+        await switchTo("workbench-albums", {choice, anchor, restored});
+        final hoveredAlbums = accessibleAction("library-sidebar-favorites");
+        const toggle = "library-sidebar-album-expand";
+        final toggleId = accessibleAction(toggle);
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        final hint = testChinese.collapseSection(testChinese.albums);
+        await mouse.addPointer();
+        try {
+          await mouse.moveTo(tester.getCenter(find.byKey(const Key(toggle))));
+          await tester.pump(const Duration(milliseconds: 600));
+          await checkFrames("album-tooltip");
+          expect(find.text(hint), findsOneWidget);
+          final galleryId = accessibleAction("workbench-gallery");
+          tester.semantics.tap(
+            find.semantics.byPredicate((node) => node.id == galleryId),
+          );
+          await checkFrames(
+            "gallery-after-hover",
+            retired: {hoveredAlbums, toggleId, choice, anchor, restored},
+          );
+          expect(find.text(hint), findsNothing);
+        } finally {
+          await mouse.removePointer();
+        }
         await activate("library-select-button");
         accessibleAction("library-cancel-selection");
         expect(tester.takeException(), isNull);

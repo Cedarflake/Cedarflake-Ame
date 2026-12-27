@@ -2,19 +2,18 @@ import "dart:math" as math;
 
 import "package:material_ui/material_ui.dart";
 
+import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_progress.dart";
 
 class LibraryLoadingIndicator extends StatelessWidget {
   const LibraryLoadingIndicator({
-    this.maximumDimension = 32,
+    this.maximumDimension = 36,
     this.minimumInset = 12,
-    this.strokeWidth = 3,
     super.key,
   });
 
   final double maximumDimension;
   final double minimumInset;
-  final double strokeWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -37,9 +36,9 @@ class LibraryLoadingIndicator extends StatelessWidget {
           return const SizedBox.shrink();
         }
         return Center(
-          child: SizedBox.square(
-            dimension: dimension,
-            child: AmeCircularProgress(strokeWidth: strokeWidth),
+          child: AmeLoadingProgress(
+            size: dimension,
+            semanticsLabel: context.l10n.loadingPhotosShort,
           ),
         );
       },

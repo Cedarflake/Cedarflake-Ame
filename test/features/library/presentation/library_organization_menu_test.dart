@@ -200,10 +200,14 @@ void main() {
     service.readHistory = () async => throw StateError("Read unavailable");
     await host(tester);
     await tester.pumpAndSettle();
-    expect(find.byTooltip("操作记录未能加载，点击重试"), findsOneWidget);
+    final button = find.byKey(const Key("library-review-actions-menu"));
+    String? description() =>
+        tester.getSemantics(button).getSemanticsData().tooltip;
+    expect(description(), testChinese.historyLoadRetry);
     service.readHistory = null;
-    await tester.tap(find.byKey(const Key("library-review-actions-menu")));
+    await tester.tap(button);
     await tester.pumpAndSettle();
+    expect(description(), testChinese.organizationOptions);
     await open(tester);
     expect(find.text("撤销操作"), findsOneWidget);
     expect(service.historySteps, isEmpty);

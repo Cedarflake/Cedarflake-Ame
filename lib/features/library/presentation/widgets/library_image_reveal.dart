@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../../../app/presentation/ame_motion.dart";
 import "../../application/library_preview_store.dart";
 import "library_viewer_launch.dart";
 
@@ -63,7 +64,7 @@ class _LibraryImageRevealState extends State<LibraryImageReveal>
       _thumbnail?.retire(this);
       _thumbnail = thumbnail;
     }
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final disableAnimations = AmeMotion.reducedOf(context);
     _skipMotion = disableAnimations || !TickerMode.valuesOf(context).enabled;
     final position = Scrollable.maybeOf(context)?.position;
     if (!identical(position, _position)) {

@@ -27,9 +27,7 @@ class _LibraryViewerTransitionState extends State<LibraryViewerTransition>
   Widget? _retainedViewer;
   LibraryViewerOrigin? _origin;
   final _origins = LibraryViewerOrigins();
-  bool get _skipMotion =>
-      MediaQuery.disableAnimationsOf(context) ||
-      !TickerMode.valuesOf(context).enabled;
+  bool get _skipMotion => AmeMotion.disabledOf(context);
 
   @override
   void initState() {

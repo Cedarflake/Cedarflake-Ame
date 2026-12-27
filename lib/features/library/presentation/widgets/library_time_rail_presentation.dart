@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_progress.dart";
 import "../../domain/library_models.dart";
 import "../gallery_view_options.dart";
@@ -135,10 +136,13 @@ class _LibraryTimeRailPresentationState
             widget.isLoading &&
                 widget.timeline == null &&
                 !LibraryGalleryLoadingRegion.showsContentIndicatorOf(context)
-            ? const Center(
+            ? Center(
                 child: SizedBox.square(
                   dimension: 24,
-                  child: AmeCircularProgress(strokeWidth: 3),
+                  child: AmeCircularProgress(
+                    strokeWidth: 3,
+                    semanticsLabel: context.l10n.loadingNavigationMarkers,
+                  ),
                 ),
               )
             : null,

@@ -1,6 +1,5 @@
 import "dart:async";
 
-import "package:cedarflake_ame/app/presentation/ame_progress.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_organization.dart";
 import "package:cedarflake_ame/features/library/domain/library_gallery_collection.dart";
@@ -73,7 +72,7 @@ void main() {
     expect(tester.getRect(first), originalBounds);
     expect(find.text("Second"), findsOneWidget);
     expect(find.text("(2)"), findsOneWidget);
-    expect(find.byType(AmeLinearProgress), findsNothing);
+    expect(find.semantics.byLabel(testChinese.loadingAlbums), findsNothing);
 
     pending.complete(
       LibraryOrganizationAlbumPage(

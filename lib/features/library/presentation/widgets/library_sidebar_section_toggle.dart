@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
+import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../../../app/presentation/ame_transition_icon.dart";
 
 class LibrarySidebarSectionToggle extends StatelessWidget {
@@ -17,12 +18,11 @@ class LibrarySidebarSectionToggle extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    expanded: expanded,
+  Widget build(BuildContext context) => AmeTooltip(
+    message: expanded
+        ? context.l10n.collapseSection(label)
+        : context.l10n.expandSection(label),
     child: IconButton(
-      tooltip: expanded
-          ? context.l10n.collapseSection(label)
-          : context.l10n.expandSection(label),
       onPressed: onPressed,
       style: IconButton.styleFrom(
         fixedSize: const Size.square(36),
@@ -30,10 +30,13 @@ class LibrarySidebarSectionToggle extends StatelessWidget {
         padding: const EdgeInsets.all(8),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      icon: AmeCrossFadeIcon(
-        active: expanded,
-        inactiveIcon: Symbols.unfold_more_rounded,
-        activeIcon: Symbols.unfold_less_rounded,
+      icon: Semantics(
+        expanded: expanded,
+        child: AmeCrossFadeIcon(
+          active: expanded,
+          inactiveIcon: Symbols.unfold_more_rounded,
+          activeIcon: Symbols.unfold_less_rounded,
+        ),
       ),
     ),
   );

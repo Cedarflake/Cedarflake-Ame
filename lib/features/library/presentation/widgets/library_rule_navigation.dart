@@ -7,12 +7,14 @@ import "../../../../app/notifications/ame_notification_controller.dart";
 import "../../../../app/presentation/ame_disclosure.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_menu.dart";
+import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../application/library_rule_albums.dart";
 import "../../domain/library_models.dart";
 import "../../domain/library_rule_albums.dart";
 import "../coordination/library_search.dart";
 import "library_collection_navigation.dart";
 import "library_rule_editor.dart";
+import "library_sidebar_loading_tile.dart";
 import "library_sidebar_section_header.dart";
 import "library_sidebar_section_toggle.dart";
 
@@ -114,6 +116,10 @@ class _Navigation extends ConsumerState<LibraryRuleNavigation> {
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    if (page.isLoading && !page.hasValue && !page.hasError)
+                      LibrarySidebarLoadingTile(
+                        semanticsLabel: strings.loadingRuleAlbums,
+                      ),
                     if (page.hasError)
                       ListTile(
                         title: Text(strings.ruleReadFailed),
@@ -154,10 +160,12 @@ class _Navigation extends ConsumerState<LibraryRuleNavigation> {
                             ),
                           ],
                           onSelected: (action) => _edit(item, action),
-                          builder: (context, openMenu) => IconButton(
-                            tooltip: strings.more,
-                            icon: const Icon(Symbols.more_vert_rounded),
-                            onPressed: widget.enabled ? openMenu : null,
+                          builder: (context, openMenu) => AmeTooltip(
+                            message: strings.more,
+                            child: IconButton(
+                              icon: const Icon(Symbols.more_vert_rounded),
+                              onPressed: widget.enabled ? openMenu : null,
+                            ),
                           ),
                         ),
                       ),

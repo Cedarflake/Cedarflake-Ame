@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
+import "../../../../app/presentation/ame_motion.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
 
 /// Keeps end buttons outside the native thumb and track hit regions.
@@ -36,7 +37,7 @@ class _LibraryViewerFilmstripScrollbarState
       position.minScrollExtent,
       position.maxScrollExtent,
     );
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (AmeMotion.reducedOf(context)) {
       controller.jumpTo(target);
     } else {
       unawaited(

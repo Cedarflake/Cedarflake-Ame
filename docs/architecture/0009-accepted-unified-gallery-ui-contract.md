@@ -409,8 +409,9 @@ invalidation fix in flutter/flutter#190431, while the distinct traversal-parent 
 remains unmerged. Its official tooltip, even with explicit target semantics, also retains the
 visible overlay when the owning retained surface disables `TickerMode`. Keep the Windows adapter
 until both the native accessibility sequence and retained-surface retirement contract pass.
-`AmeTooltip` keeps one stable framework `Semantics.tooltip` on
-the target and creates a visual `OverlayEntry` only after pointer hover. The visual entry is
+`AmeTooltip` keeps one stable framework `Semantics.tooltip` on the target. For a direct icon
+button, the tooltip and button action share one node, separate from the containing row's action.
+The visual `OverlayEntry` appears only after pointer hover or long-press. The visual entry is
 `IgnorePointer`, excluded from semantics, bounded to the screen, fades through a lazily allocated
 framework `AnimationController`, and is removed after exit or target disposal. It neither retains
 an idle route nor replaces focus, keyboard, activation, or screen-reader ownership. Automatic focus,

@@ -84,17 +84,21 @@ class LibraryDuplicateLocationTile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (onSelect != null)
-                IconButton(
-                  tooltip: preferenceLabel ?? context.l10n.setPreferred,
-                  onPressed: onPreference,
-                  isSelected: preferred,
-                  icon: const Icon(Symbols.bookmark_rounded),
-                  selectedIcon: const Icon(Symbols.bookmark_rounded, fill: 1),
+                AmeTooltip(
+                  message: preferenceLabel ?? context.l10n.setPreferred,
+                  child: IconButton(
+                    onPressed: onPreference,
+                    isSelected: preferred,
+                    icon: const Icon(Symbols.bookmark_rounded),
+                    selectedIcon: const Icon(Symbols.bookmark_rounded, fill: 1),
+                  ),
                 ),
-              IconButton(
-                tooltip: context.l10n.openInExplorer,
-                onPressed: reveal,
-                icon: const Icon(Symbols.folder_open_rounded),
+              AmeTooltip(
+                message: context.l10n.openInExplorer,
+                child: IconButton(
+                  onPressed: reveal,
+                  icon: const Icon(Symbols.folder_open_rounded),
+                ),
               ),
             ],
           ),

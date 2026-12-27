@@ -2,6 +2,7 @@ import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../app/messages/ame_message.dart";
+import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/library_controller.dart";
 import "../../application/library_platform_actions.dart";
@@ -72,8 +73,8 @@ class LibrarySourceActions {
   Future<void> confirmRemoveRoot(LibraryRoot root) async {
     final shouldRemove = await showDialog<bool>(
       context: ref.context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.confirmRemoveFolder),
+      builder: (context) => AmeDialog(
+        title: context.l10n.confirmRemoveFolder,
         content: Text(
           context.l10n.confirmRemoveFolderDetail(
             librarySourceName(root.displayPath),

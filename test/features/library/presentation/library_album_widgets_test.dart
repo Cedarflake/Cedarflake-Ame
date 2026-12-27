@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:cedarflake_ame/app/notifications/ame_notification_controller.dart";
 import "package:cedarflake_ame/app/presentation/ame_localizations.dart";
+import "package:cedarflake_ame/features/library/application/library_album_pages.dart";
 import "package:cedarflake_ame/features/library/application/library_album_requests.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_organization.dart";
@@ -368,6 +369,46 @@ void main() {
       expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
     },
   );
+
+  testWidgets("a failed refresh retains choices but not stale write access", (
+    tester,
+  ) async {
+    const album = LibraryOrganizationAlbum("a", "First");
+    service.albumItems = [album];
+    LibraryAlbumChoice? choice;
+    await host(
+      tester,
+      (context) => () async {
+        choice = await showLibraryAlbumPicker(
+          context: context,
+          actionLabel: context.l10n.choose,
+        );
+      },
+    );
+    final row = find.byKey(const Key("album-choice-a"));
+    final confirm = find.byKey(const Key("library-album-confirm"));
+    final create = find.byKey(const Key("library-album-create"));
+    await tester.tap(row);
+    await tester.pump();
+    final original = tester.element(row);
+
+    service.readAlbums = (_) async => throw StateError("read interrupted");
+    container.invalidate(libraryAlbumPageProvider(null));
+    await tester.pumpAndSettle();
+    expect(tester.element(row), same(original));
+    expect(tester.widget<CheckboxListTile>(row).value, isTrue);
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+    expect(tester.widget<TextButton>(create).onPressed, isNull);
+
+    service.readAlbums = null;
+    await tester.tap(find.text(testChinese.retry));
+    await tester.pumpAndSettle();
+    expect(tester.widget<CheckboxListTile>(row).value, isTrue);
+    expect(tester.widget<TextButton>(create).onPressed, isNotNull);
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+    expect(choice?.album?.id, album.id);
+  });
 
   testWidgets(
     "first album creation retains content until the refreshed page arrives",

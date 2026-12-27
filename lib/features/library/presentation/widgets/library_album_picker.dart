@@ -4,6 +4,7 @@ import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/messages/ame_message.dart";
 import "../../../../app/presentation/ame_choice.dart";
+import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_message_text.dart";
 import "../../../../app/presentation/ame_progress.dart";
@@ -213,6 +214,8 @@ class _LibraryAlbumPickerState extends ConsumerState<LibraryAlbumPicker> {
       libraryOrganizationActionsProvider.select((state) => state.saving),
     );
     final busy = saving || _saving;
+    final canUsePage =
+        !busy && !page.isLoading && !page.hasError && page.hasValue;
     var saveLabel = widget.actionLabel;
     if (_stopping) {
       saveLabel = context.l10n.stopping;
@@ -258,20 +261,8 @@ class _LibraryAlbumPickerState extends ConsumerState<LibraryAlbumPicker> {
                           Text(explanation),
                         if (widget.conflictTarget case final target?)
                           LibraryConflictAlbumsView(target: target),
-                        if (_error case final error?)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Text(
-                              error.resolve(context.l10n),
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
-                              ),
-                            ),
-                          ),
-                        page.when(
-                          skipLoadingOnRefresh: true,
-                          skipLoadingOnReload: true,
-                          data: (value) => ConstrainedBox(
+                        if (page.value case final value?)
+                          ConstrainedBox(
                             constraints: const BoxConstraints(maxHeight: 360),
                             child: value.albums.isEmpty
                                 ? Padding(
@@ -312,8 +303,9 @@ class _LibraryAlbumPickerState extends ConsumerState<LibraryAlbumPicker> {
                                       ),
                                     ),
                                   ),
-                          ),
-                          loading: () => Padding(
+                          )
+                        else if (page.isLoading)
+                          Padding(
                             padding: EdgeInsets.symmetric(vertical: 24),
                             child: Center(
                               child: AmeLoadingProgress(
@@ -321,18 +313,15 @@ class _LibraryAlbumPickerState extends ConsumerState<LibraryAlbumPicker> {
                               ),
                             ),
                           ),
-                          error: (error, stack) => Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(context.l10n.albumsLoadFailed),
-                              TextButton(
-                                onPressed: () => ref.invalidate(
-                                  libraryAlbumPageProvider(_after),
-                                ),
-                                child: Text(context.l10n.retry),
-                              ),
-                            ],
+                        if (page.hasError && !page.isLoading)
+                          AmeDialogReadFailure(
+                            message: context.l10n.albumsLoadFailed,
+                            onRetry: () => ref.invalidate(
+                              libraryAlbumPageProvider(_after),
+                            ),
                           ),
+                        AmeDialogError.transition(
+                          _error?.resolve(context.l10n),
                         ),
                         if (page.value case final value?)
                           if (_previous.isNotEmpty || value.nextAlbumId != null)
@@ -396,7 +385,7 @@ class _LibraryAlbumPickerState extends ConsumerState<LibraryAlbumPicker> {
                 ],
                 TextButton.icon(
                   key: const Key("library-album-create"),
-                  onPressed: busy || page.isLoading || page.value == null
+                  onPressed: !canUsePage
                       ? null
                       : () => _create(page.value!.revision),
                   icon: const Icon(Symbols.add_rounded, size: 20),
@@ -413,11 +402,9 @@ class _LibraryAlbumPickerState extends ConsumerState<LibraryAlbumPicker> {
                 FilledButton.icon(
                   key: const Key("library-album-confirm"),
                   onPressed:
-                      busy ||
+                      !canUsePage ||
                           _selected == null ||
-                          _selected?.id == widget.currentAlbum?.id ||
-                          page.isLoading ||
-                          page.hasError
+                          _selected?.id == widget.currentAlbum?.id
                       ? null
                       : () => _confirm(LibraryAlbumChoice(_selected)),
                   icon: Icon(widget.actionIcon, size: 20),

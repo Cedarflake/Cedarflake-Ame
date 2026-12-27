@@ -20,7 +20,7 @@ void main() {
       ),
     );
 
-    final size = tester.getSize(find.byType(CircularProgressIndicator));
+    final size = tester.getSize(find.byType(LoadingIndicator));
     expect(size.width, size.height);
     expect(size.width, lessThanOrEqualTo(24));
   });

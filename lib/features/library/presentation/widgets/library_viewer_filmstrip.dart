@@ -231,9 +231,12 @@ class _LibraryViewerFilmstripState
             style: FilledButton.styleFrom(padding: const EdgeInsets.all(8)),
             child: Text(context.l10n.reloadThumbnails),
           )
-        : const SizedBox.square(
+        : SizedBox.square(
             dimension: 20,
-            child: AmeCircularProgress(strokeWidth: 2),
+            child: AmeCircularProgress(
+              strokeWidth: 2,
+              semanticsLabel: context.l10n.loadingThumbnails,
+            ),
           ),
   );
 

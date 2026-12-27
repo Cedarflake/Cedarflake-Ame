@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:material_ui/material_ui.dart";
 
+import "ame_motion.dart";
 import "ame_menu_style.dart";
 import "ame_popup_menu_position.dart";
 import "ame_popup_menu_route.dart";
@@ -196,7 +197,7 @@ Future<T?> showAmePopupMenu<T>({
         to: navigator.context,
       ),
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      reduceMotion: MediaQuery.disableAnimationsOf(context),
+      reduceMotion: AmeMotion.reducedOf(context),
     ),
   );
 }

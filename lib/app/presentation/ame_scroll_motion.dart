@@ -4,6 +4,8 @@ import "package:flutter/gestures.dart";
 import "package:material_ui/material_ui.dart";
 import "package:flutter/rendering.dart";
 
+import "ame_motion.dart";
+
 class AmeScrollController extends ScrollController {
   AmeScrollController({
     super.initialScrollOffset,
@@ -77,7 +79,7 @@ class _AmeScrollMotionState extends State<AmeScrollMotion> {
 
   @override
   Widget build(BuildContext context) {
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final disableAnimations = AmeMotion.reducedOf(context);
     final scrollController = _controller;
     return Listener(
       onPointerDown: (_) {

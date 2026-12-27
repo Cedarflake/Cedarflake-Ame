@@ -31,7 +31,6 @@ class LibraryAlbumsLanding extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LibraryGalleryLoadingRegion(
     isLoading: isLoading,
-    delay: const Duration(milliseconds: 250),
     child: LibraryGalleryMessage(
       icon: Symbols.photo_album_rounded,
       title: context.l10n.chooseAlbum,

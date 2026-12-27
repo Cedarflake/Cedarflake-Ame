@@ -57,7 +57,7 @@ void main() {
       );
       final indicator = find.descendant(
         of: find.byKey(const Key("viewer-image-loading")),
-        matching: find.byType(CircularProgressIndicator),
+        matching: find.byType(LoadingIndicator),
       );
       final center = tester.getRect(viewport).center;
       final bounds = tester.getRect(indicator);
@@ -519,7 +519,7 @@ void main() {
       await tester.tap(find.byKey(const Key("viewer-original-retry")));
       await tester.pump();
       expect(fixture.reader.opened, ["first", "first"]);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(LoadingIndicator), findsOneWidget);
       await tester.runAsync(() => fixture.finishBuffer("approved-first"));
       await _waitForImage(tester);
       expect(find.text("无法打开原图"), findsNothing);
