@@ -1,0 +1,6 @@
+Fixed
+• If folder sync interrupts the first attempt to open a full-size photo, Ame retries automatically as long as the file hasn’t changed.
+• When comparing duplicate or similar photos, both photos stay selected and keep their left and right positions during a library refresh.
+• You can set or clear a preferred photo, ignore a group or restore it while the similar photos list refreshes.
+• Even with Smart albums off, Ame resumes indexing photos for searches by description or image when idle. It also retries photos whose analysis was interrupted.
+• Ame no longer creates temporary graphics devices each time it checks which GPUs are available.
