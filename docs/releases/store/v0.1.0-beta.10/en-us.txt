@@ -1,0 +1,15 @@
+Improved
+• Browse photos already in your library or enter Organization mode while importing a folder or checking photo quality. Ame prioritizes the photos you’re viewing over background analysis.
+• Organization mode opens faster the first time you use it in a large library.
+
+Changed
+• Library, Albums, Photo quality and Organization mode each remember what you were browsing. Return to Organization mode to pick up with the photos you selected.
+• On this day keeps its covers visible during refreshes. All album sections in the sidebar now use the same loading animation and alignment.
+• With reduced motion enabled, the timeline and thumbnail strip move immediately when you use the arrow buttons.
+
+Fixed
+• If a quality check fails, you can still view existing results and retry. Category counts now update with the photos on screen.
+• Removing a folder from the library keeps the Organize later list for other folders. Switching pages while deleting an album no longer triggers an unnecessary retry notice.
+• Screen readers can identify more icon buttons by name and read menu items as soon as the menu opens.
+• Copying photos now works when a destination path mixes forward slashes and backslashes.
+• Opening several photos in quick succession from File Explorer no longer shows a stale error.
