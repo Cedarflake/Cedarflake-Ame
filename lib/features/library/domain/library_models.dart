@@ -36,6 +36,20 @@ class LibraryRoot {
   final int issueCount;
   final LibraryRootAvailability availability;
   final String? availabilityMessage;
+
+  LibraryRoot withAvailability(LibraryRootAvailability current) {
+    if (current == availability) return this;
+    return LibraryRoot(
+      id: id,
+      path: path,
+      displayPath: displayPath,
+      activeScanId: activeScanId,
+      createdUnixMs: createdUnixMs,
+      assetCount: assetCount,
+      issueCount: issueCount,
+      availability: current,
+    );
+  }
 }
 
 enum LibraryRootAvailability {

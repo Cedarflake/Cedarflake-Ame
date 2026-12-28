@@ -43,6 +43,7 @@ void main() {
               body: Consumer(
                 builder: (context, ref, child) => LibraryUpdateTaskSurface(
                   state: ref.watch(libraryUpdateControllerProvider),
+                  sources: ref.watch(libraryUpdateSourcesProvider),
                   onCancel: updates.cancel,
                   onRetry: updates.retry,
                   onDismiss: updates.dismiss,

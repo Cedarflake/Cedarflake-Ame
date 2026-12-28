@@ -7,6 +7,7 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/library_browse_admission.dart";
 import "../../application/library_folder_controller.dart";
 import "../../application/library_sidebar_order.dart";
+import "../../application/library_source_availability.dart";
 import "../../application/library_update_controller.dart";
 import "../../application/library_workbench_controller.dart";
 import "../../domain/library_models.dart";
@@ -39,15 +40,18 @@ class LibraryWorkbenchSources extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final folderTree = ref.watch(libraryFolderControllerProvider);
     final folderController = ref.read(libraryFolderControllerProvider.notifier);
-    final updateState = ref.watch(libraryUpdateControllerProvider);
+    final updating = ref.watch(libraryUpdatingRootIdsProvider);
+    final roots = ref.watch(libraryUpdateConfiguredRootsProvider);
     return ValueListenableBuilder(
       valueListenable: actions.feedback.snapshot,
       builder: (context, synchronization, _) => LibraryNavigation(
         isActive: workspace == LibraryWorkspace.gallery,
         isCompact: false,
         width: width,
-        roots: state.roots,
-        rootSynchronizationStatuses: synchronization.roots,
+        roots: roots,
+        rootSynchronizationStatuses: synchronization.statusesForCatalog(
+          state.catalogRevision,
+        ),
         hasSynchronizationFailure: synchronization.lastErrorCode != null,
         selectedRootId: state.query.rootId,
         collection: state.query.collection,
@@ -57,9 +61,9 @@ class LibraryWorkbenchSources extends ConsumerWidget {
         isBusy: state.isBusy,
         isBrowseDisabled:
             awaitingWorkspace || !LibraryBrowseAdmission(state).canBrowse,
-        updatingRootIds: updateState.activeRootIds,
+        updatingRootIds: updating,
         isAddingSourceDisabled:
-            updateState.hasActive ||
+            updating.isNotEmpty ||
             state.hasRetainedScan ||
             state.primaryScanSnapshot.hasUnresolvedPublication,
         addingSourceDisabledReason:

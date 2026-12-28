@@ -127,6 +127,7 @@ class _LibraryTaskFeedbackState extends ConsumerState<LibraryTaskFeedback> {
               Flexible(
                 child: LibraryUpdateTaskSurface(
                   state: updates,
+                  sources: ref.watch(libraryUpdateSourcesProvider),
                   onCancel: updateController.cancel,
                   onRetry: updateController.retry,
                   onDismiss: updateController.dismiss,

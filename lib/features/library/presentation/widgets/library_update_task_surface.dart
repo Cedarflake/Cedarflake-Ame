@@ -16,6 +16,7 @@ import "library_task_live_region.dart";
 class LibraryUpdateTaskSurface extends StatelessWidget {
   const LibraryUpdateTaskSurface({
     required this.state,
+    required this.sources,
     required this.onCancel,
     required this.onRetry,
     required this.onDismiss,
@@ -24,6 +25,7 @@ class LibraryUpdateTaskSurface extends StatelessWidget {
   });
 
   final LibraryUpdateState state;
+  final LibraryUpdateSources sources;
   final ValueChanged<String> onCancel;
   final ValueChanged<String> onRetry;
   final ValueChanged<String> onDismiss;
@@ -68,7 +70,9 @@ class LibraryUpdateTaskSurface extends StatelessWidget {
               key: ValueKey("library-update-task-${task.root.id}"),
               task: task,
               onCancel: () => onCancel(task.root.id),
-              onRetry: () => onRetry(task.root.id),
+              onRetry: task.canRetry && sources.current(task.root) != null
+                  ? () => onRetry(task.root.id)
+                  : null,
               onDismiss: () => onDismiss(task.root.id),
             );
           },
@@ -95,7 +99,7 @@ class _LibraryRootUpdateRow extends StatelessWidget {
 
   final LibraryRootUpdateTask task;
   final VoidCallback onCancel;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
   final VoidCallback onDismiss;
 
   @override
@@ -133,7 +137,7 @@ class _LibraryRootUpdateRow extends StatelessWidget {
                   child: Text(context.l10n.cancel),
                 ),
               )
-            else if (task.canRetry)
+            else if (onRetry != null)
               Semantics(
                 container: true,
                 label: feedback.retrySemanticsLabel(context.l10n, rootName),

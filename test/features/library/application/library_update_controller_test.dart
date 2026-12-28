@@ -373,6 +373,16 @@ void main() {
           ?.errorMessage,
       startsWith("library_update_root_changed:"),
     );
+
+    currentRoots = [...roots.take(2), _root("root-c", r"D:\Relocated")];
+    container.invalidate(libraryUpdateConfiguredRootsProvider);
+    controller.retry("root-c");
+    expect(scanner.startedRootPaths, [r"C:\A", r"C:\B"]);
+
+    currentRoots = roots;
+    container.invalidate(libraryUpdateConfiguredRootsProvider);
+    controller.retry("root-c");
+    expect(scanner.startedRootPaths, [r"C:\A", r"C:\B", r"C:\C"]);
   });
 
   test("does not admit updates while the primary scan owns execution", () {

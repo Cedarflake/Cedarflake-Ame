@@ -877,6 +877,18 @@ transient failures. With a controlled clock, the last revision stayed visible at
 the root reported the lock at 30 seconds, and a successful poll cleared the error and published
 the next revision. A subsequent brief lock stayed silent.
 
+At `f5dfa336`, a folder that came back online at the same catalog revision stayed disabled in
+the open update dialog. Retrying a queued update after relocation started a scan at the new path.
+With controlled synchronization events in the Flutter client, the dialog now follows disconnects
+and reconnects without replacing the gallery state. An older snapshot cannot enable a folder.
+Relocation clears only the affected selection. A failed update offers dismissal while offline
+and retry when the original folder returns. The recorded scanner never started at the relocated
+path. All 123 checks in the 15 affected suites passed on Windows with Flutter 3.50.3.
+
+The source availability owner and update controller have 98 and 585 production lines respectively,
+with no inline tests. The synchronization feedback, update dialog and controller suites have
+952, 397 and 920 lines respectively.
+
 ## Library session recovery
 
 [Navigation measurements](r10-responsiveness.md#library-sessions-and-background-work) cover the

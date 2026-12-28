@@ -29,23 +29,22 @@ class LibrarySourceActions {
     if (libraryState.isBusy) {
       return;
     }
-    final updateState = ref.read(libraryUpdateControllerProvider);
     final selectedRoots = await showLibraryUpdateDialog(
       context: ref.context,
-      roots: libraryState.roots
-          .where((root) => root.id != libraryState.retainedScanRootId)
-          .toList(),
-      activeRootIds: updateState.activeRootIds,
-      initialRootId: initialRoot.id,
+      initialRootId: ref
+          .read(libraryUpdateSourcesProvider)
+          .current(initialRoot)
+          ?.id,
     );
     if (!ref.context.mounted ||
         selectedRoots == null ||
         selectedRoots.isEmpty) {
       return;
     }
+    final sources = ref.read(libraryUpdateSourcesProvider);
     ref
         .read(libraryUpdateControllerProvider.notifier)
-        .startUpdates(selectedRoots.map((root) => root.id));
+        .startUpdates(sources.confirmedIds(selectedRoots));
   }
 
   Future<void> openRoot(LibraryRoot root) async {
