@@ -7,6 +7,18 @@ The [roadmap](../roadmap.md) owns delivery status. The
 owns authorization and file-operation behavior. Windows Sandbox is the local isolation
 route; hosted Windows checks provide repeatable integration coverage.
 
+## Source changes after confirmation — 2026-12-28
+
+With the Beta 11 executor (`0867cc1c`), changing the second of three authorized photos before
+dispatch left the last two items pending after reopening the catalog. Both a single location
+update and a rescan reproduced the interruption.
+
+After the fix, the recording adapter received only the first and third recycle requests.
+The reopened SQLite journal showed two published items, one source-change failure and no
+unfinished work. A journal write failure or an unknown native outcome still stopped the batch.
+All four fixture files, including an unselected sibling, matched their pre-dispatch bytes.
+The adapter simulated recycling without calling the Windows Recycle Bin.
+
 ## Cross-volume recovery — 2026-12-21
 
 On `465dbd1b`, stopping after the copy receipt and moving the source externally caused a second

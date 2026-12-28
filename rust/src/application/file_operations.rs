@@ -92,7 +92,17 @@ impl<'a> FileOperationExecutor<'a> {
                     Err(issue) => return self.failure(&record, issue),
                 }
             }
-            record = self.advance(&record, Event::Started(destination))?;
+            record = match self.advance(&record, Event::Started(destination)) {
+                Ok(started) => started,
+                Err(error) if error.code == "file_operation_selection_changed" => {
+                    // A rejected start leaves no mutation to recover. Removal can follow a copy.
+                    return self.failure(
+                        &record,
+                        FileOperationIssue::new(Kind::SourceChanged, error.message),
+                    );
+                }
+                Err(error) => return Err(error),
+            };
             let mut request = record.authorization.request.clone();
             request.destination = record.checkpoint.destination.clone();
             let result = self.native.execute(&request, self.control);

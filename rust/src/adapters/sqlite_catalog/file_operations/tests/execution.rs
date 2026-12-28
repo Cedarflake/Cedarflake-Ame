@@ -280,6 +280,39 @@ fn repeated_inspection_cannot_confirm_a_move_that_stopped_after_copying() {
 }
 
 #[test]
+fn file_operation_execution_retires_a_changed_source_without_native_submission() {
+    let (directory, mut journal, mut item) = fixture();
+    item.request.action = FileAction::Recycle;
+    item.request.destination = None;
+    let native = ControlledNative::new(&item.request.source);
+    let id = journal.authorize(std::slice::from_ref(&item)).unwrap()[0].id;
+    journal
+        .catalog
+        .connection
+        .execute(
+            "UPDATE asset_locations SET modified_unix_ms = modified_unix_ms + 1
+             WHERE location_id = ?1",
+            [&item.catalog.location_id],
+        )
+        .unwrap();
+
+    let control = FileOperationControl::default();
+    let record = FileOperationExecutor::new(&mut journal, &native, &control, &|| 2)
+        .execute(id)
+        .unwrap();
+    assert!(native.calls.lock().unwrap().is_empty());
+    assert_eq!(record.checkpoint.phase, Phase::Failed);
+    drop(journal);
+
+    let path = directory.path().join("catalog.sqlite3");
+    let reopened = SqliteFileOperationJournal::open(path).unwrap();
+    assert!(reopened.unfinished(0, 1).unwrap().is_empty());
+    let checkpoint = reopened.load(id).unwrap().checkpoint;
+    assert_eq!(checkpoint.phase, Phase::Failed);
+    assert_eq!(checkpoint.issue.unwrap().kind, Kind::SourceChanged);
+}
+
+#[test]
 fn file_operation_execution_requires_durable_start_and_copy_before_removing_source() {
     let (_directory, mut journal, authorization) = fixture();
     let native = ControlledNative::new(&authorization.request.source);
