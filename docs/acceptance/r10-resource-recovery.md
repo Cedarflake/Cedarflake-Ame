@@ -869,6 +869,14 @@ source-admission suite. The 540-line settings section and its 122- and 156-line 
 have no inline tests. The settings page suite has 1,360 lines. File review and its dialog have
 83 and 420 production lines. Application, selection and dialog suites have 273, 480 and 612 lines.
 
+## Synchronization recovery — 2026-12-29
+
+At `106a6a97`, switching from a busy database to a locked database after 30 seconds of failed
+polls kept the last synchronized status. The controller now measures one wait across consecutive
+transient failures. With a controlled clock, the last revision stayed visible at 29 seconds,
+the root reported the lock at 30 seconds, and a successful poll cleared the error and published
+the next revision. A subsequent brief lock stayed silent.
+
 ## Library session recovery
 
 [Navigation measurements](r10-responsiveness.md#library-sessions-and-background-work) cover the

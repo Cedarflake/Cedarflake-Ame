@@ -891,57 +891,58 @@ void main() {
     await synchronization.stop();
   });
 
-  test(
-    "catalog writer contention becomes visible after the bounded wait",
-    () async {
-      final firstPoll = Completer<void>();
-      final secondPoll = Completer<void>();
-      var pollCalls = 0;
-      var currentTime = DateTime.utc(2026, 8, 21);
+  testWidgets(
+    "changing lock errors share one deadline until a successful poll",
+    (tester) async {
+      String? contention = "catalog_database_busy";
+      const interval = Duration(seconds: 1);
       final synchronization = createTestLibrarySynchronization(
-        startCall: () async => _snapshot(
-          revision: 9,
-          freshness: rust_change.CatalogFreshnessState.updating,
-        ),
+        startCall: () async => _snapshot(revision: 9),
         pollCall: () async {
-          pollCalls += 1;
-          if (pollCalls == 1) {
-            firstPoll.complete();
-          } else if (pollCalls == 2) {
-            secondPoll.complete();
-          }
-          throw const rust_domain.ScanError(
-            code: "catalog_database_locked",
-            message: "writer remained locked",
-          );
+          final code = contention;
+          if (code == null) return _snapshot(revision: 10);
+          throw rust_domain.ScanError(code: code, message: "writer is active");
         },
         stopCall: () async {},
-        pollInterval: const Duration(milliseconds: 10),
+        pollInterval: interval,
         transientFailureTolerance: const Duration(seconds: 30),
-        now: () => currentTime,
+        now: tester.binding.clock.now,
         enableDebugLogging: false,
       );
 
       await synchronization.start();
-      await firstPoll.future;
-      await Future<void>.delayed(Duration.zero);
+      try {
+        final initial = synchronization.current;
+        await tester.pump(interval);
+        await tester.pump(const Duration(seconds: 29));
+        expect(synchronization.current, same(initial));
 
-      expect(
-        synchronization.current.statusFor("root-a")?.freshness,
-        LibraryCatalogFreshness.updating,
-      );
-      expect(synchronization.current.lastErrorCode, isNull);
+        contention = "catalog_database_locked";
+        await tester.pump(interval);
+        final blocked = synchronization.current;
+        expect(blocked.catalogRevision, BigInt.from(9));
+        expect(blocked.lastErrorCode, "catalog_database_locked");
+        expect(
+          blocked.statusFor("root-a")?.freshness,
+          LibraryCatalogFreshness.needsReconciliation,
+        );
 
-      currentTime = currentTime.add(const Duration(seconds: 31));
-      await secondPoll.future;
-      await Future<void>.delayed(Duration.zero);
+        contention = null;
+        await tester.pump(interval);
+        final recovered = synchronization.current;
+        expect(recovered.catalogRevision, BigInt.from(10));
+        expect(recovered.lastErrorCode, isNull);
+        expect(
+          recovered.statusFor("root-a")?.freshness,
+          LibraryCatalogFreshness.synchronized,
+        );
 
-      expect(
-        synchronization.current.statusFor("root-a")?.freshness,
-        LibraryCatalogFreshness.needsReconciliation,
-      );
-      expect(synchronization.current.lastErrorCode, "catalog_database_locked");
-      await synchronization.stop();
+        contention = "catalog_database_locked";
+        await tester.pump(interval);
+        expect(synchronization.current, same(recovered));
+      } finally {
+        await synchronization.stop();
+      }
     },
   );
 
