@@ -160,7 +160,7 @@ class _Navigation extends ConsumerState<LibraryRuleNavigation> {
                             ),
                           ],
                           onSelected: (action) => _edit(item, action),
-                          builder: (context, openMenu) => AmeTooltip(
+                          builder: (context, openMenu) => AmeTooltip.iconButton(
                             message: strings.more,
                             child: IconButton(
                               icon: const Icon(Symbols.more_vert_rounded),

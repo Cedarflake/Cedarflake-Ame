@@ -58,7 +58,7 @@ class _LibrarySmartAlbumNavigationState
           count: settings.hasValue
               ? settings.value?.visibleCategories.length ?? 0
               : null,
-          action: AmeTooltip(
+          action: AmeTooltip.iconButton(
             message: context.l10n.editSmartAlbumTerms,
             child: IconButton(
               key: const Key("library-smart-albums-edit"),
@@ -95,7 +95,7 @@ class _LibrarySmartAlbumNavigationState
                           label: context.l10n.noClassificationResults,
                           icon: Symbols.photo_album_rounded,
                           trailing: value?.installationSelected == false
-                              ? AmeTooltip(
+                              ? AmeTooltip.iconButton(
                                   message: context.l10n.downloadModel,
                                   child: IconButton(
                                     style: IconButton.styleFrom(

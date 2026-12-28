@@ -18,7 +18,7 @@ class LibrarySidebarSectionToggle extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => AmeTooltip(
+  Widget build(BuildContext context) => AmeTooltip.iconButton(
     message: expanded
         ? context.l10n.collapseSection(label)
         : context.l10n.expandSection(label),

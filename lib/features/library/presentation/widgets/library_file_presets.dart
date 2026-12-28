@@ -71,7 +71,7 @@ class LibraryFilePatternPresets extends StatelessWidget {
                   ),
                 ),
                 Builder(
-                  builder: (menuContext) => AmeTooltip(
+                  builder: (menuContext) => AmeTooltip.iconButton(
                     message: strings.filePatternDelete,
                     child: IconButton(
                       key: ValueKey("file-preset-remove-${entry.key}"),

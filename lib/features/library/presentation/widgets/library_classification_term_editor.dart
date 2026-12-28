@@ -285,7 +285,7 @@ class _LibraryClassificationTermEditorState
                           decoration: InputDecoration(
                             filled: true,
                             suffixIcon: _descriptions.length > 1
-                                ? AmeTooltip(
+                                ? AmeTooltip.iconButton(
                                     message: context
                                         .l10n
                                         .removeSmartAlbumDescription,

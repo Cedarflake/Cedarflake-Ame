@@ -135,7 +135,7 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
             MetadataInput.date,
             strings.date,
             hint: "YYYY-MM-DD",
-            suffix: AmeTooltip(
+            suffix: AmeTooltip.iconButton(
               message: strings.captureDate,
               child: IconButton(
                 icon: const Icon(Symbols.calendar_today_rounded, size: 20),

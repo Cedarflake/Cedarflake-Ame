@@ -218,7 +218,7 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
       child: Row(
         children: [
           if (_pages.hasPrevious)
-            AmeTooltip(
+            AmeTooltip.iconButton(
               message: strings.previousPage,
               child: IconButton(
                 onPressed: _pages.reading || widget.selecting
@@ -256,7 +256,7 @@ class _PeopleAlbumState extends ConsumerState<LibraryPeopleAlbum> {
             ),
           ),
           if (next != null)
-            AmeTooltip(
+            AmeTooltip.iconButton(
               message: strings.nextPage,
               child: IconButton(
                 onPressed: _pages.reading || widget.selecting

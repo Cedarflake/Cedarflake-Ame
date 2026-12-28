@@ -142,7 +142,7 @@ class _LibraryOrganizationMenuState
             }
         }
       },
-      builder: (context, openMenu) => AmeTooltip(
+      builder: (context, openMenu) => AmeTooltip.iconButton(
         message: result.hasError
             ? context.l10n.historyLoadRetry
             : context.l10n.organizationOptions,

@@ -119,7 +119,7 @@ class _LibraryMetadataFilterSheetState
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
-            AmeTooltip(
+            AmeTooltip.iconButton(
               message: MaterialLocalizations.of(context).closeButtonTooltip,
               child: IconButton(
                 onPressed: () => Navigator.of(context).pop(),
@@ -343,14 +343,14 @@ class _LibraryMetadataFilterSheetState
         labelText: label,
         border: const OutlineInputBorder(),
         suffixIcon: controller.text.isEmpty
-            ? AmeTooltip(
+            ? AmeTooltip.iconButton(
                 message: label,
                 child: IconButton(
                   icon: const Icon(Symbols.calendar_today_rounded, size: 20),
                   onPressed: () => _pickDate(field, label),
                 ),
               )
-            : AmeTooltip(
+            : AmeTooltip.iconButton(
                 message: context.l10n.clearFilter(label),
                 child: IconButton(
                   icon: const Icon(Symbols.close_rounded, size: 20),

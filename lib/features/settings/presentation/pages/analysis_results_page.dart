@@ -107,7 +107,7 @@ class _AnalysisResultsPage extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        AmeTooltip(
+                        AmeTooltip.iconButton(
                           message: strings.back,
                           child: IconButton(
                             key: const Key("analysis-results-back"),

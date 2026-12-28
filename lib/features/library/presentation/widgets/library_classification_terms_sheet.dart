@@ -250,7 +250,7 @@ class _LibraryClassificationTermsSheetState
                 ),
               ],
               onSelected: (_) => _resetAll(),
-              builder: (context, openMenu) => AmeTooltip(
+              builder: (context, openMenu) => AmeTooltip.iconButton(
                 message: context.l10n.more,
                 child: IconButton(
                   key: const Key("classification-terms-more"),

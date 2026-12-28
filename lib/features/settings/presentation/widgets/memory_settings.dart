@@ -267,7 +267,7 @@ class _FolderChoiceState extends State<_FolderChoice> {
             ),
             Padding(
               padding: const EdgeInsets.only(left: 6, right: 22),
-              child: AmeTooltip(
+              child: AmeTooltip.iconButton(
                 message: context.l10n.openInExplorer,
                 child: IconButton(
                   key: ValueKey("memory-reveal-${folder.id}"),

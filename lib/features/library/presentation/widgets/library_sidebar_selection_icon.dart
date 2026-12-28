@@ -20,7 +20,7 @@ class LibrarySidebarSelectionIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AmeTooltip(
+    return AmeTooltip.iconButton(
       message: selected
           ? context.l10n.deselectNamed(name)
           : context.l10n.selectNamed(name),

@@ -84,7 +84,7 @@ class LibraryDuplicateLocationTile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (onSelect != null)
-                AmeTooltip(
+                AmeTooltip.iconButton(
                   message: preferenceLabel ?? context.l10n.setPreferred,
                   child: IconButton(
                     onPressed: onPreference,
@@ -93,7 +93,7 @@ class LibraryDuplicateLocationTile extends StatelessWidget {
                     selectedIcon: const Icon(Symbols.bookmark_rounded, fill: 1),
                   ),
                 ),
-              AmeTooltip(
+              AmeTooltip.iconButton(
                 message: context.l10n.openInExplorer,
                 child: IconButton(
                   onPressed: reveal,

@@ -28,11 +28,21 @@ class AmeTooltip extends StatelessWidget {
     required this.child,
     this.waitDuration,
     super.key,
-  });
+  }) : _nameIconButton = false;
+
+  /// Use only when the tooltip supplies the name of a standalone icon button.
+  /// A labelled icon or a row with several actions owns its own semantics.
+  const AmeTooltip.iconButton({
+    required this.message,
+    required IconButton this.child,
+    this.waitDuration,
+    super.key,
+  }) : _nameIconButton = true;
 
   final String message;
   final Widget child;
   final Duration? waitDuration;
+  final bool _nameIconButton;
 
   @override
   Widget build(BuildContext context) {
@@ -42,9 +52,7 @@ class AmeTooltip extends StatelessWidget {
         waitDuration: waitDuration,
         child: child,
       );
-      // Material icon buttons create a semantics container. Keep the hint on
-      // the actionable node, not on an enclosing row with its own action.
-      return child is IconButton ? MergeSemantics(child: tooltip) : tooltip;
+      return _nameIconButton ? MergeSemantics(child: tooltip) : tooltip;
     }
     return AmeOverlayTraversalBoundary(
       child: Tooltip(

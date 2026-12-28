@@ -680,12 +680,21 @@ follows the query, layout and scroll controller. The first interactive photo and
 items also enter traversal when they accept input, including the first frame at zero opacity. The
 outgoing result and closing menu leave traversal when input stops.
 
-Two independent Windows readers sampled four Profile launches per revision. The candidate kept
-the same slider node during all 12 steady Gallery and Review intervals. The reference replaced it
-during all 12. Of the native reads that began after publication and ended before the next switch,
-46 of 46 found the slider on the candidate and 18 of 44 on the reference. One read crossing
-publication returned the preceding page. All 255 candidate reads found buttons and the input,
-including 67 during 192 rapid destination changes.
+Grouping every icon button with its tooltip hid the preferred-copy label and changed the
+accessible name of an expandable folder. Only buttons named by their tooltip now request that
+grouping. The preferred-copy action exposed the correct name after each of three changes.
+All 11 Windows checkpoints passed, including an actionable source row while image slots
+awaited data.
+
+Two independent Windows readers sampled four Profile launches per revision. After the tooltip
+change the candidate kept the same slider node during all 12 steady Gallery and Review intervals.
+The reference replaced it during all 12. Of the reads that began after publication and ended
+before the next switch, 42 of 42 found the slider on the candidate and 18 of 44 on the reference.
+
+During 192 rapid switches one reader saw a partial tree once. A simultaneous read reached the
+input and buttons. A separate run sampled every Flutter frame across 112 more switches. All
+2,245 frames exposed a text field and at least 16 tap actions. Both Windows readers found
+buttons and the input in all 202 reads contained within that run.
 
 One run at `1c055ae8` exposed only the window containers despite 101 Flutter nodes. In separate
 checks, a native UI Automation client attached when the window appeared or when the gallery was
@@ -728,8 +737,9 @@ The workbench page went from 2,443 to 606 lines and the viewport controller from
 
 | Language | Production lines | Inline test lines | Separate test lines |
 | --- | ---: | ---: | ---: |
-| Dart | 23,721 | 0 | 18,839 |
+| Dart | 23,729 | 0 | 19,917 |
 | Rust | 2,337 | 117 | 1,411 |
+| PowerShell | 0 | 0 | 576 |
 
 [Recovery checks](r10-resource-recovery.md#library-session-recovery) cover committed changes,
 user decisions and file integrity.
