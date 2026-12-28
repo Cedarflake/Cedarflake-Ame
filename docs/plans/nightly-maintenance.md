@@ -1,17 +1,25 @@
 # Nightly maintenance
 
-Check the [roadmap](../roadmap.md#nightly-maintenance), recent changes, crash reports and the
-latest CI results before choosing one focus for the night. Prioritize data loss, corruption and
-reproducible crashes over the scheduled topic.
+Check the [current scope](../roadmap.md#current-execution-queue), recent changes, crash reports and
+CI results before choosing one focus for the night. Prioritize data loss, corruption, crashes
+and hangs over the scheduled topic.
+
+## During stability observation
+
+For the [stability review](../roadmap.md#stability-observation), distinguish daily use of a
+published build from tests on a development revision. Identify the version and channel for each
+incident and verify the affected workflow on a build containing the fix.
+
+Use the rotation to investigate symptoms from everyday use. Watch for memory or handle growth
+after work finishes, indexing that fails to resume after idle time, and lost selections or
+failed previews during folder sync. Check file operations and recovery on isolated copies.
+If no issue warrants a change, leave the implementation alone.
 
 ## Rotation
 
 Use 04:00 Beijing time (`Asia/Shanghai`) as the daily cutoff for the rotation and nightly
 summaries. Work before 04:00 belongs to the previous night. For example, Wednesday at 03:59
 counts toward Tuesday, and Wednesday's rotation starts at 04:00.
-
-Begin with concurrent queries, background refresh and cancellation. Follow with sustained use,
-then catalog consistency. Use the weekly rotation below for subsequent sessions.
 
 | Session | Focus | What to verify |
 | --- | --- | --- |

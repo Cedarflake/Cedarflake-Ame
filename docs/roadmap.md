@@ -2,11 +2,12 @@
 
 Status: canonical active delivery plan
 
-Last planning update: 2026-12-28
+Last planning update: 2026-12-29
+
+**Feature development is frozen during [stability observation](#stability-observation).**
 
 Ame is a local-first Windows photo library for everyday browsing, intelligent search,
 automatic classification, and duplicate cleanup.
-The current release is [v0.1.0-beta.6](releases/v0.1.0-beta.6.md), with x64/ARM64 distribution.
 Product boundaries belong to the
 [workbench contract](product/workbench.md) and [organization workflows](product/organization-workflows.md).
 
@@ -46,12 +47,22 @@ candidate gates and downloaded packages passed their owning checks. The
 ## Current execution queue
 
 <a id="nightly-maintenance"></a>
-Ongoing stability and performance work follows the [nightly maintenance plan](plans/nightly-maintenance.md).
 
-### Library tools
+### Stability observation
 
-Deliver these slices in order. Each can ship independently after its desktop workflow, recovery,
-source safety and applicable package checks pass. Retain the R10 large-library budgets throughout.
+[Beta 10](releases/v0.1.0-beta.10.md) is the starting release. Continue
+[nightly maintenance](plans/nightly-maintenance.md) and limit changes to fixes for existing
+workflows, data safety, security and reliability, with focused verification. Defer new features,
+redesigns, broad refactors and routine dependency upgrades.
+
+Review readiness for a release candidate (RC) after two to four weeks of regular use.
+Defer the RC if crashes, data integrity risks, stalled background work or regressions against the
+[R10 performance targets](acceptance/quality/performance-and-real-library.md#startup-and-cached-read-targets)
+remain unresolved. Lifting the freeze and publishing a release each require an explicit decision.
+
+## Library tools
+
+These workflows remain covered by the R10 large-library budgets during regression checks.
 
 | Order | Scope | Status |
 | --- | --- | --- |
@@ -65,17 +76,16 @@ source safety and applicable package checks pass. Retain the R10 large-library b
 | 8 · R14 | Location metadata, local map browsing and place-based organization | [Offline desktop verified](acceptance/semantic-retrieval-quality.md#photo-locations) |
 | 9 · R15 | Optional, on-device people albums with user-assigned names | [Offline desktop verified](acceptance/semantic-retrieval-quality.md#people) |
 
-### Microsoft Store distribution
+## Microsoft Store distribution
 
-MSIX packaging and Store-managed updates are implemented; see the
-[distribution plan](plans/store-msix.md) and [acceptance](acceptance/store-msix.md).
-Verify the [Beta 6 x64 and ARM64 packages](acceptance/store-msix.md#beta-6-store-submission--2026-12-16)
-after Microsoft completes certification and publication.
+The [Store publication record](acceptance/store-msix.md#beta-10-store-submission--2026-12-28)
+confirms x64 and ARM64 availability for the observation baseline. The
+[distribution plan](plans/store-msix.md) covers packaging and Store-managed updates.
 
 The remaining [Store-signed Release asset workflow](plans/store-msix.md#store-signed-github-release-asset)
 is blocked on a supported unattended download method for hosted CI. The submission API has no
-signed-package download endpoint, and WinGet requires Windows user authentication. Resume its
-end-to-end verification when hosted retrieval is supported.
+signed-package download endpoint, and WinGet requires Windows user authentication. Revisit
+end-to-end verification after the freeze if hosted retrieval becomes available.
 Store submission and attaching the signed package remain separately authorized release actions.
 
 ## Delivered supporting work
