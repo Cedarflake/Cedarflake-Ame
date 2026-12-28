@@ -898,6 +898,14 @@ Windows x64 client, Review retained the other folder, deferred queue and admissi
 Returning to Gallery opened All photos. The 641 original files and their hashes matched after
 reopening.
 
+Quality initially missed the first committed batch on failure. A retry that failed before the
+first count also removed the retry action. An isolated Windows x64 run injected both failures at
+the worker boundary. The first underexposed photo remained available for preview, and Enter on
+the named Retry button resumed the native check. All 641 files completed, including 50 matches.
+The selected category count matched the wall in 209 samples across 21 publications. In 161
+samples the worker already had a different count. Clearing Quality and reopening kept all 641
+source files and their hashes intact.
+
 A shared foreign-key audit initially masked two existing catch-up errors. Normal open, pre-repair
 and pre-commit checks now preserve the specific lineage failure. Tests also rejected a missing
 parent for each deferred classification link, an orphan in an extension table and a broken

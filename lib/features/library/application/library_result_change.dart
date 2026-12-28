@@ -30,13 +30,23 @@ final class LibraryQualityAdvanced extends LibraryResultChange {
   final LibraryGalleryQuery scope;
   final LibraryIndexProgress progress;
 
+  static bool canPublish(
+    LibraryQualityFilter previous,
+    LibraryIndexProgress progress,
+  ) {
+    // A failed pass may have committed photos since the last progress poll.
+    // Only a successful recount or clear can move the boundary backwards.
+    if (progress.stage == LibraryIndexStage.failed) {
+      return progress.completed > 0 && progress.cursor > previous.cursor;
+    }
+    return progress.cursor != previous.cursor;
+  }
+
   @override
   LibraryGalleryQuery? target(LibraryGalleryQuery current) {
-    if (scope != current || progress.stage == LibraryIndexStage.failed) {
-      return null;
-    }
+    if (scope != current) return null;
     final previous = current.metadataFilter.quality;
-    if (previous == null || previous.cursor == progress.cursor) return null;
+    if (previous == null || !canPublish(previous, progress)) return null;
     final issue = previous.cursor == 0
         ? LibraryQualityScope.firstIssue(progress)
         : previous.issue;

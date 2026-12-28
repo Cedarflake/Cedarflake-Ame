@@ -5,6 +5,7 @@ import "package:flutter/foundation.dart";
 import "../domain/library_models.dart";
 import "../domain/library_photo_index.dart";
 import "library_photo_index_controller.dart";
+import "library_quality_scope.dart";
 import "library_query_update.dart";
 import "library_result_change.dart";
 import "library_result_refresh_queue.dart";
@@ -30,17 +31,32 @@ class LibraryQualityPublication extends ChangeNotifier {
   bool _ready = false;
   bool _disposed = false;
   LibraryGalleryQuery? _scope;
+  bool _canFollow = false;
+  LibraryIndexProgress? _displayed;
+  LibraryIndexProgress? _requested;
   BigInt? _revision;
   int _generation = 0;
 
   bool get ready => _ready;
+  Map<LibraryQualityIssue, int>? get issueCounts => _displayed?.qualityCounts;
+
+  LibraryGalleryQuery choose(
+    LibraryGalleryQuery query,
+    LibraryQualityIssue issue,
+  ) {
+    final progress = index.status;
+    _requested = progress;
+    return LibraryQualityScope.choose(query, issue, progress.cursor);
+  }
 
   void attach({
-    required LibraryGalleryQuery? scope,
+    required LibraryGalleryQuery scope,
+    required bool canFollow,
     required BigInt? revision,
   }) {
-    if (_scope != scope) {
+    if (_scope != scope || _canFollow != canFollow) {
       _scope = scope;
+      _canFollow = canFollow;
       _generation++;
       _updates.clear();
     }
@@ -68,13 +84,26 @@ class LibraryQualityPublication extends ChangeNotifier {
     notifyListeners();
   }
 
+  // The scan counter stays live. The four category counts travel with the
+  // photo wall, including while a selection or a preview holds it still.
+  void _bindCounts(int? cursor, LibraryIndexProgress progress) {
+    if (progress.cursor == 0) {
+      _displayed = _requested = null;
+    } else if (cursor == progress.cursor) {
+      _displayed = progress;
+    } else if (cursor != _displayed?.cursor) {
+      _displayed = cursor == _requested?.cursor ? _requested : null;
+    }
+  }
+
   void _schedule() {
     final progress = index.status;
     final filter = _scope?.metadataFilter.quality;
+    _bindCounts(filter?.cursor, progress);
     if (!_ready ||
+        !_canFollow ||
         filter == null ||
-        filter.cursor == progress.cursor ||
-        progress.stage == LibraryIndexStage.failed) {
+        !LibraryQualityAdvanced.canPublish(filter, progress)) {
       _updates.clear();
       return;
     }
@@ -94,6 +123,7 @@ class LibraryQualityPublication extends ChangeNotifier {
     }
     final generation = _generation;
     final erased = index.erased;
+    _requested = progress;
     return _follow(
       LibraryQualityAdvanced(scope, progress),
       stillWanted: () =>

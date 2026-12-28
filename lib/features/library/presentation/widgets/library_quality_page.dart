@@ -57,9 +57,8 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
 
   void _attach() {
     _publication.attach(
-      scope: widget.locked || widget.gallery.failure != null
-          ? null
-          : widget.query,
+      scope: widget.query,
+      canFollow: !widget.locked && widget.gallery.failure == null,
       revision: widget.revision,
     );
   }
@@ -77,11 +76,7 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
 
   void _choose(LibraryQualityIssue issue) {
     if (widget.locked) return;
-    final next = LibraryQualityScope.choose(
-      widget.query,
-      issue,
-      widget.index.status.cursor,
-    );
+    final next = _publication.choose(widget.query, issue);
     if (next != widget.query) widget.onChanged(next);
   }
 
@@ -148,6 +143,12 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
   ) {
     final strings = context.l10n;
     final failed = progress.stage == LibraryIndexStage.failed;
+    final counts = _publication.issueCounts;
+    String categoryLabel(LibraryQualityIssue issue) {
+      final label = qualityIssueLabel(strings, issue);
+      return counts == null ? label : "$label (${counts[issue] ?? 0})";
+    }
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         LibraryWorkbenchMetrics.galleryHeadingInset,
@@ -163,9 +164,7 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
           for (final issue in LibraryQualityIssue.values)
             ChoiceChip(
               key: ValueKey("quality-page-${issue.name}"),
-              label: Text(
-                "${qualityIssueLabel(strings, issue)} (${progress.qualityCounts[issue] ?? 0})",
-              ),
+              label: Text(categoryLabel(issue)),
               selected: current == issue,
               showCheckmark: false,
               onSelected: widget.locked ? null : (_) => _choose(issue),

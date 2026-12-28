@@ -289,8 +289,13 @@ class LibraryPhotoIndexController extends ChangeNotifier
     final busy = _admission.foregroundBusy;
     var progress = await job.progress(foregroundBusy: busy);
     if (_closed) return;
-    if (progress.stage == LibraryIndexStage.preparing && progress.total == 0) {
-      progress = status.at(LibraryIndexStage.preparing);
+    // A job can fail before its first catalog read. Its initial zeroes do
+    // not replace counts from the previous pass.
+    if (progress.total == 0 &&
+        progress.cursor == 0 &&
+        (progress.stage == LibraryIndexStage.preparing ||
+            progress.stage == LibraryIndexStage.failed)) {
+      progress = status.at(progress.stage);
     }
     if (progress.stage == LibraryIndexStage.reading ||
         progress.stage == LibraryIndexStage.finished ||
