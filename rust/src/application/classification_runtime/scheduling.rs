@@ -5,7 +5,7 @@ use crate::domain::classification::maintenance::CategoryMaintenancePlan;
 use crate::ports::classification_execution::ClassificationWorkExecutor;
 
 use super::super::classification_dispatch::{
-    ClassificationDispatchEvent, ClassificationDispatchStep,
+    ClassificationDispatchEvent, ClassificationDispatchStep as Step,
 };
 use super::NativeClassificationRuntime;
 
@@ -37,7 +37,7 @@ pub(super) fn run(
             signals.wait(observed, Some(delay))?;
             continue;
         }
-        let indexing = preferences.search && {
+        let indexing = if preferences.search {
             let (catalog, executor) = runtime.dispatcher.resources();
             index.step(
                 catalog,
@@ -46,29 +46,24 @@ pub(super) fn run(
                 &signals,
                 &runtime.control.search,
             )?
+        } else {
+            Step::Waiting { wake_after: None }
         };
-        if !preferences.smart {
-            if !indexing {
+        let classification = if preferences.smart {
+            match runtime.dispatcher.step_with_maintenance(&mut maintenance)? {
+                ClassificationDispatchEvent::Step(step) => step,
+                ClassificationDispatchEvent::Maintenance(plan) => return Ok(Some(plan)),
+            }
+        } else {
+            if matches!(indexing, Step::Waiting { .. }) {
                 runtime.dispatcher.resources().1.retire_if_idle()?;
-                signals.wait(observed, None)?;
-            } else if runtime.dispatcher.resources().1.take_yielded() {
-                signals.wait(observed, Some(Duration::from_millis(25)))?;
             }
-            continue;
-        }
-        match runtime.dispatcher.step_with_maintenance(&mut maintenance)? {
-            ClassificationDispatchEvent::Step(ClassificationDispatchStep::Progress) => {}
-            ClassificationDispatchEvent::Step(ClassificationDispatchStep::Waiting {
-                wake_after,
-            }) => {
-                if !indexing {
-                    signals.wait(observed, wake_after)?;
-                }
-            }
-            ClassificationDispatchEvent::Step(ClassificationDispatchStep::Closed) => {
-                return Ok(None);
-            }
-            ClassificationDispatchEvent::Maintenance(plan) => return Ok(Some(plan)),
+            Step::Waiting { wake_after: None }
+        };
+        match combine(indexing, classification) {
+            Step::Closed => return Ok(None),
+            Step::Waiting { wake_after } => signals.wait(observed, wake_after)?,
+            Step::Progress => {}
         }
         if runtime.dispatcher.resources().1.take_yielded() {
             signals.wait(observed, Some(Duration::from_millis(25)))?;
@@ -101,4 +96,36 @@ pub(super) fn run(
         ));
     }
     outcome
+}
+
+fn combine(indexing: Step, classification: Step) -> Step {
+    match (indexing, classification) {
+        (Step::Closed, _) | (_, Step::Closed) => Step::Closed,
+        (Step::Progress, _) | (_, Step::Progress) => Step::Progress,
+        (Step::Waiting { wake_after: index }, Step::Waiting { wake_after: smart }) => {
+            Step::Waiting {
+                wake_after: index.into_iter().chain(smart).min(),
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_waiting_index_keeps_its_deadline_without_delaying_other_work() {
+        let quiet = Step::Waiting {
+            wake_after: Some(Duration::from_secs(3)),
+        };
+        let retry = Step::Waiting {
+            wake_after: Some(Duration::from_secs(5)),
+        };
+        let idle = Step::Waiting { wake_after: None };
+        assert_eq!(combine(quiet, idle), quiet);
+        assert_eq!(combine(retry, quiet), quiet);
+        assert_eq!(combine(retry, Step::Progress), Step::Progress);
+        assert_eq!(combine(Step::Progress, Step::Closed), Step::Closed);
+    }
 }

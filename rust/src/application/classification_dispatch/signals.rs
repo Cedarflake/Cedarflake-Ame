@@ -215,7 +215,7 @@ impl<C: ClassificationDispatchClock> ClassificationDispatchSignals<C> {
         }))
     }
 
-    pub(super) fn idle(&self, catalog_revision: u64) -> Result<(), ScanError> {
+    pub(in crate::application) fn idle(&self, catalog_revision: u64) -> Result<(), ScanError> {
         let mut state = self.shared.state.lock().map_err(|_| unavailable())?;
         if state.catalog_revision == catalog_revision {
             state.admitted = false;
