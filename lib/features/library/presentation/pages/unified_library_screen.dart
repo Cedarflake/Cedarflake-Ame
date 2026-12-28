@@ -127,10 +127,6 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
             .select(destination);
       },
     );
-    _organizationPublication = ref.read(libraryOrganizationPublicationProvider);
-    _organizationProjection = _organizationPublication.attach(
-      _browseWorkspaces,
-    );
     _feedback = LibraryWorkbenchNotifications(
       notifications: ref.read(ameNotificationControllerProvider.notifier),
       controller: _libraryController,
@@ -182,6 +178,8 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
           _feedback.failure(AmeLabel.saveGallerySettingsFailed, error),
       preferred: preferences.duplicateMode,
     );
+    _organizationPublication = ref.read(libraryOrganizationPublicationProvider);
+    _organizationProjection = _organizationPublication.attach(_queries);
     _albums = LibraryAlbumDestinations(
       workspaces: _browseWorkspaces,
       canNavigate: () => mounted && _viewer.assetId == null,

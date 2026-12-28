@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:cedarflake_ame/features/library/application/library_browse_admission.dart";
+import "package:cedarflake_ame/features/library/application/library_catalog_commit.dart";
 import "package:cedarflake_ame/features/library/application/library_quality_scope.dart";
 import "package:cedarflake_ame/features/library/application/library_workbench_controller.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
@@ -866,81 +867,33 @@ void main() {
     );
   }
 
-  test(
-    "album retirement can retry and retain ordinary sorting and search",
-    () async {
-      await visitAlbum();
-      final album = surface.library.query.copyWith(
-        rootId: "root",
-        searchText: "filter",
-        sortKey: LibraryGallerySortKey.fileName,
-      );
-      surface.library = surface.library.copyWith(query: album);
-      surface.publishing = () async => false;
-      expect(await navigation.retireAlbum("a"), isFalse);
-      expect(surface.library.query, album);
-      surface.publishing = null;
-      expect(await navigation.retireAlbum("a"), isTrue);
-      expect(
-        surface.library.query,
-        album.copyWith(
-          collection: const LibraryGalleryCollection.library(),
-          rootId: null,
-        ),
-      );
-      expect(review.isActive, isFalse);
-    },
-  );
+  final retirement = LibraryAlbumRetirement(["a"]);
 
-  test("a newer destination supersedes a pending album retirement", () async {
+  test("a suspended workspace cannot save a removed album again", () async {
     await visitAlbum();
-    final started = Completer<void>();
-    final moved = Completer<bool>();
-    surface.publishing = () {
-      started.complete();
-      return moved.future;
-    };
-    final retirement = navigation.retireAlbum("a");
-    await started.future;
-    surface.publishing = null;
+    await navigation.retireAlbums(retirement);
     await navigation.select(LibraryWorkspace.review);
-    final queue = surface.library.query;
-    expect(queue.organizationQueue, LibraryOrganizationQueue.pending);
-    expect(surface.library.query, queue);
-    expect(review.session!.query, queue);
-    await navigation.select(LibraryWorkspace.albums);
-    expect(surface.library.query.collection, isA<LibraryAllCollection>());
-    moved.complete(true);
-    expect(await retirement, isTrue);
-    expect(surface.library.query.collection, isA<LibraryAllCollection>());
-  });
-
-  test("a replacement collection survives a failed album fallback", () async {
-    await visitAlbum();
-    wrapAlbum();
-    surface.publishing = () async => false;
-    expect(await navigation.retireAlbum("a"), isFalse);
-    surface.publishing = null;
-    const next = LibraryGalleryQuery(
-      collection: LibraryGalleryCollection.favorites(),
+    expect(
+      review.session!.query.organizationQueue,
+      LibraryOrganizationQueue.pending,
     );
-    surface.library = surface.library.copyWith(query: next);
-    await navigation.select(LibraryWorkspace.review);
     await navigation.select(LibraryWorkspace.albums);
-    expect(surface.library.query, next);
+    expect(surface.library.query.collection, isA<LibraryAllCollection>());
   });
 
   test(
-    "leaving a rule whose source was removed also drops its filters",
+    "a new collection replaces a retired rule in the same workspace",
     () async {
       await visitAlbum();
       wrapAlbum();
-      final active = surface.library.query;
-      await navigation.retireAlbum("other");
-      expect(surface.library.query, active);
-      expect(await navigation.retireAlbum("a"), isTrue);
-      expect(surface.library.query.collection, isA<LibraryAllCollection>());
-      expect(surface.library.query.searchText, isEmpty);
+      await navigation.retireAlbums(retirement);
+      const next = LibraryGalleryQuery(
+        collection: LibraryGalleryCollection.favorites(),
+      );
+      surface.library = surface.library.copyWith(query: next);
+      await navigation.select(LibraryWorkspace.review);
+      await navigation.select(LibraryWorkspace.albums);
+      expect(surface.library.query, next);
     },
   );
 
@@ -955,7 +908,7 @@ void main() {
       await navigation.select(LibraryWorkspace.albums);
       expect(navigation.pendingQuery, retired);
       surface.publishing = null;
-      await navigation.retireAlbum("a");
+      await navigation.retireAlbums(retirement);
       expect(await navigation.retry(retired), isFalse);
       expect(navigation.pendingQuery, isNull);
       expect(surface.library.query.collection, isA<LibraryAllCollection>());
@@ -972,7 +925,7 @@ void main() {
         final pending = Completer<bool>();
         surface.publishing = () => pending.future;
         final switching = navigation.select(LibraryWorkspace.albums);
-        await navigation.retireAlbum("a");
+        await navigation.retireAlbums(retirement);
         pending.complete(true);
         await switching;
         expect(visible, LibraryWorkspace.albums);

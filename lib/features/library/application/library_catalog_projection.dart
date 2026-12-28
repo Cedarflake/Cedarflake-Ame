@@ -2,11 +2,11 @@ import "../domain/library_models.dart";
 import "../domain/library_query_snapshot.dart";
 import "../domain/library_state.dart";
 import "library_browse_admission.dart";
+import "library_catalog_commit.dart";
 import "library_query_projection.dart";
 import "library_query_refresh.dart";
 import "library_query_snapshot_reader.dart";
 import "library_result_change.dart";
-import "library_root_consolidation.dart";
 import "library_viewport_store.dart";
 import "ports/library_catalog.dart";
 
@@ -27,16 +27,20 @@ class LibraryCatalogProjection {
   final LibraryQueryProjections _projections;
   final void Function() _retireWindow;
 
-  Future<bool> committed({LibraryRootConsolidation? rootConsolidation}) =>
+  Future<bool> committed({LibraryCatalogCommit? change}) =>
       _coordinator.refreshCommitted(() {
         final generation = _store.generation;
         final intent = _coordinator.captureScope();
+        final state = _store.state;
+        final preserve = change?.retires(state.query) != true;
         return _projections.publish(
           (anchor) => _read(
-            resolveConsolidatedRootQuery(_store.state.query, rootConsolidation),
-            anchor,
+            change?.target(state.query) ?? state.query,
+            preserve ? anchor : null,
+            activity: change?.activityAfter(state.queryActivity),
             ownsRead: () => intent.isCurrent && _store.accepts(generation),
           ),
+          preservePosition: preserve,
         );
       });
 
@@ -94,6 +98,7 @@ class LibraryCatalogProjection {
     LibraryQueryAnchor? anchor, {
     required bool Function() ownsRead,
     LibraryResultChange? change,
+    LibraryQueryActivity? activity,
   }) async {
     final reader = LibraryQuerySnapshotReader.refresh(_catalog, _projections);
     bool current() => ownsRead() && reader.canPublishTo(_projections);
@@ -134,7 +139,7 @@ class LibraryCatalogProjection {
     // requested while this coherent snapshot was being read.
     _store.replaceWindow();
     _retireWindow();
-    _store.publishSnapshot(query, result);
+    _store.publishSnapshot(query, result, activity: activity);
     return LibraryQueryUpdateOutcome.applied;
   }
 }

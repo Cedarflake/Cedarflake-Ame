@@ -52,8 +52,10 @@ existing decoded cache, with no additional pixel store or source read.
   revokes a passive result before it can replace the visible photos. After removing a root, the
   display read can retry without unregistering it again. Navigation preserves its publication lease.
   A date seek retires queued cursor repairs before waiting for the page to settle. Committed
-  changes keep their order and refresh the latest scope. Passive prefetch yields to committed
-  work. Failed edges require an explicit retry, including after a pending search is dismissed.
+  changes keep their order and refresh the latest scope. `LibraryCatalogCommit` maps that scope
+  on each attempt. Consolidating folders keeps the visible anchor. Removing an album discards
+  the anchor only when leaving that album. Passive prefetch yields to committed work. Failed
+  edges require an explicit retry, including after a pending search is dismissed.
 - `LibraryBrowseAdmission` separates replacement of a scope from actions on displayed rows.
   A primary scan can coexist with reads of a previously published root. Speculative time prefetch
   may yield to a new destination. An explicit time seek retains its navigation authority.

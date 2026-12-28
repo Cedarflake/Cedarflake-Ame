@@ -4,6 +4,8 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../app/messages/ame_message.dart";
 import "../../../app/notifications/ame_notification_controller.dart";
+import "../domain/library_models.dart";
+import "library_catalog_commit.dart";
 import "library_controller.dart";
 
 sealed class LibraryOrganizationChange {
@@ -25,7 +27,8 @@ final class LibraryOrganizationAlbumRetired extends LibraryOrganizationChange {
 }
 
 abstract interface class LibraryOrganizationProjection {
-  Future<bool> retireAlbum(String albumId);
+  Future<bool> retireAlbums(LibraryAlbumRetirement retirement);
+  void Function() prepareAdoption(LibraryGalleryQuery query);
 }
 
 class LibraryOrganizationProjectionRegistration {
@@ -82,33 +85,43 @@ class LibraryOrganizationPublication {
     }
   }
 
+  Future<bool> _publish(LibraryAlbumRetirement retirement) async {
+    final controller = _ref.read(libraryControllerProvider.notifier);
+    if (retirement.ids.isEmpty) return controller.refreshCurrentQuery();
+    final registration = _projection;
+    if (registration == null ||
+        !await registration.projection.retireAlbums(retirement) ||
+        _disposed ||
+        !identical(_projection, registration)) {
+      return false;
+    }
+    final current = _ref.read(libraryControllerProvider).query;
+    final target = retirement.target(current);
+    final adopt = target == current
+        ? null
+        : registration.projection.prepareAdoption(target);
+    final updated = await controller.refreshCurrentQuery(change: retirement);
+    if (!updated || _disposed || !identical(_projection, registration)) {
+      return false;
+    }
+    if (adopt != null && _ref.read(libraryControllerProvider).query == target) {
+      adopt();
+    }
+    return true;
+  }
+
   Future<void> _refresh() async {
-    final retired = Set<String>.of(_retiredAlbums);
+    final retirement = LibraryAlbumRetirement(_retiredAlbums);
     var refreshed = false;
     try {
-      var scopesReady = true;
-      for (final albumId in retired) {
-        final projection = _projection;
-        if (projection == null ||
-            !await projection.projection.retireAlbum(albumId) ||
-            !identical(projection, _projection)) {
-          scopesReady = false;
-          break;
-        }
-        if (_disposed) return;
-      }
-      if (scopesReady && !_disposed) {
-        refreshed = await _ref
-            .read(libraryControllerProvider.notifier)
-            .refreshCurrentQuery();
-      }
+      refreshed = await _publish(retirement);
     } on Object {
       refreshed = false;
     }
     if (_disposed) return;
     final notifications = _ref.read(ameNotificationControllerProvider.notifier);
     if (refreshed) {
-      _retiredAlbums.removeAll(retired);
+      _retiredAlbums.removeAll(retirement.ids);
       notifications.resolve("organization-gallery-refresh");
     } else {
       notifications.publish(

@@ -460,8 +460,14 @@ its membership command supports it, waits for retirement, and preserves a commit
 Ordinary favorite and unfavorite successes use the same transient receipt and undo path as the viewer.
 Direct notification undo and chronological history steps both return the committed operation and
 any currently retired album. Their shared receipt projection runs inside the write transaction,
-including operation replay. Publication clears active and retained scopes for that album before
-refreshing gallery results; a later album restoration prevents stale replay from retiring it again.
+including operation replay. A later album restoration prevents stale replay from retiring it again.
+
+`LibraryOrganizationPublication` invalidates the retired albums in saved and pending visits.
+`LibraryAlbumRetirement` maps the visible scope inside the committed refresh. A newer destination
+can replace the read without losing the update or reporting a failed removal. A direct album
+keeps ordinary search and sorting. Leaving a rule also clears its criteria. Publication retires
+failed queries that target a removed album and updates the search field only if the replacement
+still matches. A failed read keeps the removal pending for retry without repeating the write.
 
 [Workbench navigation](0029-functional-workbench-navigation.md) restores Review, Gallery and
 Albums independently through one viewport. On first entry Review uses the Gallery source and

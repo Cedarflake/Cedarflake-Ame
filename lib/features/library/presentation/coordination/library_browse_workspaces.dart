@@ -1,12 +1,11 @@
 import "dart:async";
 
+import "../../application/library_catalog_commit.dart";
 import "../../application/library_index_filters.dart";
-import "../../application/library_organization_publication.dart";
 import "../../application/library_photo_index_controller.dart";
 import "../../application/library_workbench_controller.dart";
 import "../../domain/library_models.dart";
 import "../../domain/library_photo_index.dart";
-import "../../domain/library_rule_albums.dart";
 import "../../domain/library_state.dart";
 import "library_browse_session.dart";
 import "library_duplicate_workspace.dart";
@@ -16,7 +15,7 @@ import "library_workspace_visit.dart";
 
 /// Publishes the selected shell immediately. Only the latest visit can attach a
 /// session to the viewport after search cleanup and review retirement.
-class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
+class LibraryBrowseWorkspaces {
   LibraryBrowseWorkspaces({
     required this.surface,
     required this.review,
@@ -321,26 +320,8 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
   Future<void> retireRoot(String rootId) =>
       _retireWhere((query) => query.rootId == rootId);
 
-  @override
-  Future<bool> retireAlbum(String albumId) async {
-    if (_disposed) return false;
-    final album = LibraryAlbumCollection(albumId);
-    await _retireWhere((query) => query.collection.source == album);
-    if (_disposed) return false;
-    final current = surface.library.query;
-    if (current.collection.source != album) return true;
-
-    final gallery = current.copyWith(
-      collection: const LibraryGalleryCollection.library(),
-      rootId: null,
-      folderRelativePath: null,
-    );
-    final next =
-        LibraryRuleCriteria.scopeAfterLeaving(current, gallery) ?? gallery;
-    final applied = await surface.showReviewQuery(next);
-    return !_disposed &&
-        (applied || surface.library.query.collection.source != album);
-  }
+  Future<void> retireAlbums(LibraryAlbumRetirement retirement) =>
+      _retireWhere(retirement.retires);
 
   Future<void> _retireWhere(bool Function(LibraryGalleryQuery) matches) async {
     if (_disposed) return;

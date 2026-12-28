@@ -4,6 +4,7 @@ import "../domain/library_models.dart";
 import "../domain/library_query_snapshot.dart";
 import "../domain/library_state.dart";
 import "library_browse_admission.dart";
+import "library_catalog_commit.dart";
 import "library_catalog_projection.dart";
 import "library_catalog_publication.dart";
 import "library_query_projection.dart";
@@ -90,9 +91,9 @@ class LibraryQueryPipeline {
     _publications.release(lease);
   }
 
-  Future<bool> refreshCurrentQuery() async {
+  Future<bool> refreshCurrentQuery({LibraryCatalogCommit? change}) async {
     try {
-      return await projection.committed();
+      return await projection.committed(change: change);
     } on Object catch (error) {
       LibraryQuerySnapshotReader.reportFailure(error, wasSuperseded: false);
       return false;

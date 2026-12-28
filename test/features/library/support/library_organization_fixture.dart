@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:cedarflake_ame/features/library/application/library_catalog_commit.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_organization.dart";
 import "package:cedarflake_ame/features/library/domain/library_organization.dart";
@@ -282,7 +283,7 @@ class OrganizationLibraryFixture extends LibraryController {
   LibraryState build() => LibraryState(catalogRevision: BigInt.one);
 
   @override
-  Future<bool> refreshCurrentQuery() async {
+  Future<bool> refreshCurrentQuery({LibraryCatalogCommit? change}) async {
     refreshes++;
     final pending = pendingRefresh;
     if (pending != null) return pending.future;

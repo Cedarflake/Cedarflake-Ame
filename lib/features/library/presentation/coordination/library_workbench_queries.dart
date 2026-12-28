@@ -1,5 +1,7 @@
 import "dart:async";
 
+import "../../application/library_catalog_commit.dart";
+import "../../application/library_organization_publication.dart";
 import "../../application/library_query_update.dart";
 import "../../application/library_workbench_controller.dart";
 import "../../application/ports/library_view_preference_store.dart";
@@ -16,7 +18,7 @@ import "library_search.dart";
 
 /// Routes explicit search, scope, filter and ordering intent through the one
 /// attached query transition. A review queue keeps its own restoration rules.
-class LibraryWorkbenchQueries {
+class LibraryWorkbenchQueries implements LibraryOrganizationProjection {
   LibraryWorkbenchQueries({
     required this.workspaces,
     required this.geometry,
@@ -44,6 +46,16 @@ class LibraryWorkbenchQueries {
 
   LibraryGalleryDuplicateMode get preferredDuplicateMode =>
       _preferredDuplicateMode;
+
+  @override
+  Future<bool> retireAlbums(LibraryAlbumRetirement retirement) async {
+    await workspaces.retireAlbums(retirement);
+    return !_disposed;
+  }
+
+  @override
+  void Function() prepareAdoption(LibraryGalleryQuery query) =>
+      search.prepareAdoption(query);
 
   Future<void> prepareNavigation(LibraryWorkspace workspace) async {
     if (workspaces.keepsBrowseForSettings(workspace)) {

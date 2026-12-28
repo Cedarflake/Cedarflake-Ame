@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:cedarflake_ame/features/library/application/library_catalog_commit.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_duplicate_review.dart";
 import "package:cedarflake_ame/features/library/domain/library_duplicate_review.dart";
@@ -88,7 +89,7 @@ void main() {
 
 class _PublishingLibrary extends ReviewFixtureLibrary {
   @override
-  Future<bool> refreshCurrentQuery() async {
+  Future<bool> refreshCurrentQuery({LibraryCatalogCommit? change}) async {
     refreshes++;
     state = state.copyWith(catalogRevision: BigInt.from(refreshes));
     return true;

@@ -3,6 +3,7 @@ import "../domain/library_models.dart";
 import "../domain/library_query_snapshot.dart";
 import "../domain/library_state.dart";
 import "library_browse_admission.dart";
+import "library_catalog_commit.dart";
 import "library_catalog_publication.dart";
 import "library_query_pipeline.dart";
 import "library_query_projection.dart";
@@ -75,11 +76,16 @@ class LibraryViewportController {
   void releaseCatalogPublication(LibraryCatalogPublicationLease lease) =>
       _queries.releaseCatalogPublication(lease);
 
-  Future<bool> refreshCurrentQuery() => _queries.refreshCurrentQuery();
+  Future<bool> refreshCurrentQuery({LibraryCatalogCommit? change}) =>
+      _queries.refreshCurrentQuery(change: change);
 
   Future<bool> refreshPrimaryScanCatalog({
     LibraryRootConsolidation? rootConsolidation,
-  }) => _queries.projection.committed(rootConsolidation: rootConsolidation);
+  }) => _queries.projection.committed(
+    change: rootConsolidation == null
+        ? null
+        : LibraryRootsConsolidated(rootConsolidation),
+  );
 
   LibraryQueryIntent prepareDirectorySelection() =>
       _queries.prepareDirectorySelection();

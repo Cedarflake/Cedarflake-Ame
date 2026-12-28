@@ -10,6 +10,7 @@ import "../domain/library_gallery_group.dart";
 import "../domain/library_models.dart";
 import "../domain/library_state.dart";
 import "library_catalog.dart";
+import "library_catalog_commit.dart";
 import "library_preview_coordinator.dart";
 import "library_preview_queue.dart";
 import "library_preview_store.dart";
@@ -218,7 +219,8 @@ class LibraryController extends Notifier<LibraryState>
     required bool Function() stillWanted,
   }) => _viewport.followResults(change, stillWanted: stillWanted);
 
-  Future<bool> refreshCurrentQuery() => _viewport.refreshCurrentQuery();
+  Future<bool> refreshCurrentQuery({LibraryCatalogCommit? change}) =>
+      _viewport.refreshCurrentQuery(change: change);
 
   Future<void> loadNextPage() => _viewport.loadNextPage();
 

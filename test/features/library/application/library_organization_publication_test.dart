@@ -1,8 +1,10 @@
 import "dart:async";
 
 import "package:cedarflake_ame/app/notifications/ame_notification_controller.dart";
+import "package:cedarflake_ame/features/library/application/library_catalog_commit.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_organization_publication.dart";
+import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
 
@@ -175,11 +177,15 @@ void main() {
 
 class _Projection implements LibraryOrganizationProjection {
   final List<String> albums = [];
-  Future<bool> Function(String)? retiring;
+  Future<bool> Function(LibraryAlbumRetirement)? retiring;
 
   @override
-  Future<bool> retireAlbum(String albumId) async {
-    albums.add(albumId);
-    return retiring?.call(albumId) ?? true;
+  Future<bool> retireAlbums(LibraryAlbumRetirement retirement) async {
+    albums.addAll(retirement.ids);
+    return retiring?.call(retirement) ?? true;
   }
+
+  @override
+  void Function() prepareAdoption(LibraryGalleryQuery query) =>
+      throw StateError("The starting gallery has no album filter");
 }

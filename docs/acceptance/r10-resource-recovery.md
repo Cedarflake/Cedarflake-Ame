@@ -901,7 +901,12 @@ cancellation, preview and Quality round trips kept the queue without restoring t
 Switching workspaces during album removal previously saved the removed album again. With the
 replacement read held, the Windows client opened the existing Review queue and returned to the
 empty Albums landing page. Releasing the read left that page intact. A later visit restored
-Favorites. An earlier harness timed out waiting for process cleanup. With the process handle
+Favorites. The first implementation still published a retry notice on interruption. Routing the
+removal through the committed refresh left no such entry in Ame's notification history on Windows.
+Injected failures retained retry for ordinary albums and rules until a successful refresh.
+Removing an unrelated album kept the failed query available.
+
+An earlier harness timed out waiting for process cleanup. With the process handle
 retained, both launches returned zero and signaled exit within the same deadline. Reopening
 restored 641 entries. All 641 source hashes matched.
 
