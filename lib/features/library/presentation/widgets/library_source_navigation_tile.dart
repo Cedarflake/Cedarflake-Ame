@@ -336,16 +336,6 @@ class _LibrarySourceNavigationTileState
         LibraryRootAvailability.unknown => strings.sourceUnknown,
       };
     }
-    if (synchronizationStatus case final status?
-        when status.availability != LibraryRootAvailability.available) {
-      return switch (status.availability) {
-        LibraryRootAvailability.available => strings.sourceAvailable,
-        LibraryRootAvailability.missing => strings.sourceMissing,
-        LibraryRootAvailability.inaccessible => strings.sourceUnavailable,
-        LibraryRootAvailability.offline => strings.sourceOffline,
-        LibraryRootAvailability.unknown => strings.sourceUnknown,
-      };
-    }
     if (synchronizationStatus?.freshness ==
         LibraryCatalogFreshness.unavailable) {
       return strings.sourceUnavailable;

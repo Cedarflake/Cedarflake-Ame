@@ -39,16 +39,17 @@ class LibraryWorkbenchSources extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final folderTree = ref.watch(libraryFolderControllerProvider);
     final folderController = ref.read(libraryFolderControllerProvider.notifier);
-    final updateState = ref.watch(libraryUpdateControllerProvider);
+    final updating = ref.watch(libraryUpdatingRootIdsProvider);
+    final roots = ref.watch(libraryUpdateConfiguredRootsProvider);
     return ValueListenableBuilder(
-      valueListenable: actions.feedback.snapshot,
-      builder: (context, synchronization, _) => LibraryNavigation(
+      valueListenable: actions.feedback.sources,
+      builder: (context, sources, _) => LibraryNavigation(
         isActive: workspace == LibraryWorkspace.gallery,
         isCompact: false,
         width: width,
-        roots: state.roots,
-        rootSynchronizationStatuses: synchronization.roots,
-        hasSynchronizationFailure: synchronization.lastErrorCode != null,
+        roots: roots,
+        rootSynchronizationStatuses: sources.statusesFor(state),
+        hasSynchronizationFailure: sources.snapshot.lastErrorCode != null,
         selectedRootId: state.query.rootId,
         collection: state.query.collection,
         selectedFolderRelativePath: state.query.folderRelativePath,
@@ -57,9 +58,9 @@ class LibraryWorkbenchSources extends ConsumerWidget {
         isBusy: state.isBusy,
         isBrowseDisabled:
             awaitingWorkspace || !LibraryBrowseAdmission(state).canBrowse,
-        updatingRootIds: updateState.activeRootIds,
+        updatingRootIds: updating,
         isAddingSourceDisabled:
-            updateState.hasActive ||
+            updating.isNotEmpty ||
             state.hasRetainedScan ||
             state.primaryScanSnapshot.hasUnresolvedPublication,
         addingSourceDisabledReason:

@@ -1,6 +1,7 @@
 import "dart:async";
 import "dart:collection";
 
+import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../domain/library_models.dart";
@@ -8,8 +9,15 @@ import "library_controller.dart";
 import "library_scan_execution.dart";
 import "library_scan_shutdown.dart";
 import "library_scanner.dart";
+import "library_source_availability.dart";
 import "library_update_task.dart";
 
+export "library_source_availability.dart"
+    show
+        LibraryUpdateSources,
+        libraryUpdateConfiguredRootsProvider,
+        libraryUpdateRetainedRootProvider,
+        libraryUpdateSourcesProvider;
 export "library_update_task.dart";
 
 const libraryUpdateMaxConcurrentRoots = 2;
@@ -67,22 +75,18 @@ final libraryUpdateCatalogRefreshProvider =
       };
     });
 
-final libraryUpdateConfiguredRootsProvider = Provider<List<LibraryRoot>>((ref) {
-  return ref.watch(
-    libraryControllerProvider.select((library) => library.roots),
-  );
-});
-
 final libraryUpdatePrimaryBusyProvider = Provider<bool>((ref) {
   return ref.watch(
     libraryControllerProvider.select((library) => library.isBusy),
   );
 });
 
-final libraryUpdateRetainedRootProvider = Provider<String?>((ref) {
-  return ref.watch(
-    libraryControllerProvider.select((library) => library.retainedScanRootId),
-  );
+final libraryUpdatingRootIdsProvider = Provider.autoDispose<Set<String>>((ref) {
+  final active = ref.read(libraryUpdateControllerProvider).activeRootIds;
+  ref.listen(libraryUpdateControllerProvider, (_, next) {
+    if (!setEquals(active, next.activeRootIds)) ref.invalidateSelf();
+  });
+  return active;
 });
 
 class _ActiveRootUpdate {
@@ -153,32 +157,27 @@ class LibraryUpdateController extends Notifier<LibraryUpdateState> {
     return const LibraryUpdateState();
   }
 
+  bool get _updatesStopped =>
+      _isDisposed ||
+      _isClosing ||
+      (_shutdownCoordinator?.isShuttingDown ?? false);
+
   void startUpdates(Iterable<String> rootIds) {
-    if (_isDisposed ||
-        _isClosing ||
-        (_shutdownCoordinator?.isShuttingDown ?? false) ||
-        ref.read(libraryUpdatePrimaryBusyProvider)) {
+    if (_updatesStopped || ref.read(libraryUpdatePrimaryBusyProvider)) {
       return;
     }
     final scanExecutionCoordinator = _readScanExecutionCoordinator();
     if (!scanExecutionCoordinator.canStartUpdates) {
       return;
     }
-    final configuredRoots = {
-      for (final root in ref.read(libraryUpdateConfiguredRootsProvider))
-        root.id: root,
-    };
+    final sources = ref.read(libraryUpdateSourcesProvider);
     var next = state;
     for (final rootId in rootIds) {
-      if (rootId == ref.read(libraryUpdateRetainedRootProvider)) {
-        continue;
-      }
-      final root = configuredRoots[rootId];
+      final root = sources.available(rootId);
       if (root == null) {
         continue;
       }
-      if (root.availability != LibraryRootAvailability.available ||
-          next.tasksByRootId[root.id]?.isActive == true ||
+      if (next.tasksByRootId[root.id]?.isActive == true ||
           _pendingRoots.containsKey(root.id) ||
           _activeRuns.containsKey(root.id) ||
           !_tryAcquireRootUpdate(root.id)) {
@@ -218,22 +217,16 @@ class LibraryUpdateController extends Notifier<LibraryUpdateState> {
   }
 
   void retry(String rootId) {
+    if (_updatesStopped) return;
     final task = state.tasksByRootId[rootId];
     if (task == null || !task.canRetry) {
       return;
     }
+    if (ref.read(libraryUpdateSourcesProvider).current(task.root) == null) {
+      return;
+    }
     if (task.phase == LibraryRootUpdatePhase.refreshFailed) {
-      final configuredRoot = _configuredRoot(rootId);
-      if (configuredRoot == null ||
-          configuredRoot.path != task.root.path ||
-          configuredRoot.availability != LibraryRootAvailability.available ||
-          !_tryAcquireRootUpdate(rootId)) {
-        state = state.withTask(
-          task.copyWith(
-            errorMessage:
-                "library_update_root_changed: The source folder changed or is unavailable.",
-          ),
-        );
+      if (!_tryAcquireRootUpdate(rootId)) {
         return;
       }
       state = state.withTask(
@@ -278,10 +271,8 @@ class LibraryUpdateController extends Notifier<LibraryUpdateState> {
     if (task == null || !task.isActive) {
       return;
     }
-    final configuredRoot = _configuredRoot(root.id);
-    if (configuredRoot == null ||
-        configuredRoot.path != root.path ||
-        configuredRoot.availability != LibraryRootAvailability.available) {
+    final configuredRoot = ref.read(libraryUpdateSourcesProvider).current(root);
+    if (configuredRoot == null) {
       state = state.withTask(
         task.copyWith(
           phase: LibraryRootUpdatePhase.failed,
@@ -465,15 +456,6 @@ class LibraryUpdateController extends Notifier<LibraryUpdateState> {
 
   bool _ownsRun(_ActiveRootUpdate run) {
     return !_isDisposed && identical(_activeRuns[run.root.id], run);
-  }
-
-  LibraryRoot? _configuredRoot(String rootId) {
-    for (final root in ref.read(libraryUpdateConfiguredRootsProvider)) {
-      if (root.id == rootId) {
-        return root;
-      }
-    }
-    return null;
   }
 
   bool _isTerminalUpdate(LibraryScanUpdate update) {

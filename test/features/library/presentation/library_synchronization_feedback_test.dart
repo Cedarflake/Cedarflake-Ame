@@ -561,10 +561,6 @@ void main() {
   testWidgets(
     "sidebar waits for the startup journal check before showing synchronized",
     (tester) async {
-      tester.view.physicalSize = const Size(1280, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
       final synchronization = _FeedbackSynchronization(
         _status(
           issueCode: null,
@@ -580,33 +576,7 @@ void main() {
       final scanner = ConcurrentLibraryScanner();
       addTearDown(synchronization.dispose);
       addTearDown(scanner.dispose);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: applicationTestOverrides([
-            initialLibraryStateProvider.overrideWithValue(
-              LibraryState(
-                status: LibraryStatus.completed,
-                catalogRevision: BigInt.one,
-                roots: const [
-                  LibraryRoot(
-                    id: "root-1",
-                    path: r"C:\Generated",
-                    displayPath: r"C:\Generated",
-                    createdUnixMs: 1,
-                    assetCount: 0,
-                    issueCount: 0,
-                    availability: LibraryRootAvailability.available,
-                  ),
-                ],
-              ),
-            ),
-            libraryScannerProvider.overrideWithValue(scanner),
-            librarySynchronizationProvider.overrideWithValue(synchronization),
-          ]),
-          child: const AmeApp(),
-        ),
-      );
-      await tester.pump();
+      await _pumpSource(tester, synchronization, scanner);
       expect(find.text(testChinese.synchronizing), findsOneWidget);
       expect(find.text(testChinese.synchronized), findsNothing);
 
@@ -634,16 +604,25 @@ void main() {
         container.read(ameNotificationControllerProvider).history,
         isEmpty,
       );
+      final catalog =
+          container.read(libraryControllerProvider.notifier) as _SourceLibrary;
+      catalog.publishPeer();
+      await tester.pumpAndSettle();
+      expect(find.text(testChinese.synchronized), findsOneWidget);
+      expect(find.text(testChinese.synchronizationUnconfirmed), findsOneWidget);
+      catalog.relocateOriginal();
+      await tester.pumpAndSettle();
+      expect(find.text(testChinese.synchronized), findsNothing);
+      expect(
+        find.text(testChinese.synchronizationUnconfirmed),
+        findsNWidgets(2),
+      );
     },
   );
 
   testWidgets(
     "retained blocked feedback explains recovery without starting a scan",
     (tester) async {
-      tester.view.physicalSize = const Size(1280, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
       final synchronization = _FeedbackSynchronization(
         _status(recoveryBlocked: false, issueCode: null, retryCount: 0),
       );
@@ -651,33 +630,7 @@ void main() {
       addTearDown(synchronization.dispose);
       addTearDown(scanner.dispose);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: applicationTestOverrides([
-            initialLibraryStateProvider.overrideWithValue(
-              LibraryState(
-                status: LibraryStatus.completed,
-                catalogRevision: BigInt.one,
-                roots: const [
-                  LibraryRoot(
-                    id: "root-1",
-                    path: r"C:\Generated",
-                    displayPath: r"C:\Generated",
-                    createdUnixMs: 1,
-                    assetCount: 0,
-                    issueCount: 0,
-                    availability: LibraryRootAvailability.available,
-                  ),
-                ],
-              ),
-            ),
-            libraryScannerProvider.overrideWithValue(scanner),
-            librarySynchronizationProvider.overrideWithValue(synchronization),
-          ]),
-          child: const AmeApp(),
-        ),
-      );
-      await tester.pump();
+      await _pumpSource(tester, synchronization, scanner);
 
       final container = ProviderScope.containerOf(
         tester.element(find.byType(AmeApp)),
@@ -805,7 +758,171 @@ void main() {
       expect(scanner.startedRootPaths, isEmpty);
     },
   );
+
+  testWidgets(
+    "a reconnected folder can be updated without reloading the catalog",
+    (tester) async {
+      final offline = _status(
+        availability: LibraryRootAvailability.offline,
+        freshness: LibraryCatalogFreshness.unavailable,
+        cause: LibraryCatalogFreshnessCause.rootUnavailable,
+        phase: LibrarySynchronizationPhase.unavailable,
+        continuity: LibraryContinuityState.unavailable,
+        sourceStatus: LibraryChangeSourceStatus.stopped,
+        issueCode: null,
+        recoveryBlocked: false,
+        retryCount: 0,
+        unknownCount: 0,
+      );
+      final online = _status(
+        freshness: LibraryCatalogFreshness.synchronized,
+        cause: LibraryCatalogFreshnessCause.noPendingChanges,
+        phase: LibrarySynchronizationPhase.synchronized,
+        continuity: LibraryContinuityState.current,
+        issueCode: null,
+        recoveryBlocked: false,
+        retryCount: 0,
+        unknownCount: 0,
+      );
+      final synchronization = _FeedbackSynchronization(offline);
+      final scanner = ConcurrentLibraryScanner();
+      addTearDown(synchronization.dispose);
+      addTearDown(scanner.dispose);
+      await _pumpSource(
+        tester,
+        synchronization,
+        scanner,
+        initial: LibraryRootAvailability.offline,
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(AmeApp)),
+      );
+      final before = container.read(libraryControllerProvider);
+      expect(find.text(testChinese.sourceOffline), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey("source-more-root-1")));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(testChinese.updateLibrary));
+      await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey("library-update-root-root-1"));
+      final confirm = find.byKey(const Key("library-update-confirm"));
+      expect(tester.widget<CheckboxListTile>(row).enabled, isFalse);
+
+      synchronization.publish(online, revision: 0);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(row).enabled, isFalse);
+      expect(find.text(testChinese.sourceOffline), findsOneWidget);
+
+      synchronization.publish(online);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(row).enabled, isTrue);
+      expect(find.text(testChinese.synchronized), findsOneWidget);
+      expect(find.text(testChinese.sourceOffline), findsNothing);
+      await tester.tap(row);
+      await tester.pump();
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+
+      synchronization.publish(offline);
+      await tester.pumpAndSettle();
+      expect(tester.widget<CheckboxListTile>(row).enabled, isFalse);
+      expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+      expect(scanner.startedRootPaths, isEmpty);
+
+      synchronization.publish(online);
+      await tester.pumpAndSettle();
+      expect(container.read(libraryControllerProvider), same(before));
+      expect(tester.widget<CheckboxListTile>(row).value, isFalse);
+      await tester.tap(row);
+      await tester.pump();
+      await tester.tap(confirm);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(scanner.startedRootPaths, [r"C:\Generated"]);
+
+      final scan = scanner.activeScanIds.single;
+      scanner.add(
+        scan,
+        const LibraryScanFailed(code: "scan_failed", message: "failed"),
+      );
+      await scanner.close(scan);
+      await tester.pumpAndSettle();
+      final retry = find.bySemanticsLabel(testChinese.retryRoot("Generated"));
+      expect(retry, findsOneWidget);
+      synchronization.publish(offline);
+      await tester.pumpAndSettle();
+      expect(retry, findsNothing);
+      expect(
+        find.bySemanticsLabel(testChinese.closeRootUpdate("Generated")),
+        findsOneWidget,
+      );
+      synchronization.publish(online);
+      await tester.pumpAndSettle();
+      await tester.tap(retry);
+      await tester.pump();
+      expect(scanner.startedRootPaths, [r"C:\Generated", r"C:\Generated"]);
+    },
+  );
 }
+
+Future<void> _pumpSource(
+  WidgetTester tester,
+  _FeedbackSynchronization synchronization,
+  ConcurrentLibraryScanner scanner, {
+  LibraryRootAvailability initial = LibraryRootAvailability.available,
+}) async {
+  tester.view.physicalSize = const Size(1280, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: applicationTestOverrides([
+        libraryControllerProvider.overrideWith(_SourceLibrary.new),
+        initialLibraryStateProvider.overrideWithValue(
+          LibraryState(
+            status: LibraryStatus.completed,
+            catalogRevision: BigInt.one,
+            roots: [_source("root-1", r"C:\Generated", initial)],
+          ),
+        ),
+        libraryScannerProvider.overrideWithValue(scanner),
+        librarySynchronizationProvider.overrideWithValue(synchronization),
+      ]),
+      child: const AmeApp(),
+    ),
+  );
+  await tester.pump();
+}
+
+class _SourceLibrary extends LibraryController {
+  void publishPeer() {
+    state = state.copyWith(
+      catalogRevision: BigInt.two,
+      roots: [...state.roots, _source("root-2", r"D:\Peer")],
+    );
+  }
+
+  void relocateOriginal() {
+    state = state.copyWith(
+      catalogRevision: BigInt.from(3),
+      roots: [_source("root-1", r"D:\Moved"), state.roots.last],
+    );
+  }
+}
+
+LibraryRoot _source(
+  String id,
+  String path, [
+  LibraryRootAvailability availability = LibraryRootAvailability.available,
+]) => LibraryRoot(
+  id: id,
+  path: path,
+  displayPath: path,
+  createdUnixMs: 1,
+  assetCount: 0,
+  issueCount: 0,
+  availability: availability,
+);
 
 LibraryRootSynchronizationStatus _status({
   LibraryRootAvailability availability = LibraryRootAvailability.available,
@@ -846,8 +963,8 @@ class _FeedbackSynchronization extends InertLibrarySynchronization {
   @override
   LibrarySynchronizationSnapshot get current => _current;
 
-  void publish(LibraryRootSynchronizationStatus status) {
-    _current = _snapshot(status);
+  void publish(LibraryRootSynchronizationStatus status, {int revision = 1}) {
+    _current = _snapshot(status, revision: revision);
     _changes.add(_current);
   }
 
@@ -858,10 +975,11 @@ class _FeedbackSynchronization extends InertLibrarySynchronization {
   Future<void> dispose() => _changes.close();
 
   static LibrarySynchronizationSnapshot _snapshot(
-    LibraryRootSynchronizationStatus status,
-  ) => LibrarySynchronizationSnapshot(
+    LibraryRootSynchronizationStatus status, {
+    int revision = 1,
+  }) => LibrarySynchronizationSnapshot(
     isRunning: true,
-    catalogRevision: BigInt.one,
+    catalogRevision: BigInt.from(revision),
     appliedMutationCount: 0,
     roots: {status.rootId: status},
   );

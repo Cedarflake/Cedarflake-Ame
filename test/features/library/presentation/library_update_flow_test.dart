@@ -6,16 +6,18 @@ import "package:cedarflake_ame/features/library/domain/library_state.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_task_surface.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_update_dialog.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_update_task_surface.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 
+import "../../../support/application_test_bindings.dart";
 import "../../../support/localized_test_app.dart";
 
 void main() {
-  testWidgets("selects multiple configured roots in one update action", (
+  testWidgets("keeps only unchanged folder selections during an update", (
     tester,
   ) async {
-    final roots = [
+    var roots = [
       _root("root-a", "C:\\Pictures"),
       _root("root-b", "D:\\Archive"),
       _root(
@@ -26,19 +28,23 @@ void main() {
     ];
     List<LibraryRoot>? selectedRoots;
     await tester.pumpWidget(
-      LocalizedTestApp(
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () async {
-                selectedRoots = await showLibraryUpdateDialog(
-                  context: context,
-                  roots: roots,
-                  activeRootIds: const {},
-                  initialRootId: "root-a",
-                );
-              },
-              child: const Text("打开"),
+      ProviderScope(
+        overrides: applicationTestOverrides([
+          libraryUpdateConfiguredRootsProvider.overrideWith((_) => roots),
+          libraryUpdateRetainedRootProvider.overrideWithValue(null),
+        ]),
+        child: LocalizedTestApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () async {
+                  selectedRoots = await showLibraryUpdateDialog(
+                    context: context,
+                    initialRootId: "root-a",
+                  );
+                },
+                child: const Text("打开"),
+              ),
             ),
           ),
         ),
@@ -73,12 +79,26 @@ void main() {
           .onChanged,
       isNull,
     );
-    await tester.tap(find.byKey(const ValueKey("library-update-root-root-b")));
+    final first = find.byKey(const ValueKey("library-update-root-root-a"));
+    final second = find.byKey(const ValueKey("library-update-root-root-b"));
+    await tester.tap(second);
+    await tester.pump();
+    roots = [_root("root-a", r"F:\Moved"), ...roots.skip(1)];
+    ProviderScope.containerOf(
+      tester.element(first),
+      listen: false,
+    ).invalidate(libraryUpdateConfiguredRootsProvider);
+    await tester.pumpAndSettle();
+    expect(tester.widget<CheckboxListTile>(first).value, isFalse);
+    expect(tester.widget<CheckboxListTile>(second).value, isTrue);
+
+    await tester.tap(first);
     await tester.pump();
     await tester.tap(find.byKey(const Key("library-update-confirm")));
     await tester.pumpAndSettle();
 
     expect(selectedRoots?.map((root) => root.id), ["root-a", "root-b"]);
+    expect(selectedRoots?.first.path, r"F:\Moved");
   });
 
   testWidgets("shows update wording and independent root controls", (
@@ -118,6 +138,9 @@ void main() {
             body: Center(
               child: LibraryUpdateTaskSurface(
                 state: state,
+                sources: LibraryUpdateSources(
+                  state.tasks.map((task) => task.root),
+                ),
                 onCancel: cancelled.add,
                 onRetry: retried.add,
                 onDismiss: dismissed.add,
@@ -201,6 +224,9 @@ void main() {
               valueListenable: updateState,
               builder: (context, state, child) => LibraryUpdateTaskSurface(
                 state: state,
+                sources: LibraryUpdateSources(
+                  state.tasks.map((task) => task.root),
+                ),
                 onCancel: (_) {},
                 onRetry: (_) {},
                 onDismiss: (_) {},

@@ -138,6 +138,7 @@ Future<void> _pumpTask(
             state: LibraryUpdateState(
               tasksByRootId: {current.root.id: current},
             ),
+            sources: LibraryUpdateSources([current.root]),
             onCancel: onCancel ?? (_) {},
             onRetry: onRetry ?? (_) {},
             onDismiss: (_) {},
