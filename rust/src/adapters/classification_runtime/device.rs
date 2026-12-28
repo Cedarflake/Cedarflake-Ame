@@ -92,7 +92,7 @@ fn hardware_candidate(
 }
 
 pub(super) fn candidates() -> Vec<GpuDevice> {
-    // COM interfaces own their references; no pointer or device outlives this probe.
+    // SAFETY: ADR 0039. Each COM interface owns its reference through the synchronous calls.
     let Ok(factory) = (unsafe { CreateDXGIFactory1::<IDXGIFactory1>() }) else {
         return Vec::new();
     };
@@ -111,12 +111,17 @@ pub(super) fn candidates() -> Vec<GpuDevice> {
         if devices.iter().any(|gpu| gpu.id == candidate.id) {
             continue;
         }
-        let mut device: Option<ID3D12Device> = None;
-        if unsafe { D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_11_0, &mut device) }.is_err() {
-            continue;
+        // SAFETY: A null output asks for a capability check only. S_FALSE is success.
+        let supported = unsafe {
+            D3D12CreateDevice::<_, ID3D12Device>(
+                &adapter,
+                D3D_FEATURE_LEVEL_11_0,
+                std::ptr::null_mut(),
+            )
+        };
+        if supported.is_ok() {
+            devices.push(candidate);
         }
-        drop(device);
-        devices.push(candidate);
     }
     omit_display_aliases(&mut devices);
     devices.sort_by_key(|device| std::cmp::Reverse(device.memory));

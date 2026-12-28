@@ -28,10 +28,13 @@ source errors and rejected model artifacts retain their own handling. A CPU fail
 device selection. Restarting Ame allows a recovered adapter to be considered again.
 
 The adapter's `device.rs` owns the narrow unsafe Windows API calls. `CreateDXGIFactory1` returns an
-owned COM interface; enumeration returns owned adapter references; `GetDesc1` supplies a copied
-description; `D3D12CreateDevice` writes into a typed `Option<ID3D12Device>`, which is dropped before
-selection returns. No raw pointer or COM interface crosses the adapter. Failed HRESULTs omit that
-adapter; enumeration is bounded to 32. No GPU model or inference is created in this probe.
+owned COM interface. Enumeration returns owned adapter references and `GetDesc1` supplies a copied
+description. The desktop calls [`D3D12CreateDevice`](https://learn.microsoft.com/windows/win32/api/d3d12/nf-d3d12-d3d12createdevice)
+with the `ID3D12Device` interface ID and a null output pointer. This checks feature level 11_0
+without creating and immediately releasing a device alongside Flutter's renderer. The adapter
+lives through the call and no output storage is needed. `S_FALSE` indicates support. Failed
+HRESULTs omit the adapter. No raw pointer or COM interface crosses the adapter. Enumeration is
+bounded to 32. The isolated worker still validates actual DirectML initialization and execution.
 
 [`DisplayConfigGetDeviceInfo`](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-displayconfiggetdeviceinfo)
 receives the header of a zero-initialized, writable `DISPLAYCONFIG_ADAPTER_NAME` with its full
