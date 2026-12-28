@@ -333,6 +333,24 @@ Microsoft's delivery service returned one matching package per architecture.
 | x64 | `17901205641` | `89ffccb668d1d6732a886c43eb0fe3f28a0025327c66920f9e38799e7f4a4b49` |
 | ARM64 | `17900057942` | `a45ed201478742899807ccf4b91af18f17fc399a171990600476da83fd28b8bd` |
 
+## Beta 10 Store submission — 2026-12-28
+
+[Submission run 52270607355](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/52270607355)
+submitted both [Beta 10 packages](unsigned-windows-release.md#beta-10-release-qualification--2026-12-28)
+from [Windows run 52258911753](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/52258911753).
+Receipt `18039718868` binds `0.1.0-beta.10+13` to Store version `1.1.13.0` and submission
+`1152921505702862981`.
+
+The [Microsoft Store](https://apps.microsoft.com/detail/9NRXBZ70WGVX) listed `1.1.13.0` for
+x64 and ARM64 in China, Japan and the United States. The Simplified Chinese, Japanese and
+English release notes matched the [versioned text](../releases/store/v0.1.0-beta.10/).
+The delivery service returned one matching package per architecture.
+
+| Architecture | Artifact | MSIX SHA-256 |
+| --- | --- | --- |
+| x64 | `18040315104` | `af8df0ec1ed9d777bbd648db8abfdfa077d6912fc5b4637821de73ea53de2fc5` |
+| ARM64 | `18036518690` | `f062eb7cb86e7fbd91abf6dbfc2123fd3e2591e3a1839efb0151a96317abcc8c` |
+
 ## ARM64 Store distribution — 2026-11-29
 
 Tooling `fe6b498b` extends package preparation, submission and signed-package retrieval to ARM64.

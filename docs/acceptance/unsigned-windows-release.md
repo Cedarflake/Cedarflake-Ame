@@ -534,6 +534,28 @@ produced the [Store packages](store-msix.md#beta-9-store-submission--2026-12-26)
 | `CedarflakeAme-0.1.0-beta.9-arm64-full.nupkg` | `cd0a59e0205a678fecdb75c8c5cd7ddf517609eb7ec5da52278a859be1ae36df` |
 | `CedarflakeAme-0.1.0-beta.9-full.nupkg` | `9c6f1e616603f94b3bbcfe746cb22ab5b579c280c4443422a7b8d4f26e6d6043` |
 
+## Beta 10 release qualification — 2026-12-28
+
+[Windows run 52258911753](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/52258911753)
+published [Beta 10](https://github.com/Cedarflake/Cedarflake-Ame/releases/tag/v0.1.0-beta.10)
+from `e77c719841a96dfc5c7fa1f97f9a8c216c79cee0` with Flutter 3.50.3. The release body matches
+the [versioned notes](../releases/v0.1.0-beta.10.md) after line-ending normalization.
+The regression suite, synthetic workloads and both native runtime checks passed. The workflow
+downloaded and verified the published x64 and ARM64 packages. Both update manifests identify
+build 13 and match the sizes and SHA-256 digests of the corresponding MSI and portable update
+package. The same run produced the [Store packages](store-msix.md#beta-10-store-submission--2026-12-28).
+
+| Published asset | SHA-256 |
+| --- | --- |
+| `ame-update-windows-arm64.json` | `43258a463a9daf33f6d269a8e8652040e0de99c3e8a8d1f53f40ae5c5da554a6` |
+| `ame-update-windows-x64.json` | `10006217cc57f3f570a1257a13d9b0f958e1663288f84a39277809e7f5868f78` |
+| `Cedarflake-Ame-v0.1.0-beta.10-windows-arm64-portable.zip` | `43dae088ff56c5caf99a268136a6100677fc1ff2447d218076a0de65d140df9b` |
+| `Cedarflake-Ame-v0.1.0-beta.10-windows-arm64.msi` | `77e2fbf4acbf333d2d24d22777c82ffab99c8241e23cd148d72ad172f8814bce` |
+| `Cedarflake-Ame-v0.1.0-beta.10-windows-x64-portable.zip` | `6e4477ae8140c57c17d10266db3488ba15d72291e7e407245639f9954069672e` |
+| `Cedarflake-Ame-v0.1.0-beta.10-windows-x64.msi` | `33f3842f79eac1a6648f57f22993987756859745783818ce34aa1dc094825683` |
+| `CedarflakeAme-0.1.0-beta.10-arm64-full.nupkg` | `050c49434b1439faa37b1715079dfc3a23ec618d3f6728d94f9bc23c43dfd53b` |
+| `CedarflakeAme-0.1.0-beta.10-full.nupkg` | `74297eb28631a4530ddef88b7d0d8bbadd139aa64eca01865a6adf44edf2cf3a` |
+
 ## ARM64 release qualification — 2026-11-29
 
 The ARM64 distribution change retains immutable Beta 1 source
