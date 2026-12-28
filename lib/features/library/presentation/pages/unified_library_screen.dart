@@ -478,6 +478,7 @@ class _UnifiedLibraryScreenState extends ConsumerState<UnifiedLibraryScreen>
           ),
           operationNotice: LibraryViewerOrganizationNotice(mode: _review),
           sourceNotice: _viewer.sourceNotice,
+          opening: _viewer.opening,
           onReloadSource: _photos.reload,
           filmstrip: LibraryViewerFilmstrip(
             position: _filmstripPosition,

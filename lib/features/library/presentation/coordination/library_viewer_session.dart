@@ -71,6 +71,7 @@ class LibraryViewerSession extends ChangeNotifier {
   String? get locationId => _selection?.locationId;
   LibraryAsset? get retainedAsset => _source?.asset;
   LibraryViewerSourceNotice? get sourceNotice => _source?.notice;
+  LibraryViewerOpening? get opening => _source?.opening;
   int? get ordinal => _position?.query == _query ? _position?.ordinal : null;
   bool get isNavigating => _navigation != null && _owns(_navigation!);
 
@@ -123,7 +124,8 @@ class LibraryViewerSession extends ChangeNotifier {
     if (_isDisposed) {
       return;
     }
-    _selection = LibraryViewerSelection._(asset, slideshow: slideshow);
+    final selection = LibraryViewerSelection._(asset, slideshow: slideshow);
+    _selection = selection;
     final state = _readLibrary();
     final index = state.assets.indexWhere(
       (item) => item.galleryEntryId == asset.galleryEntryId,
@@ -134,11 +136,31 @@ class LibraryViewerSession extends ChangeNotifier {
     _position = currentOrdinal == null
         ? null
         : (ordinal: currentOrdinal, query: _query);
-    _source = LibraryViewerSourceState(asset);
+    _source = LibraryViewerSourceState(
+      asset,
+      onSuperseded: () => _recoverOpening(selection),
+    );
     _navigation = null;
     _lookup = null;
     _onPreviewDemand(asset);
     notifyListeners();
+  }
+
+  Future<void> _recoverOpening(LibraryViewerSelection selection) async {
+    final source = _source;
+    if (_isDisposed ||
+        !identical(_selection, selection) ||
+        source == null ||
+        source.notice == LibraryViewerSourceNotice.missing) {
+      return;
+    }
+    if (source.replacement == null) await reconcile();
+    if (!_isDisposed &&
+        identical(_selection, selection) &&
+        source.adoptForFirstRead()) {
+      _onPreviewDemand(source.asset);
+      notifyListeners();
+    }
   }
 
   void close() {

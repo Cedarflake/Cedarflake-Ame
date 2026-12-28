@@ -444,6 +444,83 @@ void main() {
     expect(fixture.viewer.sourceNotice, isNull);
   });
 
+  for (final publishedFirst in [false, true]) {
+    test(
+      "an unopened source can follow one newer observation, published first: $publishedFirst",
+      () async {
+        final fixture = _ViewerFixture();
+        final viewer = fixture.viewer;
+        final selected = _alias(
+          fixture.assets.first,
+          "pending",
+          revision: "v1",
+        );
+        final newer = _alias(selected, "pending", generation: BigInt.two);
+        viewer.open(selected);
+        final recover = viewer.opening!.takeRecovery()!;
+        fixture.catalog.lookup.complete(newer);
+        if (publishedFirst) {
+          await viewer.reconcile();
+          expect(viewer.retainedAsset, same(selected));
+        }
+        await recover();
+        expect(viewer.retainedAsset, same(newer));
+        expect(viewer.sourceNotice, isNull);
+        expect(fixture.demands.last, same(newer));
+        expect(viewer.opening!.takeRecovery(), isNull);
+
+        fixture.catalog.lookup = Completer()
+          ..complete(_alias(newer, "pending", generation: BigInt.from(3)));
+        await viewer.reconcile();
+        expect(viewer.retainedAsset, same(newer));
+        expect(viewer.sourceNotice, LibraryViewerSourceNotice.changed);
+      },
+    );
+  }
+
+  test(
+    "a superseded read cannot replace a different revision or a reopened selection",
+    () async {
+      final fixture = _ViewerFixture();
+      final viewer = fixture.viewer;
+      final selected = _alias(fixture.assets.first, "pending", revision: "v1");
+      final changed = _alias(
+        selected,
+        "pending",
+        generation: BigInt.two,
+        revision: "v2",
+      );
+      viewer.open(selected);
+      final retired = viewer.opening!.takeRecovery()!;
+      viewer.close();
+      viewer.open(selected);
+      fixture.catalog.lookup.complete(changed);
+      await retired();
+      expect(viewer.sourceNotice, isNull);
+      final retry = viewer.opening!.takeRecovery()!;
+      await retry();
+      expect(viewer.retainedAsset, same(selected));
+      expect(viewer.sourceNotice, LibraryViewerSourceNotice.changed);
+      viewer.reloadSource();
+      expect(viewer.retainedAsset, same(changed));
+    },
+  );
+
+  test(
+    "missing file evidence leaves a newer generation for manual reload",
+    () async {
+      final fixture = _ViewerFixture();
+      final selected = _alias(fixture.assets.first, "unknown");
+      final newer = _alias(selected, "unknown", generation: BigInt.two);
+      fixture.viewer.open(selected);
+      fixture.catalog.lookup.complete(newer);
+      final recover = fixture.viewer.opening!.takeRecovery()!;
+      await recover();
+      expect(fixture.viewer.retainedAsset, same(selected));
+      expect(fixture.viewer.sourceNotice, LibraryViewerSourceNotice.changed);
+    },
+  );
+
   for (final replacesIdentity in [false, true]) {
     test(
       "reload accepts the latest version; replaced=$replacesIdentity",
@@ -503,6 +580,7 @@ LibraryAsset _alias(
   String locationId, {
   BigInt? generation,
   String? assetId,
+  String? revision,
 }) => LibraryAsset(
   assetId: assetId ?? asset.assetId,
   locationId: locationId,
@@ -514,7 +592,12 @@ LibraryAsset _alias(
   previewPath: asset.previewPath,
   fileSize: asset.fileSize,
   modifiedUnixMs: asset.modifiedUnixMs,
-  sourceRevision: asset.sourceRevision,
+  fileIdentity: revision == null
+      ? asset.fileIdentity
+      : const LibraryFileIdentityEvidence(scheme: "fixture", value: "file"),
+  sourceRevision: revision == null
+      ? asset.sourceRevision
+      : LibrarySourceRevisionEvidence(scheme: "fixture", value: revision),
   sourceGeneration: generation ?? asset.sourceGeneration,
   width: asset.width,
   height: asset.height,

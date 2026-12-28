@@ -53,6 +53,7 @@ class LibraryImageViewer extends ConsumerStatefulWidget {
     this.filmstrip,
     this.sourceReadScheduler,
     this.sourceNotice,
+    this.opening,
     this.onReloadSource,
     this.organizationActions,
     this.operationNotice,
@@ -75,6 +76,7 @@ class LibraryImageViewer extends ConsumerStatefulWidget {
   final Widget? filmstrip;
   final LibrarySourceReadScheduler? sourceReadScheduler;
   final LibraryViewerSourceNotice? sourceNotice;
+  final LibraryViewerOpening? opening;
   final VoidCallback? onReloadSource;
   final Widget? organizationActions;
   final Widget? operationNotice;
@@ -329,6 +331,7 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
         LibraryViewerImage(
           previewImages: ref.read(libraryPreviewImagesProvider),
           asset: widget.asset,
+          opening: widget.opening,
           sourceReadScheduler:
               widget.sourceReadScheduler ??
               LibraryViewerSourceScope.maybeOf(context)?.scheduler ??

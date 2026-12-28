@@ -9,6 +9,7 @@ import "../../application/library_source_read_scheduler.dart";
 import "../../domain/library_models.dart";
 import "../library_preview_images.dart";
 import "../coordination/library_viewer_clipboard.dart";
+import "../coordination/library_viewer_source_state.dart";
 import "library_image_reveal.dart";
 import "library_loading_indicator.dart";
 import "library_source_image.dart";
@@ -28,6 +29,7 @@ class LibraryViewerImage extends StatefulWidget {
     required this.previewImages,
     this.sourceReadScheduler,
     this.sourceBufferLoader,
+    this.opening,
     this.imageBuilder,
     this.zoomScale = 1,
     this.quarterTurns = 0,
@@ -41,6 +43,7 @@ class LibraryViewerImage extends StatefulWidget {
   final LibraryPreviewImages previewImages;
   final LibrarySourceReadScheduler? sourceReadScheduler;
   final LibrarySourceBufferLoader? sourceBufferLoader;
+  final LibraryViewerOpening? opening;
   final LibraryViewerImageBuilder? imageBuilder;
   final double zoomScale;
   final int quarterTurns;
@@ -233,9 +236,9 @@ class _LibraryViewerImageState extends State<LibraryViewerImage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Symbols.broken_image_rounded, size: 64),
-          const SizedBox(height: 12),
-          Text(context.l10n.originalImageUnavailable),
           if (widget.notice == null) ...[
+            const SizedBox(height: 12),
+            Text(context.l10n.originalImageUnavailable),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               key: const Key("viewer-original-retry"),
@@ -294,6 +297,7 @@ class _LibraryViewerImageState extends State<LibraryViewerImage> {
   LibrarySourceImage _createSourceImage() => LibrarySourceImage(
     widget.asset,
     retryGeneration: _retryGeneration,
+    opening: widget.opening,
     openingPreview: _openingPreview(),
     scheduler:
         widget.sourceReadScheduler ??

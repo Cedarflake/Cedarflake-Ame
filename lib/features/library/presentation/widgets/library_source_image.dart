@@ -8,6 +8,7 @@ import "package:flutter/painting.dart";
 import "../../application/library_source_read_scheduler.dart";
 import "../../application/ports/library_source_reader.dart";
 import "../../domain/library_models.dart";
+import "../coordination/library_viewer_source_state.dart";
 import "library_source_image_stream.dart";
 
 typedef LibrarySourceBufferLoader =
@@ -19,9 +20,10 @@ class LibrarySourceImage extends ImageProvider<LibrarySourceImage> {
     this.retryGeneration = 0,
     required this._scheduler,
     Animation<double>? openingPreview,
+    LibraryViewerOpening? opening,
     LibrarySourceBufferLoader? bufferLoader,
   }) : _asset = asset,
-       _lifetime = _SourceImageReadLifetime(openingPreview),
+       _lifetime = _SourceImageReadLifetime(openingPreview, opening),
        _bufferLoader = bufferLoader ?? ui.ImmutableBuffer.fromFilePath,
        sourceVersion = (
          rootId: asset.rootId,
@@ -74,9 +76,7 @@ class LibrarySourceImage extends ImageProvider<LibrarySourceImage> {
   Future<ui.Codec> _load(ImageDecoderCallback decode) async {
     try {
       _lifetime.checkCurrent();
-      final request = _scheduler.request(_asset);
-      _lifetime.request = request;
-      final lease = await request.lease;
+      final lease = await _lifetime.acquire(_scheduler.request(_asset));
       ui.ImmutableBuffer? buffer;
       try {
         try {
@@ -122,14 +122,28 @@ class LibrarySourceImage extends ImageProvider<LibrarySourceImage> {
 }
 
 class _SourceImageReadLifetime {
-  _SourceImageReadLifetime(this._openingPreview);
+  _SourceImageReadLifetime(this._openingPreview, this._opening);
 
   Animation<double>? _openingPreview;
+  final LibraryViewerOpening? _opening;
   Completer<void>? _waiting;
   LibrarySourceReadRequest? request;
   bool _cancelled = false;
 
   bool get isCancelled => _cancelled || (request?.isCancelled ?? false);
+
+  Future<LibrarySourceReadLease> acquire(LibrarySourceReadRequest read) async {
+    request = read;
+    final recover = _opening?.takeRecovery();
+    try {
+      return await read.lease;
+    } on LibrarySourceReadFailure catch (error) {
+      if (!isCancelled && error.code == "viewer_source_superseded") {
+        await recover?.call();
+      }
+      rethrow;
+    }
+  }
 
   void cancel() {
     _cancelled = true;

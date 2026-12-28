@@ -618,6 +618,21 @@ void main() {
         );
         expect(find.text("重新打开"), findsOneWidget);
 
+        await tester.pumpWidget(
+          _viewer(
+            asset,
+            notice: LibraryViewerSourceNoticeBanner(
+              notice: LibraryViewerSourceNotice.changed,
+              onBack: () {},
+              onReload: () {},
+            ),
+          ),
+        );
+        expect(find.byKey(const Key("viewer-source-action")), findsOneWidget);
+        expect(find.byKey(const Key("viewer-original-retry")), findsNothing);
+        expect(find.text(testChinese.originalImageUnavailable), findsNothing);
+        await tester.pumpWidget(_viewer(asset));
+
         final bytes = await tester.runAsync(() => _png(Colors.blue));
         source.writeAsBytesSync(bytes!);
         await tester.tap(find.byKey(const Key("viewer-original-retry")));
