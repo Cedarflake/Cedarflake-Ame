@@ -346,12 +346,9 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
                                 label: Text(context.l10n.comparePhotos),
                               ),
                               TextButton.icon(
-                                onPressed:
-                                    _workspace.saving ||
-                                        _workspace.loading ||
-                                        _workspace.loadFailed
-                                    ? null
-                                    : () => unawaited(_ignore()),
+                                onPressed: _workspace.canToggleIgnored
+                                    ? () => unawaited(_ignore())
+                                    : null,
                                 icon: Icon(
                                   _workspace.ignored
                                       ? Symbols.visibility_rounded

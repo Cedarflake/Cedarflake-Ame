@@ -135,9 +135,22 @@ void main() {
         find.byKey(const Key("duplicate-similarity-degree")),
         findsNothing,
       );
+      final priorPage = similar.memberPage;
+      final passiveRead = Completer<LibrarySimilarMembers>();
+      final beforeRefresh = similar.memberQueries.length;
+      similar.pendingMembers = passiveRead;
+      library.publishCatalogRevision(BigInt.one);
+      await tester.pump();
+      expect(similar.memberQueries, hasLength(beforeRefresh + 1));
+      similar.pendingMembers = null;
       await tester.tap(find.text(testChinese.restoreGroup));
+      await tester.pump();
+      passiveRead.complete(priorPage);
       await tester.pumpAndSettle();
       expect(similar.decision.ignored, isFalse);
+      expect(find.text(testChinese.ignoreGroup), findsOneWidget);
+      expect(similar.lastContext?.degree, LibrarySimilarityDegree.broad);
+      expect(similar.lastContext?.revision, priorPage.decision.revision);
       expect(find.byType(LibrarySimilarMemberCard), findsNWidgets(2));
       await back();
       expect(find.text(testChinese.groupCount(1)), findsOneWidget);

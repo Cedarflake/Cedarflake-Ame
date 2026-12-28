@@ -55,6 +55,10 @@ class LibraryDuplicateWorkspace extends ChangeNotifier {
   bool get hasMembers => memberKind != null;
   bool get isSimilar => memberKind == LibraryDuplicateKind.similar;
   bool get saving => exact.saving || similar.choices.saving;
+  bool get canToggleIgnored =>
+      hasMembers &&
+      !saving &&
+      (isSimilar ? similar.canWrite : !loading && !loadFailed);
   bool get saveFailed =>
       isSimilar ? similar.choices.error != null : exact.saveFailed;
   bool get loading => switch (memberKind) {

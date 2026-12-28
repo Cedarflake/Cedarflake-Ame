@@ -25,7 +25,16 @@ class LibrarySimilarReviewController extends ChangeNotifier {
       LibraryDuplicateReviewWindow<LibrarySimilarMember, LibrarySimilarContent>(
         _loadMembers,
         onAdmitted: (slice) {
-          if (slice is _MemberSlice) _decision = slice.decision;
+          final group = selected;
+          if (slice is! _MemberSlice || group == null) return;
+          _decision = slice.decision;
+          choices.admitMembers(
+            LibrarySimilarContext(
+              groupId: group.id,
+              degree: effectiveDegree,
+              revision: _decision.revision,
+            ),
+          );
         },
       );
   LibrarySimilarGroup? selected;
@@ -42,7 +51,8 @@ class LibrarySimilarReviewController extends ChangeNotifier {
       _ignored ? LibrarySimilarityDegree.broad : _degree;
   bool get ignored => _ignored;
   LibrarySimilarDecision get decision => _decision;
-  bool get canWrite => !choices.saving && _context != null;
+  bool get canWrite =>
+      selected != null && !loading && !loadFailed && choices.canWrite;
   bool get loading =>
       selected == null ? groupWindow.loading : memberWindow.loading;
   bool get loadFailed =>
@@ -52,21 +62,6 @@ class LibrarySimilarReviewController extends ChangeNotifier {
   String get pageKey => selected == null
       ? "similar-groups-$_ignored-${effectiveDegree.name}"
       : "similar-members-${selected!.id}-${effectiveDegree.name}";
-  LibrarySimilarContext? get _context {
-    final group = selected;
-    if (group == null ||
-        memberWindow.isReading ||
-        loading ||
-        loadFailed ||
-        _disposed) {
-      return null;
-    }
-    return LibrarySimilarContext(
-      groupId: group.id,
-      degree: effectiveDegree,
-      revision: _decision.revision,
-    );
-  }
 
   Future<LibraryDuplicateReviewSlice<LibrarySimilarGroup, String>> _loadGroups(
     String? after,
@@ -114,7 +109,7 @@ class LibrarySimilarReviewController extends ChangeNotifier {
     _viewGeneration++;
     selected = null;
     memberWindow.invalidate(clear: true);
-    choices.clearError();
+    choices.changeView();
     final nextIgnored = ignoredGroups ?? _ignored;
     final nextDegree = degree ?? _degree;
     if (nextIgnored != _ignored || nextDegree != _degree) {
@@ -133,7 +128,7 @@ class LibrarySimilarReviewController extends ChangeNotifier {
     selected = group;
     _decision = group.decision;
     memberWindow.total = group.memberCount;
-    choices.clearError();
+    choices.changeView();
     notifyListeners();
     return memberWindow.ensureRange(0, 1);
   }
@@ -158,18 +153,17 @@ class LibrarySimilarReviewController extends ChangeNotifier {
   }
 
   Future<bool> prefer(LibrarySimilarMember member, bool preferred) =>
-      _saveDecision((context) => choices.prefer(context, member, preferred));
+      _saveDecision(() => choices.prefer(member, preferred));
   Future<bool> setIgnored(bool ignored) =>
-      _saveDecision((context) => choices.ignore(context, ignored));
+      _saveDecision(() => choices.ignore(ignored));
 
   Future<bool> _saveDecision(
-    Future<LibrarySimilarDecision?> Function(LibrarySimilarContext) save,
+    Future<LibrarySimilarDecision?> Function() save,
   ) async {
-    final context = _context;
-    if (context == null || choices.saving) return false;
+    if (!canWrite) return false;
     final generation = _viewGeneration;
     memberWindow.cancelRead();
-    final result = await save(context);
+    final result = await save();
     if (_disposed) return result != null;
     if (result != null) {
       groupWindow.invalidate();
@@ -184,11 +178,10 @@ class LibrarySimilarReviewController extends ChangeNotifier {
   }
 
   Future<LibrarySimilarExclusion?> exclude(LibrarySimilarMember member) async {
-    final context = _context;
-    if (context == null || choices.saving) return null;
+    if (!canWrite) return null;
     final generation = _viewGeneration;
     memberWindow.cancelRead();
-    final result = await choices.exclude(context, member);
+    final result = await choices.exclude(member);
     if (_disposed) return result?.undo;
     if (result != null) {
       groupWindow.invalidate();

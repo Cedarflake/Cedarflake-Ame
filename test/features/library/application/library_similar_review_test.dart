@@ -56,6 +56,33 @@ void main() {
   });
 
   test(
+    "a preference supersedes passive reads of the displayed decision",
+    () async {
+      final service = SimilarReviewFixture();
+      final review = LibrarySimilarReviewController(service);
+      addTearDown(review.dispose);
+      final opening = review.showGroup(service.group());
+      expect(review.canWrite, isFalse);
+      await opening;
+      final priorPage = service.memberPage;
+      final held = Completer<LibrarySimilarMembers>();
+      service.pendingMembers = held;
+      final refresh = review.catalogChanged();
+      await Future<void>.delayed(Duration.zero);
+      expect(service.memberQueries, hasLength(2));
+      service.pendingMembers = null;
+      final saved = await review.prefer(priorPage.members.first, true);
+      held.complete(priorPage);
+      await refresh;
+      expect(saved, isTrue);
+      expect(service.writes, 1);
+      expect(service.lastContext?.revision, priorPage.decision.revision);
+      expect(review.decision.revision, BigInt.one);
+      expect(review.memberWindow.itemAt(0)?.preferred, isTrue);
+    },
+  );
+
+  test(
     "pending writes keep their context and cannot replace a later member view",
     () async {
       final service = SimilarReviewFixture();
