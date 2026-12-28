@@ -77,7 +77,23 @@ pub(super) fn resolved_record_joins(location: &str) -> String {
     )
 }
 
-pub(super) fn group_expression_for_record(location: &str, record: &str) -> String {
+// Use the same resolved identity for the queue and its counts. A favorite or
+// album member must have a durable record; unrecorded copies in a general
+// queue still group by verified content or, failing that, by version.
+pub(super) fn push_resolved_collection(
+    query: &GalleryQuery,
+    clauses: &mut Vec<String>,
+    parameters: &mut Vec<Value>,
+) -> String {
+    if let Some(condition) = collection_condition(&query.collection, parameters) {
+        clauses.push(condition.to_owned());
+        "record.record_id".to_owned()
+    } else {
+        group_expression_for_record("locations", "record.record_id")
+    }
+}
+
+fn group_expression_for_record(location: &str, record: &str) -> String {
     let compatible = compatible_fingerprint(location);
     format!(
         "COALESCE(

@@ -1,5 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_progress.dart";
 import "../../domain/library_models.dart";
 import "../gallery_view_options.dart";
@@ -58,12 +59,7 @@ class LibraryTimeRailPresentation extends StatefulWidget {
 class _LibraryTimeRailPresentationState
     extends State<LibraryTimeRailPresentation> {
   LibraryTimeRailFrame? _retainedFrame;
-  ({
-    LibraryTimelineProjection paint,
-    LibraryTimelineProjection input,
-    double value,
-  })?
-  _gesture;
+  ({LibraryTimelineProjection paint, double value})? _gesture;
 
   @override
   void initState() {
@@ -140,10 +136,13 @@ class _LibraryTimeRailPresentationState
             widget.isLoading &&
                 widget.timeline == null &&
                 !LibraryGalleryLoadingRegion.showsContentIndicatorOf(context)
-            ? const Center(
+            ? Center(
                 child: SizedBox.square(
                   dimension: 24,
-                  child: AmeCircularProgress(strokeWidth: 3),
+                  child: AmeCircularProgress(
+                    strokeWidth: 3,
+                    semanticsLabel: context.l10n.loadingNavigationMarkers,
+                  ),
                 ),
               )
             : null,
@@ -157,11 +156,13 @@ class _LibraryTimeRailPresentationState
     // Keep pointer paint in the gesture's scale; a layout round-trip can snap it
     // to a different row. Navigation still resolves through the current query.
     return AnnotatedTimeRail(
+      // Keep the Material focus and semantics node through same-query geometry
+      // updates. A new input context still retires interrupted gestures.
       interactionKey: ValueKey((
         widget.timeline?.queryId,
         widget.layoutShape,
         widget.scrollController,
-        _gesture?.input ?? navigation,
+        navigation != null,
       )),
       key: const Key("library-time-rail"),
       value: frame.value,
@@ -172,11 +173,7 @@ class _LibraryTimeRailPresentationState
           ? (value) {
               if (_ownsInput(navigation)) {
                 setState(
-                  () => _gesture = (
-                    paint: frame.projection,
-                    input: navigation,
-                    value: value,
-                  ),
+                  () => _gesture = (paint: frame.projection, value: value),
                 );
                 widget.onChangeStart(
                   navigation.valueFromProjection(frame.projection, value),
@@ -189,11 +186,7 @@ class _LibraryTimeRailPresentationState
               if (_ownsInput(navigation)) {
                 if (_gesture case final gesture?) {
                   setState(
-                    () => _gesture = (
-                      paint: gesture.paint,
-                      input: gesture.input,
-                      value: value,
-                    ),
+                    () => _gesture = (paint: gesture.paint, value: value),
                   );
                 }
                 widget.onChanged?.call(

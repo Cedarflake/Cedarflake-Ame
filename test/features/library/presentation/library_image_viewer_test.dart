@@ -667,6 +667,10 @@ void main() {
       ProviderScope(
         overrides: _viewerOverrides(),
         child: LocalizedTestApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(reduceMotion: true),
+            child: child!,
+          ),
           home: Scaffold(
             body: LibraryImageViewer(
               asset: asset,
@@ -695,9 +699,14 @@ void main() {
 
     final zoomIn = find.byKey(const Key("viewer-zoom-in"));
     for (var index = 0; index < 4; index++) {
+      final controller = interactiveViewer.transformationController!;
+      final before = controller.value.getMaxScaleOnAxis();
       await tester.tap(zoomIn);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
+      expect(
+        controller.value.getMaxScaleOnAxis(),
+        closeTo(before * 1.25, 0.001),
+      );
     }
     await tester.drag(viewer, const Offset(1600, 1000));
     await tester.pump();

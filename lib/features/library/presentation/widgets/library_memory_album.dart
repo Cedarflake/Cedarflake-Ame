@@ -49,6 +49,7 @@ class LibraryMemoryAlbum extends StatelessWidget {
         : memoryYears(timeline);
     final isEmpty = years.isEmpty || timeline == null;
     final loading = state.isRefreshingQuery || state.isLoadingTimeline;
+    const progressInset = 8.0;
     return LibraryGalleryViewport(
       header: LibrarySidebarLeading(
         child: Padding(
@@ -56,7 +57,7 @@ class LibraryMemoryAlbum extends StatelessWidget {
             LibraryWorkbenchMetrics.galleryHeadingInset,
             24,
             24,
-            16,
+            progressInset,
           ),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
@@ -82,28 +83,31 @@ class LibraryMemoryAlbum extends StatelessWidget {
                     icon: Symbols.history_rounded,
                     title: strings.memoryEmpty,
                   )
-          : AmeScrollMotion(
-              child: ListView.builder(
-                key: PageStorageKey("memories-${collection.today}"),
-                primary: true,
-                padding: const EdgeInsets.fromLTRB(
-                  LibraryWorkbenchMetrics.photoWallInset,
-                  4,
-                  24,
-                  16,
+          : Padding(
+              padding: const EdgeInsets.only(top: progressInset),
+              child: AmeScrollMotion(
+                child: ListView.builder(
+                  key: PageStorageKey("memories-${collection.today}"),
+                  primary: true,
+                  padding: const EdgeInsets.fromLTRB(
+                    LibraryWorkbenchMetrics.photoWallInset,
+                    4,
+                    24,
+                    16,
+                  ),
+                  itemCount: years.length,
+                  itemBuilder: (context, index) {
+                    final year = years[index];
+                    return _YearSection(
+                      key: ValueKey(year.year),
+                      request: LibraryMemoryCoverRequest(year, state, timeline),
+                      day: DateTime(year.year, today.month, today.day),
+                      elapsed: today.year - year.year,
+                      scope: collection.forYear(year.year),
+                      onOpen: onOpen,
+                    );
+                  },
                 ),
-                itemCount: years.length,
-                itemBuilder: (context, index) {
-                  final year = years[index];
-                  return _YearSection(
-                    key: ValueKey(year.year),
-                    request: LibraryMemoryCoverRequest(year, state, timeline),
-                    day: DateTime(year.year, today.month, today.day),
-                    elapsed: today.year - year.year,
-                    scope: collection.forYear(year.year),
-                    onOpen: onOpen,
-                  );
-                },
               ),
             ),
     );
@@ -194,9 +198,9 @@ class _YearSection extends StatelessWidget {
               height: (space.maxWidth * .45).clamp(240.0, 480.0).toDouble(),
               child: _MemoryCollage(
                 key: ValueKey((
-                  request.queryId,
-                  request.revision,
-                  request.year,
+                  request.query,
+                  request.year.year,
+                  request.year.count,
                 )),
                 request: request,
                 onTap: (photo) => onOpen(scope, entryId: photo.galleryEntryId),
@@ -221,12 +225,27 @@ class _MemoryCollage extends ConsumerStatefulWidget {
 
 class _MemoryCollageState extends ConsumerState<_MemoryCollage> {
   Future<List<LibraryAsset>>? _read;
+  List<LibraryAsset>? _retainedCover;
+
+  @override
+  void didUpdateWidget(_MemoryCollage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final previous = oldWidget.request;
+    final current = widget.request;
+    if (previous.revision != current.revision ||
+        previous.queryId != current.queryId ||
+        current.retained != null) {
+      _read = null;
+    }
+    _retainedCover = previous.retained;
+  }
 
   @override
   Widget build(BuildContext context) {
     final retained = widget.request.retained;
     if (retained != null) return _photos(retained);
     return FutureBuilder(
+      initialData: _retainedCover,
       future: _read ??= widget.request.load(ref.read(libraryCatalogProvider)),
       builder: (context, result) {
         if (result.hasError) {

@@ -83,13 +83,26 @@ void main() {
   });
 
   for (final scenario in [
-    (name: "reduced motion", reduced: true, kind: PointerDeviceKind.mouse),
-    (name: "trackpad signal", reduced: false, kind: PointerDeviceKind.trackpad),
+    (
+      name: "disabled animations",
+      media: const MediaQueryData(disableAnimations: true),
+      kind: PointerDeviceKind.mouse,
+    ),
+    (
+      name: "reduced motion",
+      media: const MediaQueryData(reduceMotion: true),
+      kind: PointerDeviceKind.mouse,
+    ),
+    (
+      name: "trackpad signal",
+      media: const MediaQueryData(),
+      kind: PointerDeviceKind.trackpad,
+    ),
   ]) {
     testWidgets("${scenario.name} retains immediate native scrolling", (
       tester,
     ) async {
-      final controller = await _mount(tester, reducedMotion: scenario.reduced);
+      final controller = await _mount(tester, media: scenario.media);
       await _wheel(tester, 120, kind: scenario.kind);
       expect(controller.offset, 120);
       expect(controller.position.isScrollingNotifier.value, isFalse);
@@ -189,7 +202,7 @@ void main() {
 
 Future<ScrollController> _mount(
   WidgetTester tester, {
-  bool reducedMotion = false,
+  MediaQueryData media = const MediaQueryData(),
   VoidCallback? onTap,
   ScrollController? scrollController,
 }) async {
@@ -198,7 +211,7 @@ Future<ScrollController> _mount(
   await tester.pumpWidget(
     LocalizedTestApp(
       home: MediaQuery(
-        data: MediaQueryData(disableAnimations: reducedMotion),
+        data: media,
         child: Scaffold(
           body: AmeScrollMotion(
             controller: controller,

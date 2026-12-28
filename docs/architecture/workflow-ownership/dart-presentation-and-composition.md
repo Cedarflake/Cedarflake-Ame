@@ -41,10 +41,52 @@ retry and dismissal authority. The workbench retains visited page owners. Duplic
 navigation and temporary comparison selection when leaving its primary destination; ordinary viewer
 or comparison return retains the parent group and scroll position. Leaving an already visible group
 list keeps its loaded window; catalog publication and analysis completion own revalidation.
-`LibraryBrowseWorkspaces` separates immediate primary selection from serial browse restoration.
-Its two saved query contexts and pending presentation use the shared viewport; the pending
-presentation cannot publish catalog state. Search cleanup and review retirement finish before the
-next browse query, while obsolete completion cannot change the selected destination.
+
+`UnifiedLibraryScreen` binds the shell to the visible session and the viewer. The dependency
+paths below point from each caller to the contract it uses.
+
+```mermaid
+flowchart LR
+    Shell[UnifiedLibraryScreen] --> Navigation[LibraryBrowseWorkspaces]
+    Navigation --> Session[LibraryBrowseSession]
+    Navigation --> Visit[LibraryWorkspaceVisit]
+    Shell --> Gallery[LibraryWorkbenchGallery]
+    Gallery --> Header[LibraryWorkbenchHeader]
+    Gallery --> Canvas[LibraryWorkbenchCanvas]
+    Header --> Selection[LibraryWorkbenchSelection]
+    Header --> Actions[LibrarySelectionActions]
+    Actions --> Commands[Organization and file commands]
+    Canvas --> Viewer[LibraryWorkbenchViewer]
+    Visit --> Surface[LibraryReviewSurface]
+    Surface --> Queries[LibraryWorkbenchQueries]
+    Queries --> Library[LibraryController]
+    Library --> Viewport[LibraryViewportController]
+    Viewport --> Pipeline[LibraryQueryPipeline]
+    Viewport --> Paging[LibraryWindowPaging]
+    Pipeline --> Projection[LibraryCatalogProjection]
+    Pipeline --> Window[LibraryViewportStore]
+    Projection --> Window
+    Paging --> Window
+    Projection --> Reads[LibraryCatalog]
+    Paging --> Reads
+```
+
+Gallery, Albums, Quality and Review each own one `LibraryBrowseSession`. The session retains
+navigation intent and a pending or failed target. `LibraryBrowseWorkspaces` opens and restores
+Review from its own session. `LibraryOrganizationMode` manages only the attached queue and its
+commands. When a folder or album is removed, the session discards matching return targets and
+prevents the outgoing view from saving that scope again. `LibraryWorkspaceVisit` retires only its
+own search cleanup, admission and restoration reads. A new destination can replace a read immediately.
+A reviewed save or continuation keeps exclusive ownership until it retires. Index erasure amends
+both saved scopes and a pending review query. Restoring a choice checks the selection identity
+that the command retired, including across revision rebinding.
+
+`LibraryWorkbenchQueries` translates search, filter and layout intentions. `LibraryGalleryGeometry`
+and `LibraryGalleryLayoutFeedback` own scroll position and rendered geometry. The header, canvas
+and filmstrip consume the published browse frame. Folder rows and task feedback listen separately
+to progress counters. File actions still use the reviewed selection and the existing application
+command owners.
+
 `LibraryWorkspaceResultTransition` owns one opacity animation for the published count, photo wall
 and timeline. It uses `AmeMotion.effects` and framework `FadeTransition`, retains the existing child
 tree, and resets only for a destination or unpublished-result transition. Reduced motion settles
@@ -109,14 +151,14 @@ immediately. It owns no query, catalog cache or navigation authority.
   pending geometry change. A retained scroll origin binds a framework ScrollPosition and its
   captured offset; later movement invalidates reuse of the old anchor. The wall validates that
   origin both when scheduling and when applying a transition, then resolves a replacement anchor
-  from the still-displayed snapshot when needed. The screen uses the same origin before freezing
+  from the still-displayed snapshot when needed. The geometry coordinator uses the same origin before freezing
   a subsequent dimension-recovery epoch. Explicit transition generations stay distinct from
   geometry generations; reflow alone cannot widen the frozen visible range or promote prefetch.
 - `library_gallery_prepend_compensation.dart` owns the position adjustment for earlier rows in a
   window-local layout. Its shared-item offset preserves later wheel input even when trailing rows
   are trimmed. A full query manifest owns all row positions and cannot inherit this compensation.
   Query/revision/scroll-position replacement and explicit date/query/layout intent retire the old
-  operation; matching cleanup cannot clear a newer prepend owner. The screen composes the page
+  operation; matching cleanup cannot clear a newer prepend owner. The layout coordinator composes the page
   request and rendered-frame boundary, while application paging retains read/publication authority.
 - `library_gallery_position.dart` owns visible-position identity, the displayed-geometry resolver
   and layout-transition position admission. Both local-window layout and first-manifest takeover
@@ -140,13 +182,13 @@ immediately. It owns no query, catalog cache or navigation authority.
   prefers the top, while a previously retained bottom survives temporary extent collapse. The
   transition admits this edge only for its captured scroll origin, and both renderers use it through
   the shared reflow contracts. Only the current generation may publish its final scroll origin.
-  The screen composes this lifecycle with existing layout transitions; framework scrolling and bounded rendering remain
-  the owning primitives.
+  The geometry coordinator applies this lifecycle to layout transitions. The framework supplies
+  scrolling and bounded rendering.
 - `library_synchronization_feedback.dart` owns the immutable message, detail, severity and existing
   manual-action projection of synchronization status. First-import and explicit-manual decisions
   remain distinct; blocked recovery takes precedence over automatic-progress explanations. A
   retry-wait total includes exhausted work and cannot establish a scheduled retry. The notification
-  owner consumes this projection; the screen composes the existing user-confirmed update flow. The feedback
+  owner consumes this projection; the source action owner coordinates confirmed updates. The feedback
   policy neither restarts work nor converts ordinary persistence failures into scan authorization.
 - `library_time_rail_presentation.dart` owns the retained painted rail frame and its Material input
   lifetime. It retains only projection/value data within compatible presentation context, never
@@ -157,13 +199,13 @@ immediately. It owns no query, catalog cache or navigation authority.
   the same scroll controller. Input requires the painted frame, navigation projection and current
   timeline to share a query identity; old-query coordinates cannot navigate a new query. An initial
   estimate for a new query may replace the old frame without waiting for complete geometry. The
-  presentation owner retires the old Material input when its navigation projection changes; the
-  existing navigation cancellation path releases the matching unfinished gesture value and seek
-  intent. New input resolves the painted month and within-month fraction through the current
+  Slider retains its focus and accessibility identity across same-query projection updates.
+  A new query, controller, layout kind or loss of navigation retires its input. New input
+  resolves the painted month and within-month fraction through the current
   timeline projection, including when full layout geometry is pending. Removed months resolve to
   the nearest remaining month, while explicit endpoints retain top/bottom intent. Retained pixels
-  never authorize scrolling a current layout. The orientation adapter binds callbacks to their
-  mounted input lifetime instead of forwarding a retired callback into its replacement.
+  never authorize scrolling a current layout. The annotated rail binds each callback to its
+  originating projection. A retired callback cannot navigate the replacement.
   A released date-navigation request retains its alignment through its resulting publication.
   Cancellation carries the old intent generation, so its deferred notification cannot retire a
   newer interaction.

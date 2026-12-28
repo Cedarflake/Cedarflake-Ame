@@ -37,7 +37,9 @@ class LibraryIndexPages<T extends Object> extends ChangeNotifier {
   int _offset = 0;
   T? _page;
   bool get ready => _ready;
-  bool get reading => _pending != null;
+  // A new first page may be read behind the visible one. User navigation
+  // still targets the displayed cursor and retires any such read.
+  bool get reading => _pending != null && !_pending!.background;
   bool get failed => _failed != null;
   int get cursor => _cursor;
   int get offset => _offset;
@@ -64,8 +66,11 @@ class LibraryIndexPages<T extends Object> extends ChangeNotifier {
       return;
     }
     final progress = index.status;
-    if (!failed && !reading && _offset == 0 && _shouldRefresh(progress)) {
-      unawaited(_read(progress.cursor, 0));
+    if (!failed &&
+        _pending == null &&
+        _offset == 0 &&
+        _shouldRefresh(progress)) {
+      unawaited(_read(progress.cursor, 0, background: _page != null));
     } else {
       notifyListeners();
     }
@@ -99,9 +104,17 @@ class LibraryIndexPages<T extends Object> extends ChangeNotifier {
   Future<void> previous() =>
       !reading && hasPrevious ? _read(_cursor, _history.last) : Future.value();
 
-  Future<void> _read(int cutoff, int nextOffset) async {
+  Future<void> _read(
+    int cutoff,
+    int nextOffset, {
+    bool background = false,
+  }) async {
     if (_disposed) return;
-    final request = _pending = _IndexRead(cutoff, nextOffset);
+    final request = _pending = _IndexRead(
+      cutoff,
+      nextOffset,
+      background: background,
+    );
     _inspected = index.status.completed;
     _failed = null;
     notifyListeners();
@@ -143,7 +156,9 @@ class LibraryIndexPages<T extends Object> extends ChangeNotifier {
 }
 
 class _IndexRead {
-  _IndexRead(this.cursor, this.offset);
+  _IndexRead(this.cursor, this.offset, {required this.background});
+
+  final bool background;
 
   final int cursor;
   final int offset;

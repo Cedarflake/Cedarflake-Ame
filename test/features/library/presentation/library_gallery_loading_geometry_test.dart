@@ -184,7 +184,9 @@ class _LoadingFeedbackController extends LibraryController {
           : const LibraryQueryIdle(),
       isLoadingPage: activity == _LoadingActivity.nextPage,
       isLoadingPreviousPage: activity == _LoadingActivity.previousPage,
-      isLoadingTimeAnchor: activity == _LoadingActivity.timeAnchor,
+      timeRead: activity == _LoadingActivity.timeAnchor
+          ? LibraryTimeRead.seek
+          : LibraryTimeRead.none,
       isLoadingVisibleRange: activity == _LoadingActivity.visibleRange,
     );
   }

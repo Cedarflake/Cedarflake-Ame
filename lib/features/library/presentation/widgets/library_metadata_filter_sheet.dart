@@ -7,6 +7,7 @@ import "../../../../app/presentation/ame_choice.dart";
 import "../../../../app/presentation/ame_date_picker_calendar.dart";
 import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
+import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../../../app/presentation/ame_tray.dart";
 import "../../domain/library_metadata_filter.dart";
@@ -118,10 +119,12 @@ class _LibraryMetadataFilterSheetState
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
-            IconButton(
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Symbols.close_rounded),
+            AmeTooltip.iconButton(
+              message: MaterialLocalizations.of(context).closeButtonTooltip,
+              child: IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Symbols.close_rounded),
+              ),
             ),
           ],
         ),
@@ -340,18 +343,22 @@ class _LibraryMetadataFilterSheetState
         labelText: label,
         border: const OutlineInputBorder(),
         suffixIcon: controller.text.isEmpty
-            ? IconButton(
-                tooltip: label,
-                icon: const Icon(Symbols.calendar_today_rounded, size: 20),
-                onPressed: () => _pickDate(field, label),
+            ? AmeTooltip.iconButton(
+                message: label,
+                child: IconButton(
+                  icon: const Icon(Symbols.calendar_today_rounded, size: 20),
+                  onPressed: () => _pickDate(field, label),
+                ),
               )
-            : IconButton(
-                tooltip: context.l10n.clearFilter(label),
-                icon: const Icon(Symbols.close_rounded, size: 20),
-                onPressed: () => setState(() {
-                  controller.clear();
-                  _errors = {};
-                }),
+            : AmeTooltip.iconButton(
+                message: context.l10n.clearFilter(label),
+                child: IconButton(
+                  icon: const Icon(Symbols.close_rounded, size: 20),
+                  onPressed: () => setState(() {
+                    controller.clear();
+                    _errors = {};
+                  }),
+                ),
               ),
       ),
     );

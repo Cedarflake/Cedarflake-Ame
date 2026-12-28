@@ -1,4 +1,4 @@
-use super::{Signals, production};
+use super::{Signals, production, scheduling::ImageTurn};
 use crate::domain::ScanError;
 use crate::domain::photo_index::{IndexPolicy, PhotoIndexKind, PhotoIndexStage, PhotoObservation};
 use crate::ports::photo_index::{PhotoAnalyzer, PhotoIndexStore};
@@ -22,6 +22,7 @@ pub(super) fn run(
     if retry {
         db.retry_skipped(kind)?;
     }
+    signals.wait_for_idle()?;
     let counts = db.index_counts(kind)?;
     let pending = counts.completed + counts.skipped < counts.total;
     signals.update(|value| *value = counts);
@@ -61,17 +62,13 @@ pub(super) fn run(
             }
             let mut after = 0;
             loop {
-                check(signals)?;
+                signals.wait_for_idle()?;
                 let page = db.index_page(kind, priority, after)?;
                 if page.is_empty() {
                     break;
                 }
                 for row in page {
-                    while signals.foreground_busy.load(Ordering::Acquire) {
-                        check(signals)?;
-                        std::thread::sleep(Duration::from_millis(60));
-                    }
-                    check(signals)?;
+                    signals.wait_for_idle()?;
                     if capacity_check.elapsed() >= Duration::from_secs(2) {
                         if !production::has_capacity() {
                             return Ok(PhotoIndexStage::Waiting);
@@ -102,10 +99,11 @@ pub(super) fn run(
         }
     }
     drop(analyzer);
-    check(signals)?;
+    signals.wait_for_idle()?;
     while db.discard_retired(kind)? == 256 {
-        check(signals)?;
+        signals.wait_for_idle()?;
     }
+    signals.wait_for_idle()?;
     let latest = db.index_counts(kind)?;
     signals.update(|value| *value = latest);
     Ok(PhotoIndexStage::Finished)
@@ -120,15 +118,18 @@ fn process(
     signals: &Signals,
 ) -> Result<(), ScanError> {
     let kind = policy.kind;
-    let Some(candidate) = db.index_candidate(kind, id)? else {
-        return Ok(());
+    let (candidate, mut result) = loop {
+        signals.wait_for_idle()?;
+        let Some(candidate) = db.index_candidate(kind, id)? else {
+            return Ok(());
+        };
+        let Some(_turn) = ImageTurn::for_index(signals)? else {
+            continue;
+        };
+        let result = engine.analyze(&candidate, &signals.cancel);
+        break (candidate, result);
     };
-    check(signals)?;
-    let mut result = {
-        let _turn = super::scheduling::ImageTurn::acquire(&signals.cancel)?;
-        engine.analyze(&candidate, &signals.cancel)
-    };
-    check(signals)?;
+    signals.check()?;
     if let Err(error) = &result
         && error.code == "photo_index_worker_failed"
     {
@@ -136,7 +137,7 @@ fn process(
     }
     if let Ok(PhotoObservation::People(faces)) = &mut result {
         super::people::assign(db, faces, &signals.cancel)?;
-        check(signals)?;
+        signals.check()?;
     }
     // Reopen only for publication. A large inference never holds a source writer out.
     let proof = result
@@ -160,16 +161,6 @@ fn process(
                 p.skipped += 1;
             }
         });
-    }
-    Ok(())
-}
-
-fn check(signals: &Signals) -> Result<(), ScanError> {
-    if signals.cancel.load(Ordering::Acquire) {
-        return Err(ScanError::new(
-            "photo_index_cancelled",
-            "Image indexing cancelled",
-        ));
     }
     Ok(())
 }

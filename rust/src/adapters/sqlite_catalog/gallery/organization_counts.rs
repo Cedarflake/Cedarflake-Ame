@@ -5,9 +5,8 @@ use crate::domain::{GalleryQuery, ScanError};
 
 use super::super::{database_error, sqlite_unsigned};
 use super::filters::push_location_filters;
-use super::organization::{
-    collection_condition, group_expression_for_record, resolved_record_joins,
-};
+use super::organization::{push_resolved_collection, resolved_record_joins};
+use super::organization_queue::RESOLVED_DISPOSITION;
 
 pub(in super::super) fn load_counts(
     transaction: &Transaction<'_>,
@@ -15,9 +14,7 @@ pub(in super::super) fn load_counts(
 ) -> Result<OrganizationCounts, ScanError> {
     let mut clauses = Vec::new();
     let mut parameters = Vec::new();
-    if let Some(condition) = collection_condition(&query.collection, &mut parameters) {
-        clauses.push(condition.to_owned());
-    }
+    let group = push_resolved_collection(query, &mut clauses, &mut parameters);
     push_location_filters(query, &mut clauses, &mut parameters);
     let scope = if clauses.is_empty() {
         "1".to_owned()
@@ -25,7 +22,6 @@ pub(in super::super) fn load_counts(
         clauses.join(" AND ")
     };
     let membership = resolved_record_joins("locations");
-    let group = group_expression_for_record("locations", "record.record_id");
     // Counts span all queues in the physical/collection scope. Resolve each record once;
     // unrecorded content groups stay pending without selecting a preferred copy.
     let counts: [i64; 5] = transaction
@@ -37,7 +33,7 @@ pub(in super::super) fn load_counts(
                         COALESCE(SUM(disposition = 'organized'), 0),
                         COALESCE(SUM(disposition = 'ignored'), 0)
                  FROM (
-                   SELECT COALESCE(record.disposition, 'pending') AS disposition
+                   SELECT {RESOLVED_DISPOSITION} AS disposition
                    FROM library_roots AS roots CROSS JOIN asset_locations AS locations
                      ON locations.root_id = roots.id AND locations.scan_id = roots.active_scan_id
                    {membership}

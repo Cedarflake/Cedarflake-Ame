@@ -224,9 +224,7 @@ class AmeDownloadProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final target = value;
-    if (target == null ||
-        MediaQuery.disableAnimationsOf(context) ||
-        !TickerMode.valuesOf(context).enabled) {
+    if (target == null || AmeMotion.disabledOf(context)) {
       return LinearProgressIndicator(
         value: target,
         semanticsLabel: semanticsLabel,

@@ -410,6 +410,8 @@ class _AmePopupMenuTreeState<T> extends State<AmePopupMenuTree<T>>
           expanded: expanded,
           child: FadeTransition(
             key: level.keys[index],
+            // Keyboard traversal starts at opening, before the staggered fade.
+            alwaysIncludeSemantics: true,
             opacity: level.animation.drive(
               CurveTween(
                 curve: Interval(

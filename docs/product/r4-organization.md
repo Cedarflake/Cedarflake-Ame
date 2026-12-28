@@ -157,7 +157,8 @@ Newly identified copies of an existing group reuse its progress instead of creat
 Both modes share one scroll rail selected by sorting: chronological sorts retain the original
 year/month navigation, and natural-name sorting shows letter ranges. `新加入优先` highlights only
 groups first admitted after entering the current organization mode. Retain this entry boundary
-through sorting, queue and workspace changes; capture a new boundary after exit and re-entry.
+through sorting, queue and workspace changes. Capture a new boundary when starting a fresh
+session, including after reopening Ame or removing the source of a suspended queue.
 This display boundary does not mark images handled or replace saved continuation.
 
 Keep handled-group state separate from the saved continuation position. Persist the owning scope,
@@ -175,13 +176,12 @@ eligible item in the retained scope and selected sort. An unavailable item keeps
 the user can continue with other items; unavailability is not completion.
 
 Album operations in ordinary mode update shared progress without replacing the saved organization
-anchor with the ordinary browsing position. Exiting organization mode or closing Ame preserves
-progress and continuation. Opening the saved work, not a separate dashboard or task page, resumes
-the same gallery/viewer workflow.
+anchor with the ordinary browsing position. Switching destinations or closing Ame preserves
+progress and continuation. Opening the saved work resumes the same gallery and viewer workflow.
 
-The [review UI contract](gallery/organization.md#review-workflow) owns the overflow-menu entry, count row,
-two-row upper-right operation area, continuation button, and contextual actions. R4 targets the desktop
-application and does not introduce a mobile layout.
+The [review UI contract](gallery/organization.md#review-workflow) owns the Organize sidebar entry,
+count row, two-row upper-right operation area, continuation button and contextual actions. R4
+targets the desktop application and does not introduce a mobile layout.
 
 ## Boundary with R5 classification
 

@@ -868,3 +868,57 @@ has 589 production lines, seven lines of test support, 459 inline test lines and
 source-admission suite. The 540-line settings section and its 122- and 156-line controllers
 have no inline tests. The settings page suite has 1,360 lines. File review and its dialog have
 83 and 420 production lines. Application, selection and dialog suites have 273, 480 and 612 lines.
+
+## Library session recovery
+
+[Navigation measurements](r10-responsiveness.md#library-sessions-and-background-work) cover the
+same revisions. The Windows x64 Debug client ran for 60.2 minutes after indexing. It completed
+234 browse and search cycles, 46 cancellations and six device changes over 641 photos with 77
+distinct contents. All 156 description queries covered 641 photos. All 78 image searches covered
+640, excluding the reference. The first switch to CPU reached full coverage in 63.2 s. Five
+later switches between automatic selection, a specific GPU and CPU took 938–956 ms.
+
+The candidate entered Review 79 times. P95 was 50 ms for the page and 310 ms for results.
+The reference entered Review 63 times with P95 of 110 and 489 ms. The reference window was
+minimized for part of its run, so cycle counts do not establish a throughput improvement.
+
+In the last two ten-minute intervals median private memory was 736 and 737 MiB and median handle
+counts were 924 and 927. The decoded cache stayed below 100 MiB. After 70 seconds idle, no
+model workers remained. Shutdown released all live images and returned to the initial semantics
+handle count. Reopening restored all 641 entries. With reduced motion and disabled animations
+tested separately, the first timeline step moved 198 logical pixels immediately. The reverse
+step returned to the original offset without ongoing scrolling.
+
+On isolated copies, four declined deletions left the files intact, one approved copy matched
+its source and two shell activations replaced the current viewer image. Hover exposed the
+truncated folder path. Cancelling a two-folder update started no scan. Leaving during removal
+of a secondary source kept Albums active. When Gallery and Review pointed to different folders,
+removing the Gallery folder initially discarded the suspended Review queue. In the corrected
+Windows x64 client, Review retained the other folder, deferred queue and admission boundary.
+Returning to Gallery opened All photos. A selected photo survived a visit to Favorites. After
+cancellation, preview and Quality round trips kept the queue without restoring the selection.
+
+Switching workspaces during album removal previously saved the removed album again. With the
+replacement read held, the Windows client opened the existing Review queue and returned to the
+empty Albums landing page. Releasing the read left that page intact. A later visit restored
+Favorites. The first implementation still published a retry notice on interruption. Routing the
+removal through the committed refresh left no such entry in Ame's notification history on Windows.
+Injected failures retained retry for ordinary albums and rules until a successful refresh.
+Removing an unrelated album kept the failed query available.
+
+An earlier harness timed out waiting for process cleanup. With the process handle
+retained, both launches returned zero and signaled exit within the same deadline. Reopening
+restored 641 entries. All 641 source hashes matched.
+
+Quality initially missed the first committed batch on failure. A retry that failed before the
+first count also removed the retry action. An isolated Windows x64 run injected both failures at
+the worker boundary. The first underexposed photo remained available for preview, and Enter on
+the named Retry button resumed the native check. All 641 files completed, including 50 matches.
+The selected category count matched the wall in 209 samples across 21 publications. In 161
+samples the worker already had a different count. Clearing Quality and reopening kept all 641
+source files and their hashes intact.
+
+A shared foreign-key audit initially masked two existing catch-up errors. Normal open, pre-repair
+and pre-commit checks now preserve the specific lineage failure. Tests also rejected a missing
+parent for each deferred classification link, an orphan in an extension table and a broken
+payload combined with an orphan.

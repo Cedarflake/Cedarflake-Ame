@@ -368,7 +368,7 @@ function Get-AmeWindowsUiaPhaseFailure {
                 Expected = @(
                     @{
                         Name = "Pictures`n$sourceButtonSuffix"
-                        ControlType = "ControlType.Custom"
+                        ControlType = "ControlType.Button"
                     }
                 )
                 Forbidden = @(

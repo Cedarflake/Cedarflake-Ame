@@ -33,9 +33,9 @@ pub(super) fn validate_content_rows(connection: &Connection) -> Result<(), ScanE
         .query_row(
             "SELECT EXISTS(
             SELECT 1 FROM classification_work_items AS work
-            JOIN classification_runs AS run ON run.run_id = work.created_run_id
+            LEFT JOIN classification_runs AS run ON run.run_id = work.created_run_id
             CROSS JOIN classification_dispatch_state AS state
-            WHERE work.configuration_revision <> run.configuration_revision
+            WHERE run.run_id IS NULL OR work.configuration_revision <> run.configuration_revision
                OR work.lease_id > state.lease_clock OR work.lease_epoch > state.epoch
                OR (work.phase = 'running' AND (
                     work.lease_epoch <> state.epoch OR state.mode <> 'automatic'

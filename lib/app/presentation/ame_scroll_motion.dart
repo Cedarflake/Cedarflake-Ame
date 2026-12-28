@@ -1,8 +1,11 @@
+import "dart:async";
 import "dart:math" as math;
 
 import "package:flutter/gestures.dart";
 import "package:material_ui/material_ui.dart";
 import "package:flutter/rendering.dart";
+
+import "ame_motion.dart";
 
 class AmeScrollController extends ScrollController {
   AmeScrollController({
@@ -59,6 +62,32 @@ class AmeScrollMotion extends StatefulWidget {
   final Widget child;
   final PointerSignalEventListener? onPointerSignal;
 
+  static void stepBy(
+    BuildContext context,
+    ScrollController controller, {
+    required double distance,
+    required Duration duration,
+  }) {
+    if (!controller.hasClients) return;
+    final position = controller.position;
+    if (!position.hasContentDimensions) return;
+    final target = (position.pixels + distance).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if (AmeMotion.disabledOf(context)) {
+      controller.jumpTo(target);
+    } else {
+      unawaited(
+        controller.animateTo(
+          target,
+          duration: duration,
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    }
+  }
+
   @override
   State<AmeScrollMotion> createState() => _AmeScrollMotionState();
 }
@@ -77,7 +106,7 @@ class _AmeScrollMotionState extends State<AmeScrollMotion> {
 
   @override
   Widget build(BuildContext context) {
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final disableAnimations = AmeMotion.reducedOf(context);
     final scrollController = _controller;
     return Listener(
       onPointerDown: (_) {

@@ -222,6 +222,7 @@ class LibraryGalleryHeader extends StatelessWidget {
                         maintainState: true,
                         child: FadeTransition(
                           opacity: resultOpacity,
+                          alwaysIncludeSemantics: true,
                           child: summary,
                         ),
                       ),

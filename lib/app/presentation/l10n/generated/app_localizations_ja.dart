@@ -1351,12 +1351,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get organizationEnterFailed => '整理モードを開始できませんでした。もう一度お試しください。';
-
-  @override
-  String get galleryReturnFailed => 'ライブラリに戻れませんでした。もう一度お試しください。';
-
-  @override
   String get organizationScopeFailed => '整理対象を切り替えられませんでした。もう一度お試しください。';
 
   @override
@@ -2812,6 +2806,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loadingPhotosShort => '写真を読み込み中';
 
   @override
+  String get loadingNavigationMarkers => 'ナビゲーションの目盛りを読み込み中';
+
+  @override
+  String get loadingThumbnails => 'サムネイルを読み込み中';
+
+  @override
   String get cancelled => 'キャンセルしました';
 
   @override
@@ -3096,6 +3096,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get loadingAlbums => 'アルバムを読み込み中';
+
+  @override
+  String get loadingRuleAlbums => 'ルールアルバムを読み込み中';
 
   @override
   String get albumsLoadFailed => 'アルバムを読み込めませんでした。';

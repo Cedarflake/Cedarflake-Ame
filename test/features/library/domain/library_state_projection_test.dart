@@ -45,6 +45,16 @@ void main() {
     expect(state.copyWith(isRemovalCommitted: false).isBusy, isFalse);
   });
 
+  test("a transient loading projection cannot become the retained task", () {
+    const state = LibraryState(status: LibraryStatus.completed);
+    final changed = state.copyWith(queryActivity: _loading);
+    expect(changed.status, LibraryStatus.refreshing);
+    expect(changed.taskStatus, LibraryStatus.completed);
+    final idle = changed.copyWith(queryActivity: _idle);
+    expect(idle.isBusy, isFalse);
+    expect(idle.status, LibraryStatus.completed);
+  });
+
   test("an absent primary scan retains the legacy status and task kind", () {
     const state = LibraryState(
       status: LibraryStatus.paused,
@@ -218,7 +228,7 @@ void main() {
       state.copyWith(queryActivity: _loading).status,
       LibraryStatus.refreshing,
     );
-    expect(state.copyWith(isLoadingTimeAnchor: true).isBusy, isTrue);
+    expect(state.copyWith(timeRead: LibraryTimeRead.seek).isBusy, isTrue);
   });
 
   test(

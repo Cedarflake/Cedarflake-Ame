@@ -6,6 +6,7 @@ import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_menu.dart";
+import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../application/library_organization_actions.dart";
 import "../../application/library_organization_history.dart";
 import "../../domain/library_organization_history.dart";
@@ -99,7 +100,7 @@ class _LibraryOrganizationMenuState
           ),
         ),
         if (widget.defer != null || widget.progress != null)
-          const PopupMenuDivider(),
+          const PopupMenuDivider(height: AmeMenuMetrics.dividerHeight),
         if (widget.defer case final defer?)
           PopupMenuItem(
             key: const Key("library-review-menu-defer"),
@@ -141,21 +142,23 @@ class _LibraryOrganizationMenuState
             }
         }
       },
-      builder: (context, openMenu) => IconButton(
-        key: const Key("library-review-actions-menu"),
-        tooltip: result.hasError
+      builder: (context, openMenu) => AmeTooltip.iconButton(
+        message: result.hasError
             ? context.l10n.historyLoadRetry
             : context.l10n.organizationOptions,
-        onPressed: !canAct
-            ? null
-            : () {
-                if (result.hasError) {
-                  ref.invalidate(libraryOrganizationHistoryProvider);
-                } else {
-                  openMenu();
-                }
-              },
-        icon: const Icon(Symbols.more_horiz_rounded, size: 20),
+        child: IconButton(
+          key: const Key("library-review-actions-menu"),
+          onPressed: !canAct
+              ? null
+              : () {
+                  if (result.hasError) {
+                    ref.invalidate(libraryOrganizationHistoryProvider);
+                  } else {
+                    openMenu();
+                  }
+                },
+          icon: const Icon(Symbols.more_horiz_rounded, size: 20),
+        ),
       ),
     );
   }

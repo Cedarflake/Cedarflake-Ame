@@ -1,5 +1,7 @@
 import "package:material_ui/material_ui.dart";
 
+import "../../../../app/presentation/ame_overlay_semantics.dart";
+
 class LibraryPhotoStatusLabel extends StatelessWidget {
   const LibraryPhotoStatusLabel({
     required this.label,
@@ -15,6 +17,7 @@ class LibraryPhotoStatusLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final message = detail;
     final labelWidget = Material(
       color: theme.colorScheme.surface.withValues(alpha: 0.92),
       borderRadius: BorderRadius.circular(8),
@@ -35,9 +38,9 @@ class LibraryPhotoStatusLabel extends StatelessWidget {
       alignment: Alignment.bottomLeft,
       child: Padding(
         padding: const EdgeInsets.all(8),
-        child: detail == null
+        child: message == null
             ? labelWidget
-            : Tooltip(message: detail, child: labelWidget),
+            : AmeTooltip(message: message, child: labelWidget),
       ),
     );
   }

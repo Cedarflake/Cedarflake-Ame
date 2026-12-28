@@ -3,7 +3,7 @@ use crate::adapters::sqlite_catalog::organization::tests::fixture;
 use super::*;
 
 #[test]
-fn similarity_validation_checks_owned_foreign_keys_without_claiming_other_tables() {
+fn similarity_content_requires_dispatch_without_claiming_unrelated_tables() {
     let (_directory, catalog) = fixture();
     catalog
         .connection
@@ -14,17 +14,14 @@ fn similarity_validation_checks_owned_foreign_keys_without_claiming_other_tables
          INSERT INTO unrelated_child VALUES (1);",
         )
         .unwrap();
-    validate_rows(&catalog.connection).unwrap();
+    validate_content_rows(&catalog.connection).unwrap();
 
     catalog
         .connection
-        .execute_batch(
-            "INSERT INTO similarity_variants(evidence_id, variant, word0, word1, word2, word3)
-         VALUES (1234567, 0, 1, 2, 3, 4);",
-        )
+        .execute_batch("DELETE FROM similarity_dispatch")
         .unwrap();
     assert_eq!(
-        validate_rows(&catalog.connection).unwrap_err().code,
+        validate_content_rows(&catalog.connection).unwrap_err().code,
         "catalog_similarity_contract_invalid"
     );
 }

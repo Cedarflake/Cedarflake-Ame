@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "package:cedarflake_ame/app/notifications/ame_notification_controller.dart";
+import "package:cedarflake_ame/features/library/application/library_catalog_commit.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_organization.dart";
 import "package:cedarflake_ame/features/library/application/library_organization_actions.dart";
@@ -761,8 +762,8 @@ void main() {
 class _RefreshingLibrary extends OrganizationLibraryFixture {
   VoidCallback? afterRefresh;
   @override
-  Future<bool> refreshCurrentQuery() async {
-    final result = await super.refreshCurrentQuery();
+  Future<bool> refreshCurrentQuery({LibraryCatalogCommit? change}) async {
+    final result = await super.refreshCurrentQuery(change: change);
     afterRefresh?.call();
     return result;
   }

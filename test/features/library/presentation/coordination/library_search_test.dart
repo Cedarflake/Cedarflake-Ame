@@ -3,8 +3,14 @@ import "dart:async";
 import "package:material_ui/material_ui.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:flutter_test/flutter_test.dart";
+import "package:cedarflake_ame/app/ame_app.dart";
 import "package:cedarflake_ame/app/notifications/ame_notification_controller.dart";
-import "package:cedarflake_ame/features/library/application/library_query_update.dart";
+import "package:cedarflake_ame/features/library/application/library_catalog.dart";
+import "package:cedarflake_ame/features/library/application/library_controller.dart";
+import "package:cedarflake_ame/features/library/application/library_organization.dart";
+import "package:cedarflake_ame/features/library/application/library_review.dart";
+import "package:cedarflake_ame/features/library/application/library_scanner.dart";
+import "package:cedarflake_ame/features/library/application/library_semantic_search.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_semantic_search.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_rule_albums.dart";
@@ -14,10 +20,102 @@ import "package:cedarflake_ame/features/library/presentation/coordination/librar
 import "package:cedarflake_ame/features/library/presentation/library_search_notifications.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_search_bar.dart";
 
+import "../../../../support/application_test_bindings.dart";
 import "../../../../support/localized_test_app.dart";
+import "../../support/library_organization_fixture.dart";
+import "../../support/library_review_fixture.dart";
 import "../support/library_screen_fixture.dart";
 
 void main() {
+  testWidgets("clearing a pending review search restores the current queue", (
+    tester,
+  ) async {
+    final workbench = await _mountWorkbench(tester);
+    await tester.tap(find.byKey(const Key("workbench-duplicates")));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key("organize-review")));
+    await tester.pumpAndSettle();
+    final search = workbench.search;
+    final queue = workbench.container.read(libraryControllerProvider).query;
+    expect(queue.organizationQueue, LibraryOrganizationQueue.pending);
+    search.text.text = "cat";
+    await search.submit();
+    await tester.pumpAndSettle();
+    expect(
+      workbench.container.read(libraryControllerProvider).query.searchText,
+      "cat",
+    );
+
+    final held = workbench.catalog.holdNextRead();
+    search.text.text = "cats";
+    final old = search.submit();
+    await tester.pump();
+    expect(workbench.catalog.loadQueries.last.searchText, "cats");
+    expect(
+      tester.widget<LibrarySearchBar>(find.byType(LibrarySearchBar)).enabled,
+      isTrue,
+    );
+    await search.clear();
+    expect(workbench.container.read(libraryControllerProvider).query, queue);
+    held.complete();
+    await old;
+    await tester.pumpAndSettle();
+    expect(search.text.text, isEmpty);
+    expect(workbench.container.read(libraryControllerProvider).query, queue);
+    expect(find.byKey(const Key("library-review-toolbar")), findsOneWidget);
+  });
+
+  testWidgets("returning during content cleanup keeps the new gallery search", (
+    tester,
+  ) async {
+    final service = _Service();
+    final workbench = await _mountWorkbench(tester, service: service);
+    final search = workbench.search;
+    search.text.text = "red fox";
+    final first = search.submit();
+    await tester.pump();
+    service.requests.single.result.complete(_results("fox"));
+    await first;
+    await tester.pumpAndSettle();
+    final published = workbench.container.read(libraryControllerProvider).query;
+    expect(published.semanticResults?.id, "fox");
+    final cleanup = workbench.catalog.holdNextRead();
+    await tester.tap(find.byKey(const Key("workbench-duplicates")));
+    await tester.pump();
+    expect(
+      workbench.container.read(libraryControllerProvider).isRefreshingQuery,
+      isTrue,
+    );
+    await tester.tap(find.byKey(const Key("workbench-gallery")));
+    await tester.pump();
+    final restored = workbench.container.read(libraryControllerProvider);
+    expect(restored.isRefreshingQuery, isFalse);
+    expect(restored.query, published);
+    expect(search.text.text, "red fox");
+    search.text.text = "blue sky";
+    cleanup.complete();
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(service.requests, hasLength(2));
+    service.requests.last.result.complete(_results("sky"));
+    await tester.pumpAndSettle();
+    expect(search.text.text, "blue sky");
+    expect(
+      workbench.container
+          .read(libraryControllerProvider)
+          .query
+          .semanticResults
+          ?.id,
+      "sky",
+    );
+    await tester.tap(find.byKey(const Key("workbench-duplicates")));
+    await tester.pumpAndSettle();
+    expect(
+      workbench.container.read(libraryControllerProvider).query.semanticResults,
+      isNull,
+    );
+    expect(search.active, isFalse);
+  });
+
   testWidgets(
     "a saved description re-runs in its original scope without a frozen manifest",
     (tester) async {
@@ -188,7 +286,15 @@ void main() {
         fixture.text.text = "红色的伞";
         await tester.pump(const Duration(milliseconds: 250));
         final old = fixture.service.requests.single;
+        final adoptPreviousQueue = fixture.search.prepareAdoption(
+          const LibraryGalleryQuery(
+            searchText: "previous",
+            organizationQueue: LibraryOrganizationQueue.pending,
+          ),
+        );
         fixture.text.text = "蓝天";
+        adoptPreviousQueue();
+        expect(fixture.text.text, "蓝天");
         await tester.pump(const Duration(milliseconds: 250));
         final current = fixture.service.requests.last;
         current.result.complete(_results("current"));
@@ -419,6 +525,76 @@ void main() {
       }
     },
   );
+}
+
+Future<
+  ({ProviderContainer container, _DelayedCatalog catalog, LibrarySearch search})
+>
+_mountWorkbench(WidgetTester tester, {_Service? service}) async {
+  tester.view.physicalSize = const Size(1280, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  final state = populatedScreenState(totalItems: 1);
+  final catalog = _DelayedCatalog(
+    LibrarySnapshot(
+      catalogPath: state.catalogPath!,
+      revision: state.catalogRevision!,
+      queryId: state.queryId,
+      roots: state.roots,
+      assets: state.assets,
+    ),
+  );
+  final container = ProviderContainer(
+    overrides: applicationTestOverrides([
+      initialLibraryStateProvider.overrideWithValue(state),
+      libraryCatalogProvider.overrideWithValue(catalog),
+      libraryOrganizationProvider.overrideWithValue(
+        OrganizationServiceFixture(),
+      ),
+      libraryReviewProvider.overrideWithValue(ReviewServiceFixture()),
+      librarySemanticSearchProvider.overrideWithValue(service),
+      libraryScannerProvider.overrideWithValue(const NoopLibraryScanner()),
+    ]),
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(container: container, child: const AmeApp()),
+  );
+  await tester.pumpAndSettle();
+  return (
+    container: container,
+    catalog: catalog,
+    search: tester
+        .widget<LibrarySearchBar>(find.byType(LibrarySearchBar))
+        .discovery!,
+  );
+}
+
+class _DelayedCatalog extends RecordingQueryCatalog {
+  _DelayedCatalog(super.snapshot);
+  Completer<void>? _held;
+
+  Completer<void> holdNextRead() => _held = Completer<void>();
+
+  @override
+  Future<LibrarySnapshot> load({
+    required int maxItems,
+    required LibraryGalleryQuery query,
+    LibraryCatalogCursor? after,
+    LibraryCatalogCursor? before,
+  }) async {
+    final held = _held;
+    _held = null;
+    final result = await super.load(
+      maxItems: maxItems,
+      query: query,
+      after: after,
+      before: before,
+    );
+    if (held != null) await held.future;
+    return result;
+  }
 }
 
 LibrarySemanticResults _results(String id) => LibrarySemanticResults(

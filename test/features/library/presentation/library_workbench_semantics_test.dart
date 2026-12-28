@@ -1,4 +1,10 @@
+import "package:cedarflake_ame/app/ame_app.dart";
+import "package:cedarflake_ame/features/library/application/library_catalog.dart";
+import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_gallery_duplicates.dart";
+import "package:cedarflake_ame/features/library/application/library_organization.dart";
+import "package:cedarflake_ame/features/library/application/library_review.dart";
+import "package:cedarflake_ame/features/library/application/library_scanner.dart";
 import "package:cedarflake_ame/features/library/domain/library_exact_duplicates.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_photo_tile.dart";
@@ -6,6 +12,7 @@ import "package:cedarflake_ame/features/library/presentation/widgets/library_wor
 import "package:cedarflake_ame/features/library/presentation/widgets/vertical_material_timeline_slider.dart";
 import "package:cedarflake_ame/features/settings/presentation/pages/ame_settings_page.dart";
 import "package:flutter/gestures.dart";
+import "package:flutter/semantics.dart";
 import "package:material_ui/material_ui.dart";
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -14,10 +21,184 @@ import "package:flutter_test/flutter_test.dart";
 import "../../../support/application_test_bindings.dart";
 import "../../../support/localized_test_app.dart";
 import "../../../support/semantics/retained_semantics_update_harness.dart";
+import "../support/library_organization_fixture.dart";
+import "../support/library_review_fixture.dart";
+import "support/library_screen_fixture.dart";
 
 void main() {
   RetainedSemanticsUpdateBinding();
   setUp(RetainedSemanticsUpdateValidator.instance.reset);
+
+  testWidgets(
+    "rapid workspace reversals retire old controls and restore gallery actions",
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final semantics = tester.ensureSemantics();
+      try {
+        final catalog = await _openWorkbench(tester);
+
+        Set<int> traversal() => tester.semantics
+            .simulatedAccessibilityTraversal()
+            .map((node) => node.id)
+            .toSet();
+
+        int accessibleAction(String key) {
+          final node = tester.getSemantics(find.byKey(Key(key)));
+          expect(traversal(), contains(node.id), reason: key);
+          expect(node.flagsCollection.isHidden, isFalse, reason: key);
+          expect(
+            node.getSemanticsData().hasAction(SemanticsAction.tap),
+            isTrue,
+            reason: key,
+          );
+          return node.id;
+        }
+
+        void checkReachablePhoto(String trace) {
+          final visible = find.byType(LibraryPhotoTile).hitTestable();
+          if (visible.evaluate().isEmpty) return;
+          final photo = tester.widget<LibraryPhotoTile>(visible.first).asset;
+          expect(
+            tester.semantics.simulatedAccessibilityTraversal().any(
+              (node) =>
+                  node.label.contains(photo.relativePath) &&
+                  node.getSemanticsData().hasAction(SemanticsAction.tap),
+            ),
+            isTrue,
+            reason: "A clickable photo must also be accessible during $trace",
+          );
+        }
+
+        Future<void> checkFrames(
+          String key, {
+          Set<int> retired = const <int>{},
+          bool interrupt = false,
+        }) async {
+          for (var frame = 0; frame < 120; frame++) {
+            await tester.pump(const Duration(milliseconds: 16));
+            final trace = "$key frame $frame";
+            RetainedSemanticsUpdateValidator.instance.verifyLatestUpdate(
+              trace: trace,
+            );
+            if (key == "workbench-gallery" || key == "gallery-after-hover") {
+              checkReachablePhoto(trace);
+            }
+            const choice = "library-review-queue-deferred";
+            if (key == "library-review-queues" &&
+                find
+                    .byKey(const Key(choice))
+                    .hitTestable()
+                    .evaluate()
+                    .isNotEmpty) {
+              accessibleAction(choice);
+            }
+            if (retired.isNotEmpty) {
+              expect(traversal().intersection(retired), isEmpty, reason: trace);
+            }
+            if (frame >= 2 &&
+                (interrupt || !tester.binding.hasScheduledFrame)) {
+              return;
+            }
+          }
+          fail("$key did not settle");
+        }
+
+        Future<void> switchTo(
+          String key,
+          Set<int> retired, {
+          bool interrupt = false,
+        }) async {
+          await tester.tap(find.byKey(Key(key)));
+          await checkFrames(key, retired: retired, interrupt: interrupt);
+        }
+
+        Future<int> activate(String key) async {
+          final id = accessibleAction(key);
+          tester.semantics.tap(
+            find.semantics.byPredicate((node) => node.id == id),
+          );
+          await checkFrames(key);
+          return id;
+        }
+
+        expect(find.byType(LibraryPhotoTile).hitTestable(), findsOneWidget);
+        checkReachablePhoto("initial gallery");
+        final gallery = accessibleAction("library-select-button");
+        await switchTo("workbench-albums", {gallery}, interrupt: true);
+        final albums = accessibleAction("library-sidebar-favorites");
+        await switchTo("workbench-duplicates", {
+          gallery,
+          albums,
+        }, interrupt: true);
+        final organize = accessibleAction("organize-review");
+        await switchTo("workbench-albums", {
+          gallery,
+          organize,
+        }, interrupt: true);
+        final returnedAlbums = accessibleAction("library-sidebar-favorites");
+        await switchTo("workbench-duplicates", {
+          gallery,
+          albums,
+          returnedAlbums,
+        });
+
+        await activate("organize-review");
+        final anchor = await activate("library-review-queues");
+        final choice = await activate("library-review-queue-deferred");
+        expect(
+          catalog.loadQueries.last.organizationQueue,
+          LibraryOrganizationQueue.deferred,
+        );
+        expect(traversal(), isNot(contains(choice)));
+        final restored = accessibleAction("library-review-queues");
+
+        await switchTo("workbench-albums", {
+          choice,
+          anchor,
+          restored,
+        }, interrupt: true);
+        final lastAlbums = accessibleAction("library-sidebar-favorites");
+        await switchTo("workbench-gallery", {
+          lastAlbums,
+          choice,
+          anchor,
+          restored,
+        });
+        await switchTo("workbench-albums", {choice, anchor, restored});
+        final hoveredAlbums = accessibleAction("library-sidebar-favorites");
+        const toggle = "library-sidebar-album-expand";
+        final toggleId = accessibleAction(toggle);
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        final hint = testChinese.collapseSection(testChinese.albums);
+        await mouse.addPointer();
+        try {
+          await mouse.moveTo(tester.getCenter(find.byKey(const Key(toggle))));
+          await tester.pump(const Duration(milliseconds: 600));
+          await checkFrames("album-tooltip");
+          expect(find.text(hint), findsOneWidget);
+          final galleryId = accessibleAction("workbench-gallery");
+          tester.semantics.tap(
+            find.semantics.byPredicate((node) => node.id == galleryId),
+          );
+          await checkFrames(
+            "gallery-after-hover",
+            retired: {hoveredAlbums, toggleId, choice, anchor, restored},
+          );
+          expect(find.text(hint), findsNothing);
+        } finally {
+          await mouse.removePointer();
+        }
+        await activate("library-select-button");
+        accessibleAction("library-cancel-selection");
+        expect(tester.takeException(), isNull);
+      } finally {
+        semantics.dispose();
+      }
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
+  );
 
   testWidgets("retained Settings restores semantics after closing its menu", (
     tester,
@@ -178,6 +359,35 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
   );
+}
+
+Future<RecordingQueryCatalog> _openWorkbench(WidgetTester tester) async {
+  final state = populatedScreenState(totalItems: 1);
+  final catalog = RecordingQueryCatalog(
+    LibrarySnapshot(
+      catalogPath: state.catalogPath!,
+      revision: state.catalogRevision!,
+      queryId: state.queryId,
+      roots: state.roots,
+      assets: state.assets,
+    ),
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: applicationTestOverrides([
+        initialLibraryStateProvider.overrideWithValue(state),
+        libraryCatalogProvider.overrideWithValue(catalog),
+        libraryScannerProvider.overrideWithValue(const NoopLibraryScanner()),
+        libraryOrganizationProvider.overrideWithValue(
+          OrganizationServiceFixture(),
+        ),
+        libraryReviewProvider.overrideWithValue(ReviewServiceFixture()),
+      ]),
+      child: const AmeApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return catalog;
 }
 
 Widget _photo(int index) => LibraryPhotoTile(

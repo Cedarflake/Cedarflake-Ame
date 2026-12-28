@@ -52,9 +52,9 @@ pub(super) fn validate_rows(connection: &Connection) -> Result<(), ScanError> {
             JOIN similarity_evidence AS e USING(evidence_id)
             WHERE (e.scheme = ?1) <> (v.confirmation IS NOT NULL))
          OR EXISTS(
-            SELECT 1 FROM similarity_reference_variants AS v
-            JOIN similarity_references AS r USING(group_id)
-            JOIN similarity_variants AS original ON original.evidence_id = r.evidence_id
+            SELECT 1 FROM similarity_references AS r
+            CROSS JOIN similarity_reference_variants AS v USING(group_id)
+            CROSS JOIN similarity_variants AS original ON original.evidence_id = r.evidence_id
                 AND original.variant = v.variant
             WHERE original.confirmation IS NOT v.confirmation)
          OR EXISTS(

@@ -7,6 +7,7 @@ import "../../../../app/presentation/ame_date_picker_calendar.dart";
 import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_disclosure.dart";
 import "../../../../app/presentation/ame_localizations.dart";
+import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../application/library_controller.dart";
 import "../../domain/library_file_operations.dart";
 import "../coordination/library_metadata_edit_draft.dart";
@@ -134,10 +135,12 @@ class _LibraryMetadataEditorState extends ConsumerState<LibraryMetadataEditor> {
             MetadataInput.date,
             strings.date,
             hint: "YYYY-MM-DD",
-            suffix: IconButton(
-              tooltip: strings.captureDate,
-              icon: const Icon(Symbols.calendar_today_rounded, size: 20),
-              onPressed: _calendar,
+            suffix: AmeTooltip.iconButton(
+              message: strings.captureDate,
+              child: IconButton(
+                icon: const Icon(Symbols.calendar_today_rounded, size: 20),
+                onPressed: _calendar,
+              ),
             ),
           ),
           _field(MetadataInput.clock, strings.metadataTime, hint: "HH:mm:ss"),

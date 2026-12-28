@@ -5,6 +5,7 @@ import "package:flutter/gestures.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../window/ame_runtime_platform.dart";
+import "ame_motion.dart";
 
 // Flutter 3.50 includes flutter/flutter#190431, but still permits merging
 // semantics configurations with different traversal parents (#190344).
@@ -27,20 +28,31 @@ class AmeTooltip extends StatelessWidget {
     required this.child,
     this.waitDuration,
     super.key,
-  });
+  }) : _nameIconButton = false;
+
+  /// Use only when the tooltip supplies the name of a standalone icon button.
+  /// A labelled icon or a row with several actions owns its own semantics.
+  const AmeTooltip.iconButton({
+    required this.message,
+    required IconButton this.child,
+    this.waitDuration,
+    super.key,
+  }) : _nameIconButton = true;
 
   final String message;
   final Widget child;
   final Duration? waitDuration;
+  final bool _nameIconButton;
 
   @override
   Widget build(BuildContext context) {
     if (isAmeWindowsHost || defaultTargetPlatform == TargetPlatform.windows) {
-      return _AmeWindowsTooltip(
+      final tooltip = _AmeWindowsTooltip(
         message: message,
         waitDuration: waitDuration,
         child: child,
       );
+      return _nameIconButton ? MergeSemantics(child: tooltip) : tooltip;
     }
     return AmeOverlayTraversalBoundary(
       child: Tooltip(
@@ -84,11 +96,7 @@ class _AmeWindowsTooltipState extends State<_AmeWindowsTooltip>
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
-      duration: _animationDuration,
-      reverseDuration: _animationDuration,
-      vsync: this,
-    );
+    _animationController = AnimationController(vsync: this);
     _opacityAnimation = CurvedAnimation(
       parent: _animationController,
       curve: Curves.easeOutCubic,
@@ -100,11 +108,21 @@ class _AmeWindowsTooltipState extends State<_AmeWindowsTooltip>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final reduced = AmeMotion.reducedOf(context);
+    _animationController.duration = reduced
+        ? Duration.zero
+        : _animationDuration;
     if (!TickerMode.valuesOf(context).enabled) {
       // A retained hidden target cannot finish a reverse animation while muted.
       _isPointerInside = false;
       _isLongPressActive = false;
       _removeImmediately();
+    } else if (reduced && _animationController.isAnimating) {
+      if (_animationController.status == AnimationStatus.reverse) {
+        _removeImmediately();
+      } else {
+        _animationController.value = 1;
+      }
     }
   }
 

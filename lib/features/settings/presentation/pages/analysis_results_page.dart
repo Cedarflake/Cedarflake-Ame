@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_motion.dart";
+import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../../../app/presentation/ame_typography.dart";
 import "../widgets/analysis_settings_tool.dart";
@@ -106,11 +107,13 @@ class _AnalysisResultsPage extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        IconButton(
-                          key: const Key("analysis-results-back"),
-                          tooltip: strings.back,
-                          onPressed: onBack,
-                          icon: const Icon(Symbols.arrow_back_rounded),
+                        AmeTooltip.iconButton(
+                          message: strings.back,
+                          child: IconButton(
+                            key: const Key("analysis-results-back"),
+                            onPressed: onBack,
+                            icon: const Icon(Symbols.arrow_back_rounded),
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(

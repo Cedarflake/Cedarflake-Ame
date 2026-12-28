@@ -6,6 +6,7 @@ import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_menu.dart";
 import "../../../../app/presentation/ame_motion.dart";
+import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../../../app/presentation/ame_progress.dart";
 import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../../../app/presentation/ame_tray.dart";
@@ -249,11 +250,13 @@ class _LibraryClassificationTermsSheetState
                 ),
               ],
               onSelected: (_) => _resetAll(),
-              builder: (context, openMenu) => IconButton(
-                key: const Key("classification-terms-more"),
-                tooltip: context.l10n.more,
-                onPressed: openMenu,
-                icon: const Icon(Symbols.more_vert_rounded, size: 20),
+              builder: (context, openMenu) => AmeTooltip.iconButton(
+                message: context.l10n.more,
+                child: IconButton(
+                  key: const Key("classification-terms-more"),
+                  onPressed: openMenu,
+                  icon: const Icon(Symbols.more_vert_rounded, size: 20),
+                ),
               ),
             ),
           ],

@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:cedarflake_ame/features/library/application/library_analysis_catalog.dart";
 import "package:cedarflake_ame/features/library/application/library_foreground_reads.dart";
 import "package:cedarflake_ame/features/library/application/library_index_pages.dart";
 import "package:cedarflake_ame/features/library/application/library_photo_index_controller.dart";
@@ -93,6 +94,60 @@ void main() {
       expect(pages.hasPrevious, isFalse);
     },
   );
+
+  for (final fails in [false, true]) {
+    test(
+      "manual paging supersedes a background index ${fails ? 'failure' : 'refresh'}",
+      () async {
+        final foreground = LibraryForegroundReads();
+        final service = _Service()..cursor = 1;
+        final index = LibraryPhotoIndexController(
+          service,
+          LibraryPhotoIndex.places,
+          foreground,
+        );
+        final first = Completer<void>();
+        final refreshing = Completer<int>();
+        final requests = <(int, int)>[];
+        final pages = LibraryIndexPages<int>(
+          index: index,
+          load: ({required cursor, required offset}) async {
+            requests.add((cursor, offset));
+            return cursor == 2 ? refreshing.future : offset;
+          },
+          onPage: (_, _, _) {
+            if (!first.isCompleted) first.complete();
+          },
+        );
+        addTearDown(() async {
+          pages.dispose();
+          await index.close();
+          index.dispose();
+          foreground.dispose();
+        });
+
+        await first.future;
+        service.cursor = 2;
+        await index.inspect();
+        expect(requests, [(1, 0), (2, 0)]);
+        expect(pages.reading, isFalse);
+        expect(pages.page, 0);
+        await pages.next(32);
+        expect(requests.last, (1, 32));
+        if (fails) {
+          refreshing.completeError(StateError("superseded index"));
+        } else {
+          refreshing.complete(64);
+        }
+        await Future<void>.delayed(Duration.zero);
+        expect(pages.page, 32);
+        expect(pages.cursor, 1);
+        expect(pages.hasPrevious, isTrue);
+        expect(pages.failed, isFalse);
+        expect(pages.reading, isFalse);
+      },
+    );
+  }
 
   test(
     "rapid index inspections share a read until the catalog or settings change",
@@ -415,6 +470,122 @@ void main() {
     },
   );
 
+  testWidgets(
+    "indexing yields at the first lease and publishes only changed progress",
+    (tester) async {
+      final service = _Service();
+      final activity = LibraryForegroundReads();
+      final index = LibraryPhotoIndexController(
+        service,
+        LibraryPhotoIndex.quality,
+        activity,
+      );
+      await index.enable();
+      final job = service.job;
+      try {
+        final published = <LibraryIndexStage>[];
+        index.addListener(() => published.add(index.status.stage));
+        final preview = activity.acquire();
+        await tester.pump();
+        expect(job.demand, [false, true]);
+        for (var i = 0; i < 20; i++) {
+          activity.acquire().close();
+        }
+        preview.close();
+        await tester.pump();
+        expect(job.demand, [false, true]);
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(job.demand.last, isFalse);
+        expect(published, isEmpty);
+
+        final pending = job.pending = Completer<void>();
+        await tester.pump(const Duration(milliseconds: 400));
+        final viewer = activity.acquire();
+        await tester.pump();
+        expect(job.demand.last, isFalse);
+        job.cursor++;
+        pending.complete();
+        await tester.pump();
+        expect(job.demand.last, isTrue);
+        expect(index.status.cursor, job.cursor);
+        viewer.close();
+        job.working = false;
+        job.retired.complete();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(published, [
+          LibraryIndexStage.reading,
+          LibraryIndexStage.finished,
+        ]);
+        expect(service.starts, [true]);
+      } finally {
+        if (!job.retired.isCompleted) job.retired.complete();
+        await index.close();
+        index.dispose();
+        activity.dispose();
+      }
+    },
+  );
+
+  testWidgets(
+    "busy catalog holds one pending pass and a newer revision survives retirement",
+    (tester) async {
+      final service = _Service()..installed = true;
+      final activity = LibraryForegroundReads();
+      final index = LibraryPhotoIndexController(
+        service,
+        LibraryPhotoIndex.places,
+        activity,
+      );
+      try {
+        LibraryAnalysisWork? previous;
+        void publish(int revision, {bool busy = false}) {
+          final next = (revision: BigInt.from(revision), isBusy: busy);
+          index.acceptCatalog(previous, next);
+          previous = next;
+        }
+
+        publish(1, busy: true);
+        await index.restore();
+        await tester.pump(const Duration(seconds: 1));
+        expect(index.status.stage, LibraryIndexStage.waiting);
+        var notifications = 0;
+        index.addListener(() => notifications++);
+        publish(2, busy: true);
+        await tester.pump(const Duration(minutes: 1));
+        expect(service.starts, isEmpty);
+        expect(notifications, 0);
+        publish(2);
+        await tester.pump(const Duration(seconds: 1));
+        expect(service.starts, [false]);
+        service.job.working = false;
+        await tester.pump(const Duration(milliseconds: 400));
+        publish(3);
+        publish(4);
+        await tester.pump(const Duration(seconds: 3));
+        expect(service.starts, [false]);
+        service.job.retired.complete();
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 3));
+        expect(service.starts, [false, false]);
+        service.job.working = false;
+        service.job.retired.complete();
+        await tester.pump(const Duration(milliseconds: 400));
+        publish(4, busy: true);
+        publish(4);
+        await tester.pump(const Duration(seconds: 3));
+        expect(service.starts, [false, false]);
+        expect(index.status.stage, LibraryIndexStage.finished);
+      } finally {
+        if (service.starts.isNotEmpty && !service.job.retired.isCompleted) {
+          service.job.retired.complete();
+        }
+        await index.close();
+        index.dispose();
+        activity.dispose();
+      }
+    },
+  );
+
   testWidgets("only pending work resumes after memory pressure or sleep", (
     tester,
   ) async {
@@ -550,6 +721,7 @@ LibraryAsset _photo(int generation) => LibraryAsset(
 );
 
 class _Service implements LibraryPhotoIndexService {
+  int cursor = 0;
   bool installed = false;
   bool missing = false;
   Future<bool>? packageCheck;
@@ -571,7 +743,7 @@ class _Service implements LibraryPhotoIndexService {
 
   @override
   Future<LibraryIndexProgress> counts(LibraryPhotoIndex kind) async =>
-      const LibraryIndexProgress(LibraryIndexStage.off);
+      LibraryIndexProgress(LibraryIndexStage.off, cursor: cursor);
   @override
   Future<bool> needsDownload(LibraryPhotoIndex kind) =>
       packageCheck ?? Future.value(missing);
@@ -607,6 +779,9 @@ class _CountingService extends _Service {
 
 class _Job implements LibraryIndexJob {
   final retired = Completer<void>();
+  final demand = <bool>[];
+  int cursor = 14;
+  Completer<void>? pending;
   String? urgent;
   bool failPriority = false;
   bool working = true;
@@ -619,11 +794,14 @@ class _Job implements LibraryIndexJob {
   @override
   Future<void> close() => retired.future;
   @override
-  Future<LibraryIndexProgress> progress({required bool foregroundBusy}) async =>
-      LibraryIndexProgress(
-        working ? LibraryIndexStage.reading : LibraryIndexStage.finished,
-        cursor: 14,
-      );
+  Future<LibraryIndexProgress> progress({required bool foregroundBusy}) async {
+    demand.add(foregroundBusy);
+    await pending?.future;
+    return LibraryIndexProgress(
+      working ? LibraryIndexStage.reading : LibraryIndexStage.finished,
+      cursor: cursor,
+    );
+  }
 }
 
 class _ViewerReader implements ViewerTextReader {

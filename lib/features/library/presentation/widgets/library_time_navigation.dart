@@ -575,7 +575,9 @@ class _LibraryTimeNavigationState extends State<LibraryTimeNavigation> {
       return;
     }
     if (_isUserControlledScroll(position)) {
+      final startsGesture = !_hasUserScrollIntent;
       _recordUserScrollIntent();
+      if (startsGesture) _cancelTimelineIntent();
     }
     if (projection == null || metrics == null) {
       return;
@@ -632,10 +634,7 @@ class _LibraryTimeNavigationState extends State<LibraryTimeNavigation> {
   }
 
   void _recordUserScrollIntent() {
-    if (!_hasUserScrollIntent) {
-      _hasUserScrollIntent = true;
-      _cancelTimelineIntent();
-    }
+    _hasUserScrollIntent = true;
     _userScrollIntentTimer?.cancel();
     _userScrollIntentTimer = Timer(_galleryScrollSettleDelay, () {
       _userScrollIntentTimer = null;
@@ -757,20 +756,13 @@ class _LibraryTimeNavigationState extends State<LibraryTimeNavigation> {
     }
     _recordUserScrollIntent();
     _cancelTimelineIntent();
-    final position = widget.scrollController.position;
-    if (!position.hasContentDimensions) {
-      return;
-    }
-    final target =
-        position.pixels +
-        (direction *
-            (metrics.photoRowHeight + LibraryGalleryLayoutEntry.spacing));
-    widget.scrollController.animateTo(
-      target
-          .clamp(position.minScrollExtent, position.maxScrollExtent)
-          .toDouble(),
+    AmeScrollMotion.stepBy(
+      context,
+      widget.scrollController,
+      distance:
+          direction *
+          (metrics.photoRowHeight + LibraryGalleryLayoutEntry.spacing),
       duration: const Duration(milliseconds: 140),
-      curve: Curves.easeOutCubic,
     );
   }
 }

@@ -409,8 +409,11 @@ invalidation fix in flutter/flutter#190431, while the distinct traversal-parent 
 remains unmerged. Its official tooltip, even with explicit target semantics, also retains the
 visible overlay when the owning retained surface disables `TickerMode`. Keep the Windows adapter
 until both the native accessibility sequence and retained-surface retirement contract pass.
-`AmeTooltip` keeps one stable framework `Semantics.tooltip` on
-the target and creates a visual `OverlayEntry` only after pointer hover. The visual entry is
+`AmeTooltip` keeps a stable framework `Semantics.tooltip` on the target. When the hint names
+an otherwise unlabelled action, `AmeTooltip.iconButton` groups it with the button on Windows.
+Already labelled icons and compound rows retain their own traversal boundaries. Inferring the
+group from the child type can hide the preferred-copy action or rename a source row.
+The visual `OverlayEntry` appears only after pointer hover or long-press. The visual entry is
 `IgnorePointer`, excluded from semantics, bounded to the screen, fades through a lazily allocated
 framework `AnimationController`, and is removed after exit or target disposal. It neither retains
 an idle route nor replaces focus, keyboard, activation, or screen-reader ownership. Automatic focus,
@@ -507,7 +510,8 @@ theme type crossing into widgets or application contracts.
   on-demand photo menus against the retained Flutter semantics child-graph model.
 - The native Windows accessibility integration runs both a virtual-gallery stress sequence and a
   populated partial-detail application sequence covering adjacent source controls, stable toolbar
-  and source menus, menu dismissal during movement, deep final-geometry unloaded-slot replacement,
+  and source menus, menu dismissal during movement, actionable sources during range prefetch,
+  deep final-geometry unloaded-slot replacement,
   real pointer-driven timeline and viewer Sliders, viewer menus, repeated viewer return, and a
   settings choice opened through the shared popup route. A test-only, nonce-bound checkpoint
   first activates the target process's `FLUTTERVIEW` through the documented

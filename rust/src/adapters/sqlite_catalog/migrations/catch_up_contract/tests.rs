@@ -1,6 +1,6 @@
 use rusqlite::Connection;
 
-use super::super::initialize_schema;
+use super::super::{SCHEMA_VERSION, current_schema, initialize_schema};
 
 #[test]
 fn current_lineage_with_wrong_foreign_key_target_fails_closed() {
@@ -153,8 +153,15 @@ fn current_orphan_scan_lineage_fails_closed() {
         .expect("orphan scan lineage fixture");
 
     let error = initialize_schema(&mut connection).expect_err("orphan scan lineage");
-
     assert_eq!(error.code, "catalog_change_catch_up_contract_unverifiable");
+
+    let tx = connection.transaction().expect("recovery transaction");
+    let before_repair = current_schema::validate_pre_live_gap_schema_contract(&tx, SCHEMA_VERSION)
+        .expect_err("reject orphan before retained-source repair");
+    let before_commit = current_schema::validate_in_snapshot(&tx, SCHEMA_VERSION)
+        .expect_err("reject orphan before commit");
+    assert_eq!(before_repair.code, error.code);
+    assert_eq!(before_commit.code, error.code);
 }
 
 #[test]

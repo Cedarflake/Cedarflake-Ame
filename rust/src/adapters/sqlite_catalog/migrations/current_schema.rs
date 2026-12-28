@@ -1,4 +1,4 @@
-use rusqlite::Connection;
+use rusqlite::{Connection, Transaction};
 
 use crate::domain::ScanError;
 
@@ -11,6 +11,8 @@ use super::{
     scan_owner_contract, terminal_media_contract,
 };
 use super::{live_gap_contract, source_revision_contract};
+
+mod relationships;
 
 #[derive(Clone, Copy)]
 pub(super) enum ContractValidationDepth {
@@ -52,11 +54,27 @@ pub(super) fn validate_schema_version(
     }
     if connection.is_autocommit() {
         let transaction = connection.unchecked_transaction().map_err(database_error)?;
-        validate_in_snapshot(&transaction, schema_version)?;
+        validate_open_snapshot(&transaction)?;
         transaction.commit().map_err(database_error)
     } else {
         validate_in_snapshot(connection, schema_version)
     }
+}
+
+fn validate_open_snapshot(snapshot: &Transaction<'_>) -> Result<(), ScanError> {
+    validate_schema_structure(snapshot, SCHEMA_VERSION)?;
+    validate_scan_contracts(snapshot, ContractValidationDepth::Full)?;
+    relationships::validate_remaining(snapshot)?;
+
+    let result =
+        validate_recovery_contracts(snapshot, SCHEMA_VERSION, ContractValidationDepth::Full)
+            .and_then(|()| validate_content_rows(snapshot, SCHEMA_VERSION));
+    if result.is_err() {
+        // A malformed payload can stop the content audit before it proves the
+        // deferred links. Preserve the journal's relationship error in that case.
+        relationships::validate_all(snapshot)?;
+    }
+    result
 }
 
 pub(super) fn validate_in_snapshot(
@@ -64,14 +82,14 @@ pub(super) fn validate_in_snapshot(
     schema_version: i64,
 ) -> Result<(), ScanError> {
     validate_schema_structure(connection, schema_version)?;
-
-    // The process session owns reuse. Only its initial validation (or explicit stale renewal)
-    // reaches this full proof; ordinary connections retain bounded identity/schema checks.
     validate_pre_live_gap_schema_contract(connection, schema_version)?;
+    validate_content_rows(connection, schema_version)
+}
+
+fn validate_content_rows(connection: &Connection, schema_version: i64) -> Result<(), ScanError> {
     live_gap_contract::validate(connection)?;
     super::compact_gallery_search::validate_rows(connection)?;
     super::organization_review_filters::validate_rows(connection)?;
-    // The journal proof above checked all foreign keys in this same snapshot.
     super::classification::validate_content_rows(connection)?;
     super::classification_work::validate_content_rows(connection)?;
     super::classification_setup::validate_rows(connection)?;
@@ -79,12 +97,12 @@ pub(super) fn validate_in_snapshot(
     super::classification_publications::validate_rows(connection)?;
     super::classification_maintenance::validate_rows(connection)?;
     if schema_version >= 84 {
-        super::classification_display::validate_rows(connection)?;
+        super::classification_display::validate_content_rows(connection)?;
     }
     if schema_version >= 86 {
         super::classification_icons::validate_rows(connection)?;
     }
-    super::similar_images::validate_rows(connection)?;
+    super::similar_images::validate_content_rows(connection)?;
     super::album_icons::validate_rows(connection)?;
     super::file_operations::validate_rows(connection)?;
     super::scan_resume_inventory::validate_rows(connection)?;
@@ -116,7 +134,8 @@ pub(super) fn validate_schema_structure(
 ) -> Result<(), ScanError> {
     // Reject missing or altered schema before queries interpret any authority rows. Successful
     // DDL markers cannot prove canonical journal payloads, cross-root ownership or generations.
-    validate_pre_live_gap_schema_contract_with_depth(
+    validate_scan_contracts(connection, ContractValidationDepth::StructureOnly)?;
+    validate_recovery_contracts(
         connection,
         schema_version,
         ContractValidationDepth::StructureOnly,
@@ -252,21 +271,28 @@ pub(super) fn validate_pre_live_gap_schema_contract(
     connection: &Connection,
     schema_version: i64,
 ) -> Result<(), ScanError> {
-    validate_pre_live_gap_schema_contract_with_depth(
-        connection,
-        schema_version,
-        ContractValidationDepth::Full,
-    )
+    validate_scan_contracts(connection, ContractValidationDepth::Full)?;
+    // Retained-source repair can write before the complete content audit.
+    relationships::validate_all(connection)?;
+    validate_recovery_contracts(connection, schema_version, ContractValidationDepth::Full)
 }
 
-fn validate_pre_live_gap_schema_contract_with_depth(
+// Scan and inventory failures have dedicated recovery codes. Check them before
+// the journal's catalog-wide relationship audit can report the same orphan.
+fn validate_scan_contracts(
     connection: &Connection,
-    schema_version: i64,
     depth: ContractValidationDepth,
 ) -> Result<(), ScanError> {
     validate_scan_authority_with_depth(connection, depth)?;
     metadata_inventory_contract::validate_with_depth(connection, depth)?;
-    terminal_media_contract::validate_with_depth(connection, depth)?;
+    terminal_media_contract::validate_with_depth(connection, depth)
+}
+
+fn validate_recovery_contracts(
+    connection: &Connection,
+    schema_version: i64,
+    depth: ContractValidationDepth,
+) -> Result<(), ScanError> {
     journal_contract::validate_with_depth(connection, depth)?;
     change_lane_contract::validate_with_depth(connection, depth)?;
     recovery_authority_contract::validate_with_depth(connection, depth)?;

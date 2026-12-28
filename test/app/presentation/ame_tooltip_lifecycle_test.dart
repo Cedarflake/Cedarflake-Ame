@@ -63,8 +63,10 @@ void main() {
           home: Scaffold(
             body: ValueListenableBuilder<bool>(
               valueListenable: active,
-              builder: (context, enabled, child) =>
-                  TickerMode(enabled: enabled, child: child!),
+              builder: (context, enabled, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(reduceMotion: true),
+                child: TickerMode(enabled: enabled, child: child!),
+              ),
               child: const Center(
                 child: AmeTooltip(
                   message: "Retained tooltip",
@@ -85,8 +87,14 @@ void main() {
         tester.getCenter(find.byKey(const Key("retained-target"))),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text("Retained tooltip"), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1));
+      final tooltip = find.text("Retained tooltip");
+      expect(tooltip, findsOneWidget);
+      final fade = find.ancestor(
+        of: tooltip,
+        matching: find.byType(FadeTransition),
+      );
+      expect(tester.widget<FadeTransition>(fade.first).opacity.value, 1);
       active.value = false;
       await tester.pump();
       await tester.pump();

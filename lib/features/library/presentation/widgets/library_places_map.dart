@@ -53,7 +53,11 @@ class _LibraryPlacesMapState extends State<LibraryPlacesMap> {
             }
             final geography = snapshot.data;
             if (geography == null) {
-              return const Center(child: AmeCircularProgress());
+              return Center(
+                child: AmeLoadingProgress(
+                  semanticsLabel: strings.placePreparing,
+                ),
+              );
             }
             return LayoutBuilder(
               builder: (context, space) => _MapViewport(

@@ -88,3 +88,40 @@ fn validation_handles_interleaved_runs_without_cross_run_reuse() {
     ).unwrap();
     super::super::validation::catalog(&catalog.connection).unwrap();
 }
+
+#[test]
+fn long_histories_require_each_batch_the_tail_and_the_next_run_to_validate() {
+    let (_directory, mut catalog) = fixture();
+    publish(&mut catalog, "a", 'a');
+    let first = setup(&mut catalog);
+    predict(&mut catalog, &first, "a", "first", "drawing");
+    catalog.connection.execute_batch(
+        "WITH RECURSIVE history(n) AS (
+           SELECT 1 UNION ALL SELECT n + 1 FROM history WHERE n < 1409
+         )
+         INSERT INTO classification_predictions(
+           prediction_id, run_id, configuration_revision, fingerprint_scheme, digest, byte_length, payload
+         )
+         SELECT 'entry-' || n, run_id, configuration_revision, fingerprint_scheme, digest, byte_length,
+                json_set(payload, '$.id', 'entry-' || n)
+         FROM history CROSS JOIN classification_predictions WHERE prediction_id = 'first'",
+    ).unwrap();
+    let next = ClassificationRun::new(id("second-run"), first.model(), first.primary_rules(), None)
+        .unwrap();
+    catalog.begin_classification_run(&next, None).unwrap();
+    predict(&mut catalog, &next, "a", "next", "photo");
+    super::super::validation::catalog(&catalog.connection).unwrap();
+
+    for target in ["entry-513", "entry-899", "entry-1409", "next"] {
+        let transaction = catalog.connection.transaction().unwrap();
+        let changed = transaction.execute(
+            "UPDATE classification_predictions SET payload = json_set(payload, '$.run_id', 'wrong')
+             WHERE prediction_id = ?1",
+            [target],
+        ).unwrap();
+        assert_eq!(changed, 1);
+        let error = super::super::validation::catalog(&transaction).unwrap_err();
+        assert_eq!(error.code, "classification_record_invalid", "{target}");
+        transaction.rollback().unwrap();
+    }
+}

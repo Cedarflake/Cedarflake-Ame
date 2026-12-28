@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:cedarflake_ame/features/library/application/library_exact_analysis_controller.dart";
 import "package:cedarflake_ame/features/library/application/library_exact_analysis_publication.dart";
+import "package:cedarflake_ame/features/library/application/library_query_update.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_catalog.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_exact_duplicates.dart";
 import "package:cedarflake_ame/features/library/domain/library_exact_duplicates.dart";
@@ -9,6 +10,39 @@ import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:flutter_test/flutter_test.dart";
 
 void main() {
+  testWidgets("a foreground query can cover a deferred analysis result", (
+    tester,
+  ) async {
+    final service = _Service();
+    final analysis = LibraryExactAnalysisController(service);
+    final catalog = _Catalog();
+    var published = BigInt.zero;
+    final requested = <BigInt>[];
+    final publication = LibraryExactAnalysisPublication(
+      analysis,
+      catalog: catalog,
+      readPublishedRevision: () => published,
+      canRefresh: () => true,
+      refresh: ({required catalogRevision}) async {
+        requested.add(catalogRevision);
+        return LibraryQueryUpdateOutcome.busy;
+      },
+    );
+    addTearDown(analysis.dispose);
+    addTearDown(publication.dispose);
+    analysis.start();
+    service.emit(LibraryExactAnalysisPhase.completed);
+    await service.finish();
+    await tester.pump();
+    expect(publication.isPublishing, isTrue);
+    expect(publication.hasFailure, isFalse);
+    published = BigInt.two;
+    await tester.pump(const Duration(seconds: 1));
+    expect(publication.isPublishing, isFalse);
+    expect(requested, [BigInt.one]);
+    expect(catalog.loads, 1);
+  });
+
   for (final disposeWhileWaiting in [false, true]) {
     testWidgets(
       "retirement waits for browsing admission; dispose=$disposeWhileWaiting",
@@ -22,9 +56,9 @@ void main() {
           catalog: _Catalog(),
           readPublishedRevision: () => BigInt.zero,
           canRefresh: () => canBrowse,
-          refresh: () async {
+          refresh: ({required catalogRevision}) async {
             refreshes += 1;
-            return true;
+            return LibraryQueryUpdateOutcome.applied;
           },
         );
         analysis.start();
@@ -60,20 +94,20 @@ void main() {
           observed.add(publication.isPublishing);
         }
       });
-      final completion = Completer<bool>();
+      final completion = Completer<LibraryQueryUpdateOutcome>();
       publication = LibraryExactAnalysisPublication(
         analysis,
         catalog: _Catalog(),
         readPublishedRevision: () => BigInt.zero,
         canRefresh: () => true,
-        refresh: () => completion.future,
+        refresh: ({required catalogRevision}) => completion.future,
       );
       addTearDown(publication.dispose);
       analysis.start();
       service.emit(LibraryExactAnalysisPhase.completed);
       await service.finish();
       expect(observed, [true]);
-      completion.complete(true);
+      completion.complete(LibraryQueryUpdateOutcome.applied);
       await Future<void>.delayed(Duration.zero);
       expect(publication.isPublishing, isFalse);
     },
@@ -85,16 +119,18 @@ void main() {
       final service = _Service();
       final analysis = LibraryExactAnalysisController(service);
       addTearDown(analysis.dispose);
-      final first = Completer<bool>();
+      final first = Completer<LibraryQueryUpdateOutcome>();
       var attempts = 0;
       final publication = LibraryExactAnalysisPublication(
         analysis,
         catalog: _Catalog(),
         readPublishedRevision: () => BigInt.zero,
         canRefresh: () => true,
-        refresh: () {
+        refresh: ({required catalogRevision}) {
           attempts++;
-          return attempts == 1 ? first.future : Future.value(true);
+          return attempts == 1
+              ? first.future
+              : Future.value(LibraryQueryUpdateOutcome.applied);
         },
       );
       addTearDown(publication.dispose);
@@ -103,7 +139,7 @@ void main() {
       await service.finish();
       await analysis.whenStopped;
       expect(publication.isPublishing, isTrue);
-      first.complete(false);
+      first.complete(LibraryQueryUpdateOutcome.failed);
       await Future<void>.delayed(Duration.zero);
       expect(publication.isPublishing, isFalse);
       expect(publication.hasFailure, isTrue);
@@ -131,10 +167,10 @@ void main() {
           catalog: _Catalog(),
           readPublishedRevision: () => BigInt.zero,
           canRefresh: () => true,
-          refresh: () async {
+          refresh: ({required catalogRevision}) async {
             refreshes += 1;
             refreshed.complete();
-            return true;
+            return LibraryQueryUpdateOutcome.applied;
           },
         );
         addTearDown(publication.dispose);
@@ -158,16 +194,18 @@ void main() {
       final service = _Service();
       final analysis = LibraryExactAnalysisController(service);
       addTearDown(analysis.dispose);
-      final first = Completer<bool>();
+      final first = Completer<LibraryQueryUpdateOutcome>();
       var refreshes = 0;
       final publication = LibraryExactAnalysisPublication(
         analysis,
         catalog: _Catalog(),
         readPublishedRevision: () => BigInt.zero,
         canRefresh: () => true,
-        refresh: () {
+        refresh: ({required catalogRevision}) {
           refreshes += 1;
-          return refreshes == 1 ? first.future : Future.value(true);
+          return refreshes == 1
+              ? first.future
+              : Future.value(LibraryQueryUpdateOutcome.applied);
         },
       );
       addTearDown(publication.dispose);
@@ -178,7 +216,7 @@ void main() {
         await analysis.whenStopped;
       }
       expect(refreshes, 1);
-      first.complete(false);
+      first.complete(LibraryQueryUpdateOutcome.failed);
       await Future<void>.delayed(Duration.zero);
       expect(refreshes, 2);
     },
@@ -188,14 +226,14 @@ void main() {
     final service = _Service();
     final analysis = LibraryExactAnalysisController(service);
     addTearDown(analysis.dispose);
-    final first = Completer<bool>();
+    final first = Completer<LibraryQueryUpdateOutcome>();
     var refreshes = 0;
     final publication = LibraryExactAnalysisPublication(
       analysis,
       catalog: _Catalog(),
       readPublishedRevision: () => BigInt.zero,
       canRefresh: () => true,
-      refresh: () {
+      refresh: ({required catalogRevision}) {
         refreshes += 1;
         return first.future;
       },
@@ -207,7 +245,7 @@ void main() {
       await analysis.whenStopped;
     }
     publication.dispose();
-    first.complete(true);
+    first.complete(LibraryQueryUpdateOutcome.applied);
     await Future<void>.delayed(Duration.zero);
     analysis.start();
     service.emit(LibraryExactAnalysisPhase.completed);
@@ -229,9 +267,9 @@ void main() {
           catalog: catalog,
           readPublishedRevision: () => covered ? BigInt.one : BigInt.zero,
           canRefresh: () => true,
-          refresh: () async {
+          refresh: ({required catalogRevision}) async {
             refreshes++;
-            return true;
+            return LibraryQueryUpdateOutcome.applied;
           },
         );
         addTearDown(publication.dispose);
@@ -264,9 +302,9 @@ void main() {
         catalog: catalog,
         readPublishedRevision: () => published,
         canRefresh: () => true,
-        refresh: () async {
+        refresh: ({required catalogRevision}) async {
           refreshes++;
-          return true;
+          return LibraryQueryUpdateOutcome.applied;
         },
       );
       addTearDown(publication.dispose);
@@ -301,9 +339,9 @@ void main() {
           catalog: catalog,
           readPublishedRevision: () => BigInt.zero,
           canRefresh: () => true,
-          refresh: () async {
+          refresh: ({required catalogRevision}) async {
             refreshes++;
-            return true;
+            return LibraryQueryUpdateOutcome.applied;
           },
         );
         if (!disposeBeforeCompletion) addTearDown(publication.dispose);
@@ -351,9 +389,9 @@ void main() {
         catalog: catalog,
         readPublishedRevision: () => BigInt.zero,
         canRefresh: () => true,
-        refresh: () async {
+        refresh: ({required catalogRevision}) async {
           refreshes++;
-          return true;
+          return LibraryQueryUpdateOutcome.applied;
         },
       );
 

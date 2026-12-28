@@ -32,15 +32,37 @@ existing decoded cache, with no additional pixel store or source read.
   and preview demand. Closing or reopening creates a new selection identity even for the same
   asset. Old continuations, error handlers, finalizers, and post-frame callbacks cannot change the
   new session; the screen composes existing viewer controls rather than owning those state machines.
-- Viewport/query ownership and committed root-removal refresh live in dedicated application
-  coordinators. The viewport has one query-generation and revision owner for retained pages, time
-  navigation, and directly requested visible ranges. Root removal distinguishes the one database
-  unregister command from display-only refresh retries. Gallery widgets consume immutable state
-  and may not compensate for an unresolved catalog or task-lifecycle invariant.
+- `LibraryViewportController` composes queries, paging and time navigation. `LibraryViewportStore`
+  owns one bounded catalog window, its generation and the latest demand for pages. A publication
+  replaces the window, timeline, layout and organization counts together. `LibraryWindowPaging`
+  and `LibraryVisibleRange` validate the request against that same owner before merging.
+- `LibraryQueryPipeline` owns query replacement. `LibraryQueryTransition` retains only feedback
+  needed to undo a pending query. Preview updates and task dismissals survive both success and
+  rollback. An unchanged scope keeps the current seek and initial timeline read. A refused
+  request never retires an accepted one.
+- `LibraryViewportReads` bounds physical work separately for query replacement, catalog refresh,
+  adjacent pages and initial timelines. Each can overtake one unfinished read. With both slots
+  occupied, only the latest request of that kind waits. Supersession releases queued callers
+  immediately. A running read holds its slot until the underlying call returns.
+- `LibraryCatalogProjection` admits committed refresh, stale-cursor recovery and passive events through
+  `LibraryQueryRefreshCoordinator`. A catalog change sets a minimum revision. A quality cursor
+  advances only in its original scope. `LibraryQualityPublication` keeps the category counts
+  aligned with the visible cursor while scan progress advances. A failed check can expose newly
+  committed photos without discarding earlier results. A new page read, gesture or user query
+  revokes a passive result before it can replace the visible photos. After removing a root, the
+  display read can retry without unregistering it again. Navigation preserves its publication lease.
+  A date seek retires queued cursor repairs before waiting for the page to settle. Committed
+  changes keep their order and refresh the latest scope. `LibraryCatalogCommit` maps that scope
+  on each attempt. Consolidating folders keeps the visible anchor. Removing an album discards
+  the anchor only when leaving that album. Passive prefetch yields to committed work. Failed
+  edges require an explicit retry, including after a pending search is dismissed.
+- `LibraryBrowseAdmission` separates replacement of a scope from actions on displayed rows.
+  A primary scan can coexist with reads of a previously published root. Speculative time prefetch
+  may yield to a new destination. An explicit time seek retains its navigation authority.
 - `library_page_operation.dart` owns cursor-read completion independently of viewer selection.
   Same-direction requests share the current read; opposite directions wait only for predecessors
-  registered earlier in the same query generation. A new generation does not wait for old reads,
-  and superseded queued work cannot execute. The viewport revalidates query, revision, and cursor
+  registered earlier in the same query generation. A new generation drops inherited cursor
+  dependencies and keeps the physical read limit. The viewport revalidates query, revision and cursor
   before a queued read; the viewer alone decides whether a completed page may change selection.
   Retired navigation remains silent, while a current explicit action with no target reports failure.
 - `library_retained_catalog_window.dart` owns retained page identity updates, directional insertion,
@@ -116,7 +138,7 @@ existing decoded cache, with no additional pixel store or source read.
   and visible completion. A superseded reload is not visible completion, and a committed task retry
   cannot regain source-scan authority. Task-surface selection composes primary and per-root work;
   it does not serialize their visibility or infer execution from a retained checkpoint.
-- `library_query_refresh.dart` owns admission for user queries, passive synchronization reads,
+- `library_query_refresh.dart` owns admission for user queries, passive result reads,
   and committed display-refresh obligations. User queries may supersede an attempt; passive reads
   defer while an attempt or committed obligation exists. Committed refresh waits for the latest
   query and exclusive publication owner before reading the current scope. It continues only after
@@ -129,10 +151,11 @@ existing decoded cache, with no additional pixel store or source read.
   Explicit date navigation shares user-query admission, so committed refresh waits for its result.
   Paging and prefetch recovery retain the initiating user intent; a newer query or date request
   retires that recovery without retrying it behind the request that is waiting for it to release.
-  A deferred directory selection captures a separate user-intent generation. A newer user query,
-  including A-B-A replacement, external authority invalidation or disposal retires it; passive
-  refresh does not. A covered-directory result consumes that intent once and uses the existing
-  coherent query read and failure/retry path, with no source-scan authority.
+  Directory selection and scope reads have separate lifetimes. Clicking the displayed scope
+  again retires a pending folder choice and preserves the current read. A new scope, a date
+  request, external invalidation or disposal retires both, even on a round trip to the same
+  destination. Passive refresh preserves the folder choice. A covered-folder result consumes
+  it once and uses the existing query and retry path without repeating the scan.
   Passive admission precedes presentation capture, so a rejected request cannot retire an active
   gallery projection. A passive request waiting for a gesture retains its original publication
   authority and revalidates it before reading. Expired paging cursors use the same position-aware

@@ -200,11 +200,10 @@ route. Flutter's [PopupMenuEntry](https://api.flutter.dev/flutter/material/Popup
 and the existing cascading panels support a folder choice and an expansion arrow on the same row.
 A branch reads the existing folder catalog only when opened. Selecting a name changes the review
 scope. Opening or dismissing a child panel keeps the parent and its current scope.
-Its queue, position and selection survive navigation until explicit exit. Ordinary Library and Albums remain independent.
-Narrow windows may initially hide the
-secondary sidebar; explicitly opening it restores the same panel and its retained state.
+Narrow windows may initially hide the secondary sidebar. Opening it restores the same panel
+and its retained state.
 
-`LibraryBrowseWorkspaces` owns serial restoration for Library, Albums and the review queue.
+`LibraryBrowseWorkspaces` coordinates restoration for Gallery, Albums, Quality and Review.
 Primary selection and the destination shell publish immediately, before search cleanup, review
 retirement or catalog reads. The latest selection owns the visible destination; an older read
 cannot navigate back when it completes. The outgoing result remains mounted only through its effects
@@ -225,17 +224,21 @@ position restoration follows the exit, before the new result becomes visible. Ca
 primary navigation continue independently. Entry uses the framework's frame callbacks to mount the
 result, render its post-layout geometry, and settle the frame clock before starting effects time.
 New destinations retire that pending entry; no fixed-time delay or second animation clock is used.
-This presentation does not create a second catalog.
-It retains query snapshots with empty ordinary selection and position; an organization-mode departure
-keeps its complete active snapshot. A departing active review session retires before the other
-collection can use the shared gallery. Returning to the queue restores the query before reactivating organization
-mode and its selection. The owner distinguishes the visible primary destination from the retained
-gallery. Returning from Settings or Organize resets an ordinary gallery through the same query
-transition, while an active organization session remains intact. `LibraryReviewQueryTransition`
-owns the requested target and reload decision. An unchanged query whose first window remains loaded
-can reset its position without another catalog read. A later window, saved review anchor, pending
-window request or query failure retains the existing refresh and admission path. Native snapshot
-reads may reuse membership under ADR 0014 while reading current geometry and details. Cancelled query waiters
+
+The [workbench owners](workflow-ownership/dart-presentation-and-composition.md#workbench-destinations)
+separate the selected destination from the session attached to the shared catalog window.
+Gallery, Albums, Quality and Review retain independent scopes. Ordinary destination changes clear
+selection and reset position. A round trip through Quality retains the source position. Gallery
+owns its return scope. Review suspends its own queue, admission boundary, position and uncommitted
+selection before another collection uses the viewport. Removing a folder or album retires only
+the scopes that use it, even when the old photos remain visible during a replacement read.
+Returning to Review restores the queue before reactivating its actions. Returning from Settings
+or Organize resets an ordinary gallery through the same query transition, while an active
+organization session remains intact. `LibraryReviewQueryTransition` owns the requested target
+and reload decision. An unchanged query whose first window remains loaded can reset its position
+without another catalog read. A later window, saved review anchor, pending window request or
+query failure retains the existing refresh and admission path. Native snapshot reads may reuse
+membership under ADR 0014 while reading current geometry and details. Cancelled query waiters
 settle before their physical reads finish, allowing the latest queued destination to proceed.
 The application's query owner still admits changed collection/source queries and rejects stale results.
 A failed query stays in the selected destination with the existing query retry, which

@@ -4,7 +4,7 @@ import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_disclosure.dart";
 import "../../../../app/presentation/ame_localizations.dart";
-import "../../../../app/presentation/ame_progress.dart";
+import "../../../../app/presentation/ame_scroll_motion.dart";
 import "../../application/library_album_pages.dart";
 import "../../application/library_album_requests.dart";
 import "../../application/library_organization_actions.dart";
@@ -19,6 +19,7 @@ import "library_album_icon.dart";
 import "library_album_navigation_tile.dart";
 import "library_collection_navigation.dart";
 import "library_sidebar_reorder_list.dart";
+import "library_sidebar_loading_tile.dart";
 import "library_sidebar_section_header.dart";
 import "library_sidebar_section_toggle.dart";
 import "library_sidebar_rows_disclosure.dart";
@@ -54,6 +55,15 @@ class _LibraryAlbumNavigationState
   final _selection = LibrarySidebarSelection();
   bool _removing = false;
   bool _expanded = true;
+
+  // Manual page changes replace the reorderable list. The other sections own
+  // independent reads, paging, and disclosure that must survive that swap.
+  final _footerKey = GlobalKey();
+
+  Widget? get _footer {
+    final footer = widget.footer;
+    return footer == null ? null : KeyedSubtree(key: _footerKey, child: footer);
+  }
 
   @override
   void didUpdateWidget(LibraryAlbumNavigation oldWidget) {
@@ -143,6 +153,17 @@ class _LibraryAlbumNavigationState
             : null,
       ),
     ],
+  );
+
+  Widget _pageFeedback(Widget content) => AmeScrollMotion(
+    child: ListView(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
+      children: [
+        _header(null, true),
+        AmeDisclosure(child: _expanded ? content : null),
+        ?_footer,
+      ],
+    ),
   );
 
   @override
@@ -236,47 +257,22 @@ class _LibraryAlbumNavigationState
                       ),
                     ],
                   ),
-                if (widget.footer != null) widget.footer!,
+                ?_footer,
               ],
             ),
           ),
         ),
-        loading: () => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-          children: [
-            _header(null, true),
-            AmeDisclosure(
-              child: _expanded
-                  ? const Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      child: AmeLinearProgress(),
-                    )
-                  : null,
-            ),
-            if (widget.footer != null) widget.footer!,
-          ],
+        loading: () => _pageFeedback(
+          LibrarySidebarLoadingTile(semanticsLabel: context.l10n.loadingAlbums),
         ),
-        error: (error, stack) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-          children: [
-            _header(null, true),
-            AmeDisclosure(
-              child: _expanded
-                  ? ListTile(
-                      title: Text(context.l10n.albumsUnavailable),
-                      trailing: TextButton(
-                        onPressed: () =>
-                            ref.invalidate(libraryAlbumPageProvider(_after)),
-                        child: Text(context.l10n.retry),
-                      ),
-                    )
-                  : null,
+        error: (_, _) => _pageFeedback(
+          ListTile(
+            title: Text(context.l10n.albumsUnavailable),
+            trailing: TextButton(
+              onPressed: () => ref.invalidate(libraryAlbumPageProvider(_after)),
+              child: Text(context.l10n.retry),
             ),
-            if (widget.footer != null) widget.footer!,
-          ],
+          ),
         ),
       ),
     );

@@ -37,6 +37,7 @@ class LibraryPhotoIndexControls extends StatelessWidget {
     required this.children,
     required this.emptyMessage,
     this.submit,
+    this.reading = false,
     required this.labels,
     this.contentWidth = 440,
     this.hasRetainedData = false,
@@ -47,6 +48,7 @@ class LibraryPhotoIndexControls extends StatelessWidget {
   final double contentWidth;
   final bool hasRetainedData;
   final bool ready;
+  final bool reading;
   final String? error;
   final List<Widget> children;
   final String emptyMessage;
@@ -65,16 +67,16 @@ class LibraryPhotoIndexControls extends StatelessWidget {
     final controls = presentation.actions(context);
     return AmeDialog(
       title: title,
+      isLoading: error == null && children.isEmpty && (!ready || reading),
+      loadingLabel: labels.prepare,
       contentWidth: contentWidth,
       content: AmeDialogBody(
         error: error,
         children: [
           ...children,
-          if (!ready)
-            Text(labels.prepare)
-          else if (error == null && presentation.showProgress)
+          if (ready && error == null && presentation.showProgress)
             presentation.progress(context)
-          else if (error == null && children.isEmpty)
+          else if (ready && !reading && error == null && children.isEmpty)
             Text(
               index.status.skipped > 0
                   ? context.l10n.photoTextSkipped(index.status.skipped)
@@ -125,7 +127,7 @@ class LibraryIndexPresentation {
       spacing: 12,
       children: [
         if (loading)
-          const AmeCircularProgress()
+          AmeLoadingProgress(semanticsLabel: labels.prepare)
         else if (showStatus)
           DefaultTextStyle.merge(
             textAlign: TextAlign.center,

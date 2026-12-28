@@ -5,7 +5,6 @@ import "package:flutter/services.dart";
 import "package:material_symbols_icons/symbols.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
-import "../../../../app/presentation/ame_progress.dart";
 import "../../../../app/presentation/ame_menu.dart";
 import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../../../app/presentation/ame_popup_menu_position.dart";
@@ -15,6 +14,7 @@ import "../../../../app/presentation/ame_transition_icon.dart";
 import "../../domain/library_folder_models.dart";
 import "../../domain/library_models.dart";
 import "library_path_text.dart";
+import "library_sidebar_loading_tile.dart";
 import "library_workbench_metrics.dart";
 
 class LibraryFolderNavigationTile extends StatefulWidget {
@@ -186,18 +186,11 @@ class LibraryFolderLoadingTile extends StatelessWidget {
   const LibraryFolderLoadingTile({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const SizedBox(
-      key: Key("folder-tree-loading"),
-      height: 40,
-      child: Center(
-        child: SizedBox.square(
-          dimension: 18,
-          child: AmeCircularProgress(strokeWidth: 2.5),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LibrarySidebarLoadingTile(
+    key: const Key("folder-tree-loading"),
+    height: 40,
+    semanticsLabel: context.l10n.loadingFolders,
+  );
 }
 
 class LibraryFolderErrorTile extends StatelessWidget {

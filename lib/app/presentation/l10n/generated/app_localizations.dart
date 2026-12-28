@@ -2606,18 +2606,6 @@ abstract class AppLocalizations {
   /// **'文件大小：{range} {unit}'**
   String filterFileSize(String range, String unit);
 
-  /// No description provided for @organizationEnterFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'无法进入整理模式，请重试。'**
-  String get organizationEnterFailed;
-
-  /// No description provided for @galleryReturnFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'无法返回图库，请重试。'**
-  String get galleryReturnFailed;
-
   /// No description provided for @organizationScopeFailed.
   ///
   /// In zh, this message translates to:
@@ -5126,6 +5114,18 @@ abstract class AppLocalizations {
   /// **'正在加载图片'**
   String get loadingPhotosShort;
 
+  /// No description provided for @loadingNavigationMarkers.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载导航刻度'**
+  String get loadingNavigationMarkers;
+
+  /// No description provided for @loadingThumbnails.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载缩略图'**
+  String get loadingThumbnails;
+
   /// No description provided for @cancelled.
   ///
   /// In zh, this message translates to:
@@ -5603,8 +5603,14 @@ abstract class AppLocalizations {
   /// No description provided for @loadingAlbums.
   ///
   /// In zh, this message translates to:
-  /// **'正在读取相册'**
+  /// **'正在加载相册'**
   String get loadingAlbums;
+
+  /// No description provided for @loadingRuleAlbums.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载规则相册'**
+  String get loadingRuleAlbums;
 
   /// No description provided for @albumsLoadFailed.
   ///

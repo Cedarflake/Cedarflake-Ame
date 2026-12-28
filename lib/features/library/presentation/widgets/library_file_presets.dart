@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "../../../../app/presentation/ame_dialog.dart";
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../../../app/presentation/ame_menu.dart";
+import "../../../../app/presentation/ame_overlay_semantics.dart";
 import "../../application/library_file_templates.dart";
 import "../coordination/library_file_pattern.dart";
 import "library_file_pattern_menu.dart";
@@ -70,13 +71,15 @@ class LibraryFilePatternPresets extends StatelessWidget {
                   ),
                 ),
                 Builder(
-                  builder: (menuContext) => IconButton(
-                    key: ValueKey("file-preset-remove-${entry.key}"),
-                    tooltip: strings.filePatternDelete,
-                    onPressed: () => Navigator.of(
-                      menuContext,
-                    ).pop<_Preset>((pattern: entry.value, remove: entry.key)),
-                    icon: const Icon(Symbols.delete_rounded, size: 18),
+                  builder: (menuContext) => AmeTooltip.iconButton(
+                    message: strings.filePatternDelete,
+                    child: IconButton(
+                      key: ValueKey("file-preset-remove-${entry.key}"),
+                      onPressed: () => Navigator.of(
+                        menuContext,
+                      ).pop<_Preset>((pattern: entry.value, remove: entry.key)),
+                      icon: const Icon(Symbols.delete_rounded, size: 18),
+                    ),
                   ),
                 ),
               ],

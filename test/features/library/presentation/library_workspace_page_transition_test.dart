@@ -18,6 +18,7 @@ import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_people.dart";
 import "package:cedarflake_ame/features/library/domain/library_photo_index.dart";
 import "package:cedarflake_ame/features/library/domain/library_place.dart";
+import "package:cedarflake_ame/features/library/domain/library_state.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_loading_region.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_place_geography.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -31,6 +32,143 @@ import "../support/library_review_fixture.dart";
 import "support/library_screen_fixture.dart";
 
 void main() {
+  testWidgets(
+    "quality updates leave Organize usable and cannot replace its queue",
+    (tester) async {
+      final fixture = await _openQuality(tester);
+      final container = fixture.container;
+      final before = container.read(libraryControllerProvider);
+      expect(before.query.metadataFilter.quality?.cursor, 1);
+      final pending = Completer<void>();
+      fixture.catalog.firstQualityRead = pending;
+      fixture.quality.cursor++;
+      await container.read(libraryQualityIndexProvider)!.inspect();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      expect(fixture.catalog.firstQualityRead, isNull);
+      final during = container.read(libraryControllerProvider);
+      expect(during.isRefreshingQuery, isFalse);
+      expect(during.timeline, same(before.timeline));
+      expect(during.query, before.query);
+      final review = find.byKey(const Key("organize-review"));
+      expect(tester.widget<ListTile>(review).onTap, isNotNull);
+      expect(
+        container.read(libraryControllerProvider).assets,
+        same(before.assets),
+      );
+      await tester.tap(review);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key("library-review-toolbar")), findsOneWidget);
+      final queue = container.read(libraryControllerProvider).query;
+      expect(queue.organizationQueue, LibraryOrganizationQueue.pending);
+      expect(queue.metadataFilter.quality, isNull);
+      pending.complete();
+      await tester.pumpAndSettle();
+      expect(container.read(libraryControllerProvider).query, queue);
+      expect(find.byKey(const Key("library-review-toolbar")), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    "quality merges cursor updates and respects a later issue choice",
+    (tester) async {
+      final fixture = await _openQuality(tester);
+      final container = fixture.container;
+      final catalog = fixture.catalog;
+      final index = container.read(libraryQualityIndexProvider)!;
+      final reads = catalog.qualityReads;
+      LibraryGalleryQuery displayed() =>
+          container.read(libraryControllerProvider).query;
+      final smallLabel = find.descendant(
+        of: find.byKey(const ValueKey("quality-page-small")),
+        matching: find.byType(Text),
+      );
+
+      Future<void> advance() async {
+        fixture.quality.cursor++;
+        await index.inspect();
+        await tester.pump(Duration.zero);
+      }
+
+      expect(tester.widget<Text>(smallLabel).data, contains("0"));
+      final slow = Completer<void>();
+      catalog.firstQualityRead = slow;
+      fixture.quality.smallCount = 1;
+      await advance();
+      expect(reads.last, 2);
+      await advance();
+      await advance();
+      expect(reads.last, 2);
+      expect(displayed().metadataFilter.quality?.cursor, 1);
+      expect(tester.widget<Text>(smallLabel).data, contains("0"));
+      slow.complete();
+      await tester.pumpAndSettle();
+      expect(reads, isNot(contains(3)));
+      expect(displayed().metadataFilter.quality?.cursor, 4);
+      expect(tester.widget<Text>(smallLabel).data, contains("1"));
+
+      // A recount can invalidate a matching file without advancing the cursor.
+      fixture.quality.smallCount = 0;
+      await index.inspect();
+      final late = Completer<void>();
+      catalog.firstQualityRead = late;
+      await advance();
+      expect(reads.last, 5);
+      expect(tester.widget<Text>(smallLabel).data, contains("0"));
+      await tester.tap(find.byKey(const ValueKey("quality-page-underexposed")));
+      await tester.pumpAndSettle();
+      final selected = displayed();
+      expect(selected.metadataFilter.quality, (
+        issue: LibraryQualityIssue.underexposed,
+        cursor: 5,
+      ));
+      late.completeError(StateError("obsolete cursor"));
+      await tester.pumpAndSettle();
+      expect(displayed(), selected);
+      expect(find.byKey(const Key("library-query-failure")), findsNothing);
+    },
+  );
+
+  testWidgets(
+    "a failed check exposes committed photos and keeps retry usable",
+    (tester) async {
+      final fixture = await _openQuality(tester, cursor: 0);
+      LibraryState displayed() =>
+          fixture.container.read(libraryControllerProvider);
+      expect(displayed().assets, isEmpty);
+
+      fixture.quality.failure = const LibraryIndexProgress(
+        LibraryIndexStage.failed,
+        completed: 1,
+        total: 3,
+        cursor: 7,
+        hasRecords: true,
+        qualityCounts: {LibraryQualityIssue.underexposed: 1},
+      );
+      await tester.tap(find.byKey(const Key("enable-quality")));
+      await tester.pump();
+      await tester.pump(Duration.zero);
+      expect(fixture.catalog.qualityReads.last, 7);
+      await tester.pumpAndSettle();
+      expect(displayed().query.metadataFilter.quality, (
+        issue: LibraryQualityIssue.underexposed,
+        cursor: 7,
+      ));
+      expect(displayed().assets, hasLength(1));
+
+      final retry = find.byKey(const Key("retry-quality"));
+      fixture.quality.failure = const LibraryIndexProgress(
+        LibraryIndexStage.failed,
+      );
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+      expect(fixture.quality.attempts, [false, true]);
+      expect(displayed().query.metadataFilter.quality?.cursor, 7);
+      expect(displayed().assets, hasLength(1));
+      expect(retry, findsOneWidget);
+    },
+  );
+
   testWidgets("quality shows the failed query and lets the user retry", (
     tester,
   ) async {
@@ -78,6 +216,35 @@ void main() {
           .quality,
       isNotNull,
     );
+  });
+
+  testWidgets("Albums offers a working retry when leaving Quality fails", (
+    tester,
+  ) async {
+    final fixture = await _openQuality(tester);
+
+    final controller = fixture.container;
+    expect(
+      controller.read(libraryControllerProvider).query.metadataFilter.quality,
+      isNotNull,
+    );
+    fixture.catalog.failOpeningAlbums = true;
+    await tester.tap(find.byKey(const Key("workbench-albums")));
+    await tester.pumpAndSettle();
+    expect(fixture.catalog.failOpeningAlbums, isFalse);
+    final retry = find.byKey(const Key("library-query-retry"));
+    expect(retry, findsOneWidget);
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(retry, findsNothing);
+    expect(
+      controller.read(libraryControllerProvider).query.metadataFilter.quality,
+      isNull,
+    );
+
+    await tester.tap(find.byKey(const Key("library-sidebar-memories")));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey("memory-all-2025")), findsOneWidget);
   });
 
   testWidgets("albums, memories, people, places and quality fade through", (
@@ -188,6 +355,17 @@ void main() {
   });
 }
 
+Future<_Fixture> _openQuality(WidgetTester tester, {int cursor = 1}) async {
+  final fixture = _fixture();
+  fixture.quality.cursor = cursor;
+  await _mount(tester, fixture);
+  await tester.tap(find.byKey(const Key("workbench-duplicates")));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key("organize-quality")));
+  await tester.pumpAndSettle();
+  return fixture;
+}
+
 Future<void> _mount(WidgetTester tester, _Fixture fixture) async {
   tester.view.physicalSize = const Size(1280, 800);
   tester.view.devicePixelRatio = 1;
@@ -265,7 +443,12 @@ Future<void> _tapAndExpectExitFade(
   await tester.pumpAndSettle();
 }
 
-typedef _Fixture = ({ProviderContainer container, void Function() dispose});
+typedef _Fixture = ({
+  ProviderContainer container,
+  _MonthCatalog catalog,
+  _QualityService quality,
+  void Function() dispose,
+});
 
 _Fixture _fixture({Completer<void>? firstQualityRead}) {
   final state = populatedScreenState(totalItems: 1);
@@ -279,8 +462,9 @@ _Fixture _fixture({Completer<void>? firstQualityRead}) {
     ),
   )..firstQualityRead = firstQualityRead;
   final activity = LibraryForegroundReads();
+  final quality = _QualityService();
   final qualityIndex = LibraryPhotoIndexController(
-    _QualityService(),
+    quality,
     LibraryPhotoIndex.quality,
     activity,
   );
@@ -324,12 +508,19 @@ _Fixture _fixture({Completer<void>? firstQualityRead}) {
     activity.dispose();
   }
 
-  return (container: container, dispose: dispose);
+  return (
+    container: container,
+    catalog: catalog,
+    quality: quality,
+    dispose: dispose,
+  );
 }
 
 class _MonthCatalog extends RecordingQueryCatalog {
   _MonthCatalog(super.snapshot);
   Completer<void>? firstQualityRead;
+  final qualityReads = <int>[];
+  bool failOpeningAlbums = false;
 
   @override
   Future<LibrarySnapshot> load({
@@ -338,10 +529,26 @@ class _MonthCatalog extends RecordingQueryCatalog {
     LibraryCatalogCursor? after,
     LibraryCatalogCursor? before,
   }) async {
+    if (failOpeningAlbums && query.metadataFilter.quality == null) {
+      failOpeningAlbums = false;
+      throw StateError("catalog unavailable");
+    }
+    if (query.metadataFilter.quality case final quality?) {
+      qualityReads.add(quality.cursor);
+    }
     if (query.metadataFilter.quality != null && firstQualityRead != null) {
       final pending = firstQualityRead!;
       firstQualityRead = null;
       await pending.future;
+    }
+    if (query.metadataFilter.quality?.cursor == 0) {
+      return LibrarySnapshot(
+        catalogPath: snapshot.catalogPath,
+        revision: snapshot.revision,
+        queryId: snapshot.queryId,
+        roots: snapshot.roots,
+        assets: const [],
+      );
     }
     return super.load(
       maxItems: maxItems,
@@ -352,40 +559,75 @@ class _MonthCatalog extends RecordingQueryCatalog {
   }
 
   @override
-  Future<LibraryTimeline> loadTimeline(LibraryGalleryQuery query) async =>
-      LibraryTimeline(
-        revision: snapshot.revision,
-        queryId: snapshot.queryId,
-        totalItems: snapshot.assets.length,
-        buckets: const [
-          LibraryTimeBucket(
+  Future<LibraryTimeline> loadTimeline(LibraryGalleryQuery query) async {
+    final empty = query.metadataFilter.quality?.cursor == 0;
+    return LibraryTimeline(
+      revision: snapshot.revision,
+      queryId: snapshot.queryId,
+      totalItems: empty ? 0 : snapshot.assets.length,
+      buckets: [
+        if (!empty)
+          const LibraryTimeBucket(
             monthKey: "2025-12",
             itemCount: 1,
             aspectRatioSum: 1.0,
           ),
-        ],
-      );
+      ],
+    );
+  }
 }
 
 class _QualityService extends Fake implements LibraryPhotoIndexService {
+  int cursor = 1;
+  int smallCount = 0;
+  late LibraryIndexProgress failure;
+  final attempts = <bool>[];
+
+  @override
+  Future<LibraryIndexJob> start(
+    LibraryPhotoIndex kind, {
+    required bool enable,
+    bool download = false,
+    required bool retry,
+  }) async {
+    attempts.add(retry);
+    return _FailedCheck(failure);
+  }
+
   @override
   Future<LibraryIndexConfiguration> configuration(
     LibraryPhotoIndex kind,
   ) async => (enabled: false, bundled: false);
 
   @override
-  Future<LibraryIndexProgress> counts(LibraryPhotoIndex kind) async =>
-      const LibraryIndexProgress(
-        LibraryIndexStage.finished,
-        completed: 2,
-        total: 2,
-        cursor: 1,
-        hasRecords: true,
-        qualityCounts: {
-          LibraryQualityIssue.softFocus: 1,
-          LibraryQualityIssue.underexposed: 1,
-        },
-      );
+  Future<LibraryIndexProgress> counts(LibraryPhotoIndex kind) async {
+    if (cursor == 0) return const LibraryIndexProgress(LibraryIndexStage.off);
+    return LibraryIndexProgress(
+      LibraryIndexStage.finished,
+      completed: 2,
+      total: 2,
+      cursor: cursor,
+      hasRecords: true,
+      qualityCounts: {
+        LibraryQualityIssue.softFocus: 1,
+        LibraryQualityIssue.underexposed: 1,
+        LibraryQualityIssue.small: smallCount,
+      },
+    );
+  }
+}
+
+class _FailedCheck extends Fake implements LibraryIndexJob {
+  _FailedCheck(this.failure);
+
+  final LibraryIndexProgress failure;
+
+  @override
+  Future<LibraryIndexProgress> progress({required bool foregroundBusy}) async =>
+      failure;
+
+  @override
+  Future<void> close() async {}
 }
 
 class _PeopleStore extends Fake

@@ -261,6 +261,45 @@ void main() {
     },
   );
 
+  test(
+    "rapid search bounds physical reads and keeps only the last queued query",
+    () async {
+      final first = Completer<LibraryQuerySnapshot>();
+      final second = Completer<LibraryQuerySnapshot>();
+      final catalog = _AtomicCatalog([
+        first.future,
+        second.future,
+        Future.value(_querySnapshot(9, queryId: "final")),
+      ]);
+      var state = LibraryState.fromSnapshot(_querySnapshot(7).snapshot);
+      final controller = LibraryViewportController(
+        catalog,
+        () => state,
+        (value) => state = value,
+        () => false,
+        (_) {},
+      )..seed(state);
+      addTearDown(controller.dispose);
+
+      final updates = [
+        for (var i = 0; i < 20; i++)
+          controller.updateQuery(LibraryGalleryQuery(searchText: "result $i")),
+      ];
+      expect(catalog.queries, ["result 0", "result 1"]);
+      expect(await Future.wait(updates.take(19)), everyElement(isFalse));
+      expect(state.isRefreshingQuery, isTrue);
+      first.completeError(StateError("retired"));
+      expect(await updates.last, isTrue);
+      expect(catalog.queries, ["result 0", "result 1", "result 19"]);
+      second.complete(_querySnapshot(8, queryId: "old"));
+      await Future<void>.delayed(Duration.zero);
+      expect(state.query.searchText, "result 19");
+      expect(state.queryId, "final");
+      expect(state.queryActivity, isA<LibraryQueryIdle>());
+      expect(libraryForegroundReads.isBusy, isFalse);
+    },
+  );
+
   test("removal refresh publishes one coherent projection", () async {
     final pending = Completer<LibraryQuerySnapshot>();
     final catalog = _AtomicCatalog([pending.future]);
@@ -353,6 +392,7 @@ class _AtomicCatalog implements LibraryCatalog {
   final List<Future<LibraryQuerySnapshot>> responses;
   final List<LibraryQueryAnchor?> requests = [];
   final List<bool> foregroundAtRead = [];
+  final queries = <String>[];
   int separateReads = 0;
 
   @override
@@ -369,6 +409,7 @@ class _AtomicCatalog implements LibraryCatalog {
     LibraryQueryAnchor? anchor,
   }) {
     requests.add(anchor);
+    queries.add(query.searchText);
     foregroundAtRead.add(libraryForegroundReads.isBusy);
     return responses.removeAt(0);
   }

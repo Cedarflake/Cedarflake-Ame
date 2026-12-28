@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-08-08
-- Last amended: 2026-10-17
+- Last amended: 2026-12-27
 - Supersedes: the earlier dual-level navigation and annotation-cluster experiments
 
 ## Context
@@ -79,8 +79,8 @@ without introducing a second scroll state.
 - Geometry changes interpolate existing annotation and position-line rectangles over 180 ms using
   Flutter AnimatedPositioned. This visual interpolation has no scroll/query authority; wheel,
   keyboard and direct slider input update the line immediately. Reduced motion skips interpolation.
-  Layout replacement retains the last painted rail with disabled input until its new frame arrives;
-  only the Slider subtree resets to retire old pointers, preserving annotation animation identity.
+  When a query or layout changes, the Slider retires the previous gesture. Annotations can keep
+  their last positions as the origin for the next animation.
 - Pointer hover shows a fixed-height neutral preview line and the detail label for the corresponding
   gallery offset while the rail is idle. Starting direct manipulation removes the neutral preview;
   during the drag, one detail label follows the primary current-position line instead. Ending the
@@ -143,16 +143,19 @@ without introducing a second scroll state.
 
 ### Publication and hidden-gallery continuity
 
-The rail's presentation owner may retain its last painted projection/value while a newer catalog
-revision awaits layout geometry, only within the same query, layout shape and gallery controller.
-That retained frame is display data; it cannot supply metrics, offsets or navigation authority.
-Material Slider and arrow inputs are disabled until current geometry exists. Query/layout/controller
-replacement and an empty timeline discard the retained frame. Same-revision in-flight seeking keeps
-its existing stable geometry and active target contract.
+A same-query refresh keeps the last complete painted projection until replacement geometry is
+ready. The current projection controls input, including when only estimates are available.
+A held pointer keeps its painted scale through a new revision. New actions translate the visible
+position through the current projection. An empty timeline or a different controller clears the
+painted frame.
 
-Input lifetime follows revision, query, layout shape and gallery controller. A new lifetime retires
-the old Material subtree even if its visual frame remains: the pinned SDK retains an active drag
-across an enabled/disabled update, so an old pointer-up must not commit into a newer revision.
+The Material Slider keeps its focus and semantics node when the same query publishes updated
+geometry. Existing callbacks lose authority when their configuration changes. The framework
+continues a drag through the current callbacks. A change of query, layout kind, controller or
+navigation availability retires the input subtree so a previous pointer cannot finish on a
+different result. Replacing it on every geometry update also dropped keyboard focus during
+background work.
+
 Viewer activation still removes the timeline controls from the hidden gallery for native semantics
 safety, but reserves their existing width. Returning recreates controls without resizing the wall;
 an actual window resize continues to use the normal gallery geometry/anchor owner.

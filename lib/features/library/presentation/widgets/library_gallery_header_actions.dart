@@ -107,7 +107,11 @@ class _LibraryGalleryHeaderActionsState
         excluding: widget.secondary == null,
         child: ExcludeSemantics(
           excluding: widget.secondary == null,
-          child: FadeTransition(opacity: _opacity, child: controls),
+          child: FadeTransition(
+            opacity: _opacity,
+            alwaysIncludeSemantics: true,
+            child: controls,
+          ),
         ),
       ),
     );

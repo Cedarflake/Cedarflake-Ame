@@ -7,6 +7,19 @@ use super::organization;
 
 pub(in super::super) use super::organization_counts::load_counts;
 
+pub(super) const RESOLVED_DISPOSITION: &str = "COALESCE(record.disposition, 'pending')";
+
+pub(super) fn push_resolved_filter(
+    query: &GalleryQuery,
+    clauses: &mut Vec<String>,
+    parameters: &mut Vec<Value>,
+) {
+    if let Some(queue) = query.organization_queue {
+        clauses.push(format!("{RESOLVED_DISPOSITION} = ?"));
+        parameters.push(Value::Text(queue.disposition().stored().to_owned()));
+    }
+}
+
 fn disposition_expression(location: &str) -> String {
     let record = organization::record_expression(location);
     format!(

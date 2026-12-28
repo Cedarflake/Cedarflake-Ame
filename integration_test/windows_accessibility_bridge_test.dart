@@ -379,6 +379,15 @@ void main() {
       await tester.pump();
       expect(catalog.hasPendingTimeLoad, isTrue);
       expect(find.byKey(const Key("library-top-loading")), findsOneWidget);
+      final source = tester.getSemantics(
+        find.bySemanticsLabel(
+          "Pictures\n${testChinese.synchronizationUnconfirmed}",
+        ),
+      );
+      expect(
+        source.getSemanticsData().hasAction(ui.SemanticsAction.tap),
+        isTrue,
+      );
       await nativeUiaProbe.checkpoint(tester, "square-range-loading");
 
       final unloadedSlots = find.descendant(

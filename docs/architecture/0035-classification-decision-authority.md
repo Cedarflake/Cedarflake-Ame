@@ -105,7 +105,12 @@ does not request card annotations or expose per-image analysis failures; recover
 Catalog admission validates every immutable prediction and its stored identity, configuration,
 content and category coverage. The evidence-validation owner reuses one decoded run and its validated
 category set only for consecutive predictions from that run within the same database snapshot.
-A run change replaces that context; no validation state survives admission or grows with history.
+One thread reads from SQLite. Longer consecutive runs can divide decoding among up to three
+scoped workers, with at most one queued and one active batch per worker. Each batch holds up to
+128 records and 256 KiB of field data. The reader handles the tail, oversized records and a lack
+of worker capacity. A run change or read failure drains and joins all workers before replacing
+the context. Admission requires every check to succeed. No validation state survives admission
+or grows with history.
 All run records, including unused runs, retain their independent validation. This avoids repeated
 taxonomy queries and reconstruction without weakening per-prediction checks or adding a persisted
 validation cache.

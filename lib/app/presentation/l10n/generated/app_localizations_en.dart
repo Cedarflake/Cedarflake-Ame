@@ -1433,14 +1433,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get organizationEnterFailed =>
-      'Couldn\'t enter organization mode. Try again.';
-
-  @override
-  String get galleryReturnFailed =>
-      'Couldn\'t return to the library. Try again.';
-
-  @override
   String get organizationScopeFailed =>
       'Couldn\'t switch the organization scope. Try again.';
 
@@ -3050,6 +3042,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loadingPhotosShort => 'Loading photos';
 
   @override
+  String get loadingNavigationMarkers => 'Loading navigation markers';
+
+  @override
+  String get loadingThumbnails => 'Loading thumbnails';
+
+  @override
   String get cancelled => 'Canceled';
 
   @override
@@ -3346,6 +3344,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingAlbums => 'Loading albums';
+
+  @override
+  String get loadingRuleAlbums => 'Loading rule albums';
 
   @override
   String get albumsLoadFailed => 'Couldn\'t load albums.';

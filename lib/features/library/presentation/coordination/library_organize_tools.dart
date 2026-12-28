@@ -12,11 +12,13 @@ class LibraryOrganizeTools {
   const LibraryOrganizeTools({
     required this.navigation,
     required this.canBrowse,
+    required this.canNavigate,
     required this.quality,
   });
 
   final LibraryBrowseWorkspaces navigation;
   final bool canBrowse;
+  final bool canNavigate;
   final LibraryPhotoIndexController? quality;
 
   List<LibraryOrganizeAction> actions(BuildContext context) {
@@ -28,7 +30,7 @@ class LibraryOrganizeTools {
           selected: navigation.selected == LibraryWorkspace.quality,
           label: strings.qualityTitle,
           icon: Symbols.center_focus_strong_rounded,
-          run: canBrowse
+          run: canNavigate
               ? () => unawaited(navigation.select(LibraryWorkspace.quality))
               : null,
         ),
@@ -37,7 +39,7 @@ class LibraryOrganizeTools {
         selected: navigation.selected == LibraryWorkspace.review,
         label: strings.organizationMode,
         icon: Symbols.checklist_rounded,
-        run: canBrowse
+        run: canNavigate
             ? () => unawaited(navigation.select(LibraryWorkspace.review))
             : null,
       ),

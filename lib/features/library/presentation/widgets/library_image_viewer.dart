@@ -6,6 +6,7 @@ import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
+import "../../../../app/presentation/ame_motion.dart";
 import "../../../../app/presentation/ame_transient_feedback.dart";
 import "../../../../app/presentation/ame_workbench_surfaces.dart";
 import "../../../settings/application/ame_preferences.dart";
@@ -236,6 +237,7 @@ class _LibraryImageViewerState extends ConsumerState<LibraryImageViewer>
               math.max(0, constraints.maxHeight - LibraryViewerToolbar.height),
             ),
             opening: widget.openBehavior,
+            reducedMotion: AmeMotion.reducedOf(context),
           );
           return Column(
             children: [

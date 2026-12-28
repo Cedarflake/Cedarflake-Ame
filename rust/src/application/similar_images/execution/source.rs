@@ -19,10 +19,6 @@ pub(super) fn analyze(
     cancelled: &AtomicBool,
     progress: &mut SimilarAnalysisProgress,
 ) -> Result<bool, ScanError> {
-    let Some(_admission) = crate::application::background_analysis::shared().acquire(cancelled)?
-    else {
-        return Ok(false);
-    };
     let candidate = &source.candidate;
     progress.checked_sources += 1;
     let content = match source.content {

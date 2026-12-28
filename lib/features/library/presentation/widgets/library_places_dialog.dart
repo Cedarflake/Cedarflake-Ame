@@ -31,7 +31,7 @@ Future<LibraryMetadataFilter?> showLibraryPlaces(
             : 512,
         index: places.index,
         ready: overview.ready,
-
+        reading: overview.reading,
         labels: overview.labels,
         error: overview.error,
         emptyMessage: strings.placeMissing,
@@ -51,9 +51,20 @@ Future<LibraryMetadataFilter?> showLibraryPlaces(
           if (overview.retry case final retry?)
             Align(alignment: AlignmentDirectional.centerStart, child: retry),
           if (overview.hasGroups) ...[
-            Text(
-              strings.placeOverview,
-              style: Theme.of(context).textTheme.titleSmall,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    strings.placeOverview,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
+                AmeLoadingProgress(
+                  active: overview.reading,
+                  size: 20,
+                  semanticsLabel: strings.placePreparing,
+                ),
+              ],
             ),
             overview.panel(wide: wide),
             Text(
@@ -61,7 +72,6 @@ Future<LibraryMetadataFilter?> showLibraryPlaces(
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
-          if (overview.reading) const AmeLinearProgress(),
         ],
       );
     },

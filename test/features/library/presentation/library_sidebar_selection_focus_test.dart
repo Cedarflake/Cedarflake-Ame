@@ -1,3 +1,5 @@
+import "dart:ui" show SemanticsAction;
+
 import "package:cedarflake_ame/features/library/presentation/widgets/library_sidebar_selection_icon.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_sidebar_selection_region.dart";
 import "package:flutter/foundation.dart";
@@ -51,7 +53,8 @@ void main() {
         final icon = find.byType(LibrarySidebarSelectionIcon);
         final selectionSemantics = tester.getSemantics(icon).getSemanticsData();
         expect(selectionSemantics.label, isEmpty);
-        expect(selectionSemantics.tooltip, "选择Folder");
+        expect(selectionSemantics.tooltip, testChinese.selectNamed("Folder"));
+        expect(selectionSemantics.hasAction(SemanticsAction.tap), isTrue);
         final pointer = await tester.createGesture(
           kind: PointerDeviceKind.mouse,
         );
@@ -62,6 +65,10 @@ void main() {
         await pointer.moveTo(const Offset(700, 500));
         await tester.pumpAndSettle();
         expect(selected, isTrue);
+        expect(
+          tester.getSemantics(icon).getSemanticsData().tooltip,
+          testChinese.deselectNamed("Folder"),
+        );
         expect(rowFocus.hasFocus, isFalse);
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pumpAndSettle();

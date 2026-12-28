@@ -4,12 +4,93 @@ import "package:cedarflake_ame/features/library/presentation/widgets/annotated_t
 import "package:cedarflake_ame/features/library/presentation/widgets/library_gallery_layout.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_time_navigation.dart";
 import "package:flutter/gestures.dart";
+import "package:flutter/semantics.dart" show SemanticsAction;
+import "package:flutter/services.dart" show LogicalKeyboardKey;
 import "package:material_ui/material_ui.dart";
 import "package:flutter_test/flutter_test.dart";
 
 import "../../../support/localized_test_app.dart";
 
 void main() {
+  testWidgets(
+    "row buttons follow live motion preferences without a pending scroll",
+    (tester) async {
+      final fixture = _PublicationFixture(tester);
+      await fixture.show(isQueryWide: true);
+      await tester.pumpAndSettle();
+      final controller = fixture.controller;
+      final next = find.byKey(const Key("timeline-next"));
+      final previous = find.byKey(const Key("timeline-previous"));
+      await tester.tap(next);
+      await tester.pump();
+      expect(controller.position.isScrollingNotifier.value, isTrue);
+      await tester.pumpAndSettle();
+      expect(fixture.cancellations, 1);
+      final row = controller.offset;
+      expect(row, 100 + LibraryGalleryLayoutEntry.spacing);
+
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      for (final preference in const [
+        FakeAccessibilityFeatures(reduceMotion: true),
+        FakeAccessibilityFeatures(disableAnimations: true),
+      ]) {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = preference;
+        await tester.pump();
+        final prior = fixture.cancellations;
+        await tester.tap(previous);
+        expect(controller.offset, 0);
+        await tester.tap(next);
+        expect(controller.offset, row);
+        expect(controller.position.isScrollingNotifier.value, isFalse);
+        expect(fixture.cancellations, prior + 2);
+        await tester.pumpAndSettle();
+        expect(controller.offset, row);
+      }
+    },
+  );
+
+  testWidgets(
+    "live timeline refresh keeps assistive focus on the current slider",
+    (tester) async {
+      final fixture = _PublicationFixture(tester);
+      await fixture.show(isQueryWide: true);
+      await fixture.show(isQueryWide: true);
+      await tester.pumpAndSettle();
+      final slider = find.semantics.byPredicate(
+        (node) => node.flagsCollection.isSlider,
+      );
+      final id = slider.evaluate().single.id;
+      final focus = tester.widget<Slider>(find.byType(Slider)).focusNode!;
+      tester.semantics.performAction(slider, SemanticsAction.focus);
+      await tester.pumpAndSettle();
+      expect(focus.hasPrimaryFocus, isTrue);
+
+      for (final complete in [false, true]) {
+        await fixture.show(
+          revision: 2,
+          hasGeometry: complete,
+          isQueryWide: complete,
+        );
+        await tester.pump();
+        final node = slider.evaluate().single;
+        expect(node.id, id);
+        expect(focus.hasPrimaryFocus, isTrue);
+        expect(node.value, isNotEmpty);
+      }
+
+      tester.semantics.decrease(slider);
+      await tester.pumpAndSettle();
+      final moved = fixture.controller.offset;
+      expect(moved, greaterThan(0));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(fixture.controller.offset, greaterThan(moved));
+      expect(fixture.seeks, 0);
+    },
+  );
+
   testWidgets("single pointer clicks reach both rail endpoints", (
     tester,
   ) async {
@@ -478,6 +559,7 @@ class _PublicationFixture {
   final WidgetTester tester;
   ScrollController controller = ScrollController();
   int seeks = 0;
+  int cancellations = 0;
   String? lastMonth;
   int? lastItemOffset;
 
@@ -557,6 +639,7 @@ class _PublicationFixture {
                 layoutShape: shape,
                 windowStartItemOffset: 0,
                 loadedItemCount: loadedItemCount,
+                onCancelSeek: () => cancellations++,
                 onSeek: (bucket, itemOffset) async {
                   seeks += 1;
                   lastMonth = bucket.monthKey;

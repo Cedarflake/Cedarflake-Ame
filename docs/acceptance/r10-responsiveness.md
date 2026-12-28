@@ -620,3 +620,127 @@ SQLite and isolated test images. Source hashes matched after shutdown.
 
 The navigation and analysis projection owners have 388 and 72 production lines, no inline tests,
 and 664 lines in the workspace suite.
+
+## Library sessions and background work
+
+Windows x64, Flutter 3.50.3, December 27–28, 2026. The comparisons used `b6ac5f55` and
+`b8f4f545`. The [workbench](../architecture/0029-functional-workbench-navigation.md) retains four
+browsing sessions and renders one bounded viewport. Tests reproduced lost navigation after
+overlapping folder requests, an expired page during a date jump and a late error after switching
+destinations. Only the current request can publish a page. Recovery retains committed changes.
+
+### Browsing during updates
+
+In Debug, a gallery of 641 photos stayed available during a 10,000-file import. Review opened six
+times during the 51.7 s import. The page appeared in 45–65 ms and the queue in 297–424 ms. Eight
+distant jumps and a restart retained 10,641 entries. The import set contained 72 distinct file
+hashes. Paths, timestamps and file hashes matched before and after.
+
+During quality scans, Review showed results in 353 ms in light mode and 501 ms in dark mode. The
+first year in On this day stayed 14 logical pixels below the progress line. Holding and releasing
+the album queries independently kept all three sidebar indicators at 18 × 18 logical pixels. The
+centers aligned in both wide and 540 × 1,112 logical pixel windows. A collapsed section stayed
+closed when a different album query finished.
+
+### Navigation and rendering
+
+The two Dart revisions used the same Windows host and Rust library with optimization level 2 and
+debug assertions for isolated storage. The 10,000-file gallery had cached previews. Across five
+Release launches each, time from process start to a decoded tile had a median of 858 ms
+(818–1,240 ms) on the reference and 839 ms (818–927 ms) on the candidate.
+
+Each path had 20 warm samples. The last column measures the first Flutter frame. The other
+timings require the selected page and settled data, including a photo tile in Gallery and Review.
+
+| Release path | Reference P95 (ms) | Candidate P95 (ms) | Candidate first frame P95 (ms) |
+| --- | ---: | ---: | ---: |
+| Open a folder | 136 | 133 | 22 |
+| All photos | 125 | 122 | 16 |
+| Albums | 238 | 242 | 18 |
+| Gallery from Albums | 417 | 400 | 14 |
+| Duplicates | 21 | 21 | 19 |
+| Quality | 71 | 73 | 18 |
+| Review | 412 | 404 | 17 |
+| Settings | 26 | 26 | 21 |
+| Gallery from Settings | 271 | 265 | 16 |
+
+Profile P95 times in milliseconds, with build and raster measured separately.
+
+| Interaction | Reference build / raster | Candidate build / raster | Builds over 16.67 ms, reference / candidate |
+| --- | ---: | ---: | ---: |
+| Navigation | 2.352 / 0.884 | 2.395 / 0.904 | 20 of 2,227 / 20 of 2,204 |
+| Scrolling after five jumps | 1.535 / 1.025 | 1.512 / 1.093 | 0 of 1,458 / 0 of 1,381 |
+
+No measured raster frame exceeded 16.67 ms.
+
+### Windows accessibility
+
+Passive updates previously replaced the timeline slider even within one query. Its identity now
+follows the query, layout and scroll controller. The first interactive photo and staggered menu
+items also enter traversal when they accept input, including the first frame at zero opacity. The
+outgoing result and closing menu leave traversal when input stops.
+
+Grouping every icon button with its tooltip hid the preferred-copy label and changed the
+accessible name of an expandable folder. Only buttons named by their tooltip now request that
+grouping. The preferred-copy action exposed the correct name after each of three changes.
+All 11 Windows checkpoints passed, including an actionable source row while image slots
+awaited data.
+
+Two independent Windows readers sampled four Profile launches per revision. After the tooltip
+change the candidate kept the same slider node during all 12 steady Gallery and Review intervals.
+The reference replaced it during all 12. Of the reads that began after publication and ended
+before the next switch, 42 of 42 found the slider on the candidate and 18 of 44 on the reference.
+
+During 192 rapid switches one reader saw a partial tree once. A simultaneous read reached the
+input and buttons. A separate run sampled every Flutter frame across 112 more switches. All
+2,245 frames exposed a text field and at least 16 tap actions. Both Windows readers found
+buttons and the input in all 202 reads contained within that run.
+
+One run at `1c055ae8` exposed only the window containers despite 101 Flutter nodes. In separate
+checks, a native UI Automation client attached when the window appeared or when the gallery was
+ready. It found buttons and an input in all 249 candidate and 256 reference reads.
+
+Both revisions had a limitation. A native client holding the object obtained before Flutter's
+first frame kept seeing an empty container. A .NET reader starting at the Flutter child handle
+also missed controls after startup. A second reader using the [activation protocol][activation]
+could read controls in the same windows. These tests did not change the runner or SDK.
+
+[activation]: ../architecture/0009-accepted-unified-gallery-ui-contract.md#validation-evidence
+
+### Retained catalog
+
+The Windows probes read a disposable schema 91 copy with 63,763 locations, redirected media paths
+and no reads of original photos. The copy retained the album, 23 organization records and 364
+history events. Digests of 62 tables holding user choices and history (130,780 rows),
+relationship checks and original catalog hashes agreed.
+
+Native timing probes measured catalog validation and the first page at a median of 7.10 s before
+optimization (three processes) and 4.21 s after (five). Ordered page signatures agreed. In eight
+further interleaved pairs with the same validator, the first Review read improved in every pair.
+The median fell from 2.00 s to 1.66 s. Warm medians were 329 and 333 ms. Startup varied in that
+experiment. Validation and the first page exceeded five seconds twice with the old query and
+three times with the new one, reaching 8.71 s.
+
+A separate Flutter-to-Rust check used a Release host and an isolated native build (optimization
+level 3 with debug assertions). On the same catalog fixture, validation and the first 500 rows
+with the initial layout took 3.84–3.90 s across five processes. Each process also read both
+folder scopes, Favorites, an album, merged duplicates, Review and All photos. Nine distant seeks
+preserved the requested position and query identity. The first Review read took 1.56–1.62 s. In
+20 subsequent rounds, P95 times were 28 and 475 ms for the two folders, 410 ms for Favorites, 284
+ms for merged duplicates, 378 ms for Review and 391 ms for All photos.
+
+### Review scope
+
+The workbench page went from 2,443 to 604 lines and the viewport controller from 1,211 to 392.
+`LibraryBrowseWorkspaces` has 350 lines, `LibraryBrowseSession` 154, `LibraryOrganizationMode`
+401 and `LibraryQueryPipeline` 298. The totals cover each changed handwritten file in full and
+exclude generated code.
+
+| Language | Production lines | Inline test lines | Separate test lines |
+| --- | ---: | ---: | ---: |
+| Dart | 24,371 | 0 | 22,686 |
+| Rust | 2,337 | 117 | 1,411 |
+| PowerShell | 0 | 0 | 576 |
+
+[Recovery checks](r10-resource-recovery.md#library-session-recovery) cover committed changes,
+user decisions and file integrity.

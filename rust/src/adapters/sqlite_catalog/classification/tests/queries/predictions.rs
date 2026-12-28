@@ -88,6 +88,8 @@ fn refined_suggestions_and_latest_publication_keep_review_optional() {
         catalog
             .publish_classification_prediction(&selected(&catalog, "a"), &evidence)
             .unwrap();
+        crate::adapters::sqlite_catalog::migrations::initialize_schema(&mut catalog.connection)
+            .expect("admit the published display for refined scores and exact ties");
         let expected_reason = if pending {
             crate::domain::classification_selection::ClassificationReviewReason::Uncertain
         } else {

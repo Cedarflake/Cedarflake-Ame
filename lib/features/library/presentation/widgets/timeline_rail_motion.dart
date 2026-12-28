@@ -1,6 +1,7 @@
 import "package:flutter/foundation.dart";
 import "package:material_ui/material_ui.dart";
 
+import "../../../../app/presentation/ame_motion.dart";
 import "timeline_rail_model.dart";
 
 class TimelineRailGeometry {
@@ -60,10 +61,7 @@ class _TimelineRailPositionState extends State<TimelineRailPosition> {
 
   @override
   Widget build(BuildContext context) {
-    final skipMotion =
-        widget.isInteracting ||
-        MediaQuery.disableAnimationsOf(context) ||
-        !TickerMode.valuesOf(context).enabled;
+    final skipMotion = widget.isInteracting || AmeMotion.disabledOf(context);
     if (skipMotion) {
       return Positioned.fromRect(rect: widget.rect, child: widget.child);
     }

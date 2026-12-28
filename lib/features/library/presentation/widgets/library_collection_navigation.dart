@@ -103,6 +103,8 @@ class LibraryCollectionTile extends StatelessWidget {
       leading: SizedBox(width: 24, child: Icon(icon)),
       title: Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
           fontWeight: selected ? ameFontWeightSemibold : ameFontWeightRegular,
         ),

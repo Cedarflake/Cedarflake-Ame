@@ -58,6 +58,8 @@ class LibraryTimeNavigationRequests {
   bool get _cannotPublish => _isDisposed || _hostCannotPublish();
   bool get hasVisibleRangeLoading => _visibleRangeLoadingGeneration != null;
   bool get hasVisibleRangeOwner => _visibleRangeOwner != null;
+  bool get hasPendingSeek =>
+      _pending != null && identical(_pending, _visibleRangeOwner);
 
   bool get _hasCompatibleOwner {
     final owner = _visibleRangeOwner;

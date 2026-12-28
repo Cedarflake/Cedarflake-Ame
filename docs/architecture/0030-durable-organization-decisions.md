@@ -460,38 +460,37 @@ its membership command supports it, waits for retirement, and preserves a commit
 Ordinary favorite and unfavorite successes use the same transient receipt and undo path as the viewer.
 Direct notification undo and chronological history steps both return the committed operation and
 any currently retired album. Their shared receipt projection runs inside the write transaction,
-including operation replay. Publication clears active and retained scopes for that album before
-refreshing gallery results; a later album restoration prevents stale replay from retiring it again.
+including operation replay. A later album restoration prevents stale replay from retiring it again.
 
-Organization mode has a typed presentation owner for its retained ordinary query, selection and
-visible anchor. It composes the existing query transition and viewer rather than adding another
-gallery. Entry and active query changes admit only the Library collection. Source/folder scope is
-preserved by the existing bounded query; album and Favorite browsing cannot enter organization mode.
+`LibraryOrganizationPublication` invalidates the retired albums in saved and pending visits.
+`LibraryAlbumRetirement` maps the visible scope inside the committed refresh. A newer destination
+can replace the read without losing the update or reporting a failed removal. A direct album
+keeps ordinary search and sorting. Leaving a rule also clears its criteria. Publication retires
+failed queries that target a removed album and updates the search field only if the replacement
+still matches. A failed read keeps the removal pending for retry without repeating the write.
+
+[Workbench navigation](0029-functional-workbench-navigation.md) restores Review, Gallery and
+Albums independently through one viewport. On first entry Review uses the Gallery source and
+folder, even when opened from an album or Favorites. Queue changes admit only the Library
+collection. A suspended Review retains its own admission boundary, selection and visible anchor.
 Continuation admission compares the saved source, folder and descendant policy to the active scope
 before offering or restoring it. Incompatible historical collection positions remain stored but
 cannot reopen organization mode in a collection or replace the selected source scope.
 Continuation metadata loads alongside the destination gallery query and does not hold its mode
 transition open. Its reader publishes completed same-query results even when another catalog
-publication requests a follow-up; scope changes and exit retire old results. Restoring a saved
-image still resolves current continuation authority when the user invokes the action.
-Exit supersedes a pending mode query or continuation read. Its transition generation rejects old
-session, viewer and failure publication; the shared query owner admits the return query separately.
-Session retirement revokes save authority immediately and completes native cleanup asynchronously.
-Mode failure feedback identifies entry, scope change, exit or continuation instead of attributing
-every failure to saved-position recovery.
-Workspace navigation retains an organizing Library's active browse snapshot and ordinary return
-context while Albums uses the gallery. Query restoration precedes review-session reactivation on
-return. Duplicates and Settings retain the active organization session behind their surfaces;
-returning to an ordinary gallery resets selection and position across all primary destinations.
-Mode changes and workspace navigation share an exclusive transition owner. Navigation waits for
-an admitted mode change before capturing its state, blocks new mode commands during restoration,
-and leaves the review session under its own navigation authority. A pending entry therefore cannot
-activate behind an already published Albums workspace. Disposal retires destination publication.
-Progress counts carry their query identity and catalog revision; only a matching snapshot
-can supply the header and review controls. Exiting restores the retained browsing context through the existing
-query/selection admission rules, so obsolete all-matching selections cannot authorize new writes.
+publication requests a follow-up. Changing scope or suspending the session retires old results.
+Restoring a saved image checks current continuation authority when the user invokes the action.
 
-`LibraryReviewToolbar` owns the current-queue dropdown and labeled exit/continuation controls.
+`LibraryOrganizationTransition` waits for an admitted command before capturing the queue and
+blocks new commands during restoration. A newer query may replace a pending query. Saves and
+continuations remain exclusive. Session retirement revokes save authority immediately and
+completes native cleanup asynchronously. On return, the viewport must restore the requested
+query before Review can act on it. A superseded visit cannot activate behind a newer destination.
+Workspace retry restores the requested destination. Queue and continuation retries repeat only
+the failed command. Counts require matching query and catalog identities, and selection validation
+prevents stale all-matching selections from authorizing writes.
+
+`LibraryReviewToolbar` owns the current-queue dropdown and continuation action.
 `LibraryGalleryHeaderActions` owns the retained secondary row, shared animation progress and
 reduced-motion behavior. `LibraryGalleryHeaderRows` measures four bounded cells and interpolates
 the complete header geometry, aligning title/count with their corresponding action rows and
@@ -503,11 +502,11 @@ motion ownership. The retiring row loses pointer, keyboard and
 semantic input immediately. `ameMenuChoice` supplies the same dot marker and exclusive-selection
 semantics to sorting, layout and organization menus. Material buttons and popup items retain
 focus, selection and accessible names. Pending mode work disables duplicate queue and continuation
-commands while leaving exit available to pointer, keyboard and semantic input. Published empty content remains mounted during
-query replacement. `LibraryGalleryLoadingRegion` owns the optional feedback delay and cancels its
-timer when loading ends or the region is disposed. Query and mode composition selects the delay;
-direct positioning remains immediate. These presentation changes do not alter query admission,
-progress publication or persistence authority.
+commands while keeping navigation available to pointer, keyboard and semantic input. Published
+empty content remains mounted during query replacement. `LibraryGalleryLoadingRegion` cancels
+its timer when loading ends or the region is disposed. Query and mode composition select the
+optional delay. Direct positioning remains immediate. These presentation changes do not alter
+query admission, progress publication or persistence authority.
 
 `LibraryGalleryScrollSurface` composes existing date navigation for any chronological query and the
 same annotated rail with compact sort sections for name and admission ordering. Organization mode

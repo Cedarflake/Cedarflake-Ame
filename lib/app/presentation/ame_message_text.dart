@@ -84,7 +84,6 @@ extension AmeMessageText on AmeMessage {
       AmeLabel.folderStillUpdating => strings.folderStillUpdating,
       AmeLabel.galleryDisplayReloadPending =>
         strings.galleryDisplayReloadPending,
-      AmeLabel.galleryReturnFailed => strings.galleryReturnFailed,
       AmeLabel.analysisDeviceFailed => strings.analysisDeviceFailed,
       AmeLabel.analysisDeviceRetry => strings.analysisDeviceRetry,
       AmeLabel.ignored => strings.markedNoOrganizationNeeded,
@@ -110,7 +109,6 @@ extension AmeMessageText on AmeMessage {
       AmeLabel.operationIncomplete => strings.operationIncomplete,
       AmeLabel.operationStopped => strings.operationStopped,
       AmeLabel.organizationDataChanged => strings.organizationDataChanged,
-      AmeLabel.organizationEnterFailed => strings.organizationEnterFailed,
       AmeLabel.organizationHistoryChanged => strings.organizationHistoryChanged,
       AmeLabel.organizationLibraryUpdating =>
         strings.organizationLibraryUpdating,

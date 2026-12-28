@@ -196,6 +196,38 @@ void main() {
     },
   );
 
+  for (final reselect in [false, true]) {
+    test(
+      "a ${reselect ? 'reselection' : 'refused query'} leaves an active date seek in charge",
+      () async {
+        final fixture = _Fixture();
+        addTearDown(fixture.dispose);
+        final pending = Completer<LibraryTimeSnapshot>();
+        fixture.catalog.pendingResolution = pending;
+        final jump = fixture.viewport.jumpToTime(
+          fixture.historical,
+          itemOffset: 10,
+        );
+        await _drain();
+        final current = fixture.state.query;
+        expect(fixture.state.isLoadingTimeAnchor, isTrue);
+        expect(
+          await fixture.viewport.updateQuery(
+            reselect ? current : current.copyWith(searchText: "draft"),
+          ),
+          reselect,
+        );
+        pending.complete(
+          fixture.catalog.resolution(fixture.catalog.intents.single),
+        );
+        expect(await jump, isTrue);
+        expect(fixture.state.query, current);
+        expect(fixture.state.activeTimeAnchor?.itemOffset, 10);
+        expect(fixture.state.isLoadingTimeAnchor, isFalse);
+      },
+    );
+  }
+
   for (final terminal in ["cancel", "dispose", "supersede"]) {
     test("$terminal retires a pending date resolution", () async {
       final fixture = _Fixture();

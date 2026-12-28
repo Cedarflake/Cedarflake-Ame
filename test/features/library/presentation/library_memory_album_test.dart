@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:cedarflake_ame/features/library/application/library_catalog.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_catalog.dart";
@@ -99,6 +101,8 @@ void main() {
           ],
         ),
       );
+      final published = ValueNotifier(state);
+      addTearDown(published.dispose);
       LibraryOnThisDayCollection? opened;
       LibraryPlaybackOptions? options;
       String? tapped;
@@ -112,14 +116,17 @@ void main() {
             home: Scaffold(
               body: SizedBox(
                 width: 610,
-                child: LibraryMemoryAlbum(
-                  state: state,
-                  collection: scope,
-                  onOpen: (year, {entryId, playback}) {
-                    opened = year;
-                    tapped = entryId;
-                    options = playback;
-                  },
+                child: ValueListenableBuilder(
+                  valueListenable: published,
+                  builder: (context, current, _) => LibraryMemoryAlbum(
+                    state: current,
+                    collection: scope,
+                    onOpen: (year, {entryId, playback}) {
+                      opened = year;
+                      tapped = entryId;
+                      options = playback;
+                    },
+                  ),
                 ),
               ),
             ),
@@ -146,12 +153,34 @@ void main() {
       expect(opened, scope.forYear(2023));
       expect(options, isNotNull);
       expect(catalog.reads, hasLength(1));
+
+      final visible = find.byKey(const Key("memory-photo-older-0"));
+      expect(visible, findsOneWidget);
+      final cover = tester.element(visible);
+      final waiting = catalog.waitForCover = Completer<void>();
+      published.value = state.copyWith(
+        catalogRevision: BigInt.two,
+        timeline: LibraryTimeline(
+          revision: BigInt.two,
+          queryId: state.queryId,
+          totalItems: state.timeline!.totalItems,
+          buckets: state.timeline!.buckets,
+        ),
+      );
+      await tester.pump();
+      expect(catalog.reads, hasLength(2));
+      expect(tester.element(visible), same(cover));
+      waiting.complete();
+      await tester.pumpAndSettle();
+      expect(visible, findsNothing);
+      expect(find.byKey(const Key("memory-photo-updated-0")), findsOneWidget);
     },
   );
 }
 
 class _Catalog extends Fake implements LibraryCatalog {
   final reads = <(String?, int, int)>[];
+  Completer<void>? waitForCover;
   @override
   Future<LibrarySnapshot> loadAtTime({
     required int maxItems,
@@ -159,12 +188,14 @@ class _Catalog extends Fake implements LibraryCatalog {
     required LibraryTimeAnchor anchor,
   }) async {
     reads.add((anchor.monthKey, anchor.itemOffset, maxItems));
+    await waitForCover?.future;
+    final prefix = anchor.revision == BigInt.one ? "older" : "updated";
     return LibrarySnapshot(
       catalogPath: "",
       revision: anchor.revision,
       queryId: anchor.queryId,
       roots: const [],
-      assets: List.generate(maxItems, (i) => reviewAsset("older-$i")),
+      assets: List.generate(maxItems, (i) => reviewAsset("$prefix-$i")),
     );
   }
 }

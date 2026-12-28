@@ -23,6 +23,10 @@ import "package:flutter_test/flutter_test.dart";
 import "../../../../support/application_test_bindings.dart";
 import "../../../../support/localized_test_app.dart";
 
+SemanticsFinder get _downloadAction => find.semantics.byPredicate(
+  (node) => node.getSemanticsData().tooltip == testChinese.downloadModel,
+);
+
 void main() {
   testWidgets(
     "recovery completed before mount still retains its notification",
@@ -94,7 +98,7 @@ void main() {
           .didExceedMaxLines,
       isFalse,
     );
-    await tester.tap(find.byTooltip("下载模型"));
+    tester.semantics.tap(_downloadAction);
     await tester.pumpAndSettle();
     expect(find.textContaining("504 MB"), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
@@ -148,7 +152,7 @@ void main() {
     expect(session.committed, isFalse);
     expect(session.disposed, isTrue);
     expect(fixture.backend.saved, isEmpty);
-    expect(find.byTooltip("下载模型"), findsOneWidget);
+    expect(_downloadAction, findsOneWidget);
     await fixture.close(tester);
   });
 
@@ -358,7 +362,7 @@ class _Fixture {
   }
 
   Future<void> download(WidgetTester tester) async {
-    await tester.tap(find.byTooltip("下载模型"));
+    tester.semantics.tap(_downloadAction);
     await tester.pumpAndSettle();
     await tester.tap(find.text("下载并启用"));
     await tester.pump();

@@ -79,24 +79,25 @@ void main() {
     },
   );
 
-  test(
-    "later A-B-A navigation is not replaced by delayed folder coverage",
-    () async {
+  for (final route in ["A-B-A", "A-A"]) {
+    test("later $route navigation retires delayed folder coverage", () async {
       final fixture = _Fixture();
       await fixture.ready();
       await fixture.controller.chooseDirectoryAndScan();
       final original = fixture.state.query;
-      await fixture.controller.updateQuery(
-        original.copyWith(searchText: "later"),
-      );
-      await fixture.controller.updateQuery(original);
+      if (route == "A-B-A") {
+        await fixture.controller.updateQuery(
+          original.copyWith(searchText: "later"),
+        );
+      }
+      expect(await fixture.controller.updateQuery(original), isTrue);
       final before = fixture.catalog.firstLoads;
       await fixture.finishCoverage();
       expect(fixture.state.query, original);
       expect(fixture.catalog.firstLoads, before);
       expect(fixture.state.taskKind, isNull);
-    },
-  );
+    });
+  }
 
   test(
     "folder read failure retries only display and preserves the existing source",

@@ -130,8 +130,7 @@ pub(super) fn validate(connection: &Connection) -> Result<(), ScanError> {
                        < CAST(ranges.requested_start_usn AS INTEGER)
                     OR CAST(pending.old_usn AS INTEGER)
                        >= CAST(ranges.covered_until_usn AS INTEGER)
-               )
-               OR EXISTS(SELECT 1 FROM pragma_foreign_key_check)",
+               )",
             [],
             |row| row.get::<_, bool>(0),
         )

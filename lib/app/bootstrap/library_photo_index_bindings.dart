@@ -4,7 +4,7 @@ import "package:flutter_riverpod/misc.dart";
 import "../../features/library/adapters/rust/rust_library_photo_index.dart";
 import "../../features/library/adapters/rust/rust_library_people.dart";
 import "../../features/library/adapters/rust/rust_library_places.dart";
-import "../../features/library/application/library_controller.dart";
+import "../../features/library/application/library_analysis_catalog.dart";
 import "../../features/library/application/library_foreground_reads.dart";
 import "../../features/library/application/library_people.dart";
 import "../../features/library/application/library_photo_index_controller.dart";
@@ -20,7 +20,7 @@ class LibraryPhotoIndexBindings {
         libraryForegroundReads,
       ),
   };
-  ProviderSubscription<BigInt?>? _changes;
+  ProviderSubscription<LibraryAnalysisWork>? _changes;
   List<Override> get overrides => [
     libraryTextIndexProvider.overrideWithValue(
       _indexes[LibraryPhotoIndex.text],
@@ -49,29 +49,20 @@ class LibraryPhotoIndexBindings {
   ];
   void attach(ProviderContainer container) {
     _changes = container.listen(
-      libraryControllerProvider.select((state) => state.catalogRevision),
-      (_, _) {
+      libraryAnalysisCatalogProvider.select((inputs) => inputs.work),
+      (previous, next) {
         for (final index in _indexes.values) {
-          index.catalogChanged();
+          index.acceptCatalog(previous, next);
         }
       },
+      fireImmediately: true,
     );
     for (final index in _indexes.values) {
       unawaited(index.restore());
     }
   }
 
-  void memoryPressure() {
-    for (final index in _indexes.values) {
-      index.memoryPressure();
-    }
-  }
-
-  void setSuspended(bool value) {
-    for (final index in _indexes.values) {
-      index.setSuspended(value);
-    }
-  }
+  Iterable<LibraryPhotoIndexController> get workers => _indexes.values;
 
   Future<void> close() async {
     _changes?.close();

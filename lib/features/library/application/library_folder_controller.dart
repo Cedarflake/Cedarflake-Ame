@@ -1,7 +1,6 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../domain/library_folder_models.dart";
-import "../domain/library_models.dart";
 import "library_catalog.dart";
 import "ports/library_catalog.dart";
 import "library_controller.dart";
@@ -9,12 +8,6 @@ import "library_folder_root_loader.dart";
 import "library_folder_tree.dart";
 
 export "library_folder_tree.dart";
-
-final libraryFolderConfiguredRootsProvider = Provider<List<LibraryRoot>>((ref) {
-  return ref.watch(
-    libraryControllerProvider.select((library) => library.roots),
-  );
-});
 
 class LibraryFolderController extends Notifier<LibraryFolderTreeState> {
   @override
@@ -27,27 +20,27 @@ class LibraryFolderController extends Notifier<LibraryFolderTreeState> {
       ),
     );
     ref.onDispose(rootLoader.dispose);
-    ref.listen(libraryFolderConfiguredRootsProvider, (_, roots) {
-      state = state.retainRoots(roots.map((root) => root.id).toSet());
-      _refreshRoots(rootLoader);
+    final sources = libraryControllerProvider.select(
+      (library) => (roots: library.roots, revision: library.catalogRevision),
+    );
+    ref.listen(sources, (previous, current) {
+      final next = state.retainRoots(
+        current.roots.map((root) => root.id).toSet(),
+      );
+      final revision = current.revision;
+      if (revision == null) {
+        state = next;
+        return;
+      }
+      state = next.invalidate(revision);
+      rootLoader.refresh(revision, current.roots.map((root) => root.id));
     });
-    ref.listen(
-      libraryControllerProvider.select((library) => library.catalogRevision),
-      (_, _) => _refreshRoots(rootLoader),
-    );
-    _refreshRoots(rootLoader);
-    return const LibraryFolderTreeState();
-  }
-
-  void _refreshRoots(LibraryFolderRootLoader loader) {
-    final revision = ref.read(libraryControllerProvider).catalogRevision;
-    if (revision == null) {
-      return;
+    final initial = ref.read(sources);
+    final revision = initial.revision;
+    if (revision != null) {
+      rootLoader.refresh(revision, initial.roots.map((root) => root.id));
     }
-    loader.refresh(
-      revision,
-      ref.read(libraryFolderConfiguredRootsProvider).map((root) => root.id),
-    );
+    return const LibraryFolderTreeState();
   }
 
   Future<void> loadBranch({
@@ -57,7 +50,7 @@ class LibraryFolderController extends Notifier<LibraryFolderTreeState> {
     bool loadMore = false,
     bool force = false,
   }) async {
-    final roots = ref.read(libraryFolderConfiguredRootsProvider);
+    final roots = ref.read(libraryControllerProvider).roots;
     if (!roots.any((root) => root.id == rootId)) {
       return;
     }

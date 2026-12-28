@@ -109,17 +109,17 @@ void main() {
         _expectSynchronized();
         _expectDuplicateStatus(tester, "正在更新");
 
-        library.publication = Completer<bool>();
-        final before = library.refreshCount;
+        library.publication = Completer<LibraryQueryUpdateOutcome>();
+        final before = library.refreshRevisions.length;
         await service.complete(failed: fails);
         await tester.pump();
         expect(analysis.isRunning, isFalse);
         _expectSynchronized();
-        expect(library.refreshCount, before + 1);
+        expect(library.refreshRevisions.skip(before), [BigInt.from(3)]);
         if (fails) {
           _expectDuplicateStatus(tester, "未完成查重");
         }
-        library.publication!.complete(true);
+        library.publication!.complete(LibraryQueryUpdateOutcome.applied);
         await tester.pumpAndSettle();
         _expectSynchronized();
         expect(tester.takeException(), isNull);
@@ -176,8 +176,8 @@ LibraryRootSynchronizationStatus _status(String id) =>
     );
 
 class _Library extends LibraryController {
-  Completer<bool>? publication;
-  int refreshCount = 0;
+  Completer<LibraryQueryUpdateOutcome>? publication;
+  final refreshRevisions = <BigInt>[];
 
   @override
   LibraryState build() =>
@@ -197,9 +197,11 @@ class _Library extends LibraryController {
   }
 
   @override
-  Future<bool> refreshCurrentQuery() async {
-    refreshCount++;
-    return publication?.future ?? true;
+  Future<LibraryQueryUpdateOutcome> refreshFromSynchronization({
+    required BigInt catalogRevision,
+  }) async {
+    refreshRevisions.add(catalogRevision);
+    return publication?.future ?? LibraryQueryUpdateOutcome.applied;
   }
 }
 

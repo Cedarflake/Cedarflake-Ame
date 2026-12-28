@@ -120,10 +120,13 @@ class LibrarySimilarAnalysisController extends ChangeNotifier {
   }
 
   void _cancel(_AnalysisRun run) {
+    if (run.cancelled) return;
     run.cancelled = true;
     try {
       run.session?.cancel();
     } on Object catch (error) {
+      // A rejected control call can be retried while this same run drains.
+      run.cancelled = false;
       run.controlError ??= error;
       _fail(run, error);
     }

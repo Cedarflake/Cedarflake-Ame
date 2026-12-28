@@ -1,8 +1,17 @@
 import "dart:async";
 
+import "../../domain/library_models.dart";
+
+/// Settings may retire a transient filter while navigation is waiting for
+/// this read. Revise the same destination without losing the chosen queue.
+final class LibraryReviewQuery {
+  LibraryReviewQuery(this.query);
+  LibraryGalleryQuery query;
+}
+
 /// Gives workspace navigation exclusive ownership after the current mode change.
 class LibraryOrganizationTransition {
-  Completer<void>? _operation;
+  ({LibraryReviewQuery? change, Completer<void> completion})? _operation;
   bool _navigating = false;
   int _generation = 0;
 
@@ -12,18 +21,29 @@ class LibraryOrganizationTransition {
   int get generation => _generation;
   bool owns(int generation) => generation == _generation;
 
+  bool adjustQuery(LibraryGalleryQuery Function(LibraryGalleryQuery) update) {
+    final change = _operation?.change;
+    if (change == null) return false;
+    change.query = update(change.query);
+    return true;
+  }
+
   Future<void> run(
     Future<void> Function() action, {
-    bool supersede = false,
+    LibraryReviewQuery? change,
   }) async {
-    if (_navigating || (isRunning && !supersede)) return;
+    if (_navigating) return;
+    final previous = _operation;
+    // Only a newer query can replace a pending query. Saves and continuations
+    // always hold the queue until their operation completes.
+    if (previous != null && (change == null || previous.change == null)) return;
     _generation++;
     final completion = Completer<void>();
-    _operation = completion;
+    _operation = (change: change, completion: completion);
     try {
       await action();
     } finally {
-      if (identical(_operation, completion)) _operation = null;
+      if (identical(_operation?.completion, completion)) _operation = null;
       completion.complete();
     }
   }
@@ -33,7 +53,7 @@ class LibraryOrganizationTransition {
     _navigating = true;
     try {
       final pending = _operation;
-      if (pending != null) await pending.future;
+      if (pending != null) await pending.completion.future;
       _generation++;
       await action();
     } finally {

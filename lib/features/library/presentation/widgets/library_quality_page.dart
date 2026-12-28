@@ -1,10 +1,9 @@
-import "dart:async";
-
 import "package:material_symbols_icons/symbols.dart";
 import "package:material_ui/material_ui.dart";
 
 import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/library_photo_index_controller.dart";
+import "../../application/library_quality_publication.dart";
 import "../../application/library_quality_scope.dart";
 import "../../domain/library_models.dart";
 import "../../domain/library_photo_index.dart";
@@ -23,6 +22,7 @@ class LibraryQualityPage extends StatefulWidget {
     required this.revision,
     required this.locked,
     required this.onChanged,
+    required this.onRefresh,
     super.key,
   });
   final LibraryGalleryViewport gallery;
@@ -31,113 +31,68 @@ class LibraryQualityPage extends StatefulWidget {
   final BigInt? revision;
   final bool locked;
   final ValueChanged<LibraryGalleryQuery> onChanged;
+  final FollowQualityResults onRefresh;
 
   @override
   State<LibraryQualityPage> createState() => _LibraryQualityPageState();
 }
 
 class _LibraryQualityPageState extends State<LibraryQualityPage> {
-  Timer? _publish;
-  Timer? _recount;
-  bool _ready = false;
+  late LibraryQualityPublication _publication;
 
   @override
   void initState() {
     super.initState();
-    widget.index.addListener(_observe);
-    _read();
+    _connect();
   }
 
-  Future<void> _read() async {
-    final current = widget.index;
-    await current.inspect();
-    if (!mounted || !identical(widget.index, current)) return;
-    setState(() => _ready = true);
-    _schedule();
+  void _connect() {
+    _publication = LibraryQualityPublication(
+      widget.index,
+      (change, {required stillWanted}) =>
+          widget.onRefresh(change, stillWanted: stillWanted),
+    );
+    _attach();
+  }
+
+  void _attach() {
+    _publication.attach(
+      scope: widget.query,
+      canFollow: !widget.locked && widget.gallery.failure == null,
+      revision: widget.revision,
+    );
   }
 
   @override
   void didUpdateWidget(LibraryQualityPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.index, widget.index)) {
-      oldWidget.index.removeListener(_observe);
-      widget.index.addListener(_observe);
-      _ready = false;
-      _publish?.cancel();
-      _recount?.cancel();
-      _read();
-    } else if (widget.revision != null &&
-        oldWidget.revision != widget.revision &&
-        !widget.index.automatic) {
-      _recount?.cancel();
-      _recount = Timer(const Duration(milliseconds: 350), _read);
+      _publication.dispose();
+      _connect();
+    } else {
+      _attach();
     }
-    if (oldWidget.locked && !widget.locked) _schedule();
-  }
-
-  void _observe() {
-    if (!mounted) return;
-    setState(() {});
-    _schedule();
-  }
-
-  void _schedule() {
-    final progress = widget.index.status;
-    final filter = widget.query.metadataFilter.quality;
-    if (!_ready ||
-        widget.locked ||
-        filter == null ||
-        filter.cursor == progress.cursor ||
-        progress.stage == LibraryIndexStage.failed) {
-      return;
-    }
-    // Do not replace a selection or an open preview to follow an active scan.
-    if (progress.active && filter.cursor != 0 && _publish?.isActive == true) {
-      return;
-    }
-    _publish?.cancel();
-    _publish = Timer(
-      progress.active && filter.cursor != 0
-          ? const Duration(seconds: 2)
-          : Duration.zero,
-      () {
-        if (!mounted || widget.locked || !_ready) return;
-        final selected = widget.query.metadataFilter.quality;
-        final latest = widget.index.status;
-        if (latest.stage == LibraryIndexStage.failed ||
-            selected == null ||
-            selected.cursor == latest.cursor) {
-          return;
-        }
-        _choose(
-          selected.cursor == 0
-              ? LibraryQualityScope.firstIssue(latest)
-              : selected.issue,
-        );
-      },
-    );
   }
 
   void _choose(LibraryQualityIssue issue) {
     if (widget.locked) return;
-    final next = LibraryQualityScope.choose(
-      widget.query,
-      issue,
-      widget.index.status.cursor,
-    );
+    final next = _publication.choose(widget.query, issue);
     if (next != widget.query) widget.onChanged(next);
   }
 
   @override
   void dispose() {
-    _publish?.cancel();
-    _recount?.cancel();
-    widget.index.removeListener(_observe);
+    _publication.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _publication,
+    builder: (context, _) => _content(context),
+  );
+
+  Widget _content(BuildContext context) {
     final progress = widget.index.status;
     final gallery = widget.gallery;
     final filter = widget.query.metadataFilter.quality;
@@ -146,12 +101,12 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
     final presenter = LibraryIndexPresentation(
       index: widget.index,
       labels: qualityLabels(context.l10n),
-      ready: _ready,
+      ready: _publication.ready,
     );
     final pending =
         gallery.failure == null &&
         gallery.isEmpty &&
-        (!_ready ||
+        (!_publication.ready ||
             gallery.isLoading ||
             (available && filter?.cursor == 0 && progress.cursor > 0));
     final body = gallery.isEmpty
@@ -188,6 +143,12 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
   ) {
     final strings = context.l10n;
     final failed = progress.stage == LibraryIndexStage.failed;
+    final counts = _publication.issueCounts;
+    String categoryLabel(LibraryQualityIssue issue) {
+      final label = qualityIssueLabel(strings, issue);
+      return counts == null ? label : "$label (${counts[issue] ?? 0})";
+    }
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         LibraryWorkbenchMetrics.galleryHeadingInset,
@@ -203,9 +164,7 @@ class _LibraryQualityPageState extends State<LibraryQualityPage> {
           for (final issue in LibraryQualityIssue.values)
             ChoiceChip(
               key: ValueKey("quality-page-${issue.name}"),
-              label: Text(
-                "${qualityIssueLabel(strings, issue)} (${progress.qualityCounts[issue] ?? 0})",
-              ),
+              label: Text(categoryLabel(issue)),
               selected: current == issue,
               showCheckmark: false,
               onSelected: widget.locked ? null : (_) => _choose(issue),

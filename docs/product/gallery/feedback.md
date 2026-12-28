@@ -52,8 +52,14 @@ Gallery cards retain their final rectangles for timeline navigation under ADR 00
 
 Content waiting takes priority over the timeline's compact circular feedback before visual admission.
 Only a rail waiting independently of available content shows its own circle. The rail has no left
-divider; its width, hit targets and navigation behavior stay unchanged. Compact search/sidebar
-controls, filmstrip edge cards, task progress and capacity gauges retain their existing indicators.
+divider. Its width, hit targets and navigation behavior stay unchanged. Short reads for a map,
+portrait collection, index dialog or original image use the same centered shape as other content
+reads. Filmstrip edge cards, compact search controls, task progress and capacity gauges retain
+their own indicators.
+
+Manual, rule and smart albums use the compact folder spinner within one sidebar row. Each section
+retains its own progress, disclosure and accessible label while neighboring sections settle.
+Refreshes with a usable page keep the rows, with no new loading row.
 Folder branches retain their published rows during background reads without appending a loading
 row that displaces later sources. First reads retain their loading placeholder; explicit paging
 keeps progress inside its existing load-more action.
