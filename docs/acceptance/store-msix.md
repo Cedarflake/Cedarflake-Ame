@@ -351,6 +351,21 @@ The delivery service returned one matching package per architecture.
 | x64 | `18040315104` | `af8df0ec1ed9d777bbd648db8abfdfa077d6912fc5b4637821de73ea53de2fc5` |
 | ARM64 | `18036518690` | `f062eb7cb86e7fbd91abf6dbfc2123fd3e2591e3a1839efb0151a96317abcc8c` |
 
+## Beta 11 Store submission — 2026-12-29
+
+[Submission run 52361543805](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/52361543805)
+submitted the x64 and ARM64 [Beta 11 packages](unsigned-windows-release.md#beta-11-release-qualification--2026-12-29)
+from [Windows run 52348812799](https://github.com/Cedarflake/Cedarflake-Ame/actions/runs/52348812799).
+Receipt `18076383962` binds application `0.1.0-beta.11+14`, Store version `1.1.14.0` and
+submission `1152921505702868942` to the same release commit.
+The submission receipt recorded `CommitStarted`. Publication and Store delivery were not
+verified for this release.
+
+| Architecture | Artifact | MSIX SHA-256 |
+| --- | --- | --- |
+| x64 | `18075524644` | `feedb7098d2c8e23c5435eb7fc3b8a3c701434deff1f280e2447a5eef405814a` |
+| ARM64 | `18076201205` | `4f811b0d5d3a7b1b56fa429f6958cb85f9008d3ea297c3de9118c238d2ff44bc` |
+
 ## ARM64 Store distribution — 2026-11-29
 
 Tooling `fe6b498b` extends package preparation, submission and signed-package retrieval to ARM64.
