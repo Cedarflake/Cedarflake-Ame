@@ -346,6 +346,37 @@ void main() {
     },
   );
 
+  test("removing the gallery root preserves a different review scope", () async {
+    const gallery = LibraryGalleryQuery(rootId: "old-gallery");
+    surface.library = surface.library.copyWith(query: gallery);
+    service.arrivalBoundary = BigInt.from(12);
+    await navigation.select(LibraryWorkspace.review);
+    await review.changeQuery(
+      surface.library.query.copyWith(
+        rootId: "review",
+        folderRelativePath: "trip",
+        organizationQueue: LibraryOrganizationQueue.deferred,
+      ),
+    );
+    final saved = surface.library.query;
+    await navigation.select(LibraryWorkspace.gallery);
+    expect(surface.library.query, gallery);
+
+    // Removing the displayed root publishes All photos before retiring scopes.
+    const all = LibraryGalleryQuery();
+    surface.library = surface.library.copyWith(query: all);
+    await navigation.retireRoot("old-gallery");
+    service.arrivalBoundary = BigInt.from(19);
+    await navigation.select(LibraryWorkspace.review);
+    expect(surface.library.query, saved);
+    expect(review.session!.query, saved);
+    expect(review.ordinaryQuery, all);
+    expect(surface.restored!.isSelecting, isTrue);
+    expect(surface.positions.last!.globalItemIndex, 23);
+    await navigation.select(LibraryWorkspace.gallery);
+    expect(surface.library.query, all);
+  });
+
   test("only removing the scoped folder retires a suspended queue", () async {
     const gallery = LibraryGalleryQuery(rootId: "kept");
     surface.library = surface.library.copyWith(query: gallery);

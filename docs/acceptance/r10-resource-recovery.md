@@ -892,7 +892,10 @@ step returned to the original offset without ongoing scrolling.
 On isolated copies, four declined deletions left the files intact, one approved copy matched
 its source and two shell activations replaced the current viewer image. Hover exposed the
 truncated folder path. Cancelling a two-folder update started no scan. Leaving during removal
-of a secondary source kept Albums active. The 641 original files and their hashes matched after
+of a secondary source kept Albums active. When Gallery and Review pointed to different folders,
+removing the Gallery folder initially discarded the suspended Review queue. In the corrected
+Windows x64 client, Review retained the other folder, deferred queue and admission boundary.
+Returning to Gallery opened All photos. The 641 original files and their hashes matched after
 reopening.
 
 A shared foreign-key audit initially masked two existing catch-up errors. Normal open, pre-repair

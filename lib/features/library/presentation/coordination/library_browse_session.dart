@@ -52,13 +52,18 @@ class LibraryBrowseSession {
     required LibraryReviewBrowseState? ordinary,
     required LibraryWorkspace destination,
   }) {
+    if (workspace == LibraryWorkspace.review) {
+      // Review takes its return scope from Gallery on each visit. Retaining
+      // the old origin would retire an unrelated queue when that root is removed.
+      _retained = ordinary == null ? null : LibraryBrowseTarget(current);
+      return;
+    }
     if (ordinary != null) {
       _retained = LibraryBrowseTarget(current, ordinary: ordinary);
       return;
     }
-    if (workspace == LibraryWorkspace.review ||
-        (workspace == LibraryWorkspace.albums &&
-            current.query.collection is LibraryAllCollection)) {
+    if (workspace == LibraryWorkspace.albums &&
+        current.query.collection is LibraryAllCollection) {
       _retained = null;
       return;
     }
