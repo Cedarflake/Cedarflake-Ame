@@ -57,7 +57,6 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
   bool _exactRunning = false;
   bool _similarRunning = false;
   bool _viewerOpen = false;
-  bool _catalogPending = false;
 
   @override
   void initState() {
@@ -135,11 +134,7 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
   }
 
   void _catalogChanged() {
-    if (_viewerOpen) {
-      _catalogPending = true;
-    } else {
-      unawaited(_workspace.catalogChanged());
-    }
+    if (!_viewerOpen) unawaited(_workspace.catalogChanged());
   }
 
   Future<void> _refreshSimilarResults() {
@@ -223,9 +218,7 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
     } finally {
       if (mounted) {
         setState(() => _viewerOpen = false);
-        final changed = _catalogPending;
-        _catalogPending = false;
-        await _workspace.catalogChanged(keepComparison: !changed);
+        await _workspace.catalogChanged();
       }
     }
   }
@@ -260,8 +253,8 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
   }
 
   Future<void> _compare() {
+    if (!_workspace.canOpenComparison) return Future.value();
     final selected = _workspace.comparison;
-    if (selected.length != 2) return Future.value();
     return _view(
       (context) => LibraryImageComparison(
         left: selected.first,
@@ -346,7 +339,7 @@ class _LibraryDuplicatesPageState extends ConsumerState<LibraryDuplicatesPage> {
                                 workspace: _workspace,
                               ),
                               TextButton.icon(
-                                onPressed: _workspace.comparison.length == 2
+                                onPressed: _workspace.canOpenComparison
                                     ? () => unawaited(_compare())
                                     : null,
                                 icon: const Icon(Symbols.compare_rounded),

@@ -7,6 +7,7 @@ import "../../domain/library_file_operations.dart";
 import "../../domain/library_models.dart";
 import "../../domain/library_similar_review.dart";
 import "library_duplicate_cleanup_selection.dart";
+import "library_duplicate_comparison.dart";
 
 enum LibraryDuplicateView { exact, similar, ignored }
 
@@ -39,8 +40,8 @@ class LibrarySimilarGroupEntry extends LibraryReviewGroupEntry {
 
 class LibraryDuplicateWorkspace extends ChangeNotifier {
   LibraryDuplicateWorkspace({required this.exact, required this.similar}) {
-    exact.addListener(notifyListeners);
-    similar.addListener(notifyListeners);
+    exact.addListener(_reviewChanged);
+    similar.addListener(_reviewChanged);
     cleanupSelection.addListener(notifyListeners);
   }
   final LibraryDuplicateReviewController exact;
@@ -48,8 +49,9 @@ class LibraryDuplicateWorkspace extends ChangeNotifier {
   final cleanupSelection = LibraryDuplicateCleanupSelection();
   LibraryDuplicateView view = LibraryDuplicateView.exact;
   LibraryDuplicateKind? memberKind;
-  final Map<String, LibraryAsset> _comparison = {};
-  List<LibraryAsset> get comparison => List.unmodifiable(_comparison.values);
+  final _comparison = LibraryDuplicateComparison();
+  List<LibraryAsset> get comparison => _comparison.assets;
+  bool get canOpenComparison => !loadFailed && _comparison.hasPair;
   bool get hasMembers => memberKind != null;
   bool get isSimilar => memberKind == LibraryDuplicateKind.similar;
   bool get saving => exact.saving || similar.choices.saving;
@@ -200,8 +202,7 @@ class LibraryDuplicateWorkspace extends ChangeNotifier {
     ]);
   }
 
-  Future<void> catalogChanged({bool keepComparison = false}) async {
-    if (!keepComparison) _comparison.clear();
+  Future<void> catalogChanged() async {
     if (hasMembers) {
       if (isSimilar) {
         await similar.catalogChanged();
@@ -216,16 +217,20 @@ class LibraryDuplicateWorkspace extends ChangeNotifier {
     }
   }
 
-  bool isCompared(LibraryAsset asset) =>
-      _comparison.containsKey(asset.locationId);
-  bool canCompare(LibraryAsset asset) =>
-      isCompared(asset) || _comparison.length < 2;
-  void toggleComparison(LibraryAsset asset) {
-    if (isCompared(asset)) {
-      _comparison.remove(asset.locationId);
-    } else if (_comparison.length < 2) {
-      _comparison[asset.locationId] = asset;
+  void _reviewChanged() {
+    if (!_comparison.isEmpty && hasMembers && !loading && !loadFailed) {
+      final assets = isSimilar
+          ? similar.memberWindow.loadedItems.map((member) => member.asset)
+          : exact.memberWindow.loadedItems.map((member) => member.asset);
+      _comparison.reconcile(assets, total: itemCount);
     }
+    notifyListeners();
+  }
+
+  bool isCompared(LibraryAsset asset) => _comparison.contains(asset);
+  bool canCompare(LibraryAsset asset) => _comparison.canToggle(asset);
+  void toggleComparison(LibraryAsset asset) {
+    _comparison.toggle(asset);
     notifyListeners();
   }
 

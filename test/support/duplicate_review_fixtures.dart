@@ -8,7 +8,7 @@ import "package:cedarflake_ame/features/library/domain/library_exact_duplicates.
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_state.dart";
 
-LibraryAsset reviewAsset(String id) => LibraryAsset(
+LibraryAsset reviewAsset(String id, {int generation = 1}) => LibraryAsset(
   assetId: "asset-$id",
   locationId: id,
   rootId: "root",
@@ -21,7 +21,7 @@ LibraryAsset reviewAsset(String id) => LibraryAsset(
   fileSize: BigInt.from(1024),
   modifiedUnixMs: 1,
   sourceRevision: null,
-  sourceGeneration: BigInt.one,
+  sourceGeneration: BigInt.from(generation),
   width: 240,
   height: 160,
 );

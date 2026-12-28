@@ -24,6 +24,94 @@ import "support/localized_test_app.dart";
 import "support/similar_review_fixtures.dart";
 
 void main() {
+  test(
+    "comparison survives publication and releases only a replaced copy",
+    () async {
+      final service = ReviewFixtureService()
+        ..secondAvailability = LibraryDuplicateAvailability.local;
+      final workspace = LibraryDuplicateWorkspace(
+        exact: LibraryDuplicateReviewController(service),
+        similar: LibrarySimilarReviewController(SimilarReviewFixture()),
+      );
+      addTearDown(workspace.dispose);
+      await workspace.showView(LibraryDuplicateView.exact);
+      await workspace.openGroup(workspace.groupAt(0)!);
+      workspace.toggleComparison(reviewAsset("two"));
+      service.pendingMembers = Completer();
+      final refreshing = workspace.catalogChanged();
+      workspace.toggleComparison(reviewAsset("one"));
+      expect(workspace.comparison.map((asset) => asset.locationId), [
+        "two",
+        "one",
+      ]);
+      final refreshed = service.members;
+      service.pendingMembers!.complete(refreshed);
+      await refreshing;
+      expect(
+        workspace.comparison,
+        refreshed.locations.reversed.map((m) => m.asset),
+      );
+
+      service.pendingMembers = Completer()
+        ..complete(
+          LibraryDuplicateReviewLocations(
+            locations: [refreshed.locations.first],
+            nextLocationId: "one",
+            decision: refreshed.decision,
+          ),
+        );
+      await workspace.catalogChanged();
+      expect(workspace.exact.memberWindow.cachedItemCount, 1);
+      expect(workspace.canOpenComparison, isTrue);
+
+      final replacement = reviewAsset("one", generation: 2);
+      service.pendingMembers = Completer()
+        ..complete(
+          LibraryDuplicateReviewLocations(
+            locations: [
+              LibraryDuplicateReviewLocation(
+                asset: replacement,
+                availability: LibraryDuplicateAvailability.local,
+              ),
+              refreshed.locations.last,
+            ],
+            decision: refreshed.decision,
+          ),
+        );
+      await workspace.catalogChanged();
+      expect(workspace.comparison.single.locationId, "two");
+      expect(workspace.canOpenComparison, isFalse);
+      expect(workspace.isCompared(replacement), isFalse);
+      expect(workspace.canCompare(replacement), isTrue);
+    },
+  );
+
+  test(
+    "a similar group keeps the pair until a member leaves the group",
+    () async {
+      final service = SimilarReviewFixture();
+      final workspace = LibraryDuplicateWorkspace(
+        exact: LibraryDuplicateReviewController(ReviewFixtureService()),
+        similar: LibrarySimilarReviewController(service),
+      );
+      addTearDown(workspace.dispose);
+      await workspace.showView(LibraryDuplicateView.similar);
+      await workspace.openGroup(workspace.groupAt(0)!);
+      workspace.toggleComparison(reviewAsset("one"));
+      workspace.toggleComparison(reviewAsset("two"));
+      await workspace.catalogChanged();
+      expect(workspace.comparison.map((asset) => asset.locationId), [
+        "one",
+        "two",
+      ]);
+      service.members[0] = similarMember("three");
+      await workspace.catalogChanged();
+      expect(workspace.comparison.single.locationId, "two");
+      await workspace.showView(LibraryDuplicateView.exact);
+      expect(workspace.comparison, isEmpty);
+    },
+  );
+
   for (final fromMembers in [true, false]) {
     test(
       "returning from ${fromMembers ? 'members' : 'similar groups'} retains exact groups until revalidation completes",
