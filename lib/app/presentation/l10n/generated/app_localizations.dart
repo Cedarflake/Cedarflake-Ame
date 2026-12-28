@@ -2606,18 +2606,6 @@ abstract class AppLocalizations {
   /// **'文件大小：{range} {unit}'**
   String filterFileSize(String range, String unit);
 
-  /// No description provided for @organizationEnterFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'无法进入整理模式，请重试。'**
-  String get organizationEnterFailed;
-
-  /// No description provided for @galleryReturnFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'无法返回图库，请重试。'**
-  String get galleryReturnFailed;
-
   /// No description provided for @organizationScopeFailed.
   ///
   /// In zh, this message translates to:

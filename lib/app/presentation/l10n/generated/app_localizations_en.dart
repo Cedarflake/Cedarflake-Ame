@@ -1433,14 +1433,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get organizationEnterFailed =>
-      'Couldn\'t enter organization mode. Try again.';
-
-  @override
-  String get galleryReturnFailed =>
-      'Couldn\'t return to the library. Try again.';
-
-  @override
   String get organizationScopeFailed =>
       'Couldn\'t switch the organization scope. Try again.';
 

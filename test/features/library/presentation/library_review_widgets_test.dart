@@ -7,11 +7,13 @@ import "package:cedarflake_ame/features/library/application/library_controller.d
 import "package:cedarflake_ame/features/library/application/library_file_operations.dart";
 import "package:cedarflake_ame/features/library/application/library_organization.dart";
 import "package:cedarflake_ame/features/library/domain/library_file_operations.dart";
+import "package:cedarflake_ame/features/library/application/library_workbench_controller.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_classification_configuration.dart";
 import "package:cedarflake_ame/features/library/domain/library_classification_review.dart";
 import "package:cedarflake_ame/features/library/domain/library_organization.dart";
 import "package:cedarflake_ame/features/library/domain/library_review.dart";
+import "package:cedarflake_ame/features/library/presentation/coordination/library_browse_workspaces.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_organization_mode.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_review_toolbar.dart";
 import "package:cedarflake_ame/features/library/presentation/widgets/library_file_feedback.dart";
@@ -34,12 +36,14 @@ void main() {
   late OrganizationServiceFixture organization;
   late ReviewSurfaceFixture surface;
   late LibraryOrganizationMode mode;
+  late LibraryBrowseWorkspaces navigation;
   late ProviderContainer container;
   setUp(() {
     review = ReviewServiceFixture();
     organization = OrganizationServiceFixture();
     surface = ReviewSurfaceFixture();
     mode = LibraryOrganizationMode(review, surface);
+    navigation = reviewWorkspaces(mode);
     container = ProviderContainer(
       overrides: applicationTestOverrides([
         libraryOrganizationProvider.overrideWithValue(organization),
@@ -50,6 +54,7 @@ void main() {
   });
   tearDown(() {
     container.dispose();
+    navigation.dispose();
     mode.dispose();
   });
 
@@ -59,7 +64,7 @@ void main() {
     bool organizing = true,
     double scale = 1,
   }) async {
-    if (organizing) await mode.enter();
+    if (organizing) await navigation.select(LibraryWorkspace.review);
     if (viewer && organizing) mode.open(surface.library.assets.single);
     await tester.pumpWidget(
       UncontrolledProviderScope(

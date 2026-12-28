@@ -1351,12 +1351,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get organizationEnterFailed => '整理モードを開始できませんでした。もう一度お試しください。';
-
-  @override
-  String get galleryReturnFailed => 'ライブラリに戻れませんでした。もう一度お試しください。';
-
-  @override
   String get organizationScopeFailed => '整理対象を切り替えられませんでした。もう一度お試しください。';
 
   @override

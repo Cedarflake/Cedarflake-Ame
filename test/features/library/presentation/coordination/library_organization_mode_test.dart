@@ -1,12 +1,14 @@
 import "dart:async";
 
+import "package:cedarflake_ame/app/messages/ame_message.dart";
+import "package:cedarflake_ame/features/library/application/library_workbench_controller.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_organization.dart";
 import "package:cedarflake_ame/features/library/domain/library_review.dart";
+import "package:cedarflake_ame/features/library/presentation/coordination/library_browse_workspaces.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_organization_mode.dart";
 import "package:flutter_test/flutter_test.dart";
 
-import "../../../../support/localized_test_app.dart";
 import "../../support/library_review_fixture.dart";
 import "../support/library_screen_fixture.dart";
 
@@ -14,18 +16,42 @@ void main() {
   late ReviewServiceFixture service;
   late ReviewSurfaceFixture surface;
   late LibraryOrganizationMode mode;
+  late LibraryBrowseWorkspaces navigation;
   setUp(() {
     service = ReviewServiceFixture();
     surface = ReviewSurfaceFixture();
     mode = LibraryOrganizationMode(service, surface);
+    navigation = reviewWorkspaces(mode);
   });
-  tearDown(() => mode.dispose());
+  tearDown(() {
+    navigation.dispose();
+    mode.dispose();
+  });
+
+  Future<void> openWithContinuation() async {
+    final ready = Completer<void>();
+    void onResult() {
+      if (!ready.isCompleted &&
+          (mode.continuation != null || mode.problem != null)) {
+        ready.complete();
+      }
+    }
+
+    mode.addListener(onResult);
+    try {
+      await navigation.select(LibraryWorkspace.review);
+      expect(mode.isActive, isTrue);
+      await ready.future;
+    } finally {
+      mode.removeListener(onResult);
+    }
+  }
 
   test(
-    "arrival boundary lasts for the mode entry across sorting and queues",
+    "a resumed queue retains its arrival boundary across sorting and navigation",
     () async {
       service.arrivalBoundary = BigInt.from(10);
-      await mode.enter();
+      await navigation.select(LibraryWorkspace.review);
       expect(surface.library.query.newSinceAdmission, BigInt.from(10));
       service.arrivalBoundary = BigInt.from(20);
       await mode.changeQuery(
@@ -44,10 +70,10 @@ void main() {
       );
       await mode.resume();
       expect(surface.library.query.newSinceAdmission, BigInt.from(10));
-      await mode.exit();
+      await navigation.select(LibraryWorkspace.gallery);
       expect(surface.library.query.newSinceAdmission, isNull);
-      await mode.enter();
-      expect(surface.library.query.newSinceAdmission, BigInt.from(20));
+      await navigation.select(LibraryWorkspace.review);
+      expect(surface.library.query.newSinceAdmission, BigInt.from(10));
     },
   );
 
@@ -61,7 +87,7 @@ void main() {
         ),
       );
       final ordinary = surface.library.query;
-      await mode.enter();
+      await navigation.select(LibraryWorkspace.review);
       expect(surface.library.query.sortKey, ordinary.sortKey);
       expect(surface.library.query.sortDirection, ordinary.sortDirection);
       final position = surface.captureBrowse().position!;
@@ -75,33 +101,10 @@ void main() {
         position.viewportFraction,
       );
       expect(service.continuationQueries.last, sorted);
-      expect(mode.ordinaryQuery, ordinary);
+      expect(navigation.galleryQuery, ordinary);
       await mode.selectQueue(LibraryOrganizationQueue.deferred);
       expect(surface.positions.last, isNull);
       expect(surface.library.query.sortKey, sorted.sortKey);
-    },
-  );
-
-  test(
-    "retiring the viewed album selects the library and preserves sorting",
-    () async {
-      surface.library = surface.library.copyWith(
-        query: surface.library.query.copyWith(
-          collection: const LibraryGalleryCollection.album("retired"),
-          rootId: "root",
-          searchText: "filter",
-          sortKey: LibraryGallerySortKey.fileName,
-        ),
-      );
-      expect(await mode.retireAlbum("retired"), isTrue);
-      expect(
-        surface.library.query.collection,
-        const LibraryGalleryCollection.library(),
-      );
-      expect(surface.library.query.rootId, isNull);
-      expect(surface.library.query.searchText, "filter");
-      expect(surface.library.query.sortKey, LibraryGallerySortKey.fileName);
-      expect(mode.isActive, isFalse);
     },
   );
 
@@ -109,21 +112,24 @@ void main() {
     LibraryGalleryCollection.album("album"),
     LibraryGalleryCollection.favorites(),
   ]) {
-    test("collections cannot enter organization mode: $collection", () async {
+    test("Review never inherits an album scope: $collection", () async {
+      await navigation.select(LibraryWorkspace.albums);
       surface.library = surface.library.copyWith(
         query: surface.library.query.copyWith(collection: collection),
       );
-      expect(mode.canEnter, isFalse);
-      await mode.enter();
-      expect(mode.isActive, isFalse);
-      expect(surface.queries, isEmpty);
+      await navigation.select(LibraryWorkspace.review);
+      expect(mode.isActive, isTrue);
+      expect(mode.session!.query.collection, isA<LibraryAllCollection>());
+      expect(surface.queries.last.collection, isA<LibraryAllCollection>());
       expect(service.starts, isEmpty);
+      await navigation.select(LibraryWorkspace.albums);
+      expect(surface.library.query.collection, collection);
     });
 
     test(
       "active organization cannot enter a collection: $collection",
       () async {
-        await mode.enter();
+        await navigation.select(LibraryWorkspace.review);
         final current = mode.session;
         expect(
           await mode.changeQuery(
@@ -138,7 +144,7 @@ void main() {
   }
 
   test("library and folder queues keep their selected source scope", () async {
-    await mode.enter();
+    await navigation.select(LibraryWorkspace.review);
     expect(surface.library.query.rootId, isNull);
     expect(surface.library.query.folderRelativePath, isNull);
     final folder = surface.library.query.copyWith(
@@ -183,7 +189,7 @@ void main() {
             surface.library.assets.single,
           ),
         );
-        await mode.enter();
+        await openWithContinuation();
         expect(mode.continuation?.canResume, isFalse);
         await mode.resume();
         expect(surface.opened, isEmpty);
@@ -209,33 +215,13 @@ void main() {
           surface.library.assets.single,
         ),
       );
-      await mode.enter();
+      await openWithContinuation();
       expect(mode.continuation?.canResume, isFalse);
       await mode.resume();
       expect(surface.library.query.rootId, isNull);
       expect(surface.opened, isEmpty);
     },
   );
-
-  test("failed retirement keeps the active scope retryable", () async {
-    surface.library = surface.library.copyWith(
-      query: surface.library.query.copyWith(
-        collection: const LibraryGalleryCollection.album("retired"),
-      ),
-    );
-    surface.publishing = () async => false;
-    expect(await mode.retireAlbum("retired"), isFalse);
-    expect(
-      surface.library.query.collection,
-      const LibraryGalleryCollection.album("retired"),
-    );
-    surface.publishing = null;
-    expect(await mode.retireAlbum("retired"), isTrue);
-    expect(
-      surface.library.query.collection,
-      const LibraryGalleryCollection.library(),
-    );
-  });
 
   test(
     "conflict notification opens the global deferred queue and preserves ordinary context",
@@ -245,6 +231,7 @@ void main() {
         searchText: "filter",
       );
       surface.library = surface.library.copyWith(query: original);
+      await navigation.select(LibraryWorkspace.review);
       await mode.showConflicts();
       expect(mode.isActive, isTrue);
       expect(mode.queue, LibraryOrganizationQueue.deferred);
@@ -252,40 +239,15 @@ void main() {
       expect(surface.library.query.searchText, isEmpty);
       expect(surface.closes, 1);
       expect(service.starts, isEmpty);
-      await mode.exit();
+      await navigation.select(LibraryWorkspace.gallery);
       expect(surface.library.query, original);
-    },
-  );
-
-  test(
-    "newer navigation supersedes a pending retired-album transition",
-    () async {
-      surface.library = surface.library.copyWith(
-        query: surface.library.query.copyWith(
-          collection: const LibraryGalleryCollection.album("retired"),
-        ),
-      );
-      final moved = Completer<bool>();
-      surface.publishing = () => moved.future;
-      final retirement = mode.retireAlbum("retired");
-      surface.library = surface.library.copyWith(
-        query: surface.library.query.copyWith(
-          collection: const LibraryGalleryCollection.favorites(),
-        ),
-      );
-      moved.complete(false);
-      expect(await retirement, isTrue);
-      expect(
-        surface.library.query.collection,
-        const LibraryGalleryCollection.favorites(),
-      );
     },
   );
 
   test(
     "viewer-admitted representative replacement renews authority without duplicate checkpoints",
     () async {
-      await mode.enter();
+      await navigation.select(LibraryWorkspace.review);
       mode.open(surface.library.assets.single);
       await Future<void>.delayed(Duration.zero);
       final previous = mode.current;
@@ -314,7 +276,7 @@ void main() {
       service.reading = () async => ++reads == 1 ? old.future : service.saved;
       final statuses = <LibraryContinuationStatus?>[];
       mode.addListener(() => statuses.add(mode.continuation?.status));
-      final entering = mode.enter();
+      final entering = navigation.select(LibraryWorkspace.review);
       await entering;
       expect(mode.busy, isFalse);
       expect(old.isCompleted, isFalse);
@@ -336,7 +298,7 @@ void main() {
       final old = Completer<LibraryReviewContinuation>();
       var reads = 0;
       service.reading = () async => ++reads == 1 ? old.future : service.saved;
-      await mode.enter();
+      await navigation.select(LibraryWorkspace.review);
       await mode.changeQuery(
         surface.library.query.copyWith(rootId: "another-root"),
       );
@@ -349,22 +311,27 @@ void main() {
   );
 
   test(
-    "entry and queue switching create no activity and exit restores ordinary context",
+    "switching queues starts no activity and Gallery restores its own scope",
     () async {
       final query = surface.library.query.copyWith(
         sortKey: LibraryGallerySortKey.fileName,
         sortDirection: LibraryGallerySortDirection.ascending,
       );
       surface.library = surface.library.copyWith(query: query);
-      await mode.enter();
+      await openWithContinuation();
       expect(mode.queue, LibraryOrganizationQueue.pending);
       expect(mode.continuation?.canResume, isFalse);
       await mode.selectQueue(LibraryOrganizationQueue.ignored);
       expect(mode.queue, LibraryOrganizationQueue.ignored);
       expect(service.starts, isEmpty);
-      await mode.exit();
+      await navigation.select(LibraryWorkspace.gallery);
       expect(mode.isActive, isFalse);
       expect(surface.library.query, query);
+      expect(surface.restored!.selection.isEmpty, isTrue);
+      expect(surface.restored!.isSelecting, isFalse);
+      expect(surface.positions.last, isNull);
+      await navigation.select(LibraryWorkspace.review);
+      expect(mode.queue, LibraryOrganizationQueue.ignored);
       expect(surface.restored!.selection.includedAssetIds, {
         surface.library.assets.first.assetId,
       });
@@ -375,7 +342,7 @@ void main() {
   );
 
   test("a replacement query cannot take over a continuation lookup", () async {
-    await mode.enter();
+    await navigation.select(LibraryWorkspace.review);
     final queue = surface.library.query;
     final saved = Completer<LibraryReviewContinuation>();
     service.reading = () => saved.future;
@@ -420,7 +387,7 @@ void main() {
         query: savedScope,
         target: target,
       );
-      await mode.enter();
+      await navigation.select(LibraryWorkspace.review);
       await mode.resume();
       await Future<void>.delayed(Duration.zero);
       expect(surface.targets.last, target);
@@ -436,7 +403,7 @@ void main() {
   test(
     "new arrivals update continuation availability without moving the open image",
     () async {
-      await mode.enter();
+      await navigation.select(LibraryWorkspace.review);
       mode.open(surface.library.assets.single);
       await Future<void>.delayed(Duration.zero);
       final entry = mode.current;
@@ -455,7 +422,7 @@ void main() {
   );
 
   test("save completion advances only its current committed entry", () async {
-    await mode.enter();
+    await navigation.select(LibraryWorkspace.review);
     mode.open(surface.library.assets.single);
     await Future<void>.delayed(Duration.zero);
     final entry = mode.current!;
@@ -483,7 +450,7 @@ void main() {
   test(
     "closing the viewer during continuation loading cannot reopen it",
     () async {
-      await mode.enter();
+      await navigation.select(LibraryWorkspace.review);
       mode.open(surface.library.assets.single);
       await Future<void>.delayed(Duration.zero);
       final entry = mode.current!;
@@ -514,27 +481,38 @@ void main() {
     },
   );
 
-  test("mode failures describe the command that failed", () async {
+  test("workspace and queue failures retry only their own command", () async {
+    final gallery = surface.library.query;
     surface.publishing = () async => throw StateError("query failed");
-    await mode.enter();
-    expect(mode.problem?.resolve(testChinese), "无法进入整理模式，请重试。");
+    await navigation.select(LibraryWorkspace.review);
+    final failed = navigation.pendingQuery!;
+    expect(failed.organizationQueue, LibraryOrganizationQueue.pending);
+    expect(mode.isActive, isFalse);
     surface.publishing = null;
-    await mode.retry();
+    expect(await navigation.retry(failed), isTrue);
     expect(mode.isActive, isTrue);
     surface.publishing = () async => throw StateError("query failed");
     await mode.selectQueue(LibraryOrganizationQueue.deferred);
-    expect(mode.problem?.resolve(testChinese), "无法切换整理范围，请重试。");
-    await mode.exit();
-    expect(mode.problem?.resolve(testChinese), "无法返回图库，请重试。");
+    expect(mode.problem, AmeLabel.organizationScopeFailed);
+    expect(navigation.pendingQuery, isNull);
     surface.publishing = null;
     await mode.retry();
+    expect(mode.queue, LibraryOrganizationQueue.deferred);
+    expect(mode.problem, isNull);
+    surface.publishing = () async => throw StateError("query failed");
+    await navigation.select(LibraryWorkspace.gallery);
+    expect(navigation.pendingQuery, gallery);
     expect(mode.isActive, isFalse);
+    surface.publishing = null;
+    expect(await navigation.retry(gallery), isTrue);
+    expect(surface.library.query, gallery);
+    expect(navigation.pendingQuery, isNull);
   });
 
   test(
     "a failed resume can retry the same workflow and keeps ordinary context",
     () async {
-      await mode.enter();
+      await navigation.select(LibraryWorkspace.review);
       service.saved = LibraryReviewContinuation(
         LibraryContinuationStatus.ready,
         query: surface.library.query,

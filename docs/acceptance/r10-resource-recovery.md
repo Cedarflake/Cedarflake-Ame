@@ -895,8 +895,15 @@ truncated folder path. Cancelling a two-folder update started no scan. Leaving d
 of a secondary source kept Albums active. When Gallery and Review pointed to different folders,
 removing the Gallery folder initially discarded the suspended Review queue. In the corrected
 Windows x64 client, Review retained the other folder, deferred queue and admission boundary.
-Returning to Gallery opened All photos. The 641 original files and their hashes matched after
-reopening.
+Returning to Gallery opened All photos. A selected photo survived a visit to Favorites. After
+cancellation, preview and Quality round trips kept the queue without restoring the selection.
+
+Switching workspaces during album removal previously saved the removed album again. With the
+replacement read held, the Windows client opened the existing Review queue and returned to the
+empty Albums landing page. Releasing the read left that page intact. A later visit restored
+Favorites. An earlier harness timed out waiting for process cleanup. With the process handle
+retained, both launches returned zero and signaled exit within the same deadline. Reopening
+restored 641 entries. All 641 source hashes matched.
 
 Quality initially missed the first committed batch on failure. A retry that failed before the
 first count also removed the retry action. An isolated Windows x64 run injected both failures at

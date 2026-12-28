@@ -2,24 +2,16 @@ import "dart:async";
 
 import "../../domain/library_models.dart";
 
-sealed class LibraryOrganizationCommand {}
-
-enum LibraryOrganizationAction implements LibraryOrganizationCommand {
-  exclusive,
-  exit,
-}
-
 /// Settings may retire a transient filter while navigation is waiting for
 /// this read. Revise the same destination without losing the chosen queue.
-final class LibraryReviewQuery implements LibraryOrganizationCommand {
+final class LibraryReviewQuery {
   LibraryReviewQuery(this.query);
   LibraryGalleryQuery query;
 }
 
 /// Gives workspace navigation exclusive ownership after the current mode change.
 class LibraryOrganizationTransition {
-  ({LibraryOrganizationCommand command, Completer<void> completion})?
-  _operation;
+  ({LibraryReviewQuery? change, Completer<void> completion})? _operation;
   bool _navigating = false;
   int _generation = 0;
 
@@ -30,29 +22,24 @@ class LibraryOrganizationTransition {
   bool owns(int generation) => generation == _generation;
 
   bool adjustQuery(LibraryGalleryQuery Function(LibraryGalleryQuery) update) {
-    final command = _operation?.command;
-    if (command is! LibraryReviewQuery) return false;
-    command.query = update(command.query);
+    final change = _operation?.change;
+    if (change == null) return false;
+    change.query = update(change.query);
     return true;
   }
 
   Future<void> run(
     Future<void> Function() action, {
-    required LibraryOrganizationCommand command,
+    LibraryReviewQuery? change,
   }) async {
     if (_navigating) return;
     final previous = _operation;
-    if (previous != null && command != LibraryOrganizationAction.exit) {
-      // Clearing a search may immediately submit its replacement, before the
-      // cancelled query's finally runs. Save and resume stay exclusive.
-      if (command is! LibraryReviewQuery ||
-          previous.command is! LibraryReviewQuery) {
-        return;
-      }
-    }
+    // Only a newer query can replace a pending query. Saves and continuations
+    // always hold the queue until their operation completes.
+    if (previous != null && (change == null || previous.change == null)) return;
     _generation++;
     final completion = Completer<void>();
-    _operation = (command: command, completion: completion);
+    _operation = (change: change, completion: completion);
     try {
       await action();
     } finally {

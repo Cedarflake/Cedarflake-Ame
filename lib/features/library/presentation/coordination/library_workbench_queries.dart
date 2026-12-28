@@ -197,11 +197,11 @@ class LibraryWorkbenchQueries {
 
   Future<void> persist({LibraryGalleryQuery? query}) async {
     if (_disposed) return;
-    final currentQuery = workspaces.selected == LibraryWorkspace.quality
+    final currentQuery =
+        workspaces.selected == LibraryWorkspace.quality ||
+            workspaces.review.isActive
         ? workspaces.galleryQuery
-        : workspaces.review.ordinaryQuery ??
-              query ??
-              workspaces.surface.library.query;
+        : query ?? workspaces.surface.library.query;
     try {
       await preferenceStore().saveLibraryViewPreferences(
         LibraryViewPreferences(

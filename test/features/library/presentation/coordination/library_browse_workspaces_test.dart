@@ -286,7 +286,7 @@ void main() {
         expect(await navigation.retry(failure.requestedQuery), isTrue);
         expect(navigation.pendingQuery, isNull);
         expect(review.isActive, isTrue);
-        expect(review.ordinaryQuery, ordinary);
+        expect(navigation.galleryQuery, ordinary);
         expect(
           review.session!.query,
           ordinary.copyWith(
@@ -339,7 +339,7 @@ void main() {
       expect(surface.library.query, queue);
       expect(surface.restored!.isSelecting, isTrue);
       expect(surface.positions.last!.globalItemIndex, 23);
-      expect(review.ordinaryQuery, ordinary);
+      expect(navigation.galleryQuery, ordinary);
       await navigation.select(LibraryWorkspace.gallery);
       expect(surface.library.query, ordinary);
       expect(surface.restored!.selection.isEmpty, isTrue);
@@ -370,7 +370,7 @@ void main() {
     await navigation.select(LibraryWorkspace.review);
     expect(surface.library.query, saved);
     expect(review.session!.query, saved);
-    expect(review.ordinaryQuery, all);
+    expect(navigation.galleryQuery, all);
     expect(surface.restored!.isSelecting, isTrue);
     expect(surface.positions.last!.globalItemIndex, 23);
     await navigation.select(LibraryWorkspace.gallery);
@@ -404,7 +404,7 @@ void main() {
     expect(opened.organizationQueue, LibraryOrganizationQueue.pending);
     expect(opened.newSinceAdmission, BigInt.from(19));
     expect(surface.restored!.selection.isEmpty, isTrue);
-    expect(review.ordinaryQuery, gallery);
+    expect(navigation.galleryQuery, gallery);
   });
 
   test(
@@ -435,7 +435,7 @@ void main() {
   );
 
   test(
-    "a workspace restoration excludes new mode entry until it publishes",
+    "Review supersedes a pending Album restoration without inheriting its scope",
     () async {
       await visitAlbum();
       await navigation.select(LibraryWorkspace.gallery);
@@ -452,15 +452,14 @@ void main() {
       expect(pending.assets, isEmpty);
       expect(pending.isRefreshingQuery, isTrue);
       expect(surface.library.assets, isNotEmpty);
-      await review.enter();
+      surface.publishing = null;
+      final entering = navigation.select(LibraryWorkspace.review);
       query.complete(true);
-      await switching;
-      expect(visible, LibraryWorkspace.albums);
-      expect(review.isActive, isFalse);
-      expect(
-        surface.library.query.collection,
-        const LibraryGalleryCollection.album("a"),
-      );
+      await Future.wait([switching, entering]);
+      expect(visible, LibraryWorkspace.review);
+      expect(review.isActive, isTrue);
+      expect(review.session!.query.collection, isA<LibraryAllCollection>());
+      expect(surface.library.query, review.session!.query);
     },
   );
 
@@ -596,9 +595,9 @@ void main() {
   );
 
   test(
-    "returning to Library restores organization mode scope position and selection",
+    "returning to Review restores its queue, position and selection",
     () async {
-      await review.enter();
+      await navigation.select(LibraryWorkspace.review);
       expect(review.isActive, isTrue);
       await review.changeQuery(
         surface.library.query.copyWith(rootId: "review-source"),
@@ -606,7 +605,7 @@ void main() {
       final organized = surface.captureBrowse();
       await visitAlbum();
       expect(review.isActive, isFalse);
-      await navigation.select(LibraryWorkspace.gallery);
+      await navigation.select(LibraryWorkspace.review);
       expect(
         surface.library.query.organizationQueue,
         LibraryOrganizationQueue.pending,
@@ -620,9 +619,9 @@ void main() {
       );
       expect(surface.positions.last!.globalItemIndex, 23);
       expect(surface.positions.last!.itemFraction, .3);
-      await review.exit();
-      await visitAlbum();
       await navigation.select(LibraryWorkspace.gallery);
+      expect(surface.library.query.organizationQueue, isNull);
+      expect(review.isActive, isFalse);
       expect(surface.restored!.isSelecting, isFalse);
       expect(surface.restored!.selection.isEmpty, isTrue);
       expect(surface.positions.last, isNull);
@@ -652,33 +651,34 @@ void main() {
       },
     );
 
-    test("organizing Library survives a ${destination.name} visit", () async {
-      await review.enter();
+    test("Review survives a ${destination.name} visit", () async {
+      await navigation.select(LibraryWorkspace.review);
       final session = review.session;
+      final restored = surface.restored;
       final reads = surface.queries.length;
       await navigation.select(destination);
       expect(visible, destination);
-      await navigation.select(LibraryWorkspace.gallery);
-      expect(visible, LibraryWorkspace.gallery);
+      await navigation.select(LibraryWorkspace.review);
+      expect(visible, LibraryWorkspace.review);
       expect(review.isActive, isTrue);
-      expect(identical(review.session, session), isTrue);
+      expect(review.session, same(session));
       expect(surface.queries.length, reads);
-      expect(surface.restored, isNull);
+      expect(surface.restored, same(restored));
     });
   }
 
   test(
     "failed organization restoration retains its snapshot for retry",
     () async {
-      await review.enter();
+      await navigation.select(LibraryWorkspace.review);
       await visitAlbum();
       surface.publishing = () async => false;
-      await navigation.select(LibraryWorkspace.gallery);
-      expect(visible, LibraryWorkspace.gallery);
+      await navigation.select(LibraryWorkspace.review);
+      expect(visible, LibraryWorkspace.review);
       expect(review.isActive, isFalse);
       surface.publishing = null;
       expect(await navigation.retry(surface.queries.last), isTrue);
-      expect(visible, LibraryWorkspace.gallery);
+      expect(visible, LibraryWorkspace.review);
       expect(review.isActive, isTrue);
       expect(surface.restored!.isSelecting, isTrue);
       expect(surface.positions.last!.globalItemIndex, 23);
@@ -798,7 +798,7 @@ void main() {
         expect(query.metadataFilter.imageTextCursor, isNull);
         expect(query.metadataFilter.cameraText, "camera");
         expect(review.session?.query, query);
-        expect(review.ordinaryQuery!.metadataFilter.imageText, isEmpty);
+        expect(navigation.galleryQuery.metadataFilter.imageText, isEmpty);
         expect(navigation.pendingQuery, isNull);
       },
     );
@@ -865,6 +865,70 @@ void main() {
       ),
     );
   }
+
+  test(
+    "album retirement can retry and retain ordinary sorting and search",
+    () async {
+      await visitAlbum();
+      final album = surface.library.query.copyWith(
+        rootId: "root",
+        searchText: "filter",
+        sortKey: LibraryGallerySortKey.fileName,
+      );
+      surface.library = surface.library.copyWith(query: album);
+      surface.publishing = () async => false;
+      expect(await navigation.retireAlbum("a"), isFalse);
+      expect(surface.library.query, album);
+      surface.publishing = null;
+      expect(await navigation.retireAlbum("a"), isTrue);
+      expect(
+        surface.library.query,
+        album.copyWith(
+          collection: const LibraryGalleryCollection.library(),
+          rootId: null,
+        ),
+      );
+      expect(review.isActive, isFalse);
+    },
+  );
+
+  test("a newer destination supersedes a pending album retirement", () async {
+    await visitAlbum();
+    final started = Completer<void>();
+    final moved = Completer<bool>();
+    surface.publishing = () {
+      started.complete();
+      return moved.future;
+    };
+    final retirement = navigation.retireAlbum("a");
+    await started.future;
+    surface.publishing = null;
+    await navigation.select(LibraryWorkspace.review);
+    final queue = surface.library.query;
+    expect(queue.organizationQueue, LibraryOrganizationQueue.pending);
+    expect(surface.library.query, queue);
+    expect(review.session!.query, queue);
+    await navigation.select(LibraryWorkspace.albums);
+    expect(surface.library.query.collection, isA<LibraryAllCollection>());
+    moved.complete(true);
+    expect(await retirement, isTrue);
+    expect(surface.library.query.collection, isA<LibraryAllCollection>());
+  });
+
+  test("a replacement collection survives a failed album fallback", () async {
+    await visitAlbum();
+    wrapAlbum();
+    surface.publishing = () async => false;
+    expect(await navigation.retireAlbum("a"), isFalse);
+    surface.publishing = null;
+    const next = LibraryGalleryQuery(
+      collection: LibraryGalleryCollection.favorites(),
+    );
+    surface.library = surface.library.copyWith(query: next);
+    await navigation.select(LibraryWorkspace.review);
+    await navigation.select(LibraryWorkspace.albums);
+    expect(surface.library.query, next);
+  });
 
   test(
     "leaving a rule whose source was removed also drops its filters",

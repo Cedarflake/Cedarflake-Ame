@@ -732,12 +732,13 @@ ms for merged duplicates, 378 ms for Review and 391 ms for All photos.
 ### Review scope
 
 The workbench page went from 2,443 to 606 lines and the viewport controller from 1,211 to 386.
-`LibraryBrowseWorkspaces` has 366 lines, `LibraryBrowseSession` 179 and `LibraryQueryPipeline`
-297. The totals cover each changed handwritten file in full and exclude generated code.
+`LibraryBrowseWorkspaces` has 369 lines, `LibraryBrowseSession` 154, `LibraryOrganizationMode`
+401 and `LibraryQueryPipeline` 297. The totals cover each changed handwritten file in full and
+exclude generated code.
 
 | Language | Production lines | Inline test lines | Separate test lines |
 | --- | ---: | ---: | ---: |
-| Dart | 23,729 | 0 | 19,917 |
+| Dart | 24,171 | 0 | 21,013 |
 | Rust | 2,337 | 117 | 1,411 |
 | PowerShell | 0 | 0 | 576 |
 

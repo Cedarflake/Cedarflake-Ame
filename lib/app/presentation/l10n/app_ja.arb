@@ -424,8 +424,6 @@
   "filterHeight": "高さ：{range} px",
   "filterCamera": "カメラ：{camera}",
   "filterFileSize": "ファイルサイズ：{range} {unit}",
-  "organizationEnterFailed": "整理モードを開始できませんでした。もう一度お試しください。",
-  "galleryReturnFailed": "ライブラリに戻れませんでした。もう一度お試しください。",
   "organizationScopeFailed": "整理対象を切り替えられませんでした。もう一度お試しください。",
   "conflictOpenFailed": "アルバムの指定が競合している写真を開けませんでした。もう一度お試しください。",
   "organizationPositionUnsaved": "整理を中断した位置を保存できませんでした。もう一度お試しください。",

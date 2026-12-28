@@ -535,8 +535,6 @@
       }
     }
   },
-  "organizationEnterFailed": "无法进入整理模式，请重试。",
-  "galleryReturnFailed": "无法返回图库，请重试。",
   "organizationScopeFailed": "无法切换整理范围，请重试。",
   "conflictOpenFailed": "无法打开归属冲突的图片，请重试。",
   "organizationPositionUnsaved": "整理位置尚未保存，请重试。",

@@ -51,7 +51,8 @@ The selected sort determines its annotations: date sorting retains the complete 
 and time navigation in either mode; name sorting shows actual letter ranges, `0–9` for numeric names
 and `#` for other prefixes without changing natural-name order. `新加入优先` marks the range of groups
 first admitted after entering the current organization mode. Its boundary remains fixed across
-queue, sort and primary-sidebar switches; exiting and entering again captures a new boundary.
+queue, sort and primary-sidebar switches. A [new session](../r4-organization.md#queue-and-continuation)
+captures a new boundary.
 New duplicate copies retain their group's earlier admission and do not create a new range.
 These range annotations follow the filtered query's actual layout, retain bounded loading, and do
 not add discrete Slider stops. Unannotated rails retain the existing decorative positional dots.

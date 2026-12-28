@@ -424,8 +424,6 @@
   "filterHeight": "Height: {range} px",
   "filterCamera": "Camera: {camera}",
   "filterFileSize": "File size: {range} {unit}",
-  "organizationEnterFailed": "Couldn't enter organization mode. Try again.",
-  "galleryReturnFailed": "Couldn't return to the library. Try again.",
   "organizationScopeFailed": "Couldn't switch the organization scope. Try again.",
   "conflictOpenFailed": "Couldn't open the photos with conflicting albums. Try again.",
   "organizationPositionUnsaved": "Your place hasn't been saved. Try again.",

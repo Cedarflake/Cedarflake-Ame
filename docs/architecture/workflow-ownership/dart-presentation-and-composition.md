@@ -72,8 +72,11 @@ flowchart LR
 ```
 
 Gallery, Albums, Quality and Review each own one `LibraryBrowseSession`. The session retains
-navigation intent and a pending or failed target. `LibraryWorkspaceVisit` retires only its own
-search cleanup, admission and restoration reads. A new destination can replace a read immediately.
+navigation intent and a pending or failed target. `LibraryBrowseWorkspaces` opens and restores
+Review from its own session. `LibraryOrganizationMode` manages only the attached queue and its
+commands. When a folder or album is removed, the session discards matching return targets and
+prevents the outgoing view from saving that scope again. `LibraryWorkspaceVisit` retires only its
+own search cleanup, admission and restoration reads. A new destination can replace a read immediately.
 A reviewed save or continuation keeps exclusive ownership until it retires. Index erasure amends
 both saved scopes and a pending review query. Restoring a choice checks the selection identity
 that the command retired, including across revision rebinding.

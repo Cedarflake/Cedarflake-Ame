@@ -6,8 +6,8 @@ import "../../application/library_photo_index_controller.dart";
 import "../../application/library_workbench_controller.dart";
 import "../../domain/library_models.dart";
 import "../../domain/library_photo_index.dart";
+import "../../domain/library_rule_albums.dart";
 import "../../domain/library_state.dart";
-import "gallery_selection.dart";
 import "library_browse_session.dart";
 import "library_duplicate_workspace.dart";
 import "library_organization_mode.dart";
@@ -60,26 +60,15 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
         LibraryWorkspace.fileHistory => null,
       };
 
-  LibraryGalleryQuery get galleryQuery {
-    if (_attached == _gallery) {
-      return review.ordinaryQuery ?? surface.library.query;
-    }
-    return _gallery.ordinary?.query ?? const LibraryGalleryQuery();
-  }
+  LibraryGalleryQuery get galleryQuery => _attached == _gallery
+      ? surface.library.query
+      : _gallery.retained?.query ?? const LibraryGalleryQuery();
 
-  LibraryBrowseTarget _target(LibraryBrowseSession session) {
-    final gallery =
-        _gallery.ordinary ??
-        LibraryReviewBrowseState(
-          query: galleryQuery,
-          selection: GallerySelection.empty(""),
-          isSelecting: false,
-        );
-    return session.destination(
-      gallery,
-      quality?.status ?? const LibraryIndexProgress(LibraryIndexStage.off),
-    );
-  }
+  LibraryReviewBrowseState _target(LibraryBrowseSession session) =>
+      session.destination(
+        galleryQuery,
+        quality?.status ?? const LibraryIndexProgress(LibraryIndexStage.off),
+      );
 
   LibraryGalleryQuery? get pendingQuery {
     final session = _session(_selected);
@@ -223,18 +212,14 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
 
     // Detach once. A failed, retired or replaced read must never recapture
     // another session's provisional rows as the outgoing workspace.
-    _attached?.suspend(
-      surface.captureBrowse(),
-      ordinary: review.ordinaryBrowse,
-      destination: destination,
-    );
+    _attached?.suspend(surface.captureBrowse(), destination: destination);
     _attached = null;
     if (review.isActive) review.suspendWorkspace();
 
     while (!visit.retired) {
       final target = _target(session);
       session.begin(target);
-      if (target.needsAdmission) {
+      if (session.needsAdmission) {
         try {
           final boundary = await visit.admissionBoundary(
             review.service.admissionBoundary,
@@ -252,7 +237,7 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
       try {
         restored =
             _canReuse(target, destination) ||
-            await visit.restore(surface, target.browse);
+            await visit.restore(surface, target);
       } on Object catch (error) {
         if (visit.retired) return;
         if (session.opening?.query != target.query) continue;
@@ -274,20 +259,21 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
         );
         return;
       }
-      if (latest.ordinary case final ordinary?) {
-        if (!review.restoreWorkspace(ordinary)) {
-          session.fail("The requested review queue could not be restored");
-          return;
-        }
+      if (session == _reviewSession && !review.restoreWorkspace()) {
+        session.fail("The requested review queue could not be restored");
+        return;
       }
       _attached = session;
-      surface.restoreReviewBrowse(latest.browse);
+      surface.restoreReviewBrowse(latest);
       session.clear();
       return;
     }
   }
 
-  bool _canReuse(LibraryBrowseTarget target, LibraryWorkspace destination) {
+  bool _canReuse(
+    LibraryReviewBrowseState target,
+    LibraryWorkspace destination,
+  ) {
     final current = surface.library;
     if (current.query != target.query ||
         current.queryActivity is! LibraryQueryIdle) {
@@ -297,7 +283,8 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
         target.query.collection is LibraryAllCollection) {
       return true;
     }
-    return _settingsVisit?.languageChanged == true && target.ordinary == null;
+    return _settingsVisit?.languageChanged == true &&
+        destination != LibraryWorkspace.review;
   }
 
   Future<bool> retry(LibraryGalleryQuery query) async {
@@ -339,7 +326,20 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     if (_disposed) return false;
     final album = LibraryAlbumCollection(albumId);
     await _retireWhere((query) => query.collection.source == album);
-    return !_disposed && await review.retireAlbum(albumId);
+    if (_disposed) return false;
+    final current = surface.library.query;
+    if (current.collection.source != album) return true;
+
+    final gallery = current.copyWith(
+      collection: const LibraryGalleryCollection.library(),
+      rootId: null,
+      folderRelativePath: null,
+    );
+    final next =
+        LibraryRuleCriteria.scopeAfterLeaving(current, gallery) ?? gallery;
+    final applied = await surface.showReviewQuery(next);
+    return !_disposed &&
+        (applied || surface.library.query.collection.source != album);
   }
 
   Future<void> _retireWhere(bool Function(LibraryGalleryQuery) matches) async {
@@ -347,7 +347,10 @@ class LibraryBrowseWorkspaces implements LibraryOrganizationProjection {
     final selected = _session(_selected);
     final failed = selected?.failure;
     for (final session in _sessions) {
-      session.retireWhere(matches);
+      session.retireWhere(
+        matches,
+        displayed: session == _attached ? surface.library.query : null,
+      );
     }
     if (failed != null && selected?.failure == null) {
       await select(_selected);

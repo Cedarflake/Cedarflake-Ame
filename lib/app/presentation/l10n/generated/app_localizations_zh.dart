@@ -1335,12 +1335,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get organizationEnterFailed => '无法进入整理模式，请重试。';
-
-  @override
-  String get galleryReturnFailed => '无法返回图库，请重试。';
-
-  @override
   String get organizationScopeFailed => '无法切换整理范围，请重试。';
 
   @override

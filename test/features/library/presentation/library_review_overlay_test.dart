@@ -1,3 +1,4 @@
+import "package:cedarflake_ame/features/library/application/library_workbench_controller.dart";
 import "package:cedarflake_ame/features/library/domain/library_models.dart";
 import "package:cedarflake_ame/features/library/domain/library_review.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_organization_mode.dart";
@@ -22,7 +23,9 @@ void main() {
       final surface = ReviewSurfaceFixture();
       final mode = LibraryOrganizationMode(service, surface);
       addTearDown(mode.dispose);
-      await mode.enter();
+      final navigation = reviewWorkspaces(mode);
+      addTearDown(navigation.dispose);
+      await navigation.select(LibraryWorkspace.review);
       var imageTaps = 0;
       await tester.pumpWidget(
         LocalizedTestApp(
@@ -67,7 +70,9 @@ void main() {
     final surface = ReviewSurfaceFixture();
     final mode = LibraryOrganizationMode(ReviewServiceFixture(), surface);
     addTearDown(mode.dispose);
-    await mode.enter();
+    final navigation = reviewWorkspaces(mode);
+    addTearDown(navigation.dispose);
+    await navigation.select(LibraryWorkspace.review);
     surface.publishing = () async => throw StateError("Query unavailable");
     await mode.selectQueue(LibraryOrganizationQueue.deferred);
     await tester.pumpWidget(

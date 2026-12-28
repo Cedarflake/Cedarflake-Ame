@@ -46,9 +46,11 @@ existing decoded cache, with no additional pixel store or source read.
   immediately. A running read holds its slot until the underlying call returns.
 - `LibraryCatalogProjection` admits committed refresh, stale-cursor recovery and passive events through
   `LibraryQueryRefreshCoordinator`. A catalog change sets a minimum revision. A quality cursor
-  advances only in its original scope. A new page read, gesture or user query revokes a passive
-  result before it can displace the displayed window. A committed root removal retries the display
-  read without repeating the unregister command. Navigation cannot retire its publication lease.
+  advances only in its original scope. `LibraryQualityPublication` keeps the category counts
+  aligned with the visible cursor while scan progress advances. A failed check can expose newly
+  committed photos without discarding earlier results. A new page read, gesture or user query
+  revokes a passive result before it can replace the visible photos. After removing a root, the
+  display read can retry without unregistering it again. Navigation preserves its publication lease.
   A date seek retires queued cursor repairs before waiting for the page to settle. Committed
   changes keep their order and refresh the latest scope. Passive prefetch yields to committed
   work. Failed edges require an explicit retry, including after a pending search is dismissed.

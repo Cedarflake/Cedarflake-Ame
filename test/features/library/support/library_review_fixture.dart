@@ -4,10 +4,19 @@ import "package:cedarflake_ame/features/library/domain/library_organization.dart
 import "package:cedarflake_ame/features/library/domain/library_review.dart";
 import "package:cedarflake_ame/features/library/domain/library_state.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/gallery_selection.dart";
+import "package:cedarflake_ame/features/library/presentation/coordination/library_browse_workspaces.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_organization_mode.dart";
 import "package:cedarflake_ame/features/library/presentation/coordination/library_gallery_position.dart";
 
 import "../presentation/support/library_screen_fixture.dart";
+
+LibraryBrowseWorkspaces reviewWorkspaces(LibraryOrganizationMode mode) =>
+    LibraryBrowseWorkspaces(
+      surface: mode.surface,
+      review: mode,
+      publish: (_) {},
+      readLocaleName: () => "zh_Hans",
+    );
 
 typedef ReviewWrite = ({
   String id,
