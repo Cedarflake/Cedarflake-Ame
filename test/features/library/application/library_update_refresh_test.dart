@@ -5,6 +5,8 @@ import "package:cedarflake_ame/features/library/application/ports/library_catalo
 import "package:cedarflake_ame/features/library/domain/library_query_snapshot.dart";
 import "package:cedarflake_ame/features/library/domain/library_time_snapshot.dart";
 import "package:cedarflake_ame/features/library/application/library_controller.dart";
+import "package:cedarflake_ame/features/library/application/library_scan_execution.dart";
+import "package:cedarflake_ame/features/library/application/library_scan_shutdown.dart";
 import "package:cedarflake_ame/features/library/application/library_scanner.dart";
 import "package:cedarflake_ame/features/library/application/ports/library_scanner.dart";
 import "package:cedarflake_ame/features/library/application/library_update_controller.dart";
@@ -209,6 +211,37 @@ void main() {
       await _until(() => !fixture.tasks.single.isActive);
       expect(fixture.tasks.single.phase, LibraryRootUpdatePhase.completed);
       expect(fixture.scanner.started, ["C:\\a"]);
+    },
+  );
+
+  test(
+    "a late refresh retry cannot reclaim a folder during shutdown",
+    () async {
+      final fixture = _Fixture();
+      addTearDown(fixture.dispose);
+      final execution = fixture.container.read(
+        libraryScanExecutionCoordinatorProvider,
+      );
+      fixture.updates.startUpdates(["a"]);
+      fixture.catalog.committed = true;
+      await fixture.scanner.complete(r"C:\a");
+      await _until(() => fixture.catalog.reads.length == 1);
+      fixture.catalog.reads.single.result.completeError(
+        const LibraryCatalogFailure(
+          code: "catalog_database_busy",
+          message: "busy",
+        ),
+      );
+      await _until(() => !fixture.tasks.single.isActive);
+      expect(fixture.tasks.single.phase, LibraryRootUpdatePhase.refreshFailed);
+      await fixture.container
+          .read(libraryScanShutdownCoordinatorProvider)
+          .suspend();
+
+      fixture.updates.retry("a");
+      expect(execution.hasUpdateScans, isFalse);
+      expect(fixture.tasks.single.phase, LibraryRootUpdatePhase.refreshFailed);
+      expect(fixture.catalog.reads, hasLength(1));
     },
   );
 

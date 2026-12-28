@@ -604,6 +604,19 @@ void main() {
         container.read(ameNotificationControllerProvider).history,
         isEmpty,
       );
+      final catalog =
+          container.read(libraryControllerProvider.notifier) as _SourceLibrary;
+      catalog.publishPeer();
+      await tester.pumpAndSettle();
+      expect(find.text(testChinese.synchronized), findsOneWidget);
+      expect(find.text(testChinese.synchronizationUnconfirmed), findsOneWidget);
+      catalog.relocateOriginal();
+      await tester.pumpAndSettle();
+      expect(find.text(testChinese.synchronized), findsNothing);
+      expect(
+        find.text(testChinese.synchronizationUnconfirmed),
+        findsNWidgets(2),
+      );
     },
   );
 
@@ -864,21 +877,12 @@ Future<void> _pumpSource(
   await tester.pumpWidget(
     ProviderScope(
       overrides: applicationTestOverrides([
+        libraryControllerProvider.overrideWith(_SourceLibrary.new),
         initialLibraryStateProvider.overrideWithValue(
           LibraryState(
             status: LibraryStatus.completed,
             catalogRevision: BigInt.one,
-            roots: [
-              LibraryRoot(
-                id: "root-1",
-                path: r"C:\Generated",
-                displayPath: r"C:\Generated",
-                createdUnixMs: 1,
-                assetCount: 0,
-                issueCount: 0,
-                availability: initial,
-              ),
-            ],
+            roots: [_source("root-1", r"C:\Generated", initial)],
           ),
         ),
         libraryScannerProvider.overrideWithValue(scanner),
@@ -889,6 +893,36 @@ Future<void> _pumpSource(
   );
   await tester.pump();
 }
+
+class _SourceLibrary extends LibraryController {
+  void publishPeer() {
+    state = state.copyWith(
+      catalogRevision: BigInt.two,
+      roots: [...state.roots, _source("root-2", r"D:\Peer")],
+    );
+  }
+
+  void relocateOriginal() {
+    state = state.copyWith(
+      catalogRevision: BigInt.from(3),
+      roots: [_source("root-1", r"D:\Moved"), state.roots.last],
+    );
+  }
+}
+
+LibraryRoot _source(
+  String id,
+  String path, [
+  LibraryRootAvailability availability = LibraryRootAvailability.available,
+]) => LibraryRoot(
+  id: id,
+  path: path,
+  displayPath: path,
+  createdUnixMs: 1,
+  assetCount: 0,
+  issueCount: 0,
+  availability: availability,
+);
 
 LibraryRootSynchronizationStatus _status({
   LibraryRootAvailability availability = LibraryRootAvailability.available,

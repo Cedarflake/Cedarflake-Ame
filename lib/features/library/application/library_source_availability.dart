@@ -3,18 +3,50 @@ import "dart:async";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 
 import "../domain/library_models.dart";
+import "../domain/library_state.dart";
 import "../domain/library_synchronization_models.dart";
 import "library_controller.dart";
 import "library_synchronization.dart";
 
-extension LibrarySourceStatus on LibrarySynchronizationSnapshot {
+extension on LibrarySynchronizationSnapshot {
+  bool covers(BigInt? revision) =>
+      isRunning && (revision == null || catalogRevision >= revision);
+
   Map<String, LibraryRootSynchronizationStatus> statusesForCatalog(
     BigInt? revision,
+  ) => covers(revision) ? roots : const {};
+}
+
+/// An unrelated publication can advance the catalog between watcher polls.
+/// Carry labels across that gap only for the same folder and published scan.
+class LibrarySourceObservation {
+  LibrarySourceObservation(this.snapshot, LibraryState catalog)
+    : _observed = snapshot.covers(catalog.catalogRevision)
+          ? catalog.roots
+          : const [];
+
+  final LibrarySynchronizationSnapshot snapshot;
+  final List<LibraryRoot> _observed;
+
+  Map<String, LibraryRootSynchronizationStatus> statusesFor(
+    LibraryState catalog,
   ) {
-    if (!isRunning || (revision != null && catalogRevision < revision)) {
-      return const {};
+    if (snapshot.covers(catalog.catalogRevision)) return snapshot.roots;
+    if (_observed.isEmpty) return const {};
+    final previous = {for (final root in _observed) root.id: root};
+    final retained = <String, LibraryRootSynchronizationStatus>{};
+    for (final root in catalog.roots) {
+      final old = previous[root.id];
+      final status = snapshot.statusFor(root.id);
+      if (old != null &&
+          status != null &&
+          old.path == root.path &&
+          old.activeScanId == root.activeScanId &&
+          status.availability == root.availability) {
+        retained[root.id] = status;
+      }
     }
-    return roots;
+    return retained;
   }
 }
 

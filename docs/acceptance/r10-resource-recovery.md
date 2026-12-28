@@ -883,11 +883,13 @@ With controlled synchronization events in the Flutter client, the dialog now fol
 and reconnects without replacing the gallery state. An older snapshot cannot enable a folder.
 Relocation clears only the affected selection. A failed update offers dismissal while offline
 and retry when the original folder returns. The recorded scanner never started at the relocated
-path. All 123 checks in the 15 affected suites passed on Windows with Flutter 3.50.3.
+path. A separate publication between polls preserved the settled label for an unchanged folder
+and discarded it on relocation. A late retry after scan shutdown did not reclaim the folder or
+start another read. All 124 checks in the 15 affected suites passed on Windows with Flutter 3.50.3.
 
-The source availability owner and update controller have 98 and 585 production lines respectively,
-with no inline tests. The synchronization feedback, update dialog and controller suites have
-952, 397 and 920 lines respectively.
+The source availability owner and update controller have 130 and 588 production lines respectively,
+with no inline tests. The synchronization feedback, update dialog, controller and refresh suites
+have 986, 397, 920 and 494 lines respectively.
 
 ## Library session recovery
 

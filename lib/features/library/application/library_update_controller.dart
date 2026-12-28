@@ -157,11 +157,13 @@ class LibraryUpdateController extends Notifier<LibraryUpdateState> {
     return const LibraryUpdateState();
   }
 
+  bool get _updatesStopped =>
+      _isDisposed ||
+      _isClosing ||
+      (_shutdownCoordinator?.isShuttingDown ?? false);
+
   void startUpdates(Iterable<String> rootIds) {
-    if (_isDisposed ||
-        _isClosing ||
-        (_shutdownCoordinator?.isShuttingDown ?? false) ||
-        ref.read(libraryUpdatePrimaryBusyProvider)) {
+    if (_updatesStopped || ref.read(libraryUpdatePrimaryBusyProvider)) {
       return;
     }
     final scanExecutionCoordinator = _readScanExecutionCoordinator();
@@ -215,6 +217,7 @@ class LibraryUpdateController extends Notifier<LibraryUpdateState> {
   }
 
   void retry(String rootId) {
+    if (_updatesStopped) return;
     final task = state.tasksByRootId[rootId];
     if (task == null || !task.canRetry) {
       return;

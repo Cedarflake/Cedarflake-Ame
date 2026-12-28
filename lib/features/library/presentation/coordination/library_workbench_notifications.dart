@@ -9,6 +9,7 @@ import "../../../../app/notifications/ame_notification_controller.dart";
 import "../../../../app/presentation/ame_notification_actions.dart";
 import "../../application/library_controller.dart";
 import "../../application/library_organization_actions.dart";
+import "../../application/library_source_availability.dart";
 import "../../application/library_workbench_controller.dart";
 import "../../application/ports/library_catalog.dart";
 import "../../application/ports/library_synchronization.dart";
@@ -29,7 +30,7 @@ class LibraryWorkbenchNotifications {
     required this.notifications,
     required LibraryController controller,
     required LibrarySynchronization synchronization,
-  }) {
+  }) : _controller = controller {
     searchNotifications = LibrarySearchNotifications(notifications);
     conflicts = LibraryConflictNotifications(notifications);
     _synchronizationNotifications = LibrarySynchronizationNotifications(
@@ -42,29 +43,40 @@ class LibraryWorkbenchNotifications {
           controller.refreshFromSynchronization(catalogRevision: revision),
       onFailureChanged: _synchronizationNotifications.setRefreshFailure,
     );
-    _snapshot = ValueNotifier(synchronization.current);
+    _sources = ValueNotifier(
+      LibrarySourceObservation(
+        synchronization.current,
+        controller.libraryState,
+      ),
+    );
     _subscription = synchronization.watch().listen(_accept);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_disposed) _synchronizationNotifications.accept(_snapshot.value);
+      if (!_disposed) {
+        _synchronizationNotifications.accept(_sources.value.snapshot);
+      }
     });
-    refresh.queueRevision(_snapshot.value.catalogRevision);
+    refresh.queueRevision(_sources.value.snapshot.catalogRevision);
   }
 
+  final LibraryController _controller;
   final AmeNotificationController notifications;
   late final LibrarySearchNotifications searchNotifications;
   late final LibraryConflictNotifications conflicts;
   late final LibrarySynchronizationNotifications _synchronizationNotifications;
   late final LibrarySynchronizationRefresh refresh;
-  late final ValueNotifier<LibrarySynchronizationSnapshot> _snapshot;
+  late final ValueNotifier<LibrarySourceObservation> _sources;
   late final StreamSubscription<LibrarySynchronizationSnapshot> _subscription;
   bool _disposed = false;
 
-  ValueListenable<LibrarySynchronizationSnapshot> get snapshot => _snapshot;
+  ValueListenable<LibrarySourceObservation> get sources => _sources;
 
   void _accept(LibrarySynchronizationSnapshot snapshot) {
     if (_disposed) return;
     _synchronizationNotifications.accept(snapshot);
-    _snapshot.value = snapshot;
+    _sources.value = LibrarySourceObservation(
+      snapshot,
+      _controller.libraryState,
+    );
     refresh.queueRevision(snapshot.catalogRevision);
   }
 
@@ -154,6 +166,6 @@ class LibraryWorkbenchNotifications {
     _disposed = true;
     refresh.dispose();
     unawaited(_subscription.cancel());
-    _snapshot.dispose();
+    _sources.dispose();
   }
 }

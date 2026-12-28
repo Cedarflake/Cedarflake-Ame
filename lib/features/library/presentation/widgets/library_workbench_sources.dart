@@ -7,7 +7,6 @@ import "../../../../app/presentation/ame_localizations.dart";
 import "../../application/library_browse_admission.dart";
 import "../../application/library_folder_controller.dart";
 import "../../application/library_sidebar_order.dart";
-import "../../application/library_source_availability.dart";
 import "../../application/library_update_controller.dart";
 import "../../application/library_workbench_controller.dart";
 import "../../domain/library_models.dart";
@@ -43,16 +42,14 @@ class LibraryWorkbenchSources extends ConsumerWidget {
     final updating = ref.watch(libraryUpdatingRootIdsProvider);
     final roots = ref.watch(libraryUpdateConfiguredRootsProvider);
     return ValueListenableBuilder(
-      valueListenable: actions.feedback.snapshot,
-      builder: (context, synchronization, _) => LibraryNavigation(
+      valueListenable: actions.feedback.sources,
+      builder: (context, sources, _) => LibraryNavigation(
         isActive: workspace == LibraryWorkspace.gallery,
         isCompact: false,
         width: width,
         roots: roots,
-        rootSynchronizationStatuses: synchronization.statusesForCatalog(
-          state.catalogRevision,
-        ),
-        hasSynchronizationFailure: synchronization.lastErrorCode != null,
+        rootSynchronizationStatuses: sources.statusesFor(state),
+        hasSynchronizationFailure: sources.snapshot.lastErrorCode != null,
         selectedRootId: state.query.rootId,
         collection: state.query.collection,
         selectedFolderRelativePath: state.query.folderRelativePath,
